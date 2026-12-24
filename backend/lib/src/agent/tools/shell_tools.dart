@@ -85,7 +85,7 @@ List<Tool> buildShellTools(
         'properties': {
           'command': {
             'type': 'string',
-            'description': '执行面自己的路径，不是用户工作区；沙箱相 относительные пути в `/workspace`, `@name/...` — именованные точки монтирования, включая `@workspace/dist`; `@workspace` — имя монтирования в песочнице, не пользовательская рабочая область.',
+            'description': '执行面自己的路径，不是用户工作区；沙箱内相对路径从 `/workspace` 起算；可用 `@name/...` 引用命名挂载点（如 `@workspace/dist`），`@workspace` 是沙箱挂载名，不是用户工作区。',
           },
           'timeout_seconds': {
             'type': 'integer',
