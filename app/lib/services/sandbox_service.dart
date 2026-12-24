@@ -520,7 +520,7 @@ class SandboxService {
         final err = res.stderr.trim().isNotEmpty
             ? res.stderr.trim()
             : res.stdout.trim();
-        return (ok: false, message: err.isEmpty ? '安装失败' : err);
+        return (ok: false, message: err.isEmpty ? 'Не удалось установить инструменты' : err);
       }
       final ver = res.stdout
           .trim()

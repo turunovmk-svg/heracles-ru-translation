@@ -212,7 +212,7 @@ Future<void> extractBundledModel({
       final bytes = await loadAsset('$assetDir/${f.name}');
       if (bytes.length != f.bytes) {
         throw StateError(
-          '${f.name} 内置资产字节数不对（应为 ${f.bytes}，实际 ${bytes.length}）',
+          'Размер встроенного ресурса ${f.name} не совпадает: ожидалось ${f.bytes} байт, получено ${bytes.length}',
         );
       }
       final tmp = File('$dir/${f.name}.tmp');
@@ -355,16 +355,16 @@ const kVoiceTokensTxtName = 'tokens.txt';
     if (!t.startsWith('<LearnRateCoef>')) continue;
     final parts = t.split(RegExp(r'\s+'));
     if (parts.length < 5) {
-      throw const FormatException('am.mvn 的 LearnRateCoef 行格式不对');
+      throw const FormatException('Неверный формат строки LearnRateCoef в am.mvn');
     }
     rows.add(parts.sublist(3, parts.length - 1));
   }
   if (rows.length != 2) {
-    throw FormatException('am.mvn 应有 2 行 LearnRateCoef，实际 ${rows.length} 行');
+    throw FormatException('В am.mvn должно быть 2 строки LearnRateCoef, получено: ${rows.length}');
   }
   if (rows[0].length != 560 || rows[1].length != 560) {
     throw FormatException(
-      'am.mvn 的 CMVN 维度应为 560，实际 ${rows[0].length}/${rows[1].length}',
+      'Размерности CMVN в am.mvn должны быть 560; получено: ${rows[0].length}/${rows[1].length}',
     );
   }
   return (rows[0].join(','), rows[1].join(','));
@@ -440,13 +440,13 @@ Uint8List encodeOnnxMetadataEntries(Map<String, String> entries) {
 String tokensTxtFromJson(String jsonText) {
   final decoded = jsonDecode(jsonText);
   if (decoded is! List) {
-    throw const FormatException('tokens.json 不是数组');
+    throw const FormatException('tokens.json должен содержать массив');
   }
   final buf = StringBuffer();
   for (var i = 0; i < decoded.length; i++) {
     final tok = decoded[i];
     if (tok is! String || tok.contains('\n') || tok.contains(' ')) {
-      throw FormatException('tokens.json 第 $i 项不是可用的 token 字符串');
+      throw FormatException('Элемент $i в tokens.json не является допустимой строкой токена');
     }
     buf.writeln('$tok $i');
   }
@@ -783,7 +783,7 @@ class VoiceModelController extends ChangeNotifier {
         lastError = '$e';
       }
       bundledStreamingReady = false;
-      bundledStreamingError = '$kBundledExtractErrorMessage（尝试 $attempt/2）：$lastError';
+      bundledStreamingError = '$kBundledExtractErrorMessage (попытка $attempt из 2): $lastError';
       bundledStreamingProgress = null;
       notifyListeners();
     }
@@ -1001,7 +1001,7 @@ class VoiceModelController extends ChangeNotifier {
     if (dir == null) {
       streamingDownload = const VoiceDownloadState(
         phase: VoiceModelPhase.error,
-        error: '拿不到本机存储目录（宿主未返回 deviceProfile）。',
+        error: 'Не удалось получить каталог локального хранилища: приложение не вернуло deviceProfile.',
       );
       notifyListeners();
       return;
@@ -1195,7 +1195,7 @@ class VoiceModelController extends ChangeNotifier {
     streamingInstalled = false;
     engineReady = false;
     prepareError = null;
-    bundledStreamingError = '语音模型已卸载（$kVoiceUninstalledError）';
+    bundledStreamingError = 'Голосовая модель удалена ($kVoiceUninstalledError)';
     bundledStreamingProgress = null;
     lastEnsureErrorCode = kVoiceUninstalledError;
     lastFreedBytes = freed;
