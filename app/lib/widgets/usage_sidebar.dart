@@ -162,11 +162,15 @@ class UsageSidebar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: HSpace.sm),
-            Text(
-              // ★ 口径写进标签本身。原先只写「缓存命中」，
-              //   与消息下方那个**单轮**命中率同名 ⇒ 94% vs 96% 看起来像 bug。
-              'Попадания в кэш (накопительно, с весами)',
-              style: TextStyle(fontSize: kBodySize, color: h.textFaint),
+            Expanded(
+              child: Text(
+                // ★ 口径写进标签本身。原先只写「缓存命中」，
+                //   与消息下方那个**单轮**命中率同名 ⇒ 94% vs 96% 看起来像 bug。
+                'Попадания в кэш (накопительно, с весами)',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: kBodySize, color: h.textFaint),
+              ),
             ),
           ],
         ),
