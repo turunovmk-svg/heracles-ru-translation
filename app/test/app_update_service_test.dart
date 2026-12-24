@@ -63,7 +63,8 @@ void main() {
   });
 
   group('AboutPage website link & update check', () {
-    testWidgets('tapping 项目官网 opens official website URL', (tester) async {
+    testWidgets('tapping translated project website opens official website URL', (tester) async {
+      setAppLocale('ru');
       Uri? openedUri;
       LaunchMode? openedMode;
 
@@ -83,17 +84,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('项目官网'), 200);
-      await tester.tap(find.text('项目官网'));
+      final websiteLabel = tr('项目官网');
+      await tester.scrollUntilVisible(find.text(websiteLabel), 200);
+      await tester.tap(find.text(websiteLabel));
       await tester.pumpAndSettle();
 
       expect(openedUri, Uri.parse(AppUpdateService.kWebsiteUrl));
       expect(openedMode, LaunchMode.externalApplication);
     });
 
-    testWidgets('showAppUpdateDialog renders Markdown, bouncy 现在更新 button, and installs APK in-app', (
+    testWidgets('showAppUpdateDialog renders localized title and update button, and installs APK in-app', (
       tester,
     ) async {
+      setAppLocale('ru');
       String? downloadedUrl;
       String? installedPath;
 
@@ -139,10 +142,10 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('发现新版本 v1.0.12'), findsOneWidget);
+      expect(find.text('${tr('发现新版本')} v1.0.12'), findsOneWidget);
       expect(find.byType(MarkdownLite), findsOneWidget);
       expect(find.byType(HButton), findsNWidgets(2));
-      expect(find.text('现在更新'), findsOneWidget);
+      expect(find.text(tr('现在更新')), findsOneWidget);
 
       await tester.tap(find.text('现在更新'));
       await tester.pumpAndSettle();
