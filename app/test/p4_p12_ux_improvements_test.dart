@@ -65,7 +65,7 @@ void main() {
     expect(kWelcomeSuggestions, isNotEmpty);
     expect(
       kOfficeWelcomeSuggestions.map((e) => e.$2),
-      contains('帮我整理会议纪要'),
+      contains('Оформить протокол встречи'),
     );
   });
 
