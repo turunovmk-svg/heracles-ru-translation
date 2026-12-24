@@ -3151,7 +3151,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
       return Scaffold(
         backgroundColor: h.bg,
         appBar: AppBar(
-          title: Text(tr('Глобальная память')),
+          title: Text('Глобальная память'),
           leading: _iosBackLeading(context),
         ),
         body: !_loaded
