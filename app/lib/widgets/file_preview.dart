@@ -31,6 +31,7 @@ import 'h_ui/h_skeleton.dart';
 import 'html_preview_view.dart';
 import 'in_app_browser_sheet.dart';
 import 'tool_call_card.dart' show MarkdownImageScope;
+import '../i18n/l10n.dart';
 
 /// 测试缝：把「打开外部链接」换掉（生产默认走 `url_launcher` 的系统浏览器）。
 ///
