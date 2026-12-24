@@ -86,7 +86,7 @@ class DeviceChannel(
     private fun requireActivity(result: MethodChannel.Result, what: String): Activity? {
         val a = activity
         if (a == null) {
-            reply(result, failure("后台执行不支持需要界面的操作：$what"))
+            reply(result, failure("В фоновом режиме не поддерживаются действия, требующие интерфейса: $what"))
         }
         return a
     }
@@ -150,9 +150,9 @@ class DeviceChannel(
         if (allowed) return null
         val exited = HeraclesAccessibilityService.hasAutomationExited()
         return if (exited) {
-            codedFailure("E_PHONE_AUTOMATION_EXITED", "用户已退出自动操控，当前动作没有执行。")
+            codedFailure("E_PHONE_AUTOMATION_EXITED", "Вы вышли из автоматического управления; текущее действие не выполнено.")
         } else {
-            codedFailure("E_PHONE_ACTION_FAILED", "等待用户归还控制权超时，当前动作没有执行。")
+            codedFailure("E_PHONE_ACTION_FAILED", "Истекло время ожидания возврата управления пользователем; действие не выполнено.")
         }
     }
 
@@ -180,13 +180,13 @@ class DeviceChannel(
             // ---------------------------------------------------------- 文件
             "fs.stat" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.stat 缺少参数 path"))
+                    ?: return reply(result, failure("fs.stat не указан параметр path"))
                 scope.launch { reply(result, fs.stat(path)) }
             }
 
             "fs.list" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.list 缺少参数 path"))
+                    ?: return reply(result, failure("fs.list не указан параметр path"))
                 val recursive = call.argument<Boolean>("recursive") ?: false
                 val maxEntries = call.argument<Int>("maxEntries")
                     ?: DeviceFs.DEFAULT_MAX_ENTRIES
@@ -201,15 +201,15 @@ class DeviceChannel(
 
             "fs.summaryCandidates" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("缺少会话路径"))
+                    ?: return reply(result, failure("Не указан путь сеанса"))
                 val tree = call.stringArg("tree")
-                    ?: return reply(result, failure("缺少任务树 ID"))
+                    ?: return reply(result, failure("Не указан ID дерева задачи"))
                 scope.launch { reply(result, fs.summaryCandidates(path, tree)) }
             }
 
             "fs.readText" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.readText 缺少参数 path"))
+                    ?: return reply(result, failure("fs.readText не указан параметр path"))
                 val offsetLine = call.argument<Int>("offsetLine") ?: 1
                 val maxLines = call.argument<Int>("maxLines") ?: 0
                 scope.launch { reply(result, fs.readText(path, offsetLine, maxLines)) }
@@ -217,7 +217,7 @@ class DeviceChannel(
 
             "fs.readBytes" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.readBytes 缺少参数 path"))
+                    ?: return reply(result, failure("fs.readBytes не указан параметр path"))
                 scope.launch { reply(result, fs.readBytes(path)) }
             }
 
@@ -228,7 +228,7 @@ class DeviceChannel(
             // 这里 POSIX 走反向 seek，只读尾部字节。
             "fs.readTailLines" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.readTailLines 缺少参数 path"))
+                    ?: return reply(result, failure("fs.readTailLines не указан параметр path"))
                 val maxLines = call.argument<Int>("maxLines") ?: 0
                 scope.launch { reply(result, fs.readTailLines(path, maxLines)) }
             }
@@ -240,57 +240,57 @@ class DeviceChannel(
             // 这个方法是 O(追加量)。
             "fs.appendText" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.appendText 缺少参数 path"))
+                    ?: return reply(result, failure("fs.appendText не указан параметр path"))
                 val text = call.argument<String>("text")
-                    ?: return reply(result, failure("fs.appendText 缺少参数 text"))
+                    ?: return reply(result, failure("fs.appendText не указан параметр text"))
                 scope.launch { reply(result, fs.appendText(path, text)) }
             }
 
             "fs.writeText" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.writeText 缺少参数 path"))
+                    ?: return reply(result, failure("fs.writeText не указан параметр path"))
                 val text = call.argument<String>("text")
-                    ?: return reply(result, failure("fs.writeText 缺少参数 text"))
+                    ?: return reply(result, failure("fs.writeText не указан параметр text"))
                 scope.launch { reply(result, fs.writeText(path, text)) }
             }
 
             "fs.writeBytes" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.writeBytes 缺少参数 path"))
+                    ?: return reply(result, failure("fs.writeBytes не указан параметр path"))
                 val bytes = call.byteArrayArg("bytes")
                     ?: return reply(
                         result,
-                        failure("fs.writeBytes 缺少参数 bytes（或类型不是 ByteArray）"),
+                        failure("fs.writeBytes не указан параметр bytes（或类型不是 ByteArray）"),
                     )
                 scope.launch { reply(result, fs.writeBytes(path, bytes)) }
             }
 
             "fs.mkdir" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.mkdir 缺少参数 path"))
+                    ?: return reply(result, failure("fs.mkdir не указан параметр path"))
                 scope.launch { reply(result, fs.mkdir(path)) }
             }
 
             "fs.delete" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.delete 缺少参数 path"))
+                    ?: return reply(result, failure("fs.delete не указан параметр path"))
                 val recursive = call.argument<Boolean>("recursive") ?: false
                 scope.launch { reply(result, fs.delete(path, recursive)) }
             }
 
             "fs.rename" -> {
                 val from = call.stringArg("from")
-                    ?: return reply(result, failure("fs.rename 缺少参数 from"))
+                    ?: return reply(result, failure("fs.rename не указан параметр from"))
                 val to = call.stringArg("to")
-                    ?: return reply(result, failure("fs.rename 缺少参数 to"))
+                    ?: return reply(result, failure("fs.rename не указан параметр to"))
                 scope.launch { reply(result, fs.rename(from, to)) }
             }
 
             "fs.copy" -> {
                 val from = call.stringArg("from")
-                    ?: return reply(result, failure("fs.copy 缺少参数 from"))
+                    ?: return reply(result, failure("fs.copy не указан параметр from"))
                 val to = call.stringArg("to")
-                    ?: return reply(result, failure("fs.copy 缺少参数 to"))
+                    ?: return reply(result, failure("fs.copy не указан параметр to"))
                 scope.launch { reply(result, fs.copy(from, to)) }
             }
 
@@ -300,14 +300,14 @@ class DeviceChannel(
             //   「文件」里打开那个目录。handler 本来就在主线程，直接做。
             "fs.openFolder" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.openFolder 缺少参数 path"))
+                    ?: return reply(result, failure("fs.openFolder не указан параметр path"))
                 reply(result, openFolderInFiles(path, call.stringArg("treeUri"), call.stringArg("mode")))
             }
 
             // 原生 PdfRenderer 将 PDF 逐页渲染为 PNG 字节（彻底避免中文字体/扫描件乱码）
             "fs.renderPdfPages" -> {
                 val path = call.stringArg("path")
-                    ?: return reply(result, failure("fs.renderPdfPages 缺少参数 path"))
+                    ?: return reply(result, failure("fs.renderPdfPages не указан параметр path"))
                 val maxPages = (call.argument<Number>("maxPages")?.toInt() ?: 15).coerceIn(1, 30)
                 val targetWidth = (call.argument<Number>("width")?.toInt() ?: 1080).coerceIn(360, 1600)
                 scope.launch {
@@ -321,15 +321,15 @@ class DeviceChannel(
             // ---------------------------------------------------------- 命令
             "exec.run" -> {
                 val cmd = call.stringArg("cmd")
-                    ?: return reply(result, failure("exec.run 缺少参数 cmd"))
+                    ?: return reply(result, failure("exec.run не указан параметр cmd"))
                 val executionId = call.stringArg("executionId")?.trim().orEmpty()
                 if (executionId.isEmpty()) {
-                    return reply(result, failure("exec.run 缺少参数 executionId"))
+                    return reply(result, failure("exec.run не указан параметр executionId"))
                 }
                 val cwd = call.argument<String>("cwd")
                 val timeoutMs = (call.argument<Number>("timeoutMs"))?.toLong() ?: 0L
                 if (!shell.registerExecution(executionId)) {
-                    return reply(result, failure("exec.run executionId 已在使用"))
+                    return reply(result, failure("exec.run: executionId уже используется"))
                 }
                 val job = scope.launch {
                     try {
@@ -348,7 +348,7 @@ class DeviceChannel(
             "exec.cancel" -> {
                 val executionId = call.stringArg("executionId")?.trim().orEmpty()
                 if (executionId.isEmpty()) {
-                    return reply(result, failure("exec.cancel 缺少参数 executionId"))
+                    return reply(result, failure("exec.cancel не указан параметр executionId"))
                 }
                 result.success(
                     mapOf("ok" to true, "cancelled" to shell.cancelExecution(executionId)),
@@ -367,7 +367,7 @@ class DeviceChannel(
                 //   对"未注册的 id"会立刻判定为已取消并 destroy 进程 ——
                 //   不注册会得到 exit=143（被 SIGTERM 杀掉）和空输出。
                 if (!shell.registerExecution(executionId)) {
-                    return reply(result, failure("shell.selfTest 执行 id 冲突"))
+                    return reply(result, failure("shell.selfTest: конфликт ID выполнения"))
                 }
                 scope.launch {
                     val raw = try {
@@ -403,7 +403,7 @@ class DeviceChannel(
             "phone.act" -> {
                 val action = call.stringArg("action")?.trim().orEmpty()
                 if (action.isEmpty()) {
-                    return reply(result, failure("phone.act 缺少参数 action"))
+                    return reply(result, failure("phone.act не указан параметр action"))
                 }
                 val args = call.argumentsMap()
                 scope.launch {
@@ -417,7 +417,7 @@ class DeviceChannel(
             "phone.launchApp" -> {
                 val target = call.stringArg("target")?.trim().orEmpty()
                 if (target.isEmpty()) {
-                    return reply(result, failure("phone.launchApp 缺少参数 target"))
+                    return reply(result, failure("phone.launchApp не указан параметр target"))
                 }
                 scope.launch {
                     awaitAutomationControl()?.let {
@@ -430,7 +430,7 @@ class DeviceChannel(
             "phone.island.show" -> {
                 val sid = call.stringArg("sessionId")?.trim().orEmpty()
                 if (sid.isEmpty()) {
-                    return reply(result, failure("phone.island.show 缺少参数 sessionId"))
+                    return reply(result, failure("phone.island.show не указан параметр sessionId"))
                 }
                 val workspace = call.stringArg("workspacePath")?.trim().orEmpty()
                 val text = call.stringArg("text")?.trim().orEmpty()
@@ -482,7 +482,7 @@ class DeviceChannel(
             "phone.island.gate" -> {
                 val gateId = call.stringArg("gateId")?.trim().orEmpty()
                 if (gateId.isEmpty()) {
-                    return reply(result, failure("phone.island.gate 缺少参数 gateId"))
+                    return reply(result, failure("phone.island.gate не указан параметр gateId"))
                 }
                 val kind = call.stringArg("kind")?.trim().orEmpty()
                 val title = call.stringArg("title")?.trim().orEmpty()
@@ -648,7 +648,7 @@ class DeviceChannel(
 
             "memory.search" -> {
                 val query = call.argument<String>("query")
-                    ?: return reply(result, codedFailure("E_BAD_ARG", "memory.search 缺少参数 query"))
+                    ?: return reply(result, codedFailure("E_BAD_ARG", "memory.search не указан параметр query"))
                 val limit = call.argument<Number>("limit")?.toInt()
                     ?: MemoryStore.SEARCH_DEFAULT_LIMIT
                 scope.launch { reply(result, memory.search(query, limit)) }
@@ -660,7 +660,7 @@ class DeviceChannel(
                 if (!all && ids == null) {
                     return reply(
                         result,
-                        codedFailure("E_BAD_ARG", "memory.delete 需要 ids（字符串数组）或 all:true"),
+                        codedFailure("E_BAD_ARG", "memory.delete: требуется ids (массив строк) или all:true"),
                     )
                 }
                 scope.launch { reply(result, memory.delete(ids ?: emptyList(), all)) }
@@ -668,7 +668,7 @@ class DeviceChannel(
 
             "memory.userEdit" -> {
                 val action = call.argument<String>("action")
-                    ?: return reply(result, codedFailure("E_BAD_ARG", "memory.userEdit 缺少参数 action"))
+                    ?: return reply(result, codedFailure("E_BAD_ARG", "memory.userEdit не указан параметр action"))
                 val id = call.argument<String>("id")
                 val text = call.argument<String>("text")
                 val kind = call.argument<String>("kind")
@@ -677,7 +677,7 @@ class DeviceChannel(
 
             "memory.propose" -> {
                 val note = call.argument<String>("note")
-                    ?: return reply(result, codedFailure("E_BAD_ARG", "memory.propose 缺少参数 note"))
+                    ?: return reply(result, codedFailure("E_BAD_ARG", "memory.propose не указан параметр note"))
                 val kind = call.argument<String>("kind")
                 scope.launch { reply(result, memory.propose(note, kind)) }
             }
@@ -691,12 +691,12 @@ class DeviceChannel(
                 val id = call.argument<String>("id")
                     ?: return reply(
                         result,
-                        codedFailure("E_BAD_ARG", "memory.resolveProposal 缺少参数 id"),
+                        codedFailure("E_BAD_ARG", "memory.resolveProposal не указан параметр id"),
                     )
                 val action = call.argument<String>("action")
                     ?: return reply(
                         result,
-                        codedFailure("E_BAD_ARG", "memory.resolveProposal 缺少参数 action"),
+                        codedFailure("E_BAD_ARG", "memory.resolveProposal не указан параметр action"),
                     )
                 scope.launch { reply(result, memory.resolveProposal(id, action)) }
             }
@@ -735,7 +735,7 @@ class DeviceChannel(
             // ---------------------------------------------------------- 系统 TTS
             "tts.speak" -> {
                 val text = call.argument<String>("text")
-                    ?: return reply(result, failure("tts.speak 缺少参数 text"))
+                    ?: return reply(result, failure("tts.speak не указан параметр text"))
                 val flush = call.argument<Boolean>("flush") ?: false
                 reply(result, tts.speak(text, flush))
             }
@@ -744,7 +744,7 @@ class DeviceChannel(
 
             "tts.playBytes" -> {
                 val bytes = call.argument<ByteArray>("bytes")
-                    ?: return reply(result, failure("tts.playBytes 缺少参数 bytes"))
+                    ?: return reply(result, failure("tts.playBytes не указан параметр bytes"))
                 reply(result, tts.playBytes(bytes))
             }
 
@@ -757,7 +757,7 @@ class DeviceChannel(
 
             else -> reply(
                 result,
-                codedFailure("E_UNKNOWN_METHOD", "未知方法：${call.method}"),
+                codedFailure("E_UNKNOWN_METHOD", "Неизвестный метод: ${call.method}"),
             )
         }
     }
@@ -786,7 +786,7 @@ class DeviceChannel(
     ): Map<String, Any?> {
         val file = File(path)
         if (!file.isDirectory) {
-            return failure("文件夹不存在：$path")
+            return failure("Папка не существует: $path")
         }
 
         // ★ 2026-12-08：兼容小米/OPPO/一加/真我/vivo/iQOO/华为/荣耀/三星/魅族/Google 等主流品牌自带文件管理，
@@ -852,7 +852,7 @@ class DeviceChannel(
                 rel = rest.removePrefix(vol).trim('/')
             }
         }
-        val v = volume ?: return failure("这个位置不在共享存储里，系统文件打不开：$path")
+        val v = volume ?: return failure("Это расположение вне общего хранилища; системный файловый менеджер не может открыть его: $path")
         val docId = if (rel.isNullOrEmpty()) v else "$v:$rel"
 
         // 1) DocumentsUI 直达
@@ -932,12 +932,12 @@ class DeviceChannel(
      */
     private fun launchFolderPicker(result: MethodChannel.Result) {
         val host = requireActivity(result, "选择文件夹") ?: return
-        val picker = folderPicker ?: return reply(result, failure("后台执行不支持选择器"))
+        val picker = folderPicker ?: return reply(result, failure("В фоновом режиме выбор недоступен"))
         host.runOnUiThread {
             try {
                 picker.launch { ws ->
                     if (ws == null) {
-                        reply(result, failure("用户取消，或所选位置没有本地路径（例如网盘）"))
+                        reply(result, failure("Операция отменена пользователем или у выбранного расположения нет локального пути (например, сетевой диск)"))
                         return@launch
                     }
                     // ★ 受限目录 / 网盘：选择器会回 `ok:false` + 一句人话 + 出路。
@@ -958,7 +958,7 @@ class DeviceChannel(
                     }
                     val path = ws["path"] as? String
                     if (path.isNullOrBlank()) {
-                        reply(result, failure("所选位置没有本地路径"))
+                        reply(result, failure("У выбранного расположения нет локального пути"))
                         return@launch
                     }
                     val name = (ws["name"] as? String).orEmpty().ifBlank { File(path).name }
@@ -995,7 +995,7 @@ class DeviceChannel(
      */
     private fun launchFilePicker(multiple: Boolean, result: MethodChannel.Result) {
         val host = requireActivity(result, "选择文件") ?: return
-        val picker = filePicker ?: return reply(result, failure("后台执行不支持选择器"))
+        val picker = filePicker ?: return reply(result, failure("В фоновом режиме выбор недоступен"))
         host.runOnUiThread {
             try {
                 picker.launch(
@@ -1100,7 +1100,7 @@ class DeviceChannel(
     ): Map<String, Any?> {
         val file = File(path)
         if (!file.exists() || !file.isFile) {
-            return failure("PDF 文件不存在：$path")
+            return failure("PDF-файл не найден: $path")
         }
         return try {
             ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
