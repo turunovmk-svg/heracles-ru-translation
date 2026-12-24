@@ -9,6 +9,7 @@
 // 严守黑白/主题色板与两级字号（kTitleSize / kBodySize）。
 
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import '../../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';

@@ -16,6 +16,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import '../../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/adaptive_layout.dart';

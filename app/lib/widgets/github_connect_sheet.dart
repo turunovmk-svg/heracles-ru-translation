@@ -45,6 +45,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
+import '../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:heracles_backend/heracles_backend.dart';

@@ -55,7 +55,7 @@ class InputMenuEntry {
 
 /// 斜杠命令（内置命令与技能共用这一种形状）。
 class InputSlashCommand {
-  const InputSlashCommand({
+  InputSlashCommand({
     required this.id,
     required this.label,
     required this.insert,
@@ -74,7 +74,7 @@ class InputSlashCommand {
 }
 
 /// 全 App 唯一的**内置**斜杠命令清单（技能不在这里，见文件头）。
-const List<InputSlashCommand> kInputSlashCommands = [
+final List<InputSlashCommand> kInputSlashCommands = [
   InputSlashCommand(
     id: 'plan',
     label: tr('计划'),
