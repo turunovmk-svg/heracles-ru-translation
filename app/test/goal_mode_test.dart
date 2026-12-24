@@ -148,6 +148,8 @@ GOAL_EVIDENCE: 还没开始正文
       expect(p, contains('[ ] 写正文'));
       expect(p, contains('GOAL_STATUS:'));
       expect(p, contains('GOAL_EVIDENCE:'));
+      expect(p, contains('должны用俄语'), isFalse,
+          reason: 'не допускаем повреждённую смешанную формулировку');
     });
 
     test('未定义判据/步骤时会**要求本轮先定义**', () {
