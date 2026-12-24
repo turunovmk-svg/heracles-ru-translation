@@ -207,14 +207,13 @@ String buildGlobalAgentsNote(String rawText) {
   final cap = ContractWorkspace.constitutionMaxChars;
   final body = text.length <= cap
       ? text
-      : '${text.substring(0, cap)}\n\n……（原文共 ${text.length} 字符，'
-          '已截断到前 $cap 字符）';
-  return '## 全局约定（来自 `AGENTS.md`，所有工作区共用）\n\n'
+      : '${text.substring(0, cap)}\n\n… (исходный текст: ${text.length} символов; показаны первые $cap)';
+  return '## Глобальные правила (из `AGENTS.md`, общие для всех рабочих пространств)\n\n'
       '$body\n\n'
-      '（以上是用户给**所有工作区**写的全局 `AGENTS.md`。需要写入或修改全局 '
-      '`AGENTS.md` 时请调用 `write_global_doc`（`file="AGENTS.md"`），'
-      '不要在工作区新建或修改局部 `AGENTS.md`，除非用户明确要求只针对当前工作区；'
-      '若工作区里另有 `AGENTS.md`，冲突时以工作区/用户当前指令为准。）';
+      '(Это глобальный `AGENTS.md`, заданный пользователем для всех рабочих пространств. '
+      'Чтобы изменить глобальный файл, вызовите `write_global_doc` (`file="AGENTS.md"`). '
+      'Не создавайте и не изменяйте локальный `AGENTS.md`, если пользователь явно не попросил об этом. '
+      'Если в рабочем пространстве есть собственный `AGENTS.md`, при конфликте приоритет имеют более конкретные инструкции рабочего пространства и текущие указания пользователя.)';
 }
 
 /// 把**全局** `SOUL.md` 渲染成 system prompt 段（纯函数）。
@@ -227,11 +226,10 @@ String buildGlobalSoulNote(String rawText) {
   final cap = ContractWorkspace.constitutionMaxChars;
   final body = text.length <= cap
       ? text
-      : '${text.substring(0, cap)}\n\n……（原文共 ${text.length} 字符，'
-          '已截断到前 $cap 字符）';
-  return '## 全局自我档案（`SOUL.md`，所有工作区共用）\n\n'
+      : '${text.substring(0, cap)}\n\n… (исходный текст: ${text.length} символов; показаны первые $cap)';
+  return '## Глобальный профиль (общий `SOUL.md` для всех рабочих пространств)\n\n'
       '$body\n\n'
-      '（以上是**你**在所有工作区共用的全局 `SOUL.md`。需要写入或修改全局 '
-      '`SOUL.md` 时请调用 `write_global_doc`（`file="SOUL.md"`），'
-      '不要在工作区新建或修改局部 `SOUL.md`，除非用户明确要求只针对当前工作区。）';
+      '(Это глобальный `SOUL.md`, общий для всех рабочих пространств. Чтобы изменить его, '
+      'вызовите `write_global_doc` (`file="SOUL.md"`), а не создавайте локальный `SOUL.md` '
+      'в рабочем пространстве, если пользователь явно не попросил об этом.)';
 }
