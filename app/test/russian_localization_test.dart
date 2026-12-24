@@ -17,6 +17,10 @@ void main() {
     test('known common Chinese source string resolves to Russian', () {
       expect(tr('取消'), 'Отмена');
       expect(tr('保存'), 'Сохранить');
+      expect(
+        tr('下载超时（网络较慢或节点拥堵）'),
+        'Истекло время ожидания загрузки (медленная сеть или перегруженный сервер)',
+      );
     });
 
     test('JEV diagnostics and placeholders resolve to Russian', () {
