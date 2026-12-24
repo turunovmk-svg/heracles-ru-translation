@@ -272,9 +272,10 @@ void main() {
     () async {
       final root = Directory('${tempDirectory.path}/allowed')..createSync();
       // `../` 拐一下仍落在根内 ⇒ 折叠后应判为合法，必须放行并执行
-      Directory('${tempDirectory.path}/allowed2')..createSync();
-      final insideScript = File('${root.path}/inside.js')
-        ..writeAsStringSync('// allowed');
+      Directory('${tempDirectory.path}/allowed2').createSync();
+      final insideScript = File('${root.path}/inside.js');
+      insideScript.writeAsStringSync('// allowed');
+      expect(insideScript.existsSync(), isTrue, reason: 'Разрешённый скрипт должен существовать до проверки пути');
       final foldedInsidePath = '${tempDirectory.path}/allowed2/../allowed/inside.js';
 
       final runtime = _RecordingJavaScriptRuntime();
