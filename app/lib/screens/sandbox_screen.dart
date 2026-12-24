@@ -453,7 +453,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     final res = await _service.ensureSshKey();
                     if (!mounted) return;
                     if (!res.ok || res.publicKey == null) {
-                      showIosToast(context, res.error ?? '生成公钥失败');
+                      showIosToast(context, res.error ?? tr('生成公钥失败'));
                       return;
                     }
                     await Clipboard.setData(
@@ -974,7 +974,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
     final residualBytes = after?.occupiedBytes ?? 0;
     final where = _tailPath(after?.installDir ?? r.installDir);
     if (stillReady) {
-      showIosToast(context, '卸载未完成：${_resetFailureText(r)}');
+      showIosToast(context, tr('卸载未完成：{reason}', args: {'reason': _resetFailureText(r)}));
     } else if (residualBytes > 0) {
       // 文件没删干净就不说"已卸载"——剩多少、在哪，让用户能自己再看一眼。
       showIosToast(
@@ -982,9 +982,9 @@ class _SandboxScreenState extends State<SandboxScreen> {
         '卸载后仍残留 ${_formatBytes(residualBytes)}（$where），可以再试一次',
       );
     } else if (!r.ok) {
-      showIosToast(context, '卸载未完成：${_resetFailureText(r)}');
+      showIosToast(context, tr('卸载未完成：{reason}', args: {'reason': _resetFailureText(r)}));
     } else {
-      showIosToast(context, '编译环境已卸载（释放 ${_formatBytes(r.freedBytes)}）');
+      showIosToast(context, tr('编译环境已卸载（释放 {size}）', args: {'size': _formatBytes(r.freedBytes)}));
     }
   }
 

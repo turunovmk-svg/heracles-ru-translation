@@ -7632,9 +7632,9 @@ class _SubAgentRoleModelsList extends StatelessWidget {
   final SettingsController controller;
 
   static const List<({String id, String label})> _roles = [
-    (id: 'researcher', label: '调研员'),
-    (id: 'coder', label: '实现员'),
-    (id: 'reviewer', label: '审查员'),
+    (id: 'researcher', label: tr('调研员')),
+    (id: 'coder', label: tr('实现员')),
+    (id: 'reviewer', label: tr('审查员')),
   ];
 
   /// 获取指定角色当前配置的模型名称，未覆盖时返回跟随主模型。

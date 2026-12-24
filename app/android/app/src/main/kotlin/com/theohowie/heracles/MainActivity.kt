@@ -869,7 +869,7 @@ class MainActivity : FlutterActivity() {
             "acknowledgeForegroundServiceTimeout" -> {
                 val id = call.argument<String>("id")?.trim().orEmpty()
                 if (id.isEmpty()) {
-                    result.success(mapOf("ok" to false, "error" to "缺少 timeout marker id"))
+                    result.success(mapOf("ok" to false, "error" to "Отсутствует ID маркера тайм-аута"))
                 } else {
                     ForegroundServiceTimeoutStore.acknowledge(this, id)
                     result.success(mapOf("ok" to true))
@@ -937,7 +937,7 @@ class MainActivity : FlutterActivity() {
                     android.util.Log.e("HeraclesSkills", "skillsList scan failed", e)
                     mapOf(
                         "ok" to false,
-                        "error" to "扫描技能目录失败（${e.javaClass.simpleName}）",
+                        "error" to "Не удалось просканировать каталог навыков (${e.javaClass.simpleName})",
                         "code" to "E_SKILLS_SCAN_FAILED",
                     )
                 }
@@ -962,7 +962,7 @@ class MainActivity : FlutterActivity() {
                 val r = try {
                     skillsBridge.install(ws, source)
                 } catch (e: Throwable) {
-                    mapOf("ok" to false, "error" to "安装失败（${e.javaClass.simpleName}）")
+                    mapOf("ok" to false, "error" to "Не удалось установить (${e.javaClass.simpleName})")
                 }
                 reply(result, r)
             }
@@ -973,7 +973,7 @@ class MainActivity : FlutterActivity() {
                 val r = try {
                     skillsBridge.remove(ws, name, path)
                 } catch (e: Throwable) {
-                    mapOf("ok" to false, "error" to "卸载失败（${e.javaClass.simpleName}）")
+                    mapOf("ok" to false, "error" to "Не удалось удалить (${e.javaClass.simpleName})")
                 }
                 reply(result, r)
             }
@@ -1108,7 +1108,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     USER_NOTIFY_CHANNEL_ID,
                     "任务提醒",
                     NotificationManager.IMPORTANCE_DEFAULT,
-                ).apply { description = "任务完成 / 需要你回来确认时的提醒" }
+                ).apply { description = "Напоминание о завершении задачи или необходимости подтверждения" }
             )
         }
         val open = PendingIntent.getActivity(
@@ -1344,7 +1344,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     },
                 )
             } catch (e: Throwable) {
-                reply(result, mapOf("ok" to false, "error" to (e.message ?: "无法打开选择器")))
+                reply(result, mapOf("ok" to false, "error" to (e.message ?: "Не удалось открыть средство выбора")))
             }
         }
     }
@@ -1365,7 +1365,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     },
                 )
             } catch (e: Throwable) {
-                reply(result, mapOf("ok" to false, "error" to (e.message ?: "无法打开相机")))
+                reply(result, mapOf("ok" to false, "error" to (e.message ?: "Не удалось открыть камеру")))
             }
         }
     }
@@ -1547,7 +1547,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     result,
                     mapOf(
                         "ok" to false,
-                        "error" to "厂商专属权限，暂无统一申请方式（接口预留）",
+                        "error" to "Разрешение производителя: универсальный запрос пока недоступен",
                     ),
                 )
                 "accessibility" -> {
@@ -1588,11 +1588,11 @@ otify_user 工具的宿主实现，2026-11-02）。
                     }
                 }
                 else -> return reply(
-                    result, mapOf("ok" to false, "error" to "未知权限项：$kind"))
+                    result, mapOf("ok" to false, "error" to "Неизвестный тип разрешения: $kind"))
             }
             reply(result, mapOf("ok" to true, "action" to action))
         } catch (e: Throwable) {
-            reply(result, mapOf("ok" to false, "error" to "拉起失败：${e.message}"))
+            reply(result, mapOf("ok" to false, "error" to "Не удалось запустить: ${e.message}"))
         }
     }
 
@@ -1757,7 +1757,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     result,
                     mapOf(
                         "success" to false,
-                        "message" to "未检测到 Stellar 或 Shizuku 服务 —— " +
+                        "message" to "Службы Stellar или Shizuku не обнаружены — " +
                             "请先安装并启动其中一个管理器",
                     ),
                 )

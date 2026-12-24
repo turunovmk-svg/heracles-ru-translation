@@ -2197,7 +2197,7 @@ class _ChatScreenState extends State<ChatScreen> {
     await _reload();
     if (!mounted) return;
     final label = direction == 'to_saf' ? tr('已回写外部目录') : tr('已同步到私有沙箱');
-    showIosToast(context, '$label（更新 ${res.copied}，跳过 ${res.skipped}）');
+    showIosToast(context, '$label · ${tr('更新 {copied}，跳过 {skipped}', args: {'copied': res.copied, 'skipped': res.skipped})}');
   }
 
   /// 从列表移除一个工作区。
@@ -7187,7 +7187,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     final feat =
                         CustomModeStore.instance.featureById(editingFeatureId);
                     if (feat != null && _inputCtrl.text.trim().isEmpty) {
-                      _inputCtrl.text = '修改「${feat.spec.title}」：';
+                      _inputCtrl.text = tr('修改「{name}」：', args: {'name': feat.spec.title});
                       _inputCtrl.selection = TextSelection.collapsed(
                         offset: _inputCtrl.text.length,
                       );
@@ -7878,7 +7878,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         child: Text(
                           _customModeEditingFeatureId == null
                               ? '自定义模式'
-                              : '自定义模式 · ${CustomModeStore.instance.featureById(_customModeEditingFeatureId!)?.spec.title ?? _customModeEditingFeatureId}',
+                              : tr('自定义模式 · {name}', args: {'name': CustomModeStore.instance.featureById(_customModeEditingFeatureId!)?.spec.title ?? _customModeEditingFeatureId}),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -8848,7 +8848,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     _customModeActive = true;
                     _customModeEditingFeatureId = spec.id;
                   });
-                  _inputCtrl.text = '修改「${spec.title}」：';
+                  _inputCtrl.text = tr('修改「{name}」：', args: {'name': spec.title});
                   _inputCtrl.selection = TextSelection.collapsed(
                     offset: _inputCtrl.text.length,
                   );
