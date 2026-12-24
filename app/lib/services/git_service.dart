@@ -155,10 +155,10 @@ class GitService implements GitCapability {
       if (res.stderr.trim().isNotEmpty) res.stderr.trim(),
     ].join('\n');
     if (res.success) {
-      return CapabilitySuccess(out.isEmpty ? 'git 执行完成（沙箱原生）。' : out);
+      return CapabilitySuccess(out.isEmpty ? 'Команда git выполнена (встроенный механизм песочницы).' : out);
     }
     return CapabilityFailure(
-      out.isEmpty ? '沙箱原生 git 执行失败（exit ${res.exitCode}）。' : out,
+      out.isEmpty ? 'Не удалось выполнить git во встроенном механизме песочницы (код ${res.exitCode}).' : out,
       isRetryable: true,
     );
   }
@@ -212,18 +212,18 @@ class GitService implements GitCapability {
 
   /// `status` 的文本渲染（模型读的东西）。
   String _renderStatus(git.RepositoryStatus raw, String branch) {
-    final buf = StringBuffer('分支：$branch\n');
+    final buf = StringBuffer('Ветка: $branch\n');
     if (raw.entries.isEmpty) {
-      buf.write('工作区干净，没有未提交的改动。');
+      buf.write('Рабочая копия чистая: незакоммиченных изменений нет.');
       return buf.toString();
     }
-    buf.writeln('改动 ${raw.entries.length} 项：');
+    buf.writeln('Изменений: ${raw.entries.length}\n');
     for (final e in raw.entries) {
       final marks = <String>[];
-      if (e.isConflicted) marks.add('冲突');
-      if (e.isUntracked) marks.add('未跟踪');
-      if (e.staged != null) marks.add('已暂存(${e.staged!.name})');
-      if (e.unstaged != null) marks.add('未暂存(${e.unstaged!.name})');
+      if (e.isConflicted) marks.add('конфликт');
+      if (e.isUntracked) marks.add('неотслеживаемый файл');
+      if (e.staged != null) marks.add('в индексе (${e.staged!.name})');
+      if (e.unstaged != null) marks.add('не в индексе (${e.unstaged!.name})');
       final rename = e.oldPath == null ? '' : '  ← ${e.oldPath}';
       buf.writeln('- ${e.path}$rename  [${marks.join(' / ')}]');
     }
@@ -281,13 +281,13 @@ class GitService implements GitCapability {
       repo = _open(path, writable: false);
       final start = branch == null ? null : repo.resolve(branch);
       if (branch != null && start == null) {
-        return CapabilityFailure('找不到分支或提交 `$branch`', isRetryable: true);
+        return CapabilityFailure('Ветка или коммит `$branch` не найдены', isRetryable: true);
       }
       final commits = repo.log(start: start, limit: clipped).toList();
       if (commits.isEmpty) {
-        return const CapabilitySuccess('这个仓库还没有任何提交。');
+        return const CapabilitySuccess('В этом репозитории ещё нет коммитов.');
       }
-      final buf = StringBuffer('最近 ${commits.length} 条提交（新 → 旧）：\n');
+      final buf = StringBuffer('Последние коммиты (${commits.length}, от новых к старым):\n');
       for (final c in commits) {
         // 只要首行：长正文会把工具结果撑爆，需要全文走 showCommit
         final first = c.message.trim().split('\n').first;
@@ -323,9 +323,9 @@ class GitService implements GitCapability {
             else if (!staged && e.unstaged != null) (e.path, e.unstaged),
       ];
       if (picked.isEmpty) {
-        return CapabilitySuccess(staged ? '暂存区是空的。' : '工作区没有未暂存的改动。');
+        return CapabilitySuccess(staged ? 'Индекс пуст.' : 'В рабочей копии нет изменений вне индекса.');
       }
-      final buf = StringBuffer('${picked.length} 项改动：\n');
+      final buf = StringBuffer('Изменений: ${picked.length}\n');
       for (final (p, kind) in picked) {
         buf.writeln('- ${(kind?.name ?? 'modified').toUpperCase()}  $p');
       }
@@ -335,7 +335,7 @@ class GitService implements GitCapability {
       if (text.length > ContractGit.maxDiffChars) {
         return CapabilitySuccess(
           '${text.substring(0, ContractGit.maxDiffChars)}\n\n'
-          '⚠️ 改动清单过长已截断。用 `file` 参数看单个文件。',
+          '⚠️ Список изменений сокращён. Укажите параметр `file`, чтобы посмотреть отдельный файл.',
         );
       }
       return CapabilitySuccess(text);
@@ -375,11 +375,11 @@ class GitService implements GitCapability {
       }
       final locals = names.toList()..sort();
       if (locals.isEmpty) {
-        return const CapabilitySuccess('这个仓库还没有任何分支（还没有提交）。');
+        return const CapabilitySuccess('В репозитории пока нет веток (ещё нет коммитов).');
       }
-      final buf = StringBuffer('本地分支（${locals.length} 个）：\n');
+      final buf = StringBuffer('Локальные ветки (${locals.length}):\n');
       for (final b in locals) {
-        buf.writeln('- $b${b == current ? '  ← 当前' : ''}');
+        buf.writeln('- $b${b == current ? '  ← текущая' : ''}');
       }
       return CapabilitySuccess(buf.toString().trimRight());
     } catch (e) {
@@ -397,17 +397,17 @@ class GitService implements GitCapability {
       repo = _open(path, writable: false);
       final oid = repo.resolve(id);
       if (oid == null) {
-        return CapabilityFailure('找不到提交 `$id`（仓库里没有这个 id）',
+        return CapabilityFailure('Коммит `$id` не найден в репозитории',
             isRetryable: true);
       }
       final obj = repo.peel(oid);
       if (obj is! git.Commit) {
-        return CapabilityFailure('`$id` 不是一次提交');
+        return CapabilityFailure('`$id` не является коммитом');
       }
       return CapabilitySuccess(
-        '提交 ${obj.id.hex}\n'
-        '作者 ${obj.author.name} <${obj.author.email}>\n'
-        '时间 ${_fmtTime(obj.committer.seconds)}\n\n'
+        'Коммит: ${obj.id.hex}\n'
+        'Автор: ${obj.author.name} <${obj.author.email}>\n'
+        'Время: ${_fmtTime(obj.committer.seconds)}\n\n'
         '${obj.message.trimRight()}',
       );
     } catch (e) {
@@ -428,15 +428,15 @@ class GitService implements GitCapability {
     try {
       final target = _resolve(path);
       if (!Directory(target).existsSync()) {
-        return CapabilityFailure('目录不存在：$path', isRetryable: true);
+        return CapabilityFailure('Каталог не существует: $path', isRetryable: true);
       }
       if (Directory('$path/.git').existsSync()) {
-        return const CapabilityFailure('这个目录已经是一个 git 仓库了');
+        return const CapabilityFailure('Этот каталог уже является Git-репозиторием.');
       }
       git.Repository.init(target, defaultBranch: defaultBranch);
       return CapabilitySuccess(
-        '已初始化 git 仓库（默认分支 `$defaultBranch`）。'
-        '接下来可以用 `git_stage` + `git_commit` 把现有文件提交进去。',
+        'Git-репозиторий инициализирован (ветка по умолчанию `$defaultBranch`).'
+        'Теперь можно добавить файлы через `git_stage` и создать коммит командой `git_commit`.',
       );
     } catch (e) {
       return _fail(e);
@@ -454,7 +454,7 @@ class GitService implements GitCapability {
         // 暂存全部：先按 status 拿清单（含未跟踪），逐个 stage
         final raw = repo.status();
         if (raw.entries.isEmpty) {
-          return const CapabilitySuccess('没有需要暂存的改动。');
+          return const CapabilitySuccess('Нет изменений для добавления в индекс.');
         }
         for (final e in raw.entries) {
           repo.stage(e.path);
@@ -466,7 +466,7 @@ class GitService implements GitCapability {
       }
       final after = repo.status();
       final n = after.entries.where((e) => e.staged != null).length;
-      return CapabilitySuccess('已暂存，当前暂存区 $n 项改动，可以提交了。');
+      return CapabilitySuccess('В индекс добавлено изменений: $n. Теперь можно создавать коммит.');
     } catch (e) {
       return _fail(e);
     } finally {
@@ -483,24 +483,24 @@ class GitService implements GitCapability {
       repo = _open(path);
       if (repo.resolve('HEAD') == null) {
         return const CapabilityFailure(
-            '这个仓库还没有提交，暂存区没法取消（没有 HEAD 可回退）');
+            'В репозитории ещё нет коммитов, поэтому нельзя очистить индекс: отсутствует HEAD для возврата.');
       }
       if (paths.isEmpty) {
         // 全部取消：按 status 找出已暂存的逐个 unstage
         final raw = repo.status();
         final staged = raw.entries.where((e) => e.staged != null).toList();
         if (staged.isEmpty) {
-          return const CapabilitySuccess('暂存区本来就是空的。');
+          return const CapabilitySuccess('Индекс уже пуст.');
         }
         for (final e in staged) {
           repo.unstage(e.path);
         }
-        return CapabilitySuccess('已取消全部暂存（${staged.length} 项，工作区文件未变）。');
+        return CapabilitySuccess('Все изменения удалены из индекса (${staged.length}); файлы в рабочей копии не изменены.');
       }
       for (final p in paths) {
         repo.unstage(p);
       }
-      return CapabilitySuccess('已取消暂存：${paths.join('、')}');
+      return CapabilitySuccess('Удалено из индекса: ${paths.join(', ')}');
     } catch (e) {
       return _fail(e);
     } finally {
@@ -520,7 +520,7 @@ class GitService implements GitCapability {
     try {
       final msg = message.trim();
       if (msg.isEmpty) {
-        return const CapabilityFailure('提交信息不能为空 —— 写一句"这次改了什么"',
+        return const CapabilityFailure('Сообщение коммита не может быть пустым — кратко опишите изменения.',
             isRetryable: true);
       }
       repo = _open(path);
@@ -528,7 +528,7 @@ class GitService implements GitCapability {
       final staged = raw.entries.where((e) => e.staged != null).toList();
       if (staged.isEmpty) {
         return const CapabilityFailure(
-          '暂存区是空的，没有东西可提交。先用 `git_stage` 把改动加上。',
+          'Индекс пуст, коммитить нечего. Сначала добавьте изменения командой `git_stage`.',
           isRetryable: true,
         );
       }
@@ -540,12 +540,12 @@ class GitService implements GitCapability {
       );
       final first = msg.split('\n').first;
       final warn = first.length > ContractGit.recommendedMessageChars
-          ? '\n（提示：首行 ${first.length} 字符，超过建议的 '
-              '${ContractGit.recommendedMessageChars}；`git log --oneline` 会折行）'
+          ? '\n(Подсказка: первая строка содержит ${first.length} символов, это больше рекомендуемых '
+              '${ContractGit.recommendedMessageChars}; вывод `git log --oneline` будет переноситься.)'
           : '';
       return CapabilitySuccess(
-        '已提交 ${staged.length} 项改动。\n'
-        '提交 ${id.hex.substring(0, 7)}：$first$warn',
+        'Закоммичено изменений: ${staged.length}.\n'
+        'Коммит ${id.hex.substring(0, 7)}: $first$warn',
         metadata: {'id': id.hex, 'count': staged.length},
       );
     } catch (e) {
@@ -570,8 +570,8 @@ class GitService implements GitCapability {
         final raw = repo.status();
         if (raw.entries.isNotEmpty) {
           return CapabilityFailure(
-            '有未提交的改动（${raw.entries.length} 项），不能直接切换分支。'
-            '先提交或取消这些改动，再切分支。',
+            'Есть незакоммиченные изменения (${raw.entries.length}); переключение ветки отменено.'
+            'Сначала закоммитьте изменения или отмените их, затем переключайте ветку.',
             isRetryable: true,
           );
         }
@@ -586,14 +586,14 @@ class GitService implements GitCapability {
       }
       final problem = git.Repository.branchNameProblem(branch);
       if (problem != null) {
-        return CapabilityFailure('分支名不合法：$problem', isRetryable: true);
+        return CapabilityFailure('Недопустимое имя ветки: $problem', isRetryable: true);
       }
       if (create) repo.createBranch(branch);
       // 注意：`checkout` 的第一个参数是**位置参数** `revision`，
       // 不是命名参数（这个包没有 `checkout(ref:)` 这种写法）。
       repo.checkout('refs/heads/$branch');
       return CapabilitySuccess(
-          create ? '已创建并切换到分支 `$branch`。' : '已切换到分支 `$branch`。');
+          create ? 'Создана ветка `$branch` и выполнено переключение.' : 'Выполнено переключение на ветку `$branch`.');
     } catch (e) {
       return _fail(e);
     } finally {
@@ -631,20 +631,20 @@ class GitService implements GitCapability {
         );
         if (nativeRes != null) return nativeRes;
         return const CapabilityFailure(
-          '当前未在沙箱安装原生 git + OpenSSH，SSH 地址（git@...）暂不可用；'
-          '请先在「沙箱」页安装 git + OpenSSH，或改用 HTTPS 地址。',
+          'В песочнице не установлены системные git и OpenSSH, поэтому SSH-адреса (git@...) пока недоступны; '
+          'установите git и OpenSSH на странице «Песочница» либо используйте HTTPS-адрес.',
           isRetryable: true,
         );
       }
       if (!url.startsWith('https://') && !url.startsWith('http://')) {
         return const CapabilityFailure(
-          '仅支持 HTTPS 或 SSH（需沙箱安装 git + OpenSSH）仓库地址。',
+          'Поддерживаются только HTTPS- и SSH-адреса репозиториев (для SSH нужны git и OpenSSH в песочнице).',
           isRetryable: true,
         );
       }
       final dest = Directory(destPathAbs);
       if (dest.existsSync() && dest.listSync().isNotEmpty) {
-        return CapabilityFailure('目标目录已存在且非空：$destPath（克隆要求空目录）');
+        return CapabilityFailure('Целевой каталог уже существует и не пуст: $destPath. Для клонирования нужен пустой каталог.');
       }
       final result = await git.clone(
         url,
@@ -656,8 +656,8 @@ class GitService implements GitCapability {
         onProgress: onProgress,
       );
       return CapabilitySuccess(
-        '已克隆到 ${result.path}，收到 ${result.objectsReceived} 个对象。'
-        '${depth == null ? '' : '（浅克隆，深度 $depth，历史不完整）'}',
+        'Репозиторий клонирован в ${result.path}; получено объектов: ${result.objectsReceived}.'
+        '${depth == null ? '' : '(поверхностное клонирование, глубина $depth, история неполная)'}',
         metadata: {'path': result.path, 'objects': result.objectsReceived},
       );
     } catch (e) {
@@ -674,7 +674,7 @@ class GitService implements GitCapability {
       final remote = repo.remotes.named('origin');
       if (remote == null) {
         return const CapabilityFailure(
-            '这个仓库没有配置 `origin` 远端。先加上远端地址再拉取。');
+            'Для репозитория не настроен удалённый `origin`. Добавьте адрес удалённого репозитория перед получением изменений.');
       }
       final r = await git.fetch(
         repo,
@@ -685,9 +685,9 @@ class GitService implements GitCapability {
       );
       // FetchResult 的字段是 `updates`（List<RefUpdate>），不是 `updated`。
       return CapabilitySuccess(
-        '已从 origin 拉取远端更新（未合并到当前分支）。'
-        '${r.updates.isEmpty ? '远端没有新内容。' : '更新了 ${r.updates.length} 个引用，'
-            '收到 ${r.objectsReceived} 个对象。'}',
+        'Обновления получены из `origin` (в текущую ветку не объединены).'
+        '${r.updates.isEmpty ? 'На удалённом репозитории нет новых изменений.' : 'Обновлено ссылок: ${r.updates.length}; '
+            'получено объектов: ${r.objectsReceived}.'}',
       );
     } catch (e) {
       return _fail(e);
@@ -717,7 +717,7 @@ class GitService implements GitCapability {
       }
       final branch = _branchOf(repo);
       if (branch.startsWith('(')) {
-        return const CapabilityFailure('当前是分离 HEAD 状态，无法拉取。');
+        return const CapabilityFailure('Нельзя получить изменения в состоянии отделённого HEAD.');
       }
       await git.fetch(
         repo,
@@ -729,24 +729,24 @@ class GitService implements GitCapability {
       final remoteRef = repo.resolve('refs/remotes/origin/$branch');
       if (remoteRef == null) {
         return CapabilityFailure(
-            '远端没有 `origin/$branch` 分支（这个分支可能还没推过）。');
+            'На удалённом `origin` нет ветки `$branch` (возможно, её ещё не отправляли).');
       }
       final head = repo.resolve('HEAD');
       if (head == remoteRef) {
-        return const CapabilitySuccess('已经是最新的，没有需要合并的内容。');
+        return const CapabilitySuccess('Уже актуально: изменений для объединения нет.');
       }
       // 快进：HEAD 必须是 remoteRef 的祖先
       if (!_isAncestor(repo, head!, remoteRef)) {
         return const CapabilityFailure(
-          '本地有远端没有的提交（历史分叉），不能直接快进。'
-          '需要你先决定怎么处理（合并/变基），我不擅自做 —— '
-          '手机上自动合并产生冲突很难收拾。',
+          'В локальной ветке есть коммиты, которых нет на удалённой: история разошлась, быстрое перемещение невозможно.'
+          'Сначала выберите способ разрешить расхождение (слияние или перебазирование); автоматически этого делать не буду — '
+          'конфликты после автоматического слияния на телефоне трудно исправлять.',
           isRetryable: false,
         );
       }
       // ⚠️ `reset` 是**顶层函数**，不是 Repository 方法（与 clone/fetch/push 同类）。
       git.reset(repo, remoteRef, mode: git.ResetMode.hard);
-      return CapabilitySuccess('已拉取并快进到 origin/$branch。');
+      return CapabilitySuccess('Изменения получены; локальная ветка перемещена вперёд до `origin/$branch`.');
     } catch (e) {
       return _fail(e);
     } finally {
@@ -785,7 +785,7 @@ class GitService implements GitCapability {
       }
       final branch = _branchOf(repo);
       if (branch.startsWith('(')) {
-        return const CapabilityFailure('当前是分离 HEAD 状态，无法推送。');
+        return const CapabilityFailure('Нельзя отправить изменения в состоянии отделённого HEAD.');
       }
       if (remote.url.startsWith('git@') || remote.url.startsWith('ssh://')) {
         final nativeRes = await _trySandboxGit(
@@ -807,8 +807,8 @@ class GitService implements GitCapability {
       if (!r.ok) {
         final rejected = r.rejected.map((s) => s.ref).join('、');
         return CapabilityFailure(
-          '推送被拒绝：$rejected。通常是远端有你本地没有的提交 —— '
-          '先 `git_pull` 再推。',
+          'Отправка отклонена: $rejected. Обычно на удалённом репозитории есть отсутствующие локально коммиты — '
+          'сначала выполните `git_pull`, затем повторите отправку.',
           isRetryable: true,
         );
       }
@@ -816,8 +816,8 @@ class GitService implements GitCapability {
         repo.setUpstream(branch, 'origin', 'refs/heads/$branch');
       }
       return CapabilitySuccess(
-        '已推送分支 `$branch`'
-        '${r.objectsSent > 0 ? '（${r.objectsSent} 个对象）' : '（已是最新）'}。',
+        'Ветка `$branch` отправлена'
+        '${r.objectsSent > 0 ? ' (объектов: ${r.objectsSent})' : '(уже актуально)'}。',
       );
     } catch (e) {
       return _fail(e);
