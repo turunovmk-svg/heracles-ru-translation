@@ -112,7 +112,7 @@ void main() {
       await tester.tap(find.text('Добавить'));
       await tester.pump();
     }
-    expect(find.text('最低'), findsNWidgets(2));
+    expect(find.text('Минимум'), findsNWidgets(2));
     expect(CustomModeStore.instance.installedFeatures, isEmpty);
 
     // Нажимаем «Сохранить и включить»
