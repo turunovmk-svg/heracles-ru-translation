@@ -126,7 +126,7 @@ void main() {
       const source = '本轮已开始，新档位从下次运行生效';
       expect(hasRussianTranslation(source), isTrue);
       expect(tr(source), 'Текущий запуск уже начался; новый режим вступит в силу при следующем запуске.');
-      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(source)), isFalse);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(source)), isFalse);
     });
 
     test('tool call card labels resolve to Russian, including placeholders', () {
