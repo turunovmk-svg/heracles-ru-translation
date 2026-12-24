@@ -6,6 +6,14 @@ import 'package:heracles/services/device_capabilities.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('initial phone island fallback is fully Russian and has three status lines', () {
+    expect(phoneIslandInitialText.split('\\n'), <String>[
+      'Ожидание… подготовка задачи',
+      'Готово: задача запущена',
+      'Далее: ожидание решения модели',
+    ]);
+  });
+
   test('手机操作事件映射为等待中、处理中、已完成', () {
     expect(
       phoneIslandTextForEvent(

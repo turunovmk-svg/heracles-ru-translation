@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+/// Начальное состояние острова до получения первого события от модели.
+const String phoneIslandInitialText =
+    'Ожидание… подготовка задачи\nГотово: задача запущена\nДалее: ожидание решения модели';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -2398,7 +2402,7 @@ class AgentBridge {
         final visible = await phoneIsland.showIsland(
           sessionId: activeSessionId ?? handle.sessionId ?? '',
           workspacePath: workspacePath,
-          text: '等待中… 正在准备任务\n已完成：任务刚启动\n下一步：等模型决定',
+          text: phoneIslandInitialText,
         );
         // 画不出来（无障碍/悬浮窗都没授权）⇒ 引导用户开悬浮窗权限（不代替点同意）。
         if (!visible) await phoneIsland.requestIslandPermission();
