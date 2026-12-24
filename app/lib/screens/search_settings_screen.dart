@@ -89,7 +89,7 @@ class _SearchSettingsScreenState extends State<SearchSettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _saveMessage = '保存失败：$e';
+        _saveMessage = tr('保存失败：{error}', args: {'error': '$e'});
         _saving = false;
       });
     }
@@ -110,7 +110,7 @@ class _SearchSettingsScreenState extends State<SearchSettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _saveMessage = '清除失败：$e';
+        _saveMessage = tr('清除失败：{error}', args: {'error': '$e'});
         _saving = false;
       });
     }

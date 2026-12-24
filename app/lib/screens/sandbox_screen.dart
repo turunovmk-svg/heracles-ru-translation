@@ -374,8 +374,8 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     showIosToast(
                       context,
                       found.isEmpty
-                          ? '未发现监听端口'
-                          : '发现端口：${found.join(', ')}',
+                          ? tr('未发现监听端口')
+                          : tr('发现端口：{ports}', args: {'ports': found.join(', ')}),
                     );
                   },
           ),
@@ -562,7 +562,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                 Expanded(
                   child: Text(
                     st.termuxInstalled
-                        ? '内嵌 ${st.termuxSummary.isEmpty ? "Termux 已就绪" : st.termuxSummary}'
+                        ? (st.termuxSummary.isEmpty ? tr('内嵌 Termux 已就绪') : '${tr('内嵌 Termux')}: ${st.termuxSummary}')'
                         : tr('内嵌 Termux 未激活（需联网下载 bootstrap）'),
                     style: TextStyle(
                       fontSize: kBodySize,
@@ -807,7 +807,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        ready ? tr('编译环境 · 已就绪') : '编译环境 · 未安装',
+                        ready ? tr('编译环境 · 已就绪') : tr('编译环境 · 未安装'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
@@ -817,13 +817,12 @@ class _SandboxScreenState extends State<SandboxScreen> {
                       const SizedBox(height: 3),
                       Text(
                         ready
-                            ? '已安装 · 实际占用 ${_formatBytes(occupied)}'
-                                  '${version.isEmpty ? '' : ' · 版本 $version'}'
+                            ? tr('已安装 · 实际占用 {size}{version}', args: {'size': _formatBytes(occupied), 'version': version.isEmpty ? '' : ' · версия $version'})
                             : (_activatingSuite
                                   ? (_suiteStage.isEmpty
                                         ? tr('正在准备…')
                                         : _suiteStage)
-                                  : '约 415 MB · 需要联网下载${missingText.isEmpty ? '' : '（缺 $missingText）'}'),
+                                  : tr('约 415 MB · 需要联网下载{missing}', args: {'missing': missingText.isEmpty ? '' : '（не хватает: $missingText）'})),
                         style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -915,7 +914,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
     setState(() {
       _activatingSuite = true;
       _suitePercent = -1;
-      _suiteStage = '正在准备…';
+      _suiteStage = tr('正在准备…');
     });
     final r = await _service.activateBuildSuite();
     await _refreshSuite();

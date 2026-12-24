@@ -502,7 +502,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
             _simpleActionCard(
               h,
               title: kBuiltinCustomEntryLabels[id] ?? id,
-              actionLabel: '恢复',
+              actionLabel: tr('恢复'),
               onTap: () => _store.restoreBuiltinEntry(id),
             ),
         ],
@@ -595,7 +595,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
               border: Border.all(color: h.border),
             ),
             child: Text(
-              '暂无变更记录',
+              tr('暂无变更记录'),
               style: TextStyle(fontSize: kBodySize, color: h.textDim),
             ),
           )
@@ -639,7 +639,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
                   ),
                   if (rec.undone)
                     Text(
-                      '已撤销',
+                      tr('已撤销'),
                       style: TextStyle(fontSize: kBodySize, color: h.textDim),
                     )
                   else if (rec.undoMeta.isNotEmpty)
@@ -649,7 +649,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
                         if (!res.ok && res.message != null) _toast(res.message!);
                       },
                       child: Text(
-                        '撤销',
+                        tr('撤销'),
                         style: TextStyle(fontSize: kBodySize, color: h.text),
                       ),
                     ),
