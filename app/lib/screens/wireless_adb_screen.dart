@@ -377,7 +377,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
                                                     code.isEmpty) {
                                                   setState(
                                                     () => _output = tr(
-                                                      '配对需要主机 IP、配对端口与配对码',
+                                                      tr('配对需要主机 IP、配对端口与配对码'),
                                                     ),
                                                   );
                                                   return;
@@ -410,7 +410,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
                                                     port == null) {
                                                   setState(
                                                     () => _output = tr(
-                                                      '连接需要主机 IP 与连接端口',
+                                                      tr('连接需要主机 IP 与连接端口'),
                                                     ),
                                                   );
                                                   return;

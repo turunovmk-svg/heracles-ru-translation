@@ -64,24 +64,20 @@ class TutorialPage {
   final IconData icon;
 }
 
-const List<TutorialPage> kTutorialPages = <TutorialPage>[
+List<TutorialPage> get kTutorialPages => <TutorialPage>[
   TutorialPage(
-    title: '把任务交给它',
-    body: '说一句话就行：整理文件、读文档、分析表格、写代码、查资料。\n'
-        '它会在你的工作区里干活，边做边把步骤写进对话。',
+    title: tr('把任务交给它'),
+    body: tr('说一句话就行：整理文件、读文档、分析表格、写代码、查资料。\n它会在你的工作区里干活，边做边把步骤写进对话。'),
     icon: CupertinoIcons.chat_bubble_text,
   ),
   TutorialPage(
-    title: '也能直接操作手机',
-    body: '让它「打开计算器按 7 加 8」「给某人发消息」这类事，它会真的去点屏幕。\n'
-        '操作时桌面上会有一个小岛显示进度，随时能打断。',
+    title: tr('也能直接操作手机'),
+    body: tr('让它「打开计算器按 7 加 8」「给某人发消息」这类事，它会真的去点屏幕。\n操作时桌面上会有一个小岛显示进度，随时能打断。'),
     icon: CupertinoIcons.device_phone_portrait,
   ),
   TutorialPage(
-    title: '两件事最好早点开',
-    body: '· 通知：任务需要你审批时，即使你在别的 App 里也能收到提醒；\n'
-        '· 电池「无限制」：长任务和这条提醒才不会被系统杀掉。\n'
-        '都在「设置 › 设备权限」里，随时可以改。',
+    title: tr('两件事最好早点开'),
+    body: tr('· 通知：任务需要你审批时，即使你在别的 App 里也能收到提醒；\n· 电池「无限制」：长任务和这条提醒才不会被系统杀掉。\n都在「设置 › 设备权限」里，随时可以改。'),
     icon: CupertinoIcons.bell,
   ),
 ];

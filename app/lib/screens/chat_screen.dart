@@ -1667,7 +1667,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '读取工作区失败：$e';
+        _error = tr('读取工作区失败：{error}', args: {'error': e});
       });
     }
   }
@@ -1799,7 +1799,7 @@ class _ChatScreenState extends State<ChatScreen> {
           {
             'action': 'pick_subfolder',
             'title': tr('重试选择文件夹'),
-            'detail': '再打开一次系统选择器。若仍被系统回收，改用「默认工作区」最稳。',
+            'detail': tr('再打开一次系统选择器。若仍被系统回收，改用「默认工作区」最稳。'),
           },
           {
             'action': 'use_app_workspace',
@@ -1844,7 +1844,7 @@ class _ChatScreenState extends State<ChatScreen> {
       'no_local_path' => '这个位置没有本地文件夹',
       // 超时/桥接失败：不是"文件夹不行"，而是"根本没拿到文件夹"
       'pick_failed' => '没能收到选择结果',
-      _ => '这个文件夹不能用作工作区',
+      _ => tr('这个文件夹不能用作工作区'),
     };
 
     // Kotlin 给的出路；老版本/`no_local_path` 分支没带 ⇒ 用同样的两条兜底。
@@ -2071,7 +2071,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final path = (ws?['path'] as String?) ?? '';
       if (path.isEmpty) {
         // 建不出来就如实报 —— 不假装成功、不留一个点不动的空工作区
-        setState(() => _error = '无法创建默认工作区');
+        setState(() => _error = tr('无法创建默认工作区'));
         return;
       }
       final treeUri = (ws?['treeUri'] as String?) ?? '';
@@ -2180,7 +2180,7 @@ class _ChatScreenState extends State<ChatScreen> {
     await _reload();
     if (!mounted) return;
     _scaffoldKey.currentState?.closeDrawer();
-    _onSend('请把仓库 $url 克隆到当前工作区目录，并检查目录结构。');
+    _onSend(tr('请把仓库 {url} 克隆到当前工作区目录，并检查目录结构。', args: {'url': url}));
   }
 
   /// #14：SAF 外部目录 ↔ App 私有沙箱镜像目录增量同步。
@@ -6384,7 +6384,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final ws = _activeWorkspace;
     if (ws == null) {
       setState(() {
-        _error = '请先选择一个工作区';
+        _error = tr('请先选择一个工作区');
         _messages.add(HAssistantMessage(
           id: _nextId(),
           text: '还没有工作区。\n\n'
