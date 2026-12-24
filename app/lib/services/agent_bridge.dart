@@ -1739,7 +1739,7 @@ class AgentBridge {
     } on PlatformException catch (e) {
       throw AgentBridgeException(e.message ?? e.code);
     } on MissingPluginException {
-      throw const AgentBridgeException('桥接未就绪');
+      throw const AgentBridgeException('Связь с платформой ещё не готова');
     }
   }
 
@@ -2458,7 +2458,7 @@ class AgentBridge {
         final progress = switch (event.type) {
           AgentEvent.kStepStarted => event.title,
           AgentEvent.kToolStarted =>
-            event.tool == null ? '正在执行工具' : '正在执行 ${event.tool}',
+            event.tool == null ? 'Выполняется инструмент' : 'Выполняется: ${event.tool}',
           _ => null,
         };
         if (progress != null) unawaited(chatRunUpdate(progress));
@@ -2489,7 +2489,7 @@ class AgentBridge {
         //   于是抽屉又变 `—`。现在只有拿到正数才更新，并且照样落盘。
         final fromProvider = provider.effectiveContextWindow;
         if (fromProvider > 0) {
-          _rememberContextLimit(fromProvider, '服务端上报');
+          _rememberContextLimit(fromProvider, 'данные сервера');
         }
         return r;
       } finally {
@@ -2521,7 +2521,7 @@ class AgentBridge {
       runFinished = true;
       if (!runCompleted.isCompleted) runCompleted.complete();
       _currentHandle = null;
-      throw AgentBridgeException('运行失败：$e');
+      throw AgentBridgeException('Не удалось выполнить задачу: $e');
     } finally {
       runFinished = true;
       if (!runCompleted.isCompleted) runCompleted.complete();
@@ -2743,7 +2743,7 @@ class AgentBridge {
     String treeUri = '',
   }) => run(
     workspacePath: workspacePath,
-    request: '继续未完成的任务',
+    request: 'Продолжить незавершённую задачу',
     settings: settings,
     sessionId: sessionId,
     treeUri: treeUri,
@@ -2907,9 +2907,9 @@ class AgentBridge {
         message: (m?['message'] as String?) ?? '',
       );
     } on MissingPluginException {
-      return (success: false, message: '平台未实现');
+      return (success: false, message: 'Платформа не реализует этот метод');
     } on PlatformException catch (e) {
-      return (success: false, message: e.message ?? '调用失败');
+      return (success: false, message: e.message ?? 'Вызов не выполнен');
     }
   }
 
@@ -3721,9 +3721,9 @@ class AgentBridge {
     } on FormatException {
       throw const AgentBridgeException('Ответ не является корректным JSON — проверьте правильность Base URL');
     } on SocketException catch (e) {
-      throw AgentBridgeException('连不上：${e.message}');
+      throw AgentBridgeException('Не удалось подключиться: ${e.message}');
     } on HttpException catch (e) {
-      throw AgentBridgeException('请求失败：${e.message}');
+      throw AgentBridgeException('Ошибка запроса: ${e.message}');
     }
   }
 
@@ -3867,7 +3867,7 @@ class AgentBridge {
     } on PlatformException catch (e) {
       throw AgentBridgeException(e.message ?? e.code);
     } on MissingPluginException {
-      throw const AgentBridgeException('桥接未就绪');
+      throw const AgentBridgeException('Связь с платформой ещё не готова');
     }
   }
 
@@ -5010,7 +5010,7 @@ AgentRunResult backgroundOutcomeToRunResult({
       totalOutputTokens: 0,
       sessionId: sessionId,
       taskWallMs: wallMs,
-      failureReason: reason.isEmpty ? '后台执行失败（没有给出原因）' : reason,
+      failureReason: reason.isEmpty ? 'Фоновое выполнение не удалось (причина не указана)' : reason,
     );
   }
   return AgentRunResult(
