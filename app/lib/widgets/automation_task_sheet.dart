@@ -821,7 +821,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
       return HTextField(
         key: const Key('automation-cron'),
         controller: _cron,
-        label: 'Cron（分 时 日 月 周）',
+        label: tr('Cron（分 时 日 月 周）'),
         hint: '0 9 * * 1-5',
       );
     }

@@ -1798,12 +1798,12 @@ class _ChatScreenState extends State<ChatScreen> {
         'suggest': [
           {
             'action': 'pick_subfolder',
-            'title': '重试选择文件夹',
+            'title': tr('重试选择文件夹'),
             'detail': '再打开一次系统选择器。若仍被系统回收，改用「默认工作区」最稳。',
           },
           {
             'action': 'use_app_workspace',
-            'title': '使用「默认工作区」',
+            'title': tr('使用「默认工作区」'),
             'detail': 'App 自带目录，不经过系统选择器，不会再被回收。',
           },
         ],
@@ -2113,7 +2113,7 @@ class _ChatScreenState extends State<ChatScreen> {
         return Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
           child: BwSheetShell(
-            title: '克隆 Git 仓库',
+            title: tr('克隆 Git 仓库'),
             onDismissRequest: () => Navigator.of(ctx).pop(),
             child: SafeArea(
               top: false,
@@ -2139,7 +2139,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     BwActionCard(
                       h: h,
                       icon: CupertinoIcons.arrow_down_doc,
-                      label: '克隆到私有工作区',
+                      label: tr('克隆到私有工作区'),
                       onTap: () => Navigator.of(ctx).pop(urlCtrl.text.trim()),
                     ),
                   ],
@@ -2163,7 +2163,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted) return;
     final path = (ws?['path'] as String?) ?? '';
     if (path.isEmpty) {
-      showIosToast(context, '无法创建私有工作区');
+      showIosToast(context, tr('无法创建私有工作区'));
       return;
     }
     _switchContext();
@@ -2191,12 +2191,12 @@ class _ChatScreenState extends State<ChatScreen> {
     );
     if (!mounted) return;
     if (!res.ok) {
-      showIosToast(context, res.error ?? '同步失败');
+      showIosToast(context, res.error ?? tr('同步失败'));
       return;
     }
     await _reload();
     if (!mounted) return;
-    final label = direction == 'to_saf' ? '已回写外部目录' : '已同步到私有沙箱';
+    final label = direction == 'to_saf' ? tr('已回写外部目录') : tr('已同步到私有沙箱');
     showIosToast(context, '$label（更新 ${res.copied}，跳过 ${res.skipped}）');
   }
 
@@ -2299,7 +2299,7 @@ class _ChatScreenState extends State<ChatScreen> {
       return;
     }
     if (!ws.exists) {
-      showIosToast(context, '「${ws.name}」的文件夹已失效，先修好或换一个工作区');
+      showIosToast(context, tr('「{name}」的文件夹已失效，先修好或换一个工作区', args: {'name': ws.name}));
       return;
     }
     _closeDrawerIfOpen();
@@ -2746,7 +2746,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final ok = await showBwConfirmSheet(
       context,
       title: tr('删除会话'),
-      message: '这会删除该会话的记录。\n工作区里的文件不会被删除。',
+      message: tr('这会删除该会话的记录。\n工作区里的文件不会被删除。'),
       confirmLabel: tr('删除'),
       destructive: true,
     );
@@ -2840,8 +2840,8 @@ class _ChatScreenState extends State<ChatScreen> {
     if (items.isEmpty) return;
     final ok = await showBwConfirmSheet(
       context,
-      title: '删除 ${items.length} 个会话',
-      message: '这会删除所选会话的记录。\n工作区里的文件不会被删除。',
+      title: tr('删除 {count} 个会话', args: {'count': items.length}),
+      message: tr('这会删除所选会话的记录。\n工作区里的文件不会被删除。'),
       confirmLabel: tr('删除'),
       destructive: true,
     );
@@ -3411,7 +3411,7 @@ class _ChatScreenState extends State<ChatScreen> {
       // 2026-12-03（用户要求）：**不要把轮次数字画给用户**
       // （「不要这个什么第几轮的」）。缺标题时给中性词，真实标题由
       // `step_started.title` 提供（分析需求 / 本轮输出）。
-      title: title ?? '执行中',
+      title: title ?? tr('执行中'),
     ));
     return id;
   }
@@ -3843,7 +3843,7 @@ class _ChatScreenState extends State<ChatScreen> {
             SubAgentRunItem(
               id: sid,
               role: e.subagentRole ?? 'researcher',
-              title: e.subagentTitle ?? '子任务',
+              title: e.subagentTitle ?? tr('子任务'),
               model: e.subagentModel ?? '',
               running: true,
               currentAction: '正在分析任务…',
@@ -3919,7 +3919,7 @@ class _ChatScreenState extends State<ChatScreen> {
           final updated = SubAgentRunItem(
             id: sid,
             role: e.subagentRole ?? 'researcher',
-            title: e.subagentTitle ?? '子任务',
+            title: e.subagentTitle ?? tr('子任务'),
             model: e.subagentModel ?? '',
             running: false,
             ok: e.ok ?? true,

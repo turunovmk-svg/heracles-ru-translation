@@ -20,6 +20,7 @@ library;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:heracles/i18n/l10n.dart';
 
 import 'bw_approval.dart';
 

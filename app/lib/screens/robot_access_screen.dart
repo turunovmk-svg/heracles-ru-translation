@@ -364,13 +364,13 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
       children: [
         _sheetSwitchTile(
           context,
-          '开启心跳主动关怀',
+          tr('开启心跳主动关怀'),
           _enabled,
           (v) => setState(() => _enabled = v),
         ),
         const SizedBox(height: HSpace.md),
         Text(
-          '心跳间隔',
+          tr('心跳间隔'),
           style: TextStyle(
             fontSize: kBodySize,
             fontWeight: FontWeight.w500,
@@ -388,7 +388,7 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
         const SizedBox(height: HSpace.md),
         _sheetSwitchTile(
           context,
-          '夜间勿扰（23:00–08:00）',
+          tr('夜间勿扰（23:00–08:00）'),
           _quietNight,
           (v) => setState(() => _quietNight = v),
         ),
