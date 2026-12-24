@@ -128,7 +128,7 @@ List<Tool> buildFileTools(
           },
           'content': {
             'type': 'string',
-            'description': '完整文件内容',
+            'description': '文件内容。',
           },
         },
         'required': ['path', 'content'],
@@ -195,11 +195,11 @@ List<Tool> buildFileTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '相对工作区的文件路径。',
+            'description': '相对文件路径。',
           },
           'old_string': {
             'type': 'string',
-            'description': '要被替换的原文。必须与文件内容逐字符一致（含缩进）。',
+            'description': '原文，须与文件逐字符一致（含缩进）。',
           },
           'new_string': {
             'type': 'string',
@@ -245,7 +245,7 @@ List<Tool> buildFileTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '相对工作区的文件路径。',
+            'description': '相对文件路径。',
           },
           'patch': {
             'type': 'string',
@@ -287,7 +287,7 @@ List<Tool> buildFileTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '相对工作区的目录路径。',
+            'description': '相对目录路径。',
           },
         },
         'required': ['path'],
@@ -308,11 +308,11 @@ List<Tool> buildFileTools(
         'properties': {
           'pattern': {
             'type': 'string',
-            'description': 'glob 模式，如 "**/*.kt"。',
+            'description': 'glob 模式，如 **/*.kt。',
           },
           'max_results': {
             'type': 'integer',
-            'description': '最多返回多少个文件，默认 200。',
+            'description': '结果上限，默认 200。',
             'default': 200,
             'minimum': 1,
             'maximum': 10000,
@@ -340,16 +340,16 @@ List<Tool> buildFileTools(
         'properties': {
           'pattern': {
             'type': 'string',
-            'description': '正则表达式，如 "class\\s+\\w+Tool"。',
+            'description': '正则表达式。',
           },
           'path_filter': {
             'type': 'string',
-            'description': '限定搜索路径的 glob，如 "src/**/*.kt"。空 = 整个工作区。',
+            'description': '路径 glob；空为整个工作区。',
             'default': '',
           },
           'max_results': {
             'type': 'integer',
-            'description': '最多返回多少条匹配，默认 200。',
+            'description': '结果上限，默认 200。',
             'default': 200,
             'minimum': 1,
             'maximum': 10000,
