@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../i18n/l10n.dart';
 import '../models/jev.dart';
 import 'agent_bridge.dart';
 
@@ -1045,7 +1046,7 @@ class VoiceModelController extends ChangeNotifier {
       VoiceDownloadState(
         phase: VoiceModelPhase.downloading,
         total: totalBytes,
-        note: '正在下载模型文件',
+        note: tr('正在下载'),
       ),
     );
     final dio = Dio(
@@ -1069,7 +1070,7 @@ class VoiceModelController extends ChangeNotifier {
             phase: VoiceModelPhase.downloading,
             received: doneBytes,
             total: totalBytes,
-            note: '正在下载 ${f.name}',
+            note: '${tr('正在下载')} ${f.name}',
           ),
         );
         final base = doneBytes;
