@@ -35,14 +35,14 @@ import '../theme/app_theme.dart';
 /// 绝不吞掉原因、也绝不编造。
 String humanizeRunFailure(String raw) {
   final s = raw.trim();
-  if (s.isEmpty) return '运行失败（后端未上报原因）';
+  if (s.isEmpty) return 'Запуск завершился ошибкой (backend не сообщил причину)';
   final lower = s.toLowerCase();
 
   if (s.contains('连接被对端提前中断') ||
       lower.contains('connection closed before full header') ||
       lower.contains('response reset by edgeone') ||
       lower.contains('http 550')) {
-    return '连接被服务端或前端网关中断：对方网关/中转站重置了本次流式请求（常见于网关 WAF 拦截、渠道波动或不支持大工具集）。建议换一个模型或服务商重试。';
+    return 'Соединение прервано сервером или шлюзом: удалённый узел сбросил потоковый запрос (возможны блокировка WAF, нестабильный канал или слишком большой набор инструментов). Попробуйте другую модель или провайдера.';
   }
   if (lower.contains('context_window_exceeded') ||
       lower.contains('prompt is too long') ||
@@ -50,18 +50,18 @@ String humanizeRunFailure(String raw) {
       lower.contains('maximum context') ||
       s.contains('上下文超') ||
       s.contains('超过模型')) {
-    return '上下文超出模型窗口：本次输入 + 历史对话太长。'
-        '请精简内容、删除大附件或新建任务；换账号不会解决。';
+    return 'Контекст превышает окно модели: текущий запрос и история диалога слишком длинные.'
+        'Сократите текст, удалите большие вложения или начните новую задачу; смена аккаунта не поможет.';
   }
   if (lower.contains('401') ||
       lower.contains('403') ||
       lower.contains('unauthorized') ||
       lower.contains('invalid api key') ||
       lower.contains('invalid_api_key')) {
-    return '模型认证失败：API Key 无效或无权限。请到「设置 → 模型」检查 Key。';
+    return 'Ошибка авторизации модели: API-ключ недействителен или не имеет прав. Проверьте его в «Настройки → Модель».';
   }
   if (lower.contains('429') || lower.contains('rate limit')) {
-    return '模型服务限流：请求太频繁，请稍后重试。';
+    return 'Сервис модели ограничил частоту запросов. Повторите попытку позже.';
   }
   // ★ 2026-11-27（用户点名「比如报 402 错误」）：402 = 余额/额度不足。
   if (lower.contains('402') ||
@@ -70,7 +70,7 @@ String humanizeRunFailure(String raw) {
       lower.contains('balance') ||
       s.contains('余额') ||
       s.contains('额度')) {
-    return '账户额度不足（HTTP 402）：请到服务商后台充值或换一个 Key。';
+    return 'Недостаточно средств или квоты (HTTP 402): пополните баланс у провайдера или используйте другой ключ.';
   }
   // ★ 2026-11-10：超时分支必须排在「网络」之前，而且**必须吃下 Dio 的原文**。
   //
@@ -91,7 +91,7 @@ String humanizeRunFailure(String raw) {
   if (isTimeout) {
     // ★ 文案里**不再出现「网络」**：用户的网络往往没坏，说「网络」只会把人
     //   引去查路由。超时能做的动作就是等一会儿重试或换更快/更小的模型。
-    return '模型服务超时：服务端响应太慢，本轮已中断。可以稍后重试，或换个更快的模型。';
+    return 'Истекло время ожидания модели: сервер отвечал слишком медленно, цикл прерван. Попробуйте позже или выберите более быструю модель.';
   }
   // ★ 只有在**排除超时之后**，`connection` 才允许作为网络故障的依据。
   if (lower.contains('network') ||
@@ -103,7 +103,7 @@ String humanizeRunFailure(String raw) {
       lower.contains('handshake') ||
       lower.contains('dns') ||
       s.contains('网络')) {
-    return '网络连接失败：请检查网络后重试。';
+    return 'Ошибка сети. Проверьте подключение и повторите попытку.';
   }
   // 未匹配：保留原文 —— **不截断**（用户 2026-11-27 要求「报错要输出完整」）。
   return s;
@@ -225,23 +225,23 @@ class RunStopInfo {
   String get reasonText {
     switch (reason) {
       case 'max_rounds':
-        return '轮次用尽';
+        return 'Исчерпан лимит циклов';
       case 'token_budget':
-        return 'token 预算用尽';
+        return 'Исчерпан бюджет токенов';
       case 'no_progress':
-        return '连续两轮没有文件/测试/错误变化';
+        return 'Два цикла подряд не было изменений файлов, тестов или ошибок';
       case 'provider_timeout':
-        return '模型服务超时';
+        return 'Истекло время ожидания модели';
       case 'network':
-        return '网络中断';
+        return 'Сеть отключена';
       case 'process_killed':
-        return '进程被系统结束';
+        return 'Процесс завершён системой';
       case 'context_compress_failed':
-        return '上下文压缩失败';
+        return 'Не удалось сжать контекст';
       case 'user_cancel':
-        return '你取消了任务';
+        return 'Вы отменили задачу';
       default:
-        return '原因未知（后端未上报）';
+        return 'Причина неизвестна (backend не передал сведения)';
     }
   }
 
@@ -250,8 +250,8 @@ class RunStopInfo {
 
   /// 无法续跑时的不可用原因说明；可续跑时返回 `null`。
   String? get continueDisabledReason {
-    if (canContinue == null) return '后端未上报能否续跑';
-    if (canContinue != true) return '该中断不支持续跑';
+    if (canContinue == null) return 'Backend не сообщил, можно ли продолжить';
+    if (canContinue != true) return 'После этого прерывания продолжение невозможно';
     return null;
   }
 }
@@ -283,15 +283,15 @@ class RunStopBanner extends StatelessWidget {
     // 「已用 127969 / 上限 0」——上限没读到就是没读到，不编数）。
     final hasLimit = info.tokensLimit != null && info.tokensLimit! > 0;
     final tokens = (info.tokensSpent != null && hasLimit)
-        ? '已用 ${info.tokensSpent} / 上限 ${info.tokensLimit}'
-        : (info.tokensSpent != null ? '已用 ${info.tokensSpent} tokens' : null);
+        ? 'Использовано ${info.tokensSpent} / лимит ${info.tokensLimit}'
+        : (info.tokensSpent != null ? 'Использовано токенов: ${info.tokensSpent}' : null);
     final rounds = (info.round != null && info.maxRounds != null)
-        ? '第 ${info.round} / ${info.maxRounds} 轮'
-        : (info.round != null ? '第 ${info.round} 轮' : null);
-    final next = info.nextEstimate != null ? '预计下一轮约 ${info.nextEstimate} tokens' : null;
+        ? 'Цикл ${info.round} / ${info.maxRounds}'
+        : (info.round != null ? 'Цикл ${info.round}' : null);
+    final next = info.nextEstimate != null ? 'Оценка следующего цикла: ${info.nextEstimate} токенов' : null;
     final resumed =
         info.resumedFromRound != null && info.resumedFromRound! > 1
-            ? '从第 ${info.resumedFromRound} 轮继续'
+            ? 'Продолжение с цикла ${info.resumedFromRound}'
             : null;
 
     return Padding(
@@ -314,7 +314,7 @@ class RunStopBanner extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '任务被中断：${info.reasonText}',
+                    'Задача прервана: ${info.reasonText}',
                     style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w600,
@@ -333,10 +333,10 @@ class RunStopBanner extends StatelessWidget {
             if (tokens != null) _line(h, tokens),
             if (next != null) _line(h, next),
             if (info.changedFiles.isNotEmpty)
-              _line(h, '已改文件：${info.changedFiles.take(3).join('、')}'
-                  '${info.changedFiles.length > 3 ? ' 等 ${info.changedFiles.length} 个' : ''}'),
+              _line(h, 'Изменены файлы: ${info.changedFiles.take(3).join(', ')}'
+                  '${info.changedFiles.length > 3 ? ' и ещё ${info.changedFiles.length}' : ''}'),
             if (info.errorSummary != null && info.errorSummary!.isNotEmpty)
-              _line(h, '错误摘要：${info.errorSummary}'),
+              _line(h, 'Кратко об ошибке: ${info.errorSummary}'),
             if (info.continueDisabledReason != null)
               _line(h, info.continueDisabledReason!),
             const SizedBox(height: 8),
@@ -349,7 +349,7 @@ class RunStopBanner extends StatelessWidget {
                   borderRadius: BorderRadius.circular(HRadius.sm),
                   onPressed: info.continueEnabled ? onContinue : null,
                   child: Text(
-                    '继续',
+                    'Продолжить',
                     style: TextStyle(
                       fontSize: kBodySize,
                       fontWeight: FontWeight.w600,
