@@ -123,6 +123,7 @@ void main() {
     });
 
     test('tool call card labels resolve to Russian, including placeholders', () {
+      expect(tr('复制'), 'Копировать');
       expect(tr('结果'), 'Результат');
       expect(
         tr('（已截断，共 {count} 字符）', args: {'count': 120}),
