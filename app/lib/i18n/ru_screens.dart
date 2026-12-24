@@ -439,6 +439,8 @@ Map<String, String> get ruScreens => const <String, String>{
       '沙箱 2.0 已就绪': 'Песочница 2.0 готова',
       'PRoot 已就绪': 'PRoot готов',
       '未激活': 'Не активировано',
+      '读写': 'Чтение и запись',
+      '编译环境已装好': 'Среда сборки установлена',
       'PRoot Alpine 与内嵌 Termux 已全部就绪': 'PRoot Alpine и встроенный Termux полностью готовы',
       'PRoot Alpine + 内嵌 Termux（一键同步激活）': 'PRoot Alpine + встроенный Termux (совместная активация одним нажатием)',
       '已就绪': 'Готово',
