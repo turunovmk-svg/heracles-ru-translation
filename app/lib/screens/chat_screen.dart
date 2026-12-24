@@ -7880,7 +7880,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       Expanded(
                         child: Text(
                           _customModeEditingFeatureId == null
-                              ? '自定义模式'
+                              ? 'Пользовательский режим'
                               : tr('自定义模式 · {name}', args: {'name': CustomModeStore.instance.featureById(_customModeEditingFeatureId!)?.spec.title ?? _customModeEditingFeatureId ?? ''}),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -8882,7 +8882,7 @@ class _ChatScreenState extends State<ChatScreen> {
       PetSprite? sprite;
       if (action == 'pet_sprite_from_image') {
         final id = (decoded['id'] ?? '').toString().trim();
-        final name = (decoded['name'] ?? '自定义宠物').toString().trim();
+        final name = (decoded['name'] ?? 'Пользовательский питомец').toString().trim();
         final rawGrid = decoded['grid_size'];
         final gridSize = (rawGrid is num ? rawGrid.toInt() : 32).clamp(24, 40);
         String? imagePath;
@@ -8908,7 +8908,7 @@ class _ChatScreenState extends State<ChatScreen> {
           id: id.isNotEmpty
               ? id
               : 'custom-${DateTime.now().millisecondsSinceEpoch}',
-          name: name.isEmpty ? '自定义宠物' : name,
+          name: name.isEmpty ? 'Пользовательский питомец' : name,
           gridSize: gridSize,
         );
         if (sprite == null) {
