@@ -2580,7 +2580,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ? res
                       // 老记录没存原因 —— 给一句**不与标题重复**的话，
                       // 否则标题与正文都写"已拦截，未执行"，看起来像 bug
-                      : '本轮请求未被执行（原因未记录）'),
+                      : 'Запрос в этом цикле не выполнен (причина не записана)'),
               tool: m['tool'] as String?,
               args: args.isEmpty ? null : args,
             ));
@@ -3013,7 +3013,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _viewingSubAgentId = null);
     }
     const prompt =
-        '帮我调用 create_pet_sprite 工具设计一只像素风桌面宠物（如果我附带了参考图请直接传 use_latest_image: true 精准像素化）：';
+        'Создай пиксельного питомца для рабочего стола с помощью инструмента create_pet_sprite (если я приложил образец, передай use_latest_image: true, чтобы точно преобразовать изображение в пиксельный стиль):';
     _inputCtrl.value = const TextEditingValue(
       text: prompt,
       selection: TextSelection.collapsed(offset: prompt.length),
@@ -6263,8 +6263,8 @@ class _ChatScreenState extends State<ChatScreen> {
         setState(() {
           _messages.add(HAssistantMessage(
             id: _nextId(),
-            text: '用法：/autocompact 0.9（0.05~0.95 之间的小数）。'
-                '${cur == null ? '' : '当前生效值：$cur'}',
+            text: 'Использование: /autocompact 0.9 (десятичное число от 0.05 до 0.95).'
+                '${cur == null ? '' : 'Текущее значение: $cur'}',
           ));
         });
         _followBottomIfNeeded();
@@ -6277,8 +6277,8 @@ class _ChatScreenState extends State<ChatScreen> {
         _messages.add(HAssistantMessage(
           id: _nextId(),
           text: ok
-              ? '✅ 自动压缩阈值已设为 $v（占用超过窗口 '
-                  '${(v * 100).round()}% 时触发一次压缩）。'
+              ? '✅ Порог автосжатия установлен на $v (сжатие запускается, когда занято больше '
+                  '${(v * 100).round()}% контекстного окна).'
               : tr('❌ 阈值没写进去（存储失败），仍是原值。'),
         ));
       });
