@@ -93,8 +93,8 @@ Future<void> showModelSheet(
                   subtitle: [
                     if (visible[i].model.isNotEmpty) visible[i].name,
                     if (visible[i].modelCatalog.isNotEmpty)
-                      '模型目录 · ${visible[i].modelCatalog.length} 个',
-                    if (AppSettings.isLocalConfig(visible[i])) '端侧运行',
+                      'Каталог моделей · ${visible[i].modelCatalog.length}',
+                    if (AppSettings.isLocalConfig(visible[i])) 'Локальный запуск',
                   ].join(' · '),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -124,7 +124,7 @@ Future<void> showModelSheet(
               ],
               const SizedBox(height: 14),
               Text(
-                '思考等级',
+                'Уровень рассуждения',
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
