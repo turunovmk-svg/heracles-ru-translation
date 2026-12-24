@@ -21,12 +21,12 @@ List<Tool> buildProcessTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '要执行的操作名称，必须选择枚举中的值。',
+            'description': '操作名，须为枚举值。',
             'enum': ['start', 'list', 'read', 'send', 'stop'],
           },
-          'command': {'type': 'string', 'description': '启动后台进程时执行的命令。'},
-          'process_id': {'type': 'string', 'description': '要读取、输入或停止的后台进程 ID。'},
-          'input': {'type': 'string', 'description': '发送给指定后台进程的标准输入内容。'},
+          'command': {'type': 'string', 'description': '启动命令。'},
+          'process_id': {'type': 'string', 'description': '后台进程 ID。'},
+          'input': {'type': 'string', 'description': '进程标准输入。'},
         },
         'required': ['action'],
       },
