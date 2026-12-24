@@ -735,7 +735,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
         if (_sandboxError != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(HSpace.lg, HSpace.sm, HSpace.lg, 0),
-            child: Text(tr('激活失败：$_sandboxError'),
+            child: Text(tr('激活失败：{error}', args: {'error': _sandboxError}),
                 style: TextStyle(fontSize: kBodySize, color: HColors.errorOn(h.dark))),
           ),
       ],
