@@ -5912,11 +5912,17 @@ class _ChatScreenState extends State<ChatScreen> {
   /// 目标状态摘要（`/goal` 无参时的输出）。
   String _goalSummary(SessionGoal g) {
     final b = StringBuffer()
-      ..writeln('目标：${g.objective}')
-      ..writeln('状态：${_goalStatusLabel(g.status)}'
-          '（轮次 ${g.roundsUsed}/${g.maxRounds}）');
+      ..writeln(tr('目标：{objective}', args: {'objective': g.objective}))
+      ..writeln(tr(
+        '状态：{status}（轮次 {used}/{max}）',
+        args: {
+          'status': _goalStatusLabel(g.status),
+          'used': g.roundsUsed,
+          'max': g.maxRounds,
+        },
+      ));
     if (g.criteria.isNotEmpty) {
-      b.writeln('完成判据：');
+      b.writeln(tr('完成判据：'));
       for (final c in g.criteria) {
         b.writeln('- $c');
       }
@@ -5927,15 +5933,19 @@ class _ChatScreenState extends State<ChatScreen> {
       final progress = goalStepProgressLabel(g);
       if (progress.isNotEmpty) b.writeln(progress);
       final active = g.activeStepIndex;
-      b.writeln('步骤：');
+      b.writeln(tr('步骤：'));
       for (var i = 0; i < g.steps.length; i++) {
         final s = g.steps[i];
         final mark = s.done ? '[x]' : (i == active ? '[→]' : '[ ]');
         b.writeln('- $mark ${s.text}');
       }
     }
-    if (g.blockedReason.isNotEmpty) b.writeln('卡点：${g.blockedReason}');
-    if (g.lastEvidence.isNotEmpty) b.writeln('最近证据：${g.lastEvidence}');
+    if (g.blockedReason.isNotEmpty) {
+      b.writeln(tr('卡点：{reason}', args: {'reason': g.blockedReason}));
+    }
+    if (g.lastEvidence.isNotEmpty) {
+      b.writeln(tr('最近证据：{evidence}', args: {'evidence': g.lastEvidence}));
+    }
     return b.toString().trimRight();
   }
 
