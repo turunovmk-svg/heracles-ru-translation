@@ -158,14 +158,13 @@ expect(find.byKey(const Key('splash-title')), findsOneWidget);
     testWidgets('RU locale renders translated tutorial copy exactly once', (tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       setAppLocale('ru');
+      addTearDown(() => setAppLocale('zh'));
       await tester.pumpWidget(wrap(TutorialScreen(onDone: () {})));
       await tester.pump();
 
       expect(find.text('Поручите задачу помощнику'), findsOneWidget);
       expect(find.textContaining('Скажите, что нужно сделать:'), findsOneWidget);
       expect(find.text('Перевод отсутствует'), findsNothing);
-
-      setAppLocale('zh');
     });
 
     testWidgets('三页、可翻到底，最后按钮是「开始使用」', (tester) async {
