@@ -257,8 +257,8 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
   String? _careSubtitle(WechatCareConfig cfg) {
     if (!cfg.enabled) return null;
     final iv = cfg.intervalMinutes >= 60
-        ? '${cfg.intervalMinutes ~/ 60} 小时'
-        : '${cfg.intervalMinutes} 分钟';
+        ? tr('{count} 小时', args: {'count': cfg.intervalMinutes ~/ 60})
+        : tr('{count} 分钟', args: {'count': cfg.intervalMinutes});
     if (cfg.quietStartHour == cfg.quietEndHour) {
       return tr('每 {interval}', args: {'interval': iv});
     }
@@ -348,10 +348,10 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
 
   /// 将心跳间隔分钟数格式化为分段控件显示标签。
   String _intervalLabel(int minutes) => switch (minutes) {
-        30 => '30分',
-        60 => '1小时',
-        120 => '2小时',
-        _ => '4小时',
+        30 => tr('30分'),
+        60 => tr('1小时'),
+        120 => tr('2小时'),
+        _ => tr('4小时'),
       };
 
   /// 构建微信主动关怀开关、间隔、勿扰及保存操作表单。
@@ -762,7 +762,7 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
           )
         else ...[
           _sheetSwitchTile(
-              context, '启用飞书通道', _enabled, (v) => setState(() => _enabled = v)),
+              context, tr('启用飞书通道'), _enabled, (v) => setState(() => _enabled = v)),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('feishu-app-id'),
@@ -898,10 +898,10 @@ class _QqOfficialSheetBodyState extends State<_QqOfficialSheetBody> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _sheetSwitchTile(
-            context, '启用 QQ 官方通道', _enabled, (v) => setState(() => _enabled = v)),
+            context, tr('启用 QQ 官方通道'), _enabled, (v) => setState(() => _enabled = v)),
         const SizedBox(height: HSpace.sm),
         _sheetSwitchTile(
-            context, '沙箱环境', _sandbox, (v) => setState(() => _sandbox = v)),
+            context, tr('沙箱环境'), _sandbox, (v) => setState(() => _sandbox = v)),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('qq-official-app-id'),
@@ -1130,12 +1130,12 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
             loading: _qrLoading,
             qrData: _qrSession?.qrContent,
             statusText: _qrStatus,
-            openAppLabel: '打开微信',
+            openAppLabel: tr('打开微信'),
             onRefresh: () => unawaited(_startQrLogin()),
           )
         else ...[
           _sheetSwitchTile(
-              context, '启用微信 ClawBot', _enabled, (v) => setState(() => _enabled = v)),
+              context, tr('启用微信 ClawBot'), _enabled, (v) => setState(() => _enabled = v)),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('wechat-claw-token'),
@@ -1268,7 +1268,7 @@ class _OneBotSheetBodyState extends State<_OneBotSheetBody> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _sheetSwitchTile(
-            context, '启用 OneBot 11', _enabled, (v) => setState(() => _enabled = v)),
+            context, tr('启用 OneBot 11'), _enabled, (v) => setState(() => _enabled = v)),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('onebot-host'),

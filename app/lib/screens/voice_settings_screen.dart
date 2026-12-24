@@ -646,9 +646,9 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   /// 会变，且它会跟字节数抢同一行的宽度预算 —— 抖动的两个来源都在这行。
   String _statusLine(VoiceDownloadState state) {
     if (state.phase == VoiceModelPhase.downloading) {
-      return '已下载 ${_fmtFixed(state.received)} / ${_fmtFixed(state.total)}';
+      return tr('已下载 {received} / {total}', args: {'received': _fmtFixed(state.received), 'total': _fmtFixed(state.total)});
     }
-    return 'ONNX 量化版 · ${voiceFormatBytes(kVoiceModelTotalBytes)} · '
+    return tr('ONNX 量化版 · {size} · 可选模型', args: {'size': voiceFormatBytes(kVoiceModelTotalBytes)});
         '${_statusText(state)}';
   }
 
@@ -735,8 +735,8 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     setState(() {
       _busy = false;
       _actionNote = result.ok
-          ? '已卸载 · 已释放 ${voiceFormatBytes(result.freedBytes)}'
-          : '已卸载，但有 ${result.failures.length} 项删除失败：'
+          ? tr('已卸载 · 已释放 {size}', args: {'size': voiceFormatBytes(result.freedBytes)})
+           : tr('已卸载，但有 {count} 项删除失败：', args: {'count': result.failures.length})
               '${result.failures.first}';
     });
   }
