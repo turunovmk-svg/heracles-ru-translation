@@ -83,7 +83,7 @@ List<Tool> buildImageTools(
   return [
     f.build(
       name: 'view_image',
-      description: '读取工作区图片（PNG/JPEG/WebP/GIF）送入视觉理解，用于前端 UI 或图片验收。',
+      description: '读取工作区图片供视觉验收。',
       parameters: {
         'type': 'object',
         'properties': {
@@ -146,7 +146,7 @@ List<Tool> buildImageTools(
     ),
     f.build(
       name: 'render_html_to_image',
-      description: '离屏渲染 HTML 为 PNG/JPG（![说明](path)）。',
+      description: '离屏渲染 HTML 为 PNG/JPG。',
       parameters: {
         'type': 'object',
         'properties': {
@@ -156,7 +156,7 @@ List<Tool> buildImageTools(
           },
           'output_path': {
             'type': 'string',
-            'description': '输出输出路径。',
+            'description': '输出文件路径。',
           },
           'width': {
             'type': 'integer',
@@ -237,14 +237,14 @@ List<Tool> buildImageTools(
     ),
     f.build(
       name: 'generate_image',
-      description: '写实/复杂插画或改图；常规图用 render_html_to_image。',
+      description: '生成/编辑复杂图像；常规图用 render_html_to_image。',
       parameters: {
         'type': 'object',
         'properties': {
           'prompt': {'type': 'string', 'description': '生成提示。'},
           'output_path': {'type': 'string', 'description': '输出路径。'},
-          'size': {'type': 'string', 'description': '图像尺寸。'},
-          'quality': {'type': 'string', 'description': '生成质量。'},
+          'size': {'type': 'string', 'description': '尺寸。'},
+          'quality': {'type': 'string', 'description': '质量。'},
           'reference_image_path': {'type': 'string', 'description': '参考图路径。'},
         },
         'required': ['prompt', 'output_path'],
@@ -333,10 +333,10 @@ List<Tool> buildImageTools(
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
-          'prompt': {'type': 'string', 'description': '视频内容提示。'},
-          'output_path': {'type': 'string', 'description': '输出相对输出路径。'},
+          'prompt': {'type': 'string', 'description': '视频提示。'},
+          'output_path': {'type': 'string', 'description': '输出路径。'},
           'duration': {'type': 'integer', 'description': '时长（秒）。'},
-          'aspect_ratio': {'type': 'string', 'description': '画面比例，如 16:9。'},
+          'aspect_ratio': {'type': 'string', 'description': '画面比例。'},
         },
         'required': ['prompt', 'output_path'],
       },
