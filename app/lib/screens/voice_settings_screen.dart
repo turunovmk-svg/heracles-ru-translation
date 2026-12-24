@@ -143,7 +143,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       _asr = next;
       _actionNote = '${next.kind.label}配置已保存';
     });
-    showIosToast(context, '已保存');
+    showIosToast(context, tr('已保存'));
   }
 
   /// 已卸载（用户主动卸载或语音总开关被关）—— 之后绝不自动解压。
@@ -258,14 +258,14 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
           HTextField(
             key: const Key('asr-qwen-model'),
             controller: _qwenModelCtrl,
-            label: '模型',
+            label: tr('模型'),
             hint: kDefaultQwenAsrModel,
           ),
           const SizedBox(height: HSpace.sm),
           HTextField(
             key: const Key('asr-qwen-endpoint'),
             controller: _qwenEpCtrl,
-            label: 'WebSocket 地址',
+            label: tr('WebSocket 地址'),
             hint: kDefaultQwenAsrEndpoint,
           ),
           const SizedBox(height: HSpace.md),
@@ -286,7 +286,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
             key: const Key('asr-doubao-appid'),
             controller: _doubaoAppIdCtrl,
             label: 'App ID',
-            hint: '火山引擎 App ID',
+            hint: tr('火山引擎 App ID'),
           ),
           const SizedBox(height: HSpace.sm),
           HTextField(
@@ -307,7 +307,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
           HTextField(
             key: const Key('asr-doubao-endpoint'),
             controller: _doubaoEpCtrl,
-            label: 'WebSocket 地址',
+            label: tr('WebSocket 地址'),
             hint: kDefaultDoubaoAsrEndpoint,
           ),
           const SizedBox(height: HSpace.md),
@@ -337,23 +337,23 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   String get _totalStatusText {
     if (_asr.isCloud) {
       return _asr.isConfigured
-          ? '语音输入可用（${_asr.kind.label}）'
-          : '语音输入需配置 · 请填写${_asr.kind.label}凭据';
+          ? tr('语音输入可用（{name}）', args: {'name': _asr.kind.label})
+          : tr('语音输入需配置 · 请填写{name}凭据', args: {'name': _asr.kind.label});
     }
-    if (!_voice.loaded) return '检测中…';
-    if (_uninstalled) return '语音输入不可用（已卸载）';
+    if (!_voice.loaded) return tr('检测中…');
+    if (_uninstalled) return tr('语音输入不可用（已卸载）');
     if (_voice.bundledStreamingProgress != null) {
-      return '语音输入需准备 · 正在准备内置模型…';
+      return tr('语音输入需准备 · 正在准备内置模型…');
     }
     // 内置流式已就绪，或整段识别已就绪（下载过 SenseVoice 的用户）⇒ 都能直接用，
     // 无需再下载任何东西。
     if (_voice.streamingInstalled || (_voice.installed && _voice.engineReady)) {
-      return '语音输入可用（无需下载）';
+      return tr('语音输入可用（无需下载）');
     }
     if (_voice.bundledStreamingError != null) {
-      return '语音输入需准备 · 内置模型准备失败（可重试）';
+      return tr('语音输入需准备 · 内置模型准备失败（可重试）');
     }
-    return '语音输入需准备';
+    return tr('语音输入需准备');
   }
 
   /// 构建页顶语音输入总状态指示与卸载或重装操作行。
@@ -409,12 +409,12 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
 
   /// 返回内置流式识别模型的单行状态描述文案。
   String get _streamingStatusLine {
-    const base = '中文 streaming zipformer · 约 24 MB';
-    if (_uninstalled) return '$base · 已卸载';
-    if (_voice.bundledStreamingReady) return '$base · 已就绪';
-    if (_voice.streamingInstalled) return '$base · 已就绪（使用已下载的双语模型）';
-    if (_voice.bundledStreamingError != null) return '$base · 准备失败';
-    return '$base · 首次使用时自动准备';
+    final base = tr('中文 streaming zipformer · 约 24 MB');
+    if (_uninstalled) return '$base · ${tr('已卸载')}';
+    if (_voice.bundledStreamingReady) return '$base · ${tr('已就绪')}';
+    if (_voice.streamingInstalled) return '$base · ${tr('已就绪（使用已下载的双语模型）')}';
+    if (_voice.bundledStreamingError != null) return '$base · ${tr('准备失败')}';
+    return '$base · ${tr('首次使用时自动准备')}';
   }
 
   /// 构建内置流式识别模型卡片及进度或错误重试区域。
@@ -665,13 +665,13 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
 
   /// 根据引擎与下载阶段返回简短的模型状态文本。
   String _statusText(VoiceDownloadState state) {
-    if (_voice.engineReady) return '已就绪';
-    if (_voice.preparing) return '正在准备模型…';
-    if (_voice.installed) return '已下载';
+    if (_voice.engineReady) return tr('已就绪');
+    if (_voice.preparing) return tr('正在准备模型…');
+    if (_voice.installed) return tr('已下载');
     return switch (state.phase) {
-      VoiceModelPhase.downloading => '下载中',
-      VoiceModelPhase.error => '下载失败',
-      _ => '未下载',
+      VoiceModelPhase.downloading => tr('下载中'),
+      VoiceModelPhase.error => tr('下载失败'),
+      _ => tr('未下载'),
     };
   }
 
@@ -681,11 +681,11 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   /// · 下载中 ⇒ 说明下载中同样不影响流式；
   /// · 已下载 ⇒ 说清它的用途（长句高精度整段转写），避免"未下载"假信息。
   String _senseVoiceOptionalLine(VoiceDownloadState state, bool installed) {
-    if (installed) return '可选 · 已下载，用于长句高精度整段转写';
+    if (installed) return tr('可选 · 已下载，用于长句高精度整段转写');
     if (state.phase == VoiceModelPhase.downloading) {
-      return '可选 · 下载中，不影响语音输入';
+      return tr('可选 · 下载中，不影响语音输入');
     }
-    return '可选 · 未下载不影响语音输入';
+    return tr('可选 · 未下载不影响语音输入');
   }
 
   /// 根据模型当前下载与安装状态构建右侧操作按钮。

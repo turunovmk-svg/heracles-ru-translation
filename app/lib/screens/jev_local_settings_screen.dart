@@ -96,11 +96,11 @@ class JevLocalSettingsScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _kv(h, '机型', p.model.isEmpty ? tr('未知') : p.model),
+        _kv(h, tr('机型'), p.model.isEmpty ? tr('未知') : p.model),
         Divider(height: 17, color: h.border),
-        _kv(h, '运行内存', '${p.totalRamGb.toStringAsFixed(0)} GB'),
+        _kv(h, tr('运行内存'), '${p.totalRamGb.toStringAsFixed(0)} GB'),
         Divider(height: 17, color: h.border),
-        _kv(h, '可用存储', '${p.freeStorageGb.toStringAsFixed(0)} GB'),
+        _kv(h, tr('可用存储'), '${p.freeStorageGb.toStringAsFixed(0)} GB'),
         const SizedBox(height: HSpace.md),
         Container(
           width: double.infinity,
@@ -137,7 +137,7 @@ class JevLocalSettingsScreen extends StatelessWidget {
             ),
             behavior: HitTestBehavior.opaque,
             child: Text(
-              '按推荐切换到「${rec.source!.label}」',
+              tr('按推荐切换到「{name}」', args: {'name': rec.source!.label}),
               style: TextStyle(
                 fontSize: kBodySize,
                 color: h.text,
@@ -228,11 +228,11 @@ class JevLocalSettingsScreen extends StatelessWidget {
 
   /// 返回本地模型当前下载或就绪状态的中文文本。
   String _modelStatusText(JevModelSpec spec, JevDownloadState state) {
-    if (jev.isDownloaded(spec.source)) return '已下载';
+    if (jev.isDownloaded(spec.source)) return tr('已下载');
     return switch (state.phase) {
-      JevDownloadPhase.downloading => '下载中',
-      JevDownloadPhase.error => '下载失败',
-      _ => '未下载',
+      JevDownloadPhase.downloading => tr('下载中'),
+      JevDownloadPhase.error => tr('下载失败'),
+      _ => tr('未下载'),
     };
   }
 

@@ -19,6 +19,31 @@ void main() {
       expect(tr('保存'), 'Сохранить');
     });
 
+    test('voice, local-model and bot screens do not fall back to Chinese for audited labels', () {
+      final audited = <String>[
+        '语音输入需准备',
+        '语音输入可用（无需下载）',
+        '中文 streaming zipformer · 约 24 MB',
+        '机型',
+        '运行内存',
+        '可用存储',
+        '通道',
+        '微信主动关怀',
+        '扫码绑定',
+        '手动配置',
+        '二维码已过期，请刷新',
+        '已绑定并保存飞书配置',
+      ];
+      for (final source in audited) {
+        expect(tr(source), isNot(source), reason: 'Untranslated source key: $source');
+        expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(source)), isFalse,
+            reason: 'Chinese fallback remains for: $source');
+      }
+      expect(tr('待处理 {count} 条', args: {'count': 3}), 'В очереди: 3');
+      expect(tr('按推荐切换到「{name}」', args: {'name': 'Локально'}),
+          'Переключить на рекомендуемый вариант «Локально»');
+    });
+
     test('Russian dictionary is loaded and non-empty', () {
       expect(russianEntryCount, greaterThan(800));
       expect(tr('多智能体团队协作'), 'Командная работа нескольких агентов');
