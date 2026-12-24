@@ -191,8 +191,8 @@ String toolGroupSummary(List<String> tools) {
     if (!phrases.contains(s)) phrases.add(s);
   }
   if (phrases.length == 1) return phrases.first;
-  if (phrases.length == 2) return '${phrases[0]}并${phrases[1]}';
-  return '${phrases[0]}，${phrases[1]}，${phrases[2]}等';
+  if (phrases.length == 2) return '${phrases[0]} и ${phrases[1]}';
+  return '${phrases[0]}, ${phrases[1]}, ${phrases[2]} и другие';
 }
 
 /// **一组连续工具调用的折叠行**（2026-10-23，用户要求"默认合并"）。
@@ -288,7 +288,7 @@ class ToolGroupRow extends StatelessWidget {
               const SizedBox(width: kStepRowStatusGap),
               Flexible(
                 child: Text(
-                  failed ? '$summary（含失败）' : summary,
+                  failed ? '$summary (есть ошибки)' : summary,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: kBodySize,
@@ -327,7 +327,7 @@ String toolCallLabel(String tool, Map<String, String> args,
   final v = toolVerbs(tool);
   final verb = running ? v.run : v.done;
   if (tool == 'view_image') {
-    return failed ? '$verb（失败）' : verb;
+    return failed ? '$verb (ошибка)' : verb;
   }
 
   // 目标：优先路径，其次命令/描述/模式
@@ -344,45 +344,45 @@ String toolCallLabel(String tool, Map<String, String> args,
   if (target.length > 48) target = '${target.substring(0, 48)}…';
 
   final head = target.isEmpty ? verb : '$verb $target';
-  return failed ? '$head（失败）' : head;
+  return failed ? '$head (ошибка)' : head;
 }
 
 /// 将内部工具名映射为面向用户的中文动作短语（未登记则原样返回）。
 String friendlyToolName(String tool) => switch (tool) {
-      'write_file' => '修改文件代码',
-      'read_file' => '读取文件',
-      'list_files' => '查看目录文件',
+      'write_file' => 'Изменение кода файла',
+      'read_file' => 'Чтение файла',
+      'list_files' => 'Просмотр файлов каталога',
       // ★ 2026-10-19：补齐真实工具面（此前一大半露出 schema 名，用户看到的是
       //   `update_plan` / `run_shell_command` / `apply_patch` —— 那是给模型看的）
-      'update_plan' => '更新任务计划',
-      'apply_patch' => '局部修改代码',
+      'update_plan' => 'Обновление плана задачи',
+      'apply_patch' => 'Точечное изменение кода',
       // ★ 2026-10-21（BUG-4）：`edit` / `restore_path` 此前**没登记**
       //   ⇒ 卡片顶部露出的是 schema 名 `edit` / `restore_path`（给模型看的）。
       //   它们都是写类工具，必须和 `apply_patch` 同一档人话。
-      'edit' => '局部修改代码',
-      'restore_path' => '恢复文件到快照',
-      'find_files' => '查找文件',
-      'grep_files' => '搜索代码',
-      'run_shell_command' => '执行命令',
-      'mkdir' => '创建目录',
-      'save_memory' => '记住项目信息',
-      'create_pet_sprite' => '创建像素宠物',
-      'ask_user' => '向你提问',
-      'delete_path' => '删除文件',
-      'move_path' => '移动文件',
-      'copy_path' => '复制文件',
-      'search_tools' => '查找可用工具',
-      'web_search' => '联网搜索',
-      'read_document' => '读取文档',
-      'view_image' => '查看图像',
-      'render_html_to_image' => '网页转图片',
-      'notify_user' => '发送通知',
-      'scaffold_android' => '生成 Android 工程',
-      'build_apk' => '构建 APK',
-      'apk_decompile' => '反编译 APK',
-      'apk_recompile' => '重打包 APK',
-      'apk_sign' => '签名 APK',
-      'd8_convert' => '转换 DEX',
+      'edit' => 'Точечное изменение кода',
+      'restore_path' => 'Восстановление файла из снимка',
+      'find_files' => 'Поиск файлов',
+      'grep_files' => 'Поиск по коду',
+      'run_shell_command' => 'Выполнение команды',
+      'mkdir' => 'Создание каталога',
+      'save_memory' => 'Сохранение сведений о проекте',
+      'create_pet_sprite' => 'Создание пиксельного питомца',
+      'ask_user' => 'Вопрос пользователю',
+      'delete_path' => 'Удаление файла',
+      'move_path' => 'Перемещение файла',
+      'copy_path' => 'Копирование файла',
+      'search_tools' => 'Поиск доступных инструментов',
+      'web_search' => 'Поиск в интернете',
+      'read_document' => 'Чтение документа',
+      'view_image' => 'Просмотр изображения',
+      'render_html_to_image' => 'Преобразование страницы в изображение',
+      'notify_user' => 'Отправка уведомления',
+      'scaffold_android' => 'Создание проекта Android',
+      'build_apk' => 'Сборка APK',
+      'apk_decompile' => 'Декомпиляция APK',
+      'apk_recompile' => 'Перепаковка APK',
+      'apk_sign' => 'Подписание APK',
+      'd8_convert' => 'Преобразование DEX',
       'unzip_file' => '解压',
       'zip_file' => '压缩',
       // 阶段二可能出现的工具，先备好说法
