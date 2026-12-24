@@ -372,7 +372,7 @@ class McpService {
         if (!existing.contains(s.name)) out.add(s);
       }
     }
-    _log('list: ${out.length} 项${skipped > 0 ? '（跳过 $skipped 条坏数据）' : ''}');
+    _log('list: ${out.length} элементов${skipped > 0 ? ' (пропущено некорректных записей: $skipped)' : ''}');
     return out;
   }
 

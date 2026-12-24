@@ -258,7 +258,7 @@ class ScopedMemoryEntry {
   /// 返回不含记忆正文、仅含作用域、来源与字数的调试摘要。
   @override
   String toString() =>
-      'ScopedMemoryEntry(${scope.wireName}, $source, ${text.length} 字)';
+      'ScopedMemoryEntry(${scope.wireName}, $source, ${text.length} символов)';
 }
 
 /// 一次读取的扫描结果。
@@ -1571,7 +1571,7 @@ class ScopedMemoryService {
       await _rewriteLive(resolved, scan);
     } on MemoryServiceError catch (e) {
       // compact 失败不影响追加（原文件保留，不丢数据）
-      _log('compact 跳过：${e.code}');
+      _log('Сжатие пропущено: ${e.code}');
     }
   }
 
@@ -1606,7 +1606,7 @@ class ScopedMemoryService {
         address: <String, Object?>{'path': path},
       );
     }
-    _log('compact 完成：${scan.totalLines} 行 → ${scan.entries.length} 条');
+    _log('Сжатие завершено: строк ${scan.totalLines} → записей ${scan.entries.length}');
   }
 
   // --------------------------------------------------------------------------
