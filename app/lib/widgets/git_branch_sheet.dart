@@ -80,7 +80,7 @@ Future<String?> showGitBranchSheet(
     sheetAnimationStyle: HSheet.routeAnimationStyle,
     shape: const RoundedRectangleBorder(),
     builder: (sheetCtx) => BwSheetShell(
-      title: tr('选择分支'),
+      title: tr('Выбрать ветку'),
       onDismissRequest: () => Navigator.of(sheetCtx).pop(),
       child: GitBranchSheet(
         h: Hue.of(context),
@@ -207,7 +207,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
         children: [
           if (widget.showTitle) ...[
             Text(
-              '选择分支',
+              'Выбрать ветку',
               style: TextStyle(
                 fontSize: kTitleSize,
                 fontWeight: FontWeight.w700,
@@ -220,7 +220,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
           // ---- 统一胶囊搜索框（无上方「搜索」标签） ----
           HSheetSearchField(
             controller: _searchCtrl,
-            hint: '分支名',
+            hint: 'Название ветки',
           ),
           const SizedBox(height: HSpace.sm),
 
@@ -256,8 +256,8 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
                           child: Center(
                             child: Text(
                               _all.isEmpty
-                                  ? '这个仓库还没有分支'
-                                  : '没有匹配「$_query」的分支',
+                                  ? 'В этом репозитории пока нет веток'
+                                  : 'Нет веток по запросу «$_query»',
                               style: TextStyle(
                                   fontSize: kBodySize, color: h.textDim),
                             ),
