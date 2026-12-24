@@ -1753,8 +1753,8 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                             const SizedBox(height: 2),
                             Text(
                               widget.voiceReady
-                                  ? '中文 streaming zipformer · 约 24 MB · 已就绪'
-                                  : '中文 streaming zipformer · 约 24 MB',
+                                  ? tr('中文 streaming zipformer · 约 24 MB · 已就绪')
+                                  : tr('中文 streaming zipformer · 约 24 MB'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

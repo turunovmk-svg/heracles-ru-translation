@@ -949,13 +949,12 @@ class _SandboxScreenState extends State<SandboxScreen> {
     final ok = await showBwConfirmSheet(
       context,
       title: tr('卸载编译环境？'),
-      // 含运行时插值（体积文案），不包 tr()：英文下这里仍显示中文，
-      // 属于「分批覆盖」的已知缺口（字典 key 无法承载变量）。
-      message:
-          '会删除沙箱里的 JDK 17、Gradle 和 android.jar'
-          '${sizeText.isEmpty ? '' : '（约 $sizeText）'}。'
-          '卸载后沙箱就不能编译 APK 了，下次要用需要重新下载；'
-          '源码工作区与手机的其它文件不受影响。',
+      message: tr(
+        '会删除沙箱里的 JDK 17、Gradle 和 android.jar{sizePart}。'
+        '卸载后沙箱就不能编译 APK 了，下次要用需要重新下载；'
+        '源码工作区与手机的其它文件不受影响。',
+        args: {'sizePart': sizeText.isEmpty ? '' : '（约 $sizeText）'},
+      ),
       confirmLabel: tr('卸载'),
       destructive: true,
     );
@@ -978,7 +977,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
       // 文件没删干净就不说"已卸载"——剩多少、在哪，让用户能自己再看一眼。
       showIosToast(
         context,
-        '卸载后仍残留 ${_formatBytes(residualBytes)}（$where），可以再试一次',
+        tr('卸载后仍残留 {size}（{where}），可以再试一次', args: {'size': _formatBytes(residualBytes), 'where': where}),
       );
     } else if (!r.ok) {
       showIosToast(context, tr('卸载未完成：{reason}', args: {'reason': _resetFailureText(r)}));
