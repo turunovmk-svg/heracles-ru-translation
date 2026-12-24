@@ -200,7 +200,7 @@ class AutomationReceiver : BroadcastReceiver() {
                 nm.createNotificationChannel(
                     android.app.NotificationChannel(
                         "heracles_automation",
-                        "定时任务",
+                        "Запланированные задачи",
                         android.app.NotificationManager.IMPORTANCE_DEFAULT,
                     )
                 )

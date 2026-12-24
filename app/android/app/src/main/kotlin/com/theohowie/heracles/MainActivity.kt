@@ -1106,7 +1106,7 @@ otify_user 工具的宿主实现，2026-11-02）。
             nm.createNotificationChannel(
                 NotificationChannel(
                     USER_NOTIFY_CHANNEL_ID,
-                    "任务提醒",
+                    "Напоминания о задачах",
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ).apply { description = "Напоминание о завершении задачи или необходимости подтверждения" }
             )
@@ -1758,7 +1758,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     mapOf(
                         "success" to false,
                         "message" to "Службы Stellar или Shizuku не обнаружены — " +
-                            "请先安装并启动其中一个管理器",
+                            "Сначала установите и запустите один из менеджеров",
                     ),
                 )
                 return@launch
@@ -1778,7 +1778,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                         } else {
                             "Команда выполнена, но разрешение не вступило в силу.\n" +
                                 "Ответ системы: ${output.ifBlank { "(нет вывода)" }}\n" +
-                                "常见原因：权限未在 Manifest 声明，或系统/厂商限制。"
+                                "Возможные причины: разрешение не объявлено в Manifest или ограничено системой/производителем."
                         },
                     ),
                 )

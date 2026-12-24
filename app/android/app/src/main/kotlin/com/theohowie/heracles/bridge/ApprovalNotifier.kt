@@ -97,12 +97,12 @@ object ApprovalNotifier {
 
             val allowAction = Notification.Action.Builder(
                 Icon.createWithResource(ctx, android.R.drawable.ic_menu_send),
-                "允许一次",
+                "Разрешить один раз",
                 actionIntent("once", callId.hashCode() * 31 + 1),
             ).build()
             val denyAction = Notification.Action.Builder(
                 Icon.createWithResource(ctx, android.R.drawable.ic_menu_close_clear_cancel),
-                "拒绝",
+                "Отклонить",
                 actionIntent("deny", callId.hashCode() * 31 + 2),
             ).build()
 

@@ -111,9 +111,9 @@ class EmbeddedTermuxRuntime(
         try {
             // 1. 下载官方 Termux bootstrap（若本地没有有效缓存）
             if (!zipFile.isFile || zipFile.length() < 1024 * 1024L) {
-                onProgress(0L, -1L, "下载 Termux (${detectTermuxArch()})")
+                onProgress(0L, -1L, "Загрузка Termux (${detectTermuxArch()})")
                 downloadWithRedirects(bootstrapUrl(), partFile) { done, total ->
-                    onProgress(done, total, "下载 Termux")
+                    onProgress(done, total, "Загрузка Termux")
                 }
                 if (zipFile.exists()) zipFile.delete()
                 if (!partFile.renameTo(zipFile)) {
@@ -123,13 +123,13 @@ class EmbeddedTermuxRuntime(
             }
 
             // 2. 解包 bootstrap 到 usr/
-            onProgress(0L, -1L, "解压 Termux 环境")
+            onProgress(0L, -1L, "Распаковка среды Termux")
             if (usrDir.exists()) usrDir.deleteRecursively()
             usrDir.mkdirs()
             val symlinks = extractBootstrapZip(zipFile, usrDir)
 
             // 3. 根据 SYMLINKS.txt 重建软链接
-            onProgress(0L, -1L, "配置 Termux 链接")
+            onProgress(0L, -1L, "Настройка ссылок Termux")
             applySymlinks(symlinks, usrDir)
 
             // 4. 赋予 bin / libexec / apt methods 可执行权限
@@ -141,7 +141,7 @@ class EmbeddedTermuxRuntime(
             readyMarker.writeText("arch=${detectTermuxArch()}\n")
             // 清理 zip 省空间
             runCatching { zipFile.delete() }
-            onProgress(1L, 1L, "Termux 已就绪")
+            onProgress(1L, 1L, "Termux готов")
             return ActivateResult(ok = true, summary = summary())
         } catch (e: Throwable) {
             runCatching { partFile.delete() }
@@ -171,7 +171,7 @@ class EmbeddedTermuxRuntime(
             return ExecOutcome(
                 exitCode = -1,
                 stdout = "",
-                stderr = "内嵌 Termux 尚未激活，请先在「设置 → 沙箱 2.0」中激活沙箱。",
+                stderr = "Встроенный Termux не активирован. Сначала активируйте песочницу в разделе «Настройки → Песочница 2.0».",
                 durationMs = 0L,
                 timedOut = false,
             )
@@ -181,7 +181,7 @@ class EmbeddedTermuxRuntime(
             return ExecOutcome(
                 exitCode = -1,
                 stdout = "",
-                stderr = "内置 PRoot 不可用（缺少 libproot.so）",
+                stderr = "Встроенный PRoot недоступен: отсутствует libproot.so",
                 durationMs = 0L,
                 timedOut = false,
             )
@@ -271,7 +271,7 @@ class EmbeddedTermuxRuntime(
         return ExecOutcome(
             exitCode = exitCode,
             stdout = stdoutBuf.toString(),
-            stderr = if (finished) stderrBuf.toString() else "${stderrBuf}\n命令执行超时（${timeoutMs}ms）",
+            stderr = if (finished) stderrBuf.toString() else "${stderrBuf}\nПревышено время выполнения команды (${timeoutMs} мс)",
             durationMs = duration,
             timedOut = !finished,
         )
@@ -295,13 +295,13 @@ class EmbeddedTermuxRuntime(
                 val code = conn.responseCode
                 if (code in 300..399) {
                     val loc = conn.getHeaderField("Location")
-                        ?: error("重定向缺少 Location 头（HTTP $code）")
+                        ?: error("В перенаправлении отсутствует заголовок Location (HTTP $code)")
                     currentUrl = URL(URL(currentUrl), loc).toString()
                     redirects++
                     continue
                 }
                 if (code !in 200..299) {
-                    error("下载 Termux bootstrap 失败：HTTP $code")
+                    error("Не удалось загрузить bootstrap Termux: HTTP $code")
                 }
                 val total = conn.contentLengthLong
                 var done = 0L
@@ -328,7 +328,7 @@ class EmbeddedTermuxRuntime(
                 conn.disconnect()
             }
         }
-        error("下载重定向次数过多")
+        error("Слишком много перенаправлений при загрузке")
     }
 
     private fun extractBootstrapZip(zipFile: File, destDir: File): List<Pair<String, String>> {
@@ -351,7 +351,7 @@ class EmbeddedTermuxRuntime(
                 val outFile = File(destDir, name)
                 val canonicalOut = outFile.canonicalPath
                 if (!canonicalOut.startsWith(canonicalDest)) {
-                    error("检测到非法压缩路径：$name")
+                    error("Обнаружен недопустимый путь в архиве: $name")
                 }
                 if (entry.isDirectory) {
                     outFile.mkdirs()
