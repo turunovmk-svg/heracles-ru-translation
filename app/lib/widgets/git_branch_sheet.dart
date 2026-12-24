@@ -79,7 +79,7 @@ Future<String?> showGitBranchSheet(
     sheetAnimationStyle: HSheet.routeAnimationStyle,
     shape: const RoundedRectangleBorder(),
     builder: (sheetCtx) => BwSheetShell(
-      title: '选择分支',
+      title: tr('选择分支'),
       onDismissRequest: () => Navigator.of(sheetCtx).pop(),
       child: GitBranchSheet(
         h: Hue.of(context),
@@ -242,7 +242,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
                                   strokeWidth: 2, color: h.accent),
                             ),
                             const SizedBox(width: HSpace.sm),
-                            Text('读取分支…',
+                            Text(tr('读取分支…'),
                                 style:
                                     TextStyle(fontSize: kBodySize, color: h.textDim)),
                           ],
@@ -281,7 +281,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
                 child: _blackButton(
                   h,
                   icon: CupertinoIcons.add,
-                  label: '新建分支',
+                  label: tr('新建分支'),
                   onTap: () =>
                       Navigator.of(context).pop(gitBranchSheetCreate),
                 ),
@@ -292,7 +292,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
                   child: _blackButton(
                     h,
                     icon: CupertinoIcons.cloud_upload,
-                    label: '提交与推送',
+                    label: tr('提交与推送'),
                     onTap: () =>
                         Navigator.of(context).pop(gitBranchSheetAdvanced),
                   ),

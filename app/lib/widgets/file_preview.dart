@@ -68,7 +68,7 @@ bool looksLikeImagePath(String path) {
 Future<void> openExternalLink(BuildContext context, String target) async {
   final uri = Uri.tryParse(target.trim());
   if (uri == null || uri.scheme.isEmpty) {
-    if (context.mounted) showIosToast(context, '链接格式不对');
+    if (context.mounted) showIosToast(context, tr('链接格式不对'));
     return;
   }
   final scheme = uri.scheme.toLowerCase();
@@ -87,7 +87,7 @@ Future<void> openExternalLink(BuildContext context, String target) async {
     opened = false;
   }
   if (!context.mounted) return;
-  if (!opened) showIosToast(context, '无法打开这个链接');
+  if (!opened) showIosToast(context, tr('无法打开这个链接'));
 }
 
 /// **打开一个文件目标的预览**。
@@ -129,7 +129,7 @@ Future<void> showFilePreview(
     }
     if (ws.isEmpty) {
       if (context.mounted) {
-        showIosToast(context, '还没有选择工作区，无法定位文件');
+        showIosToast(context, tr('还没有选择工作区，无法定位文件'));
       }
       return;
     }

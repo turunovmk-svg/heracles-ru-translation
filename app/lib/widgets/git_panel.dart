@@ -56,7 +56,7 @@ Future<String?> showGitPanel(
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(),
     builder: (sheetCtx) => BwSheetShell(
-      title: showBack ? 'Git 提交管理' : null,
+      title: showBack ? tr('Git 提交管理') : null,
       onBack: showBack ? () => Navigator.of(sheetCtx).pop('back') : null,
       onDismissRequest: () => Navigator.of(sheetCtx).pop(),
       // ★ 避让键盘（2026-10-28 真机 bug）
@@ -401,7 +401,7 @@ class _GitPanelState extends State<_GitPanel> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('新建分支',
+                Text(tr('新建分支'),
                     style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
@@ -410,19 +410,19 @@ class _GitPanelState extends State<_GitPanel> {
                 HTextField(
                   controller: ctrl,
                   autofocus: true,
-                  label: '新分支',
+                  label: tr('新分支'),
                   hint: '例如 feature/login',
                 ),
                 const SizedBox(height: HSpace.md),
                 HButtonRow(
                   children: [
                     HButton(
-                      label: '取消',
+                      label: tr('取消'),
                       variant: HButtonVariant.secondary,
                       onPressed: () => Navigator.of(sheetCtx).pop(false),
                     ),
                     HButton(
-                      label: '创建并切换',
+                      label: tr('创建并切换'),
                       variant: HButtonVariant.primary,
                       onPressed: () => Navigator.of(sheetCtx).pop(true),
                     ),
@@ -528,7 +528,7 @@ class _GitPanelState extends State<_GitPanel> {
                   if (!_loading && _isRepo)
                     TextButton(
                       onPressed: _busy ? null : _refresh,
-                      child: Text('刷新',
+                      child: Text(tr('刷新'),
                           style: TextStyle(fontSize: kBodySize, color: h.accent)),
                     ),
                 ],
@@ -572,7 +572,7 @@ class _GitPanelState extends State<_GitPanel> {
                         strokeWidth: 2, color: h.accent),
                   ),
                   const SizedBox(width: HSpace.sm),
-                  Text('读取中…',
+                  Text(tr('读取中…'),
                       style: TextStyle(fontSize: kBodySize, color: h.textDim)),
                 ])
               else if (_error != null)
@@ -586,7 +586,7 @@ class _GitPanelState extends State<_GitPanel> {
               const SizedBox(height: HSpace.md),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text('关闭',
+                child: Text(tr('关闭'),
                     style: TextStyle(color: h.textDim, fontSize: 15)),
               ),
             ],
@@ -672,7 +672,7 @@ class _GitPanelState extends State<_GitPanel> {
                 child: CircularProgressIndicator(strokeWidth: 2, color: h.accent),
               ),
               const SizedBox(width: HSpace.sm),
-              Text('正在读取远端分支…',
+              Text(tr('正在读取远端分支…'),
                   style: TextStyle(fontSize: kBodySize, color: h.textDim)),
             ])
           else if (_remoteBranches.isEmpty)
@@ -711,7 +711,7 @@ class _GitPanelState extends State<_GitPanel> {
                         style: TextStyle(fontSize: kBodySize, color: h.text),
                       ),
                     ),
-                    Text('远端',
+                    Text(tr('远端'),
                         style: TextStyle(fontSize: kBodySize, color: h.textFaint)),
                   ]),
                 ),
@@ -721,7 +721,7 @@ class _GitPanelState extends State<_GitPanel> {
 
           // ---- 下载入口（唯一能把上面的"远端"变成可操作的按钮）----
           HButton(
-            label: _downloading ? '正在下载…' : '下载到手机',
+            label: _downloading ? tr('正在下载…') : tr('下载到手机'),
             icon: CupertinoIcons.arrow_down_circle,
             busy: _downloading,
             expand: true,
@@ -740,7 +740,7 @@ class _GitPanelState extends State<_GitPanel> {
           ),
           const SizedBox(height: HSpace.md),
           HButton(
-            label: '初始化 git 仓库',
+            label: tr('初始化 git 仓库'),
             expand: true,
             onPressed: _busy ? null : _init,
           ),
@@ -775,24 +775,24 @@ class _GitPanelState extends State<_GitPanel> {
           HTextField(
             controller: _msgCtrl,
             maxLines: 2,
-            label: '提交信息',
+            label: tr('提交信息'),
             hint: '这次改了什么',
           ),
           const SizedBox(height: HSpace.sm),
           HButton(
-            label: '提交全部改动',
+            label: tr('提交全部改动'),
             expand: true,
             onPressed: _busy ? null : _commit,
           ),
           const SizedBox(height: HSpace.md),
         ] else
-          Text('没有未提交的改动。',
+          Text(tr('没有未提交的改动。'),
               style: TextStyle(fontSize: kBodySize, color: h.textDim)),
 
         // ---- 分支（2026-10-28 用户要求：选定仓库后要能切分支）----
         const SizedBox(height: HSpace.md),
         HButton(
-          label: _showBranches ? '收起分支' : '切换分支（${_branches.length} 个）',
+          label: _showBranches ? tr('收起分支') : tr('切换分支（{count} 个）', args: {'count': _branches.length}),
           icon: CupertinoIcons.arrow_branch,
           variant: HButtonVariant.outlined,
           expand: true,
@@ -813,7 +813,7 @@ class _GitPanelState extends State<_GitPanel> {
                 if (_branches.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(HSpace.md),
-                    child: Text('还没有分支（仓库还没有提交）',
+                    child: Text(tr('还没有分支（仓库还没有提交）'),
                         style: TextStyle(fontSize: kBodySize, color: h.textDim)),
                   )
                 else
@@ -849,7 +849,7 @@ class _GitPanelState extends State<_GitPanel> {
                               ),
                             ),
                             if (current)
-                              Text('当前',
+                              Text(tr('当前'),
                                   style: TextStyle(
                                       fontSize: kBodySize, color: h.textFaint)),
                           ],
@@ -868,7 +868,7 @@ class _GitPanelState extends State<_GitPanel> {
                         Icon(CupertinoIcons.add,
                             size: 15, color: h.accent),
                         const SizedBox(width: HSpace.sm),
-                        Text('新建分支',
+                        Text(tr('新建分支'),
                             style: TextStyle(fontSize: kBodySize, color: h.accent)),
                       ],
                     ),
@@ -889,13 +889,13 @@ class _GitPanelState extends State<_GitPanel> {
         HButtonRow(
           children: [
             HButton(
-              label: '拉取',
+              label: tr('拉取'),
               icon: CupertinoIcons.cloud_download,
               variant: HButtonVariant.outlined,
               onPressed: _busy ? null : _pull,
             ),
             HButton(
-              label: '推送',
+              label: tr('推送'),
               icon: CupertinoIcons.cloud_upload,
               variant: HButtonVariant.outlined,
               onPressed: _busy ? null : _push,

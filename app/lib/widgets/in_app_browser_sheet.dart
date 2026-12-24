@@ -344,7 +344,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
             icon: CupertinoIcons.chevron_left,
             enabled: _canGoBack,
             onTap: _goBack,
-            label: '后退',
+            label: tr('后退'),
           ),
           _navIconButton(
             h,
@@ -352,7 +352,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
             icon: CupertinoIcons.chevron_right,
             enabled: _canGoForward,
             onTap: _goForward,
-            label: '前进',
+            label: tr('前进'),
           ),
           const SizedBox(width: 4),
           Expanded(
@@ -393,7 +393,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
             icon: _loading ? AppIcons.close : AppIcons.refresh,
             enabled: true,
             onTap: _reloadOrStop,
-            label: _loading ? '停止加载' : '刷新',
+            label: _loading ? tr('停止加载') : tr('刷新'),
           ),
         ],
       ),
@@ -449,7 +449,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
       fullscreen: _fullscreen,
       maxHeightFactor: 0.92,
       trailing: Semantics(
-        label: _fullscreen ? '退出全屏' : '展开全屏',
+        label: _fullscreen ? tr('退出全屏') : tr('展开全屏'),
         button: true,
         child: GestureDetector(
           key: const Key('browser-expand'),
