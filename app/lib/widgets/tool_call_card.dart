@@ -1087,7 +1087,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                     Row(
                       children: [
                         Text(
-                          '结果',
+                          tr('结果'),
                           style: TextStyle(
                             fontSize: kBodySize,
                             color: h.textFaint,
@@ -1097,7 +1097,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                         if (_isTruncated(call.result!, detail)) ...[
                           const SizedBox(width: HSpace.xs),
                           Text(
-                            '（已截断，共 ${call.result!.length} 字符）',
+                            tr('（已截断，共 {count} 字符）', args: {'count': call.result!.length}),
                             style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                           ),
                         ],
@@ -1225,7 +1225,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                       ),
                       const SizedBox(width: HSpace.sm),
                       Text(
-                        '执行中… 结果将在完成后出现',
+                        tr('执行中… 结果将在完成后出现'),
                         style: TextStyle(fontSize: kBodySize, color: h.textDim),
                       ),
                     ],
@@ -1250,7 +1250,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                   _floatPill(
                     h,
                     Text(
-                      '退出码 $exitCode',
+                      tr('退出码 {code}', args: {'code': exitCode}),
                       style: TextStyle(
                         fontFamily: kMonoFontFamily,
                         fontFamilyFallback: kMonoFallback,
@@ -1570,7 +1570,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                   //   行为不变），只是外面包了一层 GestureDetector。
                   child: files.isEmpty
                       ? Text(
-                          '文件改动',
+                          tr('文件改动'),
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: kMonoFontFamily,
@@ -1632,7 +1632,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                 ],
                 // ---- 入口提示（用户要的就是"知道哪能点"）----
                 Text(
-                  _diffExpanded ? '收起' : '点击查看改动',
+                  _diffExpanded ? tr('收起') : tr('点击查看改动'),
                   style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 ),
                 const Spacer(),
@@ -1717,7 +1717,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
             Icon(AppIcons.think, size: 13, color: h.textFaint),
             const SizedBox(width: HSpace.xs + 1),
             Text(
-              '模型原始输出',
+              tr('模型原始输出'),
               style: TextStyle(
                 fontSize: kBodySize,
                 color: h.textFaint,
@@ -2489,7 +2489,7 @@ class CommandSheetTrailing extends StatelessWidget {
               border: Border.all(color: h.border, width: 0.75),
             ),
             child: Text(
-              exitCode == null ? '退出码 未知' : '退出码 $exitCode',
+              exitCode == null ? tr('退出码 未知') : tr('退出码 {code}', args: {'code': exitCode}),
               style: TextStyle(
                 fontSize: kBodySize,
                 fontWeight: FontWeight.w500,
@@ -2570,7 +2570,7 @@ class CommandSheetTitle extends StatelessWidget {
                 border: Border.all(color: codeColor.withValues(alpha: 0.45)),
               ),
               child: Text(
-                exitCode == null ? '退出码 未知' : '退出码 $exitCode',
+                exitCode == null ? tr('退出码 未知') : tr('退出码 {code}', args: {'code': exitCode}),
                 style: TextStyle(
                   fontFamily: kMonoFontFamily,
                   fontFamilyFallback: kMonoFallback,
