@@ -40,7 +40,7 @@ void main() {
         type: DioExceptionType.connectionTimeout,
       ),
     );
-    expect(timeoutMsg, contains('超时'));
+    expect(timeoutMsg, contains('истекло'));
   });
 
   test('P5：FriendlyError 正确翻译常见 API 报错并脱敏 Key', () {
@@ -53,7 +53,7 @@ void main() {
     expect(e402.action, ErrorRecoveryAction.openModelSettings);
 
     final e429 = FriendlyError.format('HTTP 429 rate_limit_exceeded');
-    expect(e429.message, contains('频繁'));
+    expect(e429.message, contains('много запросов'));
     expect(e429.action, ErrorRecoveryAction.retry);
 
     final leaked = FriendlyError.format('error with sk-1234567890abcdef');
