@@ -9964,7 +9964,7 @@ class _NewContentButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: hasNewContent ? tr('有新内容，点击回到底部') : '回到底部',
+      message: hasNewContent ? tr('有新内容，点击回到底部') : 'Вниз',
       child: Material(
         color: h.accent,
         shape: const CircleBorder(),
