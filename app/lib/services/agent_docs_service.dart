@@ -113,7 +113,7 @@ class AgentDocsService {
   /// 写一份全局档案；成功返回 `null`，失败返回错误信息。
   Future<String?> writeText(String path, String content) async {
     final p = path.trim();
-    if (p.isEmpty) return '路径为空';
+    if (p.isEmpty) return 'Путь не указан';
     try {
       final raw = await client.call('fs.writeText', <String, Object?>{
         'path': p,
@@ -121,7 +121,7 @@ class AgentDocsService {
       });
       return errorOf(raw);
     } catch (e) {
-      return '写入失败：$e';
+      return 'Не удалось записать файл: $e';
     }
   }
 }
@@ -151,12 +151,12 @@ class DeviceAgentDocsCapability implements AgentDocsCapability {
       _ => null,
     };
     if (normalized == null) {
-      return const CapabilityFailure('只支持全局 AGENTS.md、SOUL.md 或 MEMORY.md');
+      return const CapabilityFailure('Поддерживаются только глобальные файлы AGENTS.md, SOUL.md и MEMORY.md.');
     }
     final paths = await service.ensure();
     if (paths == null) {
       return CapabilityFailure(
-        '宿主没有返回全局档案目录，无法写入全局 $normalized（请确认 App 版本支持全局档案）。',
+        'Приложение не вернуло путь к глобальным файлам; запись в $normalized невозможна. Убедитесь, что версия приложения поддерживает глобальные файлы.',
       );
     }
     final targetPath = switch (normalized) {
@@ -173,7 +173,7 @@ class DeviceAgentDocsCapability implements AgentDocsCapability {
           existing = AgentDocsPaths.kDefaultMemoryTemplate;
         } else {
           return CapabilityFailure(
-            '读取现有全局 $normalized 失败，已中止追加以免丢失原内容。',
+            'Не удалось прочитать глобальный $normalized. Добавление отменено, чтобы не потерять существующее содержимое.',
           );
         }
       }
@@ -188,10 +188,10 @@ class DeviceAgentDocsCapability implements AgentDocsCapability {
 
     final err = await service.writeText(targetPath, nextContent);
     if (err != null) {
-      return CapabilityFailure('写入全局 $normalized 失败：$err');
+      return CapabilityFailure('Не удалось записать глобальный $normalized: $err');
     }
     return CapabilitySuccess(
-      '已更新全局 $normalized（$targetPath）。所有工作区立即共用。',
+      'Глобальный файл $normalized обновлён ($targetPath). Изменения доступны во всех рабочих пространствах.',
       metadata: <String, Object?>{'path': targetPath, 'file': normalized},
     );
   }
