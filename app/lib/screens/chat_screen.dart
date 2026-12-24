@@ -7104,7 +7104,7 @@ class _ChatScreenState extends State<ChatScreen> {
           friendly.action == ErrorRecoveryAction.openModelSettings;
       showHBubbleNotice(
         context,
-        tr(friendly.message),
+        friendly.message,
         kind: HBubbleNoticeKind.error,
         // ★ 2026-12-01（用户）：错误 toast 的位置与麦克风 toast 一致 —— 都在
         //   输入条上方（底部），不再跑到屏幕顶部去。
