@@ -816,7 +816,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
               IosTap(
                 onTap: () => setState(() => _diagExpanded = !_diagExpanded),
                 child: Text(
-                  _diagExpanded ? tr('收起') : '详情',
+                  _diagExpanded ? 'Свернуть' : 'Подробнее',
                   key: const ValueKey('jev-detail-toggle'),
                   style: TextStyle(fontSize: kBodySize, color: h.accent),
                 ),
