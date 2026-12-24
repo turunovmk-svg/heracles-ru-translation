@@ -268,6 +268,10 @@ void main() {
       expect(tr('模型原始输出'), 'Исходный вывод модели');
     });
 
+    test('voice model download progress resolves to Russian', () {
+      expect(tr('正在下载'), 'Загрузка…');
+    });
+
     test('app update status labels resolve to Russian', () {
       expect(tr('共 {n} 条', args: {'n': 4}), 'Всего: 4');
       expect(tr('网络连接中断，请检查网络'), 'Соединение с сетью прервано. Проверьте подключение.');
