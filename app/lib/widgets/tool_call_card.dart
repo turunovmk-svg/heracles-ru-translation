@@ -1270,7 +1270,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                   child: _floatPill(
                     h,
                     Text(
-                      '复制',
+                      tr('复制'),
                       style: TextStyle(fontSize: kBodySize, color: h.textDim),
                     ),
                   ),
@@ -2511,7 +2511,7 @@ class CommandSheetTrailing extends StatelessWidget {
                 borderRadius: BorderRadius.circular(HRadius.pill),
               ),
               child: Text(
-                '复制',
+                tr('复制'),
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
@@ -2595,7 +2595,7 @@ class CommandSheetTitle extends StatelessWidget {
                   borderRadius: BorderRadius.circular(HRadius.pill),
                 ),
                 child: Text(
-                  '复制',
+                  tr('复制'),
                   style: TextStyle(
                     fontSize: kBodySize,
                     fontWeight: FontWeight.w600,
