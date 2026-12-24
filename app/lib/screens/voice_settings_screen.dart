@@ -736,8 +736,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       _busy = false;
       _actionNote = result.ok
           ? tr('已卸载 · 已释放 {size}', args: {'size': voiceFormatBytes(result.freedBytes)})
-           : tr('已卸载，但有 {count} 项删除失败：', args: {'count': result.failures.length})
-              '${result.failures.first}';
+           : tr('已卸载，但有 {count} 项删除失败：{error}', args: {'count': result.failures.length, 'error': result.failures.first});
     });
   }
 
