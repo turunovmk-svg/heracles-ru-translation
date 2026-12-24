@@ -23,8 +23,6 @@ import 'package:flutter/material.dart';
 import 'package:heracles/i18n/l10n.dart';
 
 import 'bw_approval.dart';
-
-import '../i18n/l10n.dart';
 import '../services/agent_background_client.dart';
 import '../theme/app_theme.dart';
 
