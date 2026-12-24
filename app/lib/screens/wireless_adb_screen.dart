@@ -271,9 +271,9 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
                           title: tr('输入配对码'),
                           isLast: true,
                           body: tr(
-                            '点下方按钮，再打开通知栏「无线调试」→'
-                            '「使用配对码配对设备」；发现配对端口后，'
-                            '在通知里输入 6 位配对码。',
+                            'Нажмите кнопку ниже, затем откройте в шторке уведомлений «Беспроводная отладка» → '
+                            '«Подключить устройство с помощью кода сопряжения»; когда появится порт сопряжения, '
+                            'введите 6-значный код сопряжения в уведомлении.',
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
