@@ -21,7 +21,7 @@ List<Tool> buildBrowserTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '要执行的操作名称，必须选择枚举中的值。',
+            'description': '操作名，须为枚举值。',
             'enum': [
               'navigate',
               'click',
@@ -32,10 +32,10 @@ List<Tool> buildBrowserTools(ToolFactory f, Capabilities caps) {
               'console_logs',
             ],
           },
-          'url': {'type': 'string', 'description': '要打开或导航到的 HTTP(S) 地址。'},
-          'selector': {'type': 'string', 'description': '用于定位网页元素的 CSS 选择器。'},
-          'text': {'type': 'string', 'description': '要输入、发送、搜索或保存的文本内容。'},
-          'direction': {'type': 'string', 'description': '滚动方向，例如 up 或 down。'},
+          'url': {'type': 'string', 'description': 'HTTP(S) 目标地址。'},
+          'selector': {'type': 'string', 'description': 'CSS 元素选择器。'},
+          'text': {'type': 'string', 'description': '输入或搜索文本。'},
+          'direction': {'type': 'string', 'description': '滚动方向。'},
         },
         'required': ['action'],
       },
