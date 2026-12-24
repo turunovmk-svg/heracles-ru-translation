@@ -59,7 +59,7 @@ void main() {
 
     // 测试环境没有 Kotlin 桥 → 工作区列表为空
     // 必须**引导用户去选文件夹**，而不是显示假数据或空白
-    expect(find.textContaining('工作区'), findsWidgets);
+    expect(find.textContaining('Рабочая область'), findsWidgets);
     expect(find.byType(ChatScreen), findsOneWidget);
   });
 
@@ -260,19 +260,19 @@ void main() {
     final c = await _freshController();
     await tester.pumpWidget(_wrap(c, SettingsScreen(controller: c)));
 
-    expect(find.text('通用设置'), findsOneWidget);
-    expect(find.text('模型'), findsOneWidget);
+    expect(find.text('Общие настройки'), findsOneWidget);
+    expect(find.text('Модели'), findsOneWidget);
     // 「外观」在应用组 —— 滚到可见再断言（ListView 惰性构建，
     // 屏外条目不存在于树里）。
-    await tester.scrollUntilVisible(find.text('外观'), 120);
+    await tester.scrollUntilVisible(find.text('Внешний вид'), 120);
     await tester.pumpAndSettle();
-    expect(find.text('外观'), findsOneWidget);
+    expect(find.text('Внешний вид'), findsOneWidget);
 
     // ★ 2026-11-02 用户裁定：续跑固定自动 3 轮，设置主页**不许**再有续跑三档；
     //   后台运行也不在主页，改为「设备权限」第一行。
     expect(find.text('任务续跑'), findsNothing,
         reason: '续跑固定自动 3 轮，不开放设置');
-    expect(find.text('后台运行'), findsNothing,
+    expect(find.text('Работа в фоне'), findsNothing,
         reason: '后台运行入口在设备权限页第一行，不在设置主页');
   });
 
@@ -299,9 +299,9 @@ void main() {
     final c = await _freshController();
     await tester.pumpWidget(_wrap(c, SettingsScreen(controller: c)));
     // 「设备权限」在智能体组里，默认视口在屏外 —— 先滚到可见再点。
-    await tester.scrollUntilVisible(find.text('设备权限'), 120);
+    await tester.scrollUntilVisible(find.text('Разрешения устройства'), 120);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('设备权限'));
+    await tester.tap(find.text('Разрешения устройства'));
     // 权限页有加载转圈（无通道时也可能一直转）⇒ 用固定 pump，不等 settle。
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -312,27 +312,27 @@ void main() {
     final rowTop = tester.getTopLeft(
       find.byKey(const Key('device-permission-background-row')),
     );
-    final pageTop = tester.getTopLeft(find.text('设备权限'));
+    final pageTop = tester.getTopLeft(find.text('Разрешения устройства'));
     expect(rowTop.dy, greaterThan(pageTop.dy));
     expect(rowTop.dy, lessThan(400),
         reason: '后台运行必须在权限页最上方第一行');
 
-    await tester.tap(find.text('后台运行'));
+    await tester.tap(find.text('Работа в фоне'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(const Key('background-keepalive-card')), findsOneWidget);
-    expect(find.textContaining('Android 不保证永不被杀'), findsWidgets);
+    expect(find.textContaining('Выберите «Без ограничений», чтобы система не останавливала фоновые задачи и запросы подтверждения'), findsWidgets);
   });
 
   testWidgets('权限档位描述会被展示', (tester) async {
     final c = await _freshController();
     await tester.pumpWidget(_wrap(c, SettingsScreen(controller: c)));
-    await tester.tap(find.text('通用设置'));
+    await tester.tap(find.text('Общие настройки'));
     await tester.pumpAndSettle();
 
     // 默认权限在通用页页尾的「权限」组（原型六行之后）—— 滚到可见再断言
-    await tester.scrollUntilVisible(find.text('新会话的默认权限'), 120);
+    await tester.scrollUntilVisible(find.text('Разрешение по умолчанию для новых сессий'), 120);
     await tester.pumpAndSettle();
-    expect(find.text('新会话的默认权限'), findsOneWidget);
+    expect(find.text('Разрешение по умолчанию для новых сессий'), findsOneWidget);
   });
 }

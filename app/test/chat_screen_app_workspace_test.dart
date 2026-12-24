@@ -187,7 +187,7 @@ void main() {
     // 锚在 InputBar 内部，避免命中空态文案里的同一串字。
     final opener = find.descendant(
       of: find.byType(InputBar),
-      matching: find.text('工作区'),
+      matching: find.text('Рабочая область'),
     );
     expect(opener, findsOneWidget,
         reason: '输入区信息条上必须有工作区入口（未选时显示「工作区」）—— '
@@ -232,9 +232,9 @@ void main() {
     await tester.tap(drawerAddButton()); // ⊕
     await settle(tester);
 
-    expect(find.text('默认工作区'), findsOneWidget,
+    expect(find.text('Рабочая область по умолчанию'), findsOneWidget,
         reason: '前提：⊕ 菜单里有「默认工作区」这项 —— 否则后面点了个寂寞');
-    await tester.tap(find.text('默认工作区'));
+    await tester.tap(find.text('Рабочая область по умолчанию'));
     await settle(tester);
   }
 
@@ -309,7 +309,7 @@ void main() {
         reason: '同上：会话索引**一个字都没写**才算数');
 
     // 用户**必须被告知**（静默失败等于界面坏了）
-    expect(find.textContaining('无法创建默认工作区'), findsOneWidget,
+    expect(find.textContaining('Не удалось создать рабочую область по умолчанию'), findsOneWidget,
         reason: '建不出目录必须如实告知，不能静默什么都不发生');
 
     // 界面还活着
@@ -343,7 +343,7 @@ void main() {
 
     expect(indexWrites, isEmpty,
         reason: 'path 为空 = 建不出目录，绝不能建会话');
-    expect(find.textContaining('无法创建默认工作区'), findsOneWidget);
+    expect(find.textContaining('Не удалось создать рабочую область по умолчанию'), findsOneWidget);
     expect(tester.takeException(), isNull);
     // 错误气泡有 5s 自动消失计时器：收尾把它走完（否则 teardown 报 pending timer）
     await settle(tester, times: 120);
@@ -404,7 +404,7 @@ void main() {
         lessThan(calls.indexOf(indexWriteCall)));
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('无法创建默认工作区'), findsNothing,
+    expect(find.textContaining('Не удалось создать рабочую область по умолчанию'), findsNothing,
         reason: '成功路径不该留下错误横幅');
   });
 

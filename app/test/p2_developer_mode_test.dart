@@ -39,9 +39,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // 默认关闭：隐藏 Agent 档案 / 沙箱 / 搜索服务
-    expect(find.text('Agent 档案'), findsNothing);
-    expect(find.text('沙箱'), findsNothing);
-    expect(find.text('搜索服务'), findsNothing);
+    expect(find.text('Профиль агента'), findsNothing);
+    expect(find.text('Песочница'), findsNothing);
+    expect(find.text('Поисковый сервис'), findsNothing);
 
     // 滚动右侧通用设置列表并打开「开发者模式」开关
     final devSwitch = find.byKey(const Key('settings-developer-mode-switch'));
@@ -55,8 +55,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(settings.value.developerMode, isTrue);
-    expect(find.text('Agent 档案'), findsOneWidget);
-    expect(find.text('沙箱'), findsOneWidget);
-    expect(find.text('搜索服务'), findsOneWidget);
+    expect(find.text('Профиль агента'), findsOneWidget);
+    expect(find.text('Песочница'), findsOneWidget);
+    expect(find.text('Поисковый сервис'), findsOneWidget);
   });
 }
