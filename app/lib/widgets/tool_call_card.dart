@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/cupertino.dart';
+import '../i18n/l10n.dart';
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -2449,7 +2450,7 @@ void copyToolCallCommand(BuildContext context, HToolCall call) {
       : cleanCommandOutput(call.result!);
   final text = result.isEmpty ? command : '$command\n$result';
   Clipboard.setData(ClipboardData(text: text));
-  showIosToast(context, '已复制');
+  showIosToast(context, tr('已复制'));
 }
 
 /// 命令/工具详情抽屉标题栏右侧操作组（与 `HSheet` 的 32×32 关闭按钮同一行对齐）：

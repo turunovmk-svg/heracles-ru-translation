@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import '../i18n/l10n.dart';
 
 import '../services/device_capabilities.dart';
 import '../theme/app_theme.dart';
@@ -340,7 +341,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
                   if (_loading)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                      child: Text('读取中…',
+                      child: Text(tr('读取中…'),
                           style: TextStyle(
                               fontSize: kBodySize, color: h.textDim)),
                     )
@@ -353,7 +354,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
                   else if (filtered.isEmpty && _error == null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                      child: Text(_query.isEmpty ? '这个目录是空的' : '未找到匹配文件',
+                      child: Text(_query.isEmpty ? tr('这个目录是空的') : tr('未找到匹配文件'),
                           style: TextStyle(
                               fontSize: kBodySize, color: h.textDim)),
                     )
@@ -444,7 +445,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
               if (_loading)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                  child: Text('读取中…',
+                  child: Text(tr('读取中…'),
                       style:
                           TextStyle(fontSize: kBodySize, color: h.textDim)),
                 )
@@ -457,7 +458,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
               else if (filtered.isEmpty && _error == null)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                  child: Text(_query.isEmpty ? '这个目录是空的' : '未找到匹配文件',
+                  child: Text(_query.isEmpty ? tr('这个目录是空的') : tr('未找到匹配文件'),
                       style:
                           TextStyle(fontSize: kBodySize, color: h.textDim)),
                 )

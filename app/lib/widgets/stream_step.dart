@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
+import '../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../models/message.dart';
@@ -775,7 +776,7 @@ class _ToolSubEntryState extends State<_ToolSubEntry> {
     if (!widget.finished) {
       // 流式中：内容还在涨，只报字符数
       return (
-        label: '正在修改文件代码…',
+        label: tr('正在修改文件代码…'),
         detail: t.isEmpty ? '…' : '已生成 ${t.length} 字符（仍在写入）',
       );
     }
@@ -805,10 +806,10 @@ class _ToolSubEntryState extends State<_ToolSubEntry> {
     } catch (_) {
       // 半截 JSON（工具调到一半被停止）—— 如实说明
       return (
-        label: '已中断的工具调用',
+        label: tr('已中断的工具调用'),
         detail: '已生成 ${t.length} 字符（未完成）',
       );
     }
-    return (label: '工具调用', detail: t);
+    return (label: tr('工具调用'), detail: t);
   }
 }

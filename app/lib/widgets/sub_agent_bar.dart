@@ -110,7 +110,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
           final consent = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Text('上次操作结果未知'),
+              title: Text(tr('上次操作结果未知')),
               content: SingleChildScrollView(
                 child: SelectableText(
                   '请先核对执行现场。恢复后将跳过这些操作，不会自动重放。\n${unknown.join('\n')}',
@@ -119,11 +119,11 @@ class _SubAgentBarState extends State<SubAgentBar> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('暂不恢复'),
+                  child: Text(tr('暂不恢复')),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('已核对，跳过并恢复'),
+                  child: Text(tr('已核对，跳过并恢复')),
                 ),
               ],
             ),
@@ -140,7 +140,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
         text = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(edit ? '修改目标' : '发送指令'),
+            title: Text(edit ? tr('修改目标') : tr('发送指令')),
             content: TextFormField(
               initialValue: value,
               autofocus: true,
@@ -150,11 +150,11 @@ class _SubAgentBarState extends State<SubAgentBar> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('取消'),
+                child: Text(tr('取消')),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, value.trim()),
-                child: const Text('发送'),
+                child: Text(tr('发送')),
               ),
             ],
           ),
@@ -202,7 +202,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
               '${a['profile_id']} · ${a['model_id']}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            Text("${a['status']} · 第 ${a['depth']} 层 · v${a['version'] ?? 1}"),
+            Text("${tr(a['status']?.toString() ?? '状态未知')} · ${tr('第 {depth} 层', args: {'depth': a['depth']})} · v${a['version'] ?? 1}"),
             SelectableText('${a['objective']}\n${a['result_summary'] ?? ''}'),
             if (!status.terminal)
               Wrap(
@@ -298,7 +298,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                     Icon(
                       AppIcons.error,
                       color: colors.error,
-                      semanticLabel: '汇总失败',
+                      semanticLabel: tr('汇总失败'),
                     ),
                   const SizedBox(width: 12),
                   Icon(
@@ -352,7 +352,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                                               'deny',
                                               approval: q['id'] as String,
                                             ),
-                                      child: const Text('拒绝'),
+                                      child: Text(tr('拒绝')),
                                     ),
                                     FilledButton(
                                       onPressed: busy
@@ -362,7 +362,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                                               'approve',
                                               approval: q['id'] as String,
                                             ),
-                                      child: const Text('允许一次'),
+                                      child: Text(tr('允许一次')),
                                     ),
                                   ],
                                 ],
@@ -374,7 +374,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                   ],
                   for (final root in interruptedRoots)
                     ListTile(
-                      title: const Text('汇总中断'),
+                      title: Text(tr('汇总中断')),
                       subtitle: Text(
                         root['objective'] as String,
                         maxLines: 2,
@@ -382,12 +382,12 @@ class _SubAgentBarState extends State<SubAgentBar> {
                       ),
                       trailing: FilledButton(
                         onPressed: busy ? null : () => act(root, 'resume'),
-                        child: const Text('恢复汇总'),
+                        child: Text(tr('恢复汇总')),
                       ),
                     ),
                   for (final root in failedRoots)
                     ExpansionTile(
-                      title: const Text('汇总失败，查看保留的结果'),
+                      title: Text(tr('汇总失败，查看保留的结果')),
                       subtitle: Text(root['objective'] as String),
                       children: [
                         SelectableText(
@@ -414,7 +414,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
       children: [
         LinearProgressIndicator(
           value: done / agents.length,
-          semanticsLabel: '已完成 $done / ${agents.length}',
+          semanticsLabel: tr('已完成 {done} / {total}', args: {'done': done, 'total': agents.length}),
         ),
         for (final failed in agents.where((a) => a['status'] == 'FAILED'))
           TextButton.icon(
@@ -488,13 +488,13 @@ class _SubAgentBarState extends State<SubAgentBar> {
               enabled: !busy,
               onSelected: (v) => act(a, v),
               itemBuilder: (_) => [
-                const PopupMenuItem(value: 'message', child: Text('发送指令')),
-                const PopupMenuItem(value: 'update', child: Text('修改目标')),
+                PopupMenuItem(value: 'message', child: Text(tr('发送指令'))),
+                PopupMenuItem(value: 'update', child: Text(tr('修改目标'))),
                 if (state.active)
-                  const PopupMenuItem(value: 'pause', child: Text('暂停'))
+                  PopupMenuItem(value: 'pause', child: Text(tr('暂停')))
                 else
-                  const PopupMenuItem(value: 'resume', child: Text('恢复')),
-                const PopupMenuItem(value: 'cancel', child: Text('取消任务')),
+                  PopupMenuItem(value: 'resume', child: Text(tr('恢复'))),
+                PopupMenuItem(value: 'cancel', child: Text(tr('取消任务'))),
               ],
             ),
     );

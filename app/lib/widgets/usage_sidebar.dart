@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../models/session_usage.dart';
@@ -109,7 +110,7 @@ class UsageSidebar extends StatelessWidget {
             ),
             const Spacer(),
             Tooltip(
-              message: '关闭',
+              message: tr('关闭'),
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: onClose ?? () => Navigator.of(context).pop(),
@@ -140,7 +141,7 @@ class UsageSidebar extends StatelessWidget {
     final steady = usage.steadyHitRate;
     return _Section(
       h: h,
-      title: 'Token 用量',
+      title: tr('Token 用量'),
       children: [
         // 命中率是这一组的"主角"，放大显示
         Row(
@@ -248,7 +249,7 @@ class UsageSidebar extends StatelessWidget {
 
     return _Section(
       h: h,
-      title: '上下文已用',
+      title: tr('上下文已用'),
       children: [
         Row(
           children: [
@@ -370,7 +371,7 @@ class UsageSidebar extends StatelessWidget {
     final tps = usage.outputTokensPerSecond;
     return _Section(
       h: h,
-      title: '会话统计',
+      title: tr('会话统计'),
       children: [
         _kv(h, '运行次数', '${usage.runs}'),
         _kv(h, '轮次', '${usage.turns}'),
@@ -534,7 +535,7 @@ class UsageIndicator extends StatelessWidget {
       // ★ 口径写进 tooltip（2026-10-21，BUG-5）：这个圆圈是**累计·token 加权**
       //   命中率，与消息下方那个**单轮**命中率不是同一个数
       //   （用户曾看到 94% vs 96% 以为是 bug —— 其实是两个口径）。
-      message: '用量与上下文\n缓存命中（累计·加权） $rateLabel · 上下文已用 $ctxLabel',
+      message: tr('用量与上下文\n缓存命中（累计·加权） {rateLabel} · 上下文已用 {ctxLabel}', args: {'rateLabel': rateLabel, 'ctxLabel': ctxLabel}),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(HRadius.pill),
