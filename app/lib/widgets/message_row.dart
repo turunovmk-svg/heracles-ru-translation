@@ -158,7 +158,7 @@ class MessageRow extends StatelessWidget {
             ? null
             : () => showImageGalleryViewer(
                   context,
-                  [ImageGalleryItem(src: petPreview, name: '像素宠物预览')],
+                  [ImageGalleryItem(src: petPreview, name: 'Предпросмотр пиксельного питомца')],
                 ),
       );
       if (petPreview == null) return line;
@@ -173,7 +173,7 @@ class MessageRow extends StatelessWidget {
               key: const Key('pet-tool-preview-card'),
               onTap: () => showImageGalleryViewer(
                 context,
-                [ImageGalleryItem(src: petPreview, name: '像素宠物预览')],
+                [ImageGalleryItem(src: petPreview, name: 'Предпросмотр пиксельного питомца')],
               ),
               child: Container(
                 width: 140,
@@ -339,7 +339,7 @@ class MessageRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '已编辑 ${files.length} 个文件',
+                      'Изменено файлов: ${files.length}',
                       style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w700,
@@ -868,7 +868,7 @@ class MessageRow extends StatelessWidget {
                 //   **JSON 不合法**，系统什么都没执行、只是让它重试。
                 //   把这种情况也叫"已拦截"，用户会以为有个工具
                 //   被安全机制挡了（语义错误，不是措辞问题）。
-                b.tool == null ? '输出无法解析' : '已拦截，未执行',
+                b.tool == null ? 'Не удалось разобрать вывод' : 'Заблокировано, не выполнено',
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
@@ -879,7 +879,7 @@ class MessageRow extends StatelessWidget {
               if (b.index != null) ...[
                 const Spacer(),
                 Text(
-                  '第 ${b.index} 轮',
+                  'Цикл ${b.index}',
                   style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 ),
               ],
@@ -908,8 +908,8 @@ class MessageRow extends StatelessWidget {
             //   等于没解释。这里先说清"发生了什么 + 系统会怎么做"，
             //   技术细节降级到下一行（灰色小字）供排查。
             b.tool == null
-                ? '模型这一步输出的格式不对，系统没有执行任何操作，'
-                    '已让它按格式重试。'
+                ? 'Формат ответа модели на этом шаге неверен, система ничего не выполнила; '
+                    'модели предложено повторить попытку в правильном формате.'
                 : b.reason,
             style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textDim),
           ),
@@ -952,7 +952,7 @@ class MessageRow extends StatelessWidget {
                     size: 14, color: h.textFaint),
                 const SizedBox(width: HSpace.sm),
                 Text(
-                  '模型原始输出',
+                  'Исходный вывод модели',
                   style: TextStyle(
                     fontSize: kBodySize,
                     color: h.textFaint,
@@ -961,7 +961,7 @@ class MessageRow extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '第 ${o.index} 轮'
+                  'Цикл ${o.index}'
                   '${o.wallMs != null && o.wallMs! > 0 ? ' · ${o.wallMs}ms' : ''}',
                   style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 ),
@@ -1099,7 +1099,7 @@ class _AnswerActionsState extends State<_AnswerActions> {
       enableDrag: false,
       shape: const RoundedRectangleBorder(),
       builder: (sheetCtx) => BwSheetShell(
-        title: tr('导出与分享'),
+        title: tr('Экспорт и отправка'),
         onDismissRequest: () => Navigator.of(sheetCtx).pop(),
         child: SafeArea(
           top: false,
@@ -1184,25 +1184,25 @@ class _AnswerActionsState extends State<_AnswerActions> {
                 Icon(_copied ? AppIcons.check : AppIcons.copy,
                     size: 16,
                     color: _copied ? HColors.successOn(h.dark) : h.textFaint),
-                _copied ? '已复制' : '复制',
+                _copied ? 'Скопировано' : 'Копировать',
                 _copy,
                 h),
             _act(
                 Icon(Icons.ios_share_rounded, size: 16, color: h.textFaint),
-                '导出与分享',
+                'Экспорт и отправка',
                 _openExportSheet,
                 h),
             _feedbackBtn(AppIcons.thumbUpOutline,
-                AppIcons.thumbUp, '有帮助', AnswerFeedback.up, h),
+                AppIcons.thumbUp, 'Полезно', AnswerFeedback.up, h),
             _feedbackBtn(AppIcons.thumbDownOutline,
-                AppIcons.thumbDown, '没帮助', AnswerFeedback.down, h),
-            _act(GitBranchIcon(size: 17, color: h.textFaint), '新会话分支',
+                AppIcons.thumbDown, 'Не помогло', AnswerFeedback.down, h),
+            _act(GitBranchIcon(size: 17, color: h.textFaint), 'Новая ветка диалога',
                 widget.onBranch == null ? null : () => widget.onBranch!(), h),
             if (widget.metrics != null)
               _act(
                   Icon(AppIcons.usage,
                       size: 16, color: _showUsage ? h.accent : h.textFaint),
-                  '本次用量', () {
+                  'Использование в этом цикле', () {
                 setState(() => _showUsage = !_showUsage);
               }, h),
             const Spacer(),
@@ -1290,18 +1290,18 @@ class _AnswerActionsState extends State<_AnswerActions> {
     String row(String k, String v) => '$k：$v';
     final lines = <String>[
       // 2026-12-02：这是**整次运行**的合计（旧版只显示最后一轮 ⇒ 数字偏小）
-      if (total > 0) row('本次用量', '${formatTokenCount(total)} tokens'),
+      if (total > 0) row('Использование в этом цикле', '${formatTokenCount(total)} tokens'),
       // ⚠️ 未上报时**不写 0** —— 没数就是没数，不编造（契约 §3.4 同纪律）
-      if (total == 0) '本次用量：本次未上报',
+      if (total == 0) 'Использование в этом цикле: данные не переданы',
       // 2026-12-03：命中率按**本次运行**标注口径；未上报时不写 0%
       if (rate != null)
-        row('本次命中（运行合计）', '${(rate * 100).round()}%'),
+        row('Попадания в этом цикле (за весь запуск)', '${(rate * 100).round()}%'),
       // ★ 秒级（用户要求）+ 标注「模型」+ 写明不含工具。
       //   `wallMs == 0` = 旧历史行没有这个数（`ms` 是含工具的墙钟，不能冒充）。
       if (m.wallMs > 0)
-        row('模型耗时（不含工具）',
-            '${(m.wallMs / 1000).toStringAsFixed(1)} 秒'),
-      if (m.outputTokens > 0) row('输出', '${m.outputTokens} tokens'),
+        row('Время модели (без инструментов)',
+            '${(m.wallMs / 1000).toStringAsFixed(1)} с'),
+      if (m.outputTokens > 0) row('Выход', '${m.outputTokens} tokens'),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -1360,7 +1360,7 @@ class _FileEditToolRow extends StatelessWidget {
               Icon(AppIcons.edit, size: 15, color: h.text),
               const SizedBox(width: 8),
               Text(
-                '编辑了 ',
+                'Изменено: ',
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
@@ -1519,7 +1519,7 @@ Future<void> showFileDiffSheet(
                           Padding(
                             padding: const EdgeInsets.all(14),
                             child: Text(
-                              '无详细变更内容',
+                              'Подробности изменений отсутствуют',
                               style: TextStyle(
                                 fontSize: kBodySize,
                                 color: h.textDim,
