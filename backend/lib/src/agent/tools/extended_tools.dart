@@ -65,7 +65,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '动作枚举。',
+            'description': '动作。',
             'enum': [
               'list_changed_files',
               'diff_summary',
@@ -85,11 +85,11 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'sandbox_rollback',
             ],
           },
-          'path': {'type': 'string', 'description': '工作区路径。'},
+          'path': {'type': 'string', 'description': '路径。'},
           'target': {'type': 'string', 'description': '文件/任务/快照。'},
-          'query': {'type': 'string', 'description': '查询词。'},
+          'query': {'type': 'string', 'description': '查询。'},
           'replacement': {'type': 'string', 'description': '替换内容。'},
-          'index': {'type': 'integer', 'description': '零起始索引。'},
+          'index': {'type': 'integer', 'description': '索引。'},
         },
         'required': ['action'],
       },
@@ -191,13 +191,13 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '动作枚举。',
+            'description': '动作。',
             'enum': ['diagnostics', 'definition', 'references', 'hover', 'symbols', 'rename', 'code_action'],
           },
-          'path': {'type': 'string', 'description': '工作区路径。'},
-          'line': {'type': 'integer', 'description': '行号（从 1 开始）。'},
-          'column': {'type': 'integer', 'description': '列号（从 1 开始）。'},
-          'new_name': {'type': 'string', 'description': '新符号名。'},
+          'path': {'type': 'string', 'description': '路径。'},
+          'line': {'type': 'integer', 'description': '行号。'},
+          'column': {'type': 'integer', 'description': '列号。'},
+          'new_name': {'type': 'string', 'description': '新名称。'},
         },
         'required': ['action'],
       },
@@ -230,7 +230,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '动作枚举。',
+            'description': '动作。',
             'enum': [
               'search_sessions',
               'read_transcript',
@@ -282,7 +282,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '动作枚举。',
+            'description': '动作。',
             'enum': [
               'define_subagent',
               'list_subagents',
@@ -302,9 +302,9 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
           'id': {'type': 'string', 'description': 'ID。'},
           'name': {'type': 'string', 'description': '名称。'},
           'text': {'type': 'string', 'description': '文本。'},
-          'cron': {'type': 'string', 'description': 'Cron 表达式。'},
-          'enabled': {'type': 'boolean', 'description': '是否启用。'},
-          'delay_seconds': {'type': 'integer', 'description': '延迟秒数。'},
+          'cron': {'type': 'string', 'description': 'Cron。'},
+          'enabled': {'type': 'boolean', 'description': '启用。'},
+          'delay_seconds': {'type': 'integer', 'description': '延迟秒。'},
         },
         'required': ['action'],
       },
@@ -343,7 +343,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '动作枚举。',
+            'description': '动作。',
             'enum': [
               'search_marketplace',
               'list_skills',
@@ -357,9 +357,9 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
             ],
           },
           'name': {'type': 'string', 'description': '名称。'},
-          'query': {'type': 'string', 'description': '查询词。'},
-          'uri': {'type': 'string', 'description': 'MCP 资源 URI。'},
-          'enabled': {'type': 'boolean', 'description': '是否启用。'},
+          'query': {'type': 'string', 'description': '查询。'},
+          'uri': {'type': 'string', 'description': '资源 URI。'},
+          'enabled': {'type': 'boolean', 'description': '启用。'},
         },
         'required': ['action'],
       },
@@ -394,7 +394,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '动作枚举。',
+            'description': '动作。',
             'enum': [
               'read_logcat',
               'share_file',
@@ -411,11 +411,11 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'ocr_image',
             ],
           },
-          'path': {'type': 'string', 'description': '工作区路径。'},
-          'output_path': {'type': 'string', 'description': '输出路径。'},
+          'path': {'type': 'string', 'description': '路径。'},
+          'output_path': {'type': 'string', 'description': '路径。'},
           'text': {'type': 'string', 'description': '文本。'},
-          'url': {'type': 'string', 'description': 'HTTP(S) URL。'},
-          'tag': {'type': 'string', 'description': '筛选标签。'},
+          'url': {'type': 'string', 'description': 'URL。'},
+          'tag': {'type': 'string', 'description': '标签。'},
         },
         'required': ['action'],
       },
