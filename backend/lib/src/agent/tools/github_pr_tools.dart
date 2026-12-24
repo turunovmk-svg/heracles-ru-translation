@@ -24,7 +24,7 @@ List<Tool> buildGitHubPrTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '动作枚举。',
+            'description': '动作。',
             'enum': [
               'list_prs',
               'create_pr',
@@ -34,8 +34,8 @@ List<Tool> buildGitHubPrTools(ToolFactory f, Capabilities caps) {
               'list_ci_runs',
             ],
           },
-          'owner': {'type': 'string', 'description': 'GitHub 用户/组织。'},
-          'repo': {'type': 'string', 'description': 'GitHub 仓库名。'},
+          'owner': {'type': 'string', 'description': '用户/组织。'},
+          'repo': {'type': 'string', 'description': '仓库名。'},
           'title': {'type': 'string', 'description': 'PR 标题。'},
           'head': {'type': 'string', 'description': '源分支名。'},
           'base': {'type': 'string', 'description': '目标分支名。'},
