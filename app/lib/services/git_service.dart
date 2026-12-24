@@ -713,7 +713,7 @@ class GitService implements GitCapability {
       repo = _open(path);
       final remote = repo.remotes.named('origin');
       if (remote == null) {
-        return const CapabilityFailure('这个仓库没有配置 `origin` 远端。');
+        return const CapabilityFailure('В этом репозитории не настроен удалённый репозиторий `origin`.');
       }
       final branch = _branchOf(repo);
       if (branch.startsWith('(')) {
@@ -781,7 +781,7 @@ class GitService implements GitCapability {
       repo = _open(path);
       final remote = repo.remotes.named('origin');
       if (remote == null) {
-        return const CapabilityFailure('这个仓库没有配置 `origin` 远端。');
+        return const CapabilityFailure('В этом репозитории не настроен удалённый репозиторий `origin`.');
       }
       final branch = _branchOf(repo);
       if (branch.startsWith('(')) {
