@@ -83,13 +83,13 @@ List<Tool> buildImageTools(
   return [
     f.build(
       name: 'view_image',
-      description: '读取工作区图片供视觉验收。',
+      description: '图片视觉验收。',
       parameters: {
         'type': 'object',
         'properties': {
           'path': {
             'type': 'string',
-            'description': '图片输出路径。',
+            'description': '图片路径。',
           },
         },
         'required': ['path'],
@@ -152,7 +152,7 @@ List<Tool> buildImageTools(
         'properties': {
           'html_path': {
             'type': 'string',
-            'description': 'HTML 输出路径。',
+            'description': 'HTML 路径。',
           },
           'output_path': {
             'type': 'string',
@@ -335,8 +335,8 @@ List<Tool> buildImageTools(
         'properties': <String, dynamic>{
           'prompt': {'type': 'string', 'description': '提示。'},
           'output_path': {'type': 'string', 'description': '路径。'},
-          'duration': {'type': 'integer', 'description': '时长（秒）。'},
-          'aspect_ratio': {'type': 'string', 'description': '画面比例。'},
+          'duration': {'type': 'integer', 'description': '秒数。'},
+          'aspect_ratio': {'type': 'string', 'description': '比例。'},
         },
         'required': ['prompt', 'output_path'],
       },
