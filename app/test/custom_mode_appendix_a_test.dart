@@ -96,7 +96,7 @@ void main() {
     );
 
     expect(find.text('报价对比 · v1.0.0'), findsOneWidget);
-    expect(find.text('保存并启用'), findsOneWidget);
+    expect(find.text('Сохранить и включить'), findsOneWidget);
 
     // 预览态输入负价格 → 拒绝
     await tester.enterText(find.byType(TextField).at(0), '坏商家');
@@ -115,12 +115,12 @@ void main() {
     expect(find.text('最低'), findsNWidgets(2));
     expect(CustomModeStore.instance.installedFeatures, isEmpty);
 
-    // 点击「保存并启用」
-    await tester.ensureVisible(find.text('保存并启用'));
+    // Нажимаем «Сохранить и включить»
+    await tester.ensureVisible(find.text('Сохранить и включить'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('保存并启用'));
+    await tester.tap(find.text('Сохранить и включить'));
     await tester.pump();
-    expect(find.text('已保存并启用'), findsOneWidget);
+    expect(find.text('Сохранено и включено'), findsOneWidget);
     expect(CustomModeStore.instance.sidebarFeatures.length, 1);
 
     // 验证侧边栏动态挂载「报价对比」
