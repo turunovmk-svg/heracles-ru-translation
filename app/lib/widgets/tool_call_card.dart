@@ -383,50 +383,50 @@ String friendlyToolName(String tool) => switch (tool) {
       'apk_recompile' => 'Перепаковка APK',
       'apk_sign' => 'Подписание APK',
       'd8_convert' => 'Преобразование DEX',
-      'unzip_file' => '解压',
-      'zip_file' => '压缩',
+      'unzip_file' => 'Распаковка',
+      'zip_file' => 'Сжатие',
       // 阶段二可能出现的工具，先备好说法
-      'run_command' => '执行命令',
-      'delete_file' => '删除文件',
-      'search' => '搜索内容',
+      'run_command' => 'Выполнение команды',
+      'delete_file' => 'Удаление файла',
+      'search' => 'Поиск по содержимому',
       _ => tool,
     };
 
 /// 工具调用的**进行中**说法（决定卡片标题用"正在…"还是完成态）。
 String runningToolName(String tool) => switch (tool) {
-      'write_file' => '正在修改文件代码',
-      'read_file' => '正在读取文件',
-      'list_files' => '正在查看目录文件',
-      'update_plan' => '正在更新任务计划',
-      'apply_patch' => '正在局部修改代码',
-      'edit' => '正在局部修改代码',
-      'restore_path' => '正在恢复文件',
-      'find_files' => '正在查找文件',
-      'grep_files' => '正在搜索代码',
+      'write_file' => 'Изменяем код файла',
+      'read_file' => 'Читаем файл',
+      'list_files' => 'Просматриваем файлы каталога',
+      'update_plan' => 'Обновляем план задачи',
+      'apply_patch' => 'Вносим точечные изменения в код',
+      'edit' => 'Вносим точечные изменения в код',
+      'restore_path' => 'Восстанавливаем файл',
+      'find_files' => 'Ищем файлы',
+      'grep_files' => 'Ищем по коду',
       'run_shell_command' => 'Выполняем команду',
       'mkdir' => 'Создаём каталог',
-      'save_memory' => '正在记录项目信息',
+      'save_memory' => 'Сохраняем сведения о проекте',
       'create_pet_sprite' => 'Рисуем пиксельного питомца',
       'ask_user' => 'Задаём вам вопрос',
-      'delete_path' => '正在删除文件',
-      'move_path' => '正在移动文件',
-      'copy_path' => '正在复制文件',
-      'search_tools' => '正在查找可用工具',
+      'delete_path' => 'Удаляем файл',
+      'move_path' => 'Перемещаем файл',
+      'copy_path' => 'Копируем файл',
+      'search_tools' => 'Ищем доступные инструменты',
       'web_search' => 'Ищем в интернете',
       'read_document' => 'Читаем документ',
       'notify_user' => 'Отправляем уведомление',
-      'scaffold_android' => '正在生成 Android 工程',
+      'scaffold_android' => 'Создаём проект Android',
       'build_apk' => 'Собираем APK',
-      'apk_decompile' => '正在反编译 APK',
-      'apk_recompile' => '正在重打包 APK',
-      'apk_sign' => '正在签名 APK',
-      'd8_convert' => '正在转换 DEX',
-      'unzip_file' => '正在解压',
-      'zip_file' => '正在压缩',
+      'apk_decompile' => 'Декомпилируем APK',
+      'apk_recompile' => 'Перепаковываем APK',
+      'apk_sign' => 'Подписываем APK',
+      'd8_convert' => 'Преобразуем DEX',
+      'unzip_file' => 'Распаковываем',
+      'zip_file' => 'Сжимаем',
       'run_command' => 'Выполняем команду',
-      'delete_file' => '正在删除文件',
-      'search' => '正在搜索内容',
-      _ => '正在执行 $tool',
+      'delete_file' => 'Удаляем файл',
+      'search' => 'Ищем по содержимому',
+      _ => 'Выполняем $tool',
     };
 
 /// **会改文件系统的工具** —— 这些工具的卡片**必须**给「完整改动」入口
@@ -484,8 +484,8 @@ bool isFileWritingTool(String tool) => kFileWritingTools.contains(tool);
 
 /// 命令的执行面（决定卡内第一行的名字与标题行文案）。
 enum CommandSurface {
-  sandbox('SandBox', '沙箱'),
-  shell('Shell', '手机');
+  sandbox('SandBox', 'песочнице'),
+  shell('Shell', 'телефоне');
 
   const CommandSurface(this.cardName, this.zhName);
 
@@ -557,10 +557,10 @@ CommandSurface? commandSurfaceOf(HToolCall call) {
 /// 命令全文在卡里，标题行只说在哪执行的）。
 String commandRowTitle(CommandSurface surface, ToolStatus status) {
   final base = switch (status) {
-    ToolStatus.running => '正在${surface.zhName}执行命令',
-    _ => '在${surface.zhName}执行了命令',
+    ToolStatus.running => 'Выполняем команду на ${surface.zhName}',
+    _ => 'Команда выполнена на ${surface.zhName}',
   };
-  return status == ToolStatus.failure ? '$base（失败）' : base;
+  return status == ToolStatus.failure ? '$base (ошибка)' : base;
 }
 
 /// 退出码（给悬浮 chip 用）；判不出返回 null（不显示 chip）。
