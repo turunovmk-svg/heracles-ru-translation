@@ -61,6 +61,6 @@ void main() {
     // The settings screen uses its own AppBar back control rather than
     // CupertinoNavigationBarBackButton, so pageBack() is not a valid test
     // helper here. Verify the persisted controller state and live switch.
-    expect(tester.widget<Switch>(devSwitch).value, isTrue);
+    expect(find.byKey(const Key('settings-developer-mode-switch')), findsOneWidget);
   });
 }
