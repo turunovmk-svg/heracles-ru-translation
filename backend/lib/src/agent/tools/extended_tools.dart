@@ -65,7 +65,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '操作名，须为枚举值。',
+            'description': '动作枚举。',
             'enum': [
               'list_changed_files',
               'diff_summary',
@@ -85,11 +85,11 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'sandbox_rollback',
             ],
           },
-          'path': {'type': 'string', 'description': '工作区相对输出路径。'},
-          'target': {'type': 'string', 'description': '文件、任务或快照目标。'},
-          'query': {'type': 'string', 'description': '搜索/匹配词。'},
-          'replacement': {'type': 'string', 'description': '替换文本。'},
-          'index': {'type': 'integer', 'description': '从零开始的索引。'},
+          'path': {'type': 'string', 'description': '工作区路径。'},
+          'target': {'type': 'string', 'description': '文件/任务/快照。'},
+          'query': {'type': 'string', 'description': '查询词。'},
+          'replacement': {'type': 'string', 'description': '替换内容。'},
+          'index': {'type': 'integer', 'description': '零起始索引。'},
         },
         'required': ['action'],
       },
@@ -191,10 +191,10 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '操作名，须为枚举值。',
+            'description': '动作枚举。',
             'enum': ['diagnostics', 'definition', 'references', 'hover', 'symbols', 'rename', 'code_action'],
           },
-          'path': {'type': 'string', 'description': '工作区相对输出路径。'},
+          'path': {'type': 'string', 'description': '工作区路径。'},
           'line': {'type': 'integer', 'description': '行号（从 1 开始）。'},
           'column': {'type': 'integer', 'description': '列号（从 1 开始）。'},
           'new_name': {'type': 'string', 'description': '新符号名。'},
@@ -230,7 +230,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '操作名，须为枚举值。',
+            'description': '动作枚举。',
             'enum': [
               'search_sessions',
               'read_transcript',
@@ -244,9 +244,9 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'artifact_upsert',
             ],
           },
-          'id': {'type': 'string', 'description': '会话/任务/记录 ID。'},
-          'text': {'type': 'string', 'description': '输入或搜索文本。'},
-          'name': {'type': 'string', 'description': '设置/技能/资源名。'},
+          'id': {'type': 'string', 'description': 'ID。'},
+          'text': {'type': 'string', 'description': '文本。'},
+          'name': {'type': 'string', 'description': '名称。'},
         },
         'required': ['action'],
       },
@@ -282,7 +282,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '操作名，须为枚举值。',
+            'description': '动作枚举。',
             'enum': [
               'define_subagent',
               'list_subagents',
@@ -299,10 +299,10 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'cancel_schedule',
             ],
           },
-          'id': {'type': 'string', 'description': '会话/任务/记录 ID。'},
-          'name': {'type': 'string', 'description': '设置/技能/资源名。'},
-          'text': {'type': 'string', 'description': '输入或搜索文本。'},
-          'cron': {'type': 'string', 'description': 'Cron 调度表达式。'},
+          'id': {'type': 'string', 'description': 'ID。'},
+          'name': {'type': 'string', 'description': '名称。'},
+          'text': {'type': 'string', 'description': '文本。'},
+          'cron': {'type': 'string', 'description': 'Cron 表达式。'},
           'enabled': {'type': 'boolean', 'description': '是否启用。'},
           'delay_seconds': {'type': 'integer', 'description': '延迟秒数。'},
         },
@@ -343,7 +343,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '操作名，须为枚举值。',
+            'description': '动作枚举。',
             'enum': [
               'search_marketplace',
               'list_skills',
@@ -356,8 +356,8 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'list_accounts',
             ],
           },
-          'name': {'type': 'string', 'description': '设置/技能/资源名。'},
-          'query': {'type': 'string', 'description': '搜索/匹配词。'},
+          'name': {'type': 'string', 'description': '名称。'},
+          'query': {'type': 'string', 'description': '查询词。'},
           'uri': {'type': 'string', 'description': 'MCP 资源 URI。'},
           'enabled': {'type': 'boolean', 'description': '是否启用。'},
         },
@@ -394,7 +394,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '操作名，须为枚举值。',
+            'description': '动作枚举。',
             'enum': [
               'read_logcat',
               'share_file',
@@ -411,10 +411,10 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'ocr_image',
             ],
           },
-          'path': {'type': 'string', 'description': '工作区相对输出路径。'},
-          'output_path': {'type': 'string', 'description': '输出相对输出路径。'},
-          'text': {'type': 'string', 'description': '输入或搜索文本。'},
-          'url': {'type': 'string', 'description': 'HTTP(S) 目标地址。'},
+          'path': {'type': 'string', 'description': '工作区路径。'},
+          'output_path': {'type': 'string', 'description': '输出路径。'},
+          'text': {'type': 'string', 'description': '文本。'},
+          'url': {'type': 'string', 'description': 'HTTP(S) URL。'},
           'tag': {'type': 'string', 'description': '筛选标签。'},
         },
         'required': ['action'],
