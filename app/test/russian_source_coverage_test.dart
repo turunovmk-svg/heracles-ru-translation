@@ -51,4 +51,41 @@ void main() {
           + missing.take(60).join('\n'),
     );
   });
+
+  test('visible Text widgets do not contain raw Chinese literals', () {
+    final roots = <Directory>[Directory('lib/screens'), Directory('lib/widgets')];
+    final directText = RegExp(r"\b(?:Text|SelectableText)\s*\(\s*(?:const\s*)?'((?:\\.|[^'\\])*)'");
+    final cjk = RegExp(r'[\u3400-\u9fff]');
+    final bypassed = <String>[];
+
+    for (final root in roots) {
+      if (!root.existsSync()) continue;
+      final files = root
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.dart'));
+      for (final file in files) {
+        final source = file.readAsStringSync()
+            .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+            .split('\n')
+            .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+            .join('\n');
+        for (final match in directText.allMatches(source)) {
+          final literal = match.group(1)!;
+          if (cjk.hasMatch(literal)) {
+            final line = source.substring(0, match.start).split('\n').length;
+            bypassed.add('${file.path}:$line: $literal');
+          }
+        }
+      }
+    }
+
+    expect(
+      bypassed,
+      isEmpty,
+      reason: 'Wrap visible Chinese Text literals in tr():\n'
+          '${bypassed.take(60).join('\n')}',
+    );
+  });
+
 }

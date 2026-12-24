@@ -204,6 +204,15 @@ void main() {
       expect(tr('连接失败：{label}', args: {'label': 'timeout'}), 'Ошибка подключения: timeout');
     });
 
+    test('model catalog upstream quota hint resolves to Russian', () {
+      const source = '这个模型的上游额度（留空 = 用契约默认：窗口 128K / 输出 16384）';
+      expect(
+        tr(source),
+        'Лимит этой модели у провайдера (оставьте пустым, чтобы использовать значения по умолчанию: контекст 128K / вывод 16384)',
+      );
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(source)), isFalse);
+    });
+
     test('run-tier notice explicitly says the new mode applies next run', () {
       const source = '本轮已开始，新档位从下次运行生效';
       expect(hasRussianTranslation(source), isTrue);
