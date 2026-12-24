@@ -1764,7 +1764,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final ws = await _bridge.pickWorkspace();
       if (!mounted) return;
       if (ws == null) {
-        setState(() => _error = '未选择文件夹（或这个位置无法读写，请换一个）');
+        setState(() => _error = tr('未选择文件夹（或这个位置无法读写，请换一个）'));
         return;
       }
       // ★★ 2026-10-23：设备组新契约 —— 受限目录/网盘不再回 null 装没事，
@@ -2458,7 +2458,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         _loadingHistory = false;
         _anchoringSessionBottom = false;
-        _error = '读取会话记录失败：$e';
+        _error = tr('读取会话记录失败：{error}', args: {'error': e});
       });
     }
   }
@@ -3192,7 +3192,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (perms['camera'] != 'granted') {
           await _bridge.requestPermission('camera');
           if (!mounted) return;
-          setState(() => _error = '请先允许相机权限，再点一次拍照');
+          setState(() => _error = tr('请先允许相机权限，再点一次拍照'));
           return;
         }
         final shot = await _bridge.takePhoto();
@@ -3208,7 +3208,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _addPickedAttachments(picked));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = source == 'camera' ? '拍照失败：$e' : '选择文件失败：$e');
+      setState(() => _error = source == 'camera' ? tr('拍照失败：{error}', args: {'error': e}) : tr('选择文件失败：{error}', args: {'error': e}));
     }
   }
 
@@ -5610,7 +5610,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _scrollToBottom(force: true);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = '建立分支失败：$e');
+      setState(() => _error = tr('建立分支失败：{error}', args: {'error': e}));
     }
   }
 
@@ -5630,7 +5630,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final ws = _activeWorkspace;
     final sid = _activeSessionId;
     if (ws == null) {
-      setState(() => _error = '请先选择一个工作区');
+      setState(() => _error = tr('请先选择一个工作区'));
       return;
     }
     if (sid == null || sid.isEmpty) {
@@ -5657,7 +5657,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       _followBottomIfNeeded();
     } catch (e) {
-      if (mounted) setState(() => _error = '压缩失败：$e');
+      if (mounted) setState(() => _error = tr('压缩失败：{error}', args: {'error': e}));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
