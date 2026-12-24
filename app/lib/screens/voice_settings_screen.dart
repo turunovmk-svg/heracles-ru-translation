@@ -747,7 +747,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       _busy = false;
       _actionNote = result.ok
           ? tr('已重新安装 · 流式识别可用')
-          : '安装失败：${result.message ?? tr('未知原因')}';
+          : tr('安装失败：{error}', args: {'error': result.message ?? tr('未知原因')});
     });
   }
 
@@ -760,7 +760,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       _busy = false;
       _actionNote = result.ok
           ? tr('内置流式模型已就绪')
-          : '准备失败：${result.message ?? tr('未知原因')}';
+          : tr('准备失败：{error}', args: {'error': result.message ?? tr('未知原因')});
     });
   }
 
