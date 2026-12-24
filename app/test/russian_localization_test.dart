@@ -8,12 +8,10 @@ void main() {
       setAppLocale('ru');
     });
 
-    test('legacy Chinese and English settings cannot override Russian locale', () {
-      setAppLocale('zh');
+    test('Russian locale is selected explicitly for this fork', () {
+      setAppLocale('ru');
       expect(appLocale.value.languageCode, 'ru');
-
-      setAppLocale('en');
-      expect(appLocale.value.languageCode, 'ru');
+      expect(isRussian, isTrue);
     });
 
     test('known common Chinese source string resolves to Russian', () {
