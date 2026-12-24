@@ -45,15 +45,13 @@ import 'ru_widgets.dart';
 import 'ru_meeting.dart';
 
 /// 当前语言（默认中文）。改动后 App 根会整体重建。
-final ValueNotifier<Locale> appLocale = ValueNotifier(const Locale('zh'));
+final ValueNotifier<Locale> appLocale = ValueNotifier(const Locale('ru'));
 
 /// 支持的语言；顺序即设置页展示顺序。
-const List<Locale> kSupportedLocales = <Locale>[Locale('zh'), Locale('en'), Locale('ru')];
+const List<Locale> kSupportedLocales = <Locale>[Locale('ru')];
 
 /// 中文（默认语言）的显示名 —— 用各自语言的写法，切换列表里更好认。
 const Map<String, String> kLanguageNames = <String, String>{
-  'zh': '中文',
-  'en': 'English',
   'ru': 'Русский',
 };
 
