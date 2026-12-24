@@ -573,7 +573,7 @@ class MainActivity : FlutterActivity() {
                 val text = (call.argument<String>("text") ?: "").trim()
                 val subject = (call.argument<String>("subject") ?: "").trim()
                 if (text.isEmpty()) {
-                    reply(result, mapOf("ok" to false, "error" to "内容为空"))
+                    reply(result, mapOf("ok" to false, "error" to "Пустое содержимое"))
                 } else {
                     try {
                         val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -581,13 +581,13 @@ class MainActivity : FlutterActivity() {
                             putExtra(Intent.EXTRA_TEXT, text)
                             if (subject.isNotEmpty()) putExtra(Intent.EXTRA_SUBJECT, subject)
                         }
-                        val chooser = Intent.createChooser(shareIntent, subject.ifEmpty { "分享" }).apply {
+                        val chooser = Intent.createChooser(shareIntent, subject.ifEmpty { "Поделиться" }).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
                         startActivity(chooser)
                         reply(result, mapOf("ok" to true))
                     } catch (e: Exception) {
-                        reply(result, mapOf("ok" to false, "error" to (e.message ?: "分享失败")))
+                        reply(result, mapOf("ok" to false, "error" to (e.message ?: "Не удалось поделиться")))
                     }
                 }
             }
@@ -693,7 +693,7 @@ class MainActivity : FlutterActivity() {
                 val kind = call.argument<String>("kind") ?: ""
                 val g = AgentChatService.oemGuide(kind)
                 if (g == null) {
-                    result.success(mapOf("ok" to false, "error" to "未知的引导类型：$kind"))
+                    result.success(mapOf("ok" to false, "error" to "Неизвестный тип onboarding: $kind"))
                 } else {
                     result.success(mapOf("ok" to true, "brand" to g.first, "path" to g.second))
                 }
@@ -720,7 +720,7 @@ class MainActivity : FlutterActivity() {
                 if ((action == "meta" || action == "resume" || action == "acknowledge") && !AgentChatService.backgroundEngineReady()) {
                     val sid = call.argument<String>("session").orEmpty()
                     if (!AgentChatService.isRunning() && !AgentChatService.start(this, sid)) {
-                        result.success(mapOf("ok" to false, "error" to "无法启动前台服务"))
+                        result.success(mapOf("ok" to false, "error" to "Не удалось запустить службу переднего плана"))
                     } else {
                         processScope.launch {
                             val deadline = SystemClock.elapsedRealtime() + 8_000L
@@ -751,7 +751,7 @@ class MainActivity : FlutterActivity() {
             "agentBg.startTask" -> {
                 val taskJson = call.argument<Map<String, Any?>>("task")
                 if (taskJson == null) {
-                    result.success(mapOf("ok" to false, "error" to "缺少 task"))
+                    result.success(mapOf("ok" to false, "error" to "Отсутствует задача"))
                 } else {
                     val sessionId = taskJson["sessionId"]?.toString().orEmpty().ifEmpty { "agent-bg" }
                     // 后台执行必须有前台服务托底：服务没跑就先起（此时 App 在前台，合法）。
@@ -769,7 +769,7 @@ class MainActivity : FlutterActivity() {
                             delay(50)
                         }
                         if (!AgentChatService.isRunning()) {
-                            result.success(mapOf("ok" to false, "error" to "服务启动超时"))
+                            result.success(mapOf("ok" to false, "error" to "Истекло время ожидания запуска службы"))
                             return@launch
                         }
                         AgentChatService.startBackgroundTask(taskJson) { res ->
@@ -797,7 +797,7 @@ class MainActivity : FlutterActivity() {
                 //   否则会回一个"服务未运行"的假失败（真机第一次点「继续」就是这样）。
                 val id = call.argument<String>("id")?.trim().orEmpty()
                 if (id.isEmpty()) {
-                    result.success(mapOf("ok" to false, "error" to "缺少任务 id"))
+                    result.success(mapOf("ok" to false, "error" to "Отсутствует ID задачи"))
                 } else {
                     if (!AgentChatService.isRunning()) {
                         AgentChatService.start(this, "agent-bg")
@@ -811,7 +811,7 @@ class MainActivity : FlutterActivity() {
                             delay(50)
                         }
                         if (!AgentChatService.isRunning()) {
-                            result.success(mapOf("ok" to false, "error" to "服务启动超时"))
+                            result.success(mapOf("ok" to false, "error" to "Истекло время ожидания запуска службы"))
                             return@launch
                         }
                         result.success(
@@ -827,11 +827,11 @@ class MainActivity : FlutterActivity() {
             "chatRun.start" -> {
                 val sessionId = call.argument<String>("sessionId")?.trim().orEmpty()
                 if (sessionId.isEmpty()) {
-                    result.success(mapOf("ok" to false, "error" to "缺少 sessionId"))
+                    result.success(mapOf("ok" to false, "error" to "Отсутствует sessionId"))
                 } else {
                     val accepted = AgentChatService.startUiRun(this, sessionId)
                     if (!accepted) {
-                        result.success(mapOf("ok" to false, "error" to "Android 拒绝启动聊天前台服务"))
+                        result.success(mapOf("ok" to false, "error" to "Android отклонил запуск фоновой службы чата"))
                     } else {
                         processScope.launch {
                             val deadline = SystemClock.elapsedRealtime() + 2_000L
@@ -844,7 +844,7 @@ class MainActivity : FlutterActivity() {
                             result.success(
                                 mapOf(
                                     "ok" to running,
-                                    "error" to if (running) null else "聊天前台服务未能进入运行状态",
+                                    "error" to if (running) null else "Служба чата не перешла в рабочее состояние",
                                 ),
                             )
                         }
@@ -883,11 +883,11 @@ class MainActivity : FlutterActivity() {
                 val body = call.argument<String>("body") ?: ""
                 val id = call.argument<String>("id")
                 if (title.isBlank() || body.isBlank()) {
-                    result.success(mapOf("ok" to false, "error" to "标题与正文都不能为空"))
+                    result.success(mapOf("ok" to false, "error" to "Заголовок и текст не могут быть пустыми"))
                 } else if (!notificationsAvailable(this)) {
                     result.success(mapOf(
                         "ok" to false,
-                        "error" to "通知权限未开启（请在系统设置里允许 Heracles 发通知）",
+                        "error" to "Уведомления отключены. Разрешите их для Heracles в настройках Android",
                     ))
                 } else {
                     val posted = runCatching {
@@ -895,9 +895,9 @@ class MainActivity : FlutterActivity() {
                         true
                     }.getOrDefault(false)
                     if (posted) {
-                        result.success(mapOf("ok" to true, "message" to "已发送通知"))
+                        result.success(mapOf("ok" to true, "message" to "Уведомление отправлено"))
                     } else {
-                        result.success(mapOf("ok" to false, "error" to "发送通知失败（系统拒绝）"))
+                        result.success(mapOf("ok" to false, "error" to "Не удалось отправить уведомление: система отклонила запрос"))
                     }
                 }
             }
@@ -908,7 +908,7 @@ class MainActivity : FlutterActivity() {
             "automationSave" -> {
                 val tasks = call.argument<String>("tasks") ?: "[]"
                 val ok = AutomationScheduler.saveTasks(this, tasks)
-                result.success(mapOf("ok" to ok, "error" to if (ok) null else "任务清单保存失败"))
+                result.success(mapOf("ok" to ok, "error" to if (ok) null else "Не удалось сохранить список задач"))
             }
             "automationLoad" -> result.success(
                 mapOf("ok" to true, "tasks" to AutomationScheduler.loadTasks(this))
@@ -1007,7 +1007,7 @@ class MainActivity : FlutterActivity() {
                 if (rawPath.isEmpty() || !apkFile.exists() ||
                     (!canonical.startsWith(cacheRoot) && !canonical.startsWith(filesRoot))
                 ) {
-                    reply(result, mapOf("ok" to false, "error" to "安装包文件不存在"))
+                    reply(result, mapOf("ok" to false, "error" to "Файл установочного пакета не найден"))
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                     !packageManager.canRequestPackageInstalls()
                 ) {
@@ -1024,7 +1024,7 @@ class MainActivity : FlutterActivity() {
                         mapOf(
                             "ok" to false,
                             "needsPermission" to true,
-                            "error" to "请先允许「安装未知应用」权限，授权后再次点击即可安装",
+                            "error" to "Сначала разрешите установку неизвестных приложений, затем нажмите ещё раз",
                         ),
                     )
                 } else {
@@ -1042,13 +1042,13 @@ class MainActivity : FlutterActivity() {
                         startActivity(intent)
                         mapOf("ok" to true)
                     }.getOrElse { e ->
-                        mapOf("ok" to false, "error" to "拉起安装器失败：${e.message ?: e.javaClass.simpleName}")
+                        mapOf("ok" to false, "error" to "Не удалось запустить установщик: ${e.message ?: e.javaClass.simpleName}")
                     }
                     reply(result, installRes)
                 }
             }
 
-            else -> result.success(mapOf("ok" to false, "error" to "未知方法：${call.method}"))
+            else -> result.success(mapOf("ok" to false, "error" to "Неизвестный метод: ${call.method}"))
         }
     }
 
@@ -1226,7 +1226,7 @@ otify_user 工具的宿主实现，2026-11-02）。
         if (ws["ok"] == false) {
             return buildMap {
                 put("ok", false)
-                put("error", (ws["error"] as? String) ?: "这个位置无法用作工作区")
+                put("error", (ws["error"] as? String) ?: "Это расположение нельзя использовать как рабочую область")
                 (ws["reason"] as? String)?.let { put("reasonCode", it) }
                 (ws["suggest"] as? List<*>)?.let { put("suggest", it) }
             }
@@ -1291,8 +1291,8 @@ otify_user 工具的宿主实现，2026-11-02）。
                     result,
                     mapOf(
                         "ok" to false,
-                        "error" to "无法创建默认工作区：外部私有目录不可用" +
-                            "（存储被摘掉或系统限制）",
+                        "error" to "Не удалось создать рабочую область по умолчанию: внешний приватный каталог недоступен" +
+                            "(хранилище отключено или ограничено системой)",
                     ),
                 )
                 return@launch

@@ -36,7 +36,7 @@ void main() {
       ];
       for (final source in audited) {
         expect(tr(source), isNot(source), reason: 'Untranslated source key: $source');
-        expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(source)), isFalse,
+        expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(source)), isFalse,
             reason: 'Chinese fallback remains for: $source');
       }
       expect(tr('待处理 {count} 条', args: {'count': 3}), 'В очереди: 3');

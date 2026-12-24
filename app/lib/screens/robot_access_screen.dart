@@ -220,7 +220,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
     if (!mounted) return;
     final saved = await showHSheet<bool>(
       context,
-      title: 'QQ 官方机器人',
+      title: tr('QQ 官方机器人'),
       maxHeightFactor: 0.85,
       builder: (_) => _QqOfficialSheetBody(
         service: _svc,
@@ -396,15 +396,15 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
         HTextField(
           key: const Key('wechat-care-custom-msg'),
           controller: _customCtrl,
-          label: '关怀偏好提示（留空由智能体自动结合记忆与任务生成）',
-          hint: '例如：多提醒天气变化、喝水和下班休息',
+          label: tr('关怀偏好提示（留空由智能体自动结合记忆与任务生成）'),
+          hint: tr('例如：多提醒天气变化、喝水和下班休息'),
         ),
         const SizedBox(height: HSpace.lg),
         HButtonRow(
           children: [
             HButton(
               key: const Key('wechat-care-send-now'),
-              label: '立即发送',
+              label: tr('立即发送'),
               variant: HButtonVariant.secondary,
               busy: _sending,
               onPressed: _sending
@@ -432,7 +432,7 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
             ),
             HButton(
               key: const Key('wechat-care-save'),
-              label: '保存',
+              label: tr('保存'),
               variant: HButtonVariant.primary,
               onPressed: () async {
                 await widget.service.saveWechatCareConfig(
@@ -563,7 +563,7 @@ class _QrBindCard extends StatelessWidget {
           HButtonRow(
             children: [
               HButton(
-                label: '刷新二维码',
+                label: tr('刷新二维码'),
                 variant: HButtonVariant.secondary,
                 compact: true,
                 onPressed: loading ? null : onRefresh,
@@ -775,29 +775,29 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
             key: const Key('feishu-app-secret'),
             controller: _secretCtrl,
             label: 'App Secret',
-            hint: '飞书开放平台应用密钥',
+            hint: tr('飞书开放平台应用密钥'),
             obscureText: true,
           ),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('feishu-base-url'),
             controller: _baseUrlCtrl,
-            label: '接口地址',
+            label: tr('接口地址'),
             hint: ContractBot.feishuDefaultBaseUrl,
           ),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('feishu-admins'),
             controller: _adminsCtrl,
-            label: '允许的用户 open_id（留空不限）',
-            hint: 'ou_xxx，多个用逗号分隔',
+            label: tr('允许的用户 open_id（留空不限）'),
+            hint: tr('ou_xxx，多个用逗号分隔'),
           ),
           const SizedBox(height: HSpace.lg),
           HButtonRow(
             children: [
               HButton(
                 key: const Key('feishu-test'),
-                label: '测试连接',
+                label: tr('测试连接'),
                 variant: HButtonVariant.secondary,
                 busy: _testing,
                 onPressed: _testing
@@ -820,7 +820,7 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
               ),
               HButton(
                 key: const Key('feishu-save'),
-                label: '保存',
+                label: tr('保存'),
                 variant: HButtonVariant.primary,
                 onPressed: () async {
                   await widget.service.saveFeishu(
@@ -907,26 +907,26 @@ class _QqOfficialSheetBodyState extends State<_QqOfficialSheetBody> {
           key: const Key('qq-official-app-id'),
           controller: _appIdCtrl,
           label: 'AppID',
-          hint: 'QQ 开放平台机器人 AppID',
+          hint: tr('QQ 开放平台机器人 AppID'),
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('qq-official-secret'),
           controller: _secretCtrl,
           label: 'ClientSecret',
-          hint: 'QQ 开放平台机器人密钥',
+          hint: tr('QQ 开放平台机器人密钥'),
           obscureText: true,
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('qq-official-admins'),
           controller: _adminsCtrl,
-          label: '允许的用户 openid（留空不限）',
-          hint: '多个用逗号分隔',
+          label: tr('允许的用户 openid（留空不限）'),
+          hint: tr('多个用逗号分隔'),
         ),
         const SizedBox(height: HSpace.md),
         HButton(
-          label: '前往 QQ 开放平台扫码创建机器人',
+          label: tr('前往 QQ 开放平台扫码创建机器人'),
           variant: HButtonVariant.outlined,
           compact: true,
           expand: true,
@@ -942,7 +942,7 @@ class _QqOfficialSheetBodyState extends State<_QqOfficialSheetBody> {
           children: [
             HButton(
               key: const Key('qq-official-test'),
-              label: '测试连接',
+              label: tr('测试连接'),
               variant: HButtonVariant.secondary,
               busy: _testing,
               onPressed: _testing
@@ -965,7 +965,7 @@ class _QqOfficialSheetBodyState extends State<_QqOfficialSheetBody> {
             ),
             HButton(
               key: const Key('qq-official-save'),
-              label: '保存',
+              label: tr('保存'),
               variant: HButtonVariant.primary,
               onPressed: () async {
                 await widget.service.saveQqOfficial(
@@ -1148,22 +1148,22 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
           HTextField(
             key: const Key('wechat-claw-base-url'),
             controller: _baseUrlCtrl,
-            label: 'iLink 地址',
+            label: tr('iLink 地址'),
             hint: ContractBot.wechatClawDefaultBaseUrl,
           ),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('wechat-claw-admins'),
             controller: _adminsCtrl,
-            label: '允许的微信用户 ID（留空不限）',
-            hint: '多个用逗号分隔',
+            label: tr('允许的微信用户 ID（留空不限）'),
+            hint: tr('多个用逗号分隔'),
           ),
           const SizedBox(height: HSpace.lg),
           HButtonRow(
             children: [
               HButton(
                 key: const Key('wechat-claw-test'),
-                label: '测试连接',
+                label: tr('测试连接'),
                 variant: HButtonVariant.secondary,
                 busy: _testing,
                 onPressed: _testing
@@ -1185,7 +1185,7 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
               ),
               HButton(
                 key: const Key('wechat-claw-save'),
-                label: '保存',
+                label: tr('保存'),
                 variant: HButtonVariant.primary,
                 onPressed: () async {
                   _pollTimer?.cancel();
@@ -1273,14 +1273,14 @@ class _OneBotSheetBodyState extends State<_OneBotSheetBody> {
         HTextField(
           key: const Key('onebot-host'),
           controller: _hostCtrl,
-          label: '主机地址',
+          label: tr('主机地址'),
           hint: '192.168.1.10',
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('onebot-port'),
           controller: _portCtrl,
-          label: '端口',
+          label: tr('端口'),
           hint: '3001',
           keyboardType: TextInputType.number,
         ),
@@ -1289,35 +1289,35 @@ class _OneBotSheetBodyState extends State<_OneBotSheetBody> {
           key: const Key('onebot-token'),
           controller: _tokenCtrl,
           label: 'Access Token',
-          hint: '必填（Bearer 鉴权）',
+          hint: tr('必填（Bearer 鉴权）'),
           obscureText: true,
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('onebot-self-id'),
           controller: _selfIdCtrl,
-          label: '机器人 QQ 号',
-          hint: '用于群聊 @ 识别',
+          label: tr('机器人 QQ 号'),
+          hint: tr('用于群聊 @ 识别'),
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('onebot-admins'),
           controller: _adminsCtrl,
-          label: '管理员 QQ 白名单',
-          hint: '必填，多个用逗号分隔',
+          label: tr('管理员 QQ 白名单'),
+          hint: tr('必填，多个用逗号分隔'),
         ),
         const SizedBox(height: HSpace.lg),
         HButtonRow(
           children: [
             HButton(
-              label: '取消',
+              label: tr('取消'),
               variant: HButtonVariant.secondary,
               onPressed: () => Navigator.of(context).pop(false),
             ),
             HButton(
               key: const Key('onebot-save'),
-              label: '保存',
+              label: tr('保存'),
               variant: HButtonVariant.primary,
               onPressed: () async {
                 await widget.service.saveQqOneBot(

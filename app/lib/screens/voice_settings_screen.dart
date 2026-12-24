@@ -141,7 +141,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     if (!mounted) return;
     setState(() {
       _asr = next;
-      _actionNote = '${next.kind.label}配置已保存';
+      _actionNote = tr('{name}配置已保存', args: {'name': next.kind.label});
     });
     showIosToast(context, tr('已保存'));
   }
@@ -812,19 +812,19 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            kVoiceHelpP1,
+                            tr(kVoiceHelpP1),
                             key: const Key('voice-help-p1'),
                             style: _helpTextStyle(h),
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            kVoiceHelpP2,
+                            tr(kVoiceHelpP2),
                             key: const Key('voice-help-p2'),
                             style: _helpTextStyle(h),
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            kVoiceHelpP3,
+                            tr(kVoiceHelpP3),
                             key: const Key('voice-help-p3'),
                             style: _helpTextStyle(h),
                           ),
