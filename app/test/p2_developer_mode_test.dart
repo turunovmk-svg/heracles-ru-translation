@@ -19,7 +19,7 @@ void main() {
   tearDown(removeSecureStorageMock);
 
   testWidgets('P2：开发者模式默认关闭隐藏高级入口，打开后立即显示', (tester) async {
-    tester.view.physicalSize = const Size(1000, 900);
+    tester.view.physicalSize = const Size(600, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -58,8 +58,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(settings.value.developerMode, isTrue);
-    // В широком режиме список разделов остаётся слева; вернуться к нему,
-    // чтобы проверить появление расширенных пунктов.
+    // На узком экране после возврата виден список разделов.
+    // Проверяем, что расширенные пункты появились после включения режима.
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Профиль агента'), findsOneWidget);
