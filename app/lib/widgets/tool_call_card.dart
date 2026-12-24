@@ -1250,7 +1250,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                   _floatPill(
                     h,
                     Text(
-                      tr('退出码 {code}', args: {'code': exitCode}),
+                      tr('退出码 {code}', args: {'code': exitCode.toString()}),
                       style: TextStyle(
                         fontFamily: kMonoFontFamily,
                         fontFamilyFallback: kMonoFallback,
@@ -2489,7 +2489,7 @@ class CommandSheetTrailing extends StatelessWidget {
               border: Border.all(color: h.border, width: 0.75),
             ),
             child: Text(
-              exitCode == null ? tr('退出码 未知') : tr('退出码 {code}', args: {'code': exitCode}),
+              exitCode == null ? tr('退出码 未知') : tr('退出码 {code}', args: {'code': exitCode.toString()}),
               style: TextStyle(
                 fontSize: kBodySize,
                 fontWeight: FontWeight.w500,
@@ -2570,7 +2570,7 @@ class CommandSheetTitle extends StatelessWidget {
                 border: Border.all(color: codeColor.withValues(alpha: 0.45)),
               ),
               child: Text(
-                exitCode == null ? tr('退出码 未知') : tr('退出码 {code}', args: {'code': exitCode}),
+                exitCode == null ? tr('退出码 未知') : tr('退出码 {code}', args: {'code': exitCode.toString()}),
                 style: TextStyle(
                   fontFamily: kMonoFontFamily,
                   fontFamilyFallback: kMonoFallback,
