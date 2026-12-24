@@ -53,7 +53,7 @@ jobs:
           flutter analyze --no-fatal-infos
       - name: Verify Russian localization and forced locale
         working-directory: app
-        run: flutter test test/russian_localization_test.dart
+        run: flutter test test/russian_localization_test.dart test/russian_source_coverage_test.dart
       - name: Run core widget & regression tests
         working-directory: app
         run: |
