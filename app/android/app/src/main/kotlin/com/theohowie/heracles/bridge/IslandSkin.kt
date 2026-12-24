@@ -77,7 +77,6 @@ object IslandSkin {
             "План обновлён" to COLOR_UPDATE,
             "Готово" to COLOR_DONE,
             "Выполняется" to COLOR_RUNNING,
-            "处理中" to COLOR_RUNNING,
             "Ожидание" to COLOR_WAIT,
             "Далее" to COLOR_TEXT_DIM,
         )

@@ -279,12 +279,12 @@ class McpService {
   static const Duration connectTimeout = Duration(seconds: 20);
 
   /// 旧宿主没有 MCP 能力时的说明（**必须**与"没配置服务器"区别开）。
-  static const String hostUnsupportedMessage = '当前客户端版本没有 MCP 能力（宿主未实现 '
-      '`${ContractMcp.listMethod}` 等方法）。这不等于"没有配置服务器"，请更新 App 后重试。';
+  static const String hostUnsupportedMessage = 'В текущей версии клиента нет поддержки MCP (на стороне приложения не реализованы '
+      'методы вроде `${ContractMcp.listMethod}`). Это не означает, что серверы не настроены. Обновите приложение и повторите попытку.';
 
   /// 连接测试未接入时的说明（只有 [McpService.withoutProbe] 会走到）。
   static const String connectorMissingMessage =
-      '连接测试未接入（本实例显式关闭了探活）：本次**没有**真正连接，也不提供工具数。';
+      'Проверка подключения недоступна (проверка соединения отключена для этого экземпляра): фактического подключения не было, число инструментов неизвестно.';
 
   final MethodChannel _channel;
   final McpConnector? _injectedConnector;
@@ -315,7 +315,7 @@ class McpService {
       r.error ??
           (r.status == ContractMcp.statusUnsupported
               ? ContractMcp.stdioUnsupportedMessage
-              : '连接测试失败（探活没有给出原因）。'),
+              : 'Не удалось проверить подключение: проверка не вернула причину.'),
     );
   }
 
@@ -335,7 +335,7 @@ class McpService {
     if (map['ok'] != true) {
       throw McpServiceError(
         _codeOf(map) ?? McpErrorCode.hostRejected,
-        sanitizeError('读取 MCP 配置失败：${_errorOf(map)}'),
+        sanitizeError('Не удалось прочитать конфигурацию MCP: ${_errorOf(map)}'),
       );
     }
     final list = map['servers'];
@@ -343,7 +343,7 @@ class McpService {
       // 缺键 ≠ 空数组：前者是宿主实现有问题，后者是"确实没配置"。
       throw const McpServiceError(
         McpErrorCode.badResponse,
-        '宿主返回的 MCP 配置形状不对（缺 servers 数组），无法判断是否已配置。',
+        'Приложение вернуло некорректную конфигурацию MCP (нет массива servers); невозможно определить, настроены ли серверы.',
       );
     }
     final out = <McpServerConfig>[];
@@ -471,8 +471,8 @@ class McpService {
       // 只报**键名**，绝不回显值。
       return McpSaveResult.fail(
         ContractMcp.errSecretInEnv,
-        '不要把密钥写进 MCP 环境变量（${secretKeys.join('、')}）：MCP 配置会明文保存，'
-        '密钥请放宿主的安全存储。',
+        'Не указывайте секреты в переменных окружения MCP (${secretKeys.join(', ')}): конфигурация MCP хранится в открытом виде; '
+        'храните секреты в защищённом хранилище приложения.',
       );
     }
     final invalid = validateMcpServer(cfg);
@@ -503,7 +503,7 @@ class McpService {
     if (trimmed.isEmpty) {
       return const McpDeleteResult.fail(
         McpErrorCode.badResponse,
-        '要删除的 MCP 服务器名是空的。',
+        'Не указано имя MCP-сервера для удаления.',
       );
     }
     try {
@@ -547,7 +547,7 @@ class McpService {
     if (trimmed.isEmpty) {
       return const McpTestResult(
         status: ContractMcp.statusNotConfigured,
-        error: '没有指定要测试的 MCP 服务器名。',
+        error: 'Не указано имя MCP-сервера для проверки.',
       );
     }
 
@@ -567,7 +567,7 @@ class McpService {
     if (cfg == null) {
       return McpTestResult(
         status: ContractMcp.statusNotConfigured,
-        error: '未找到名为「$trimmed」的 MCP 配置（可能已被删除）：请先在配置页添加。',
+        error: 'Конфигурация MCP-сервера «$trimmed» не найдена (возможно, она удалена). Сначала добавьте её на странице настроек.',
       );
     }
 
@@ -602,8 +602,8 @@ class McpService {
       // `ok:true` 但没给工具数 = 契约没被满足。不接受"大概连上了"：
       // 假 tools 数会让 UI 显示"已连接 · 0 个工具"，比直接说失败更误导。
       final reason = outcome.ok
-          ? '连接测试返回了成功，但没有给出工具数（不接受"大概连上了"）。'
-          : outcome.error ?? '连接失败（未给出原因）。';
+          ? 'Проверка сообщила об успехе, но не вернула число инструментов. Такой результат нельзя считать подтверждённым подключением.'
+          : outcome.error ?? 'Не удалось подключиться: причина не указана.';
       _log('test: ${describe(cfg)} -> failed(${latency}ms)');
       return McpTestResult(
         status: ContractMcp.statusFailed,
@@ -613,13 +613,13 @@ class McpService {
     } on TimeoutException {
       return McpTestResult(
         status: ContractMcp.statusFailed,
-        error: '连接超时（${connectTimeout.inSeconds} 秒）：服务器没有响应。',
+        error: 'Истекло время ожидания подключения (${connectTimeout.inSeconds} с): сервер не отвечает.',
         latencyMs: _nowMs() - startedAt,
       );
     } catch (e) {
       return McpTestResult(
         status: ContractMcp.statusFailed,
-        error: sanitizeError('连接失败：$e'),
+        error: sanitizeError('Ошибка подключения: $e'),
         latencyMs: _nowMs() - startedAt,
       );
     }
@@ -674,14 +674,14 @@ class McpService {
     } on TimeoutException {
       throw McpServiceError(
         McpErrorCode.channelIo,
-        '调用宿主 `$method` 超时（${timeout.inSeconds} 秒）：没有拿到回包。',
+        'Вызов метода приложения `$method` превысил время ожидания (${timeout.inSeconds} с): ответ не получен.',
       );
     } on PlatformException catch (e) {
       // 契约上通道不抛 PlatformException；真抛了说明宿主实现有 bug，
       // 这里兜住并**只带 code**（message 里可能有请求细节）。
       throw McpServiceError(
         McpErrorCode.channelIo,
-        sanitizeError('通道 `$method` 异常：${e.code}'),
+        sanitizeError('Ошибка канала `$method`: ${e.code}'),
       );
     }
   }
@@ -691,7 +691,7 @@ class McpService {
     if (raw is Map) return raw.cast<String, Object?>();
     throw const McpServiceError(
       McpErrorCode.badResponse,
-      '宿主返回的不是一个对象（与 §N16.2 的 {ok,...} 形状不符）。',
+      'Приложение вернуло значение неверного типа: ожидался объект формата §N16.2 {ok,...}.',
     );
   }
 
@@ -730,7 +730,7 @@ class McpService {
   String _errorOf(Map<String, Object?> j) {
     final e = j['error'];
     if (e is String && e.trim().isNotEmpty) return e.trim();
-    return '宿主没有给出失败原因。';
+    return 'Приложение не указало причину ошибки.';
   }
 
   /// 输出 MCP 服务层的脱敏调试日志。
@@ -742,5 +742,5 @@ class McpService {
   /// 返回当前服务实例及连接器注入状态的字符串表示。
   @override
   String toString() =>
-      'McpService(connector: ${connector == null ? '未接入' : '已注入'})';
+      'McpService(connector: ${connector == null ? 'не подключён' : 'подключён'})';
 }
