@@ -429,7 +429,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
     final resolution = JevCloudClient.resolveEndpoint(baseUrl);
     if (baseUrl.isEmpty) {
       setState(() {
-        _preflightError = resolution.hint ?? tr('Сначала укажите адрес API');
+        _preflightError = resolution.hint ?? 'Сначала укажите адрес API';
         _report = null;
       });
       return;
@@ -859,7 +859,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
   Widget _rawBodyBlock(Hue h, JevDiagnostics? d) {
     final body = d?.rawBody ?? '';
     if (body.trim().isEmpty) {
-      return Text(tr('Исходное тело ответа: (нет)'),
+      return Text('Исходное тело ответа: (нет)',
         key: const ValueKey('jev-raw-body-empty'),
         style: TextStyle(fontSize: kBodySize, height: 1.4, color: h.textDim),
       );
@@ -868,7 +868,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr('Исходное тело ответа:'),
+        Text('Исходное тело ответа:',
           style: TextStyle(fontSize: kBodySize, height: 1.4, color: h.textDim),
         ),
         if (truncated)
