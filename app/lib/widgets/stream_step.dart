@@ -153,8 +153,8 @@ class _StreamStepViewState extends State<StreamStepView> {
         ? (step.reasoning.isNotEmpty
             ? _tail(step.reasoning)
             : (toolStreaming
-                ? '正在修改文件代码…'
-                : (envelope ? '正在整理输出…' : _tail(step.text))))
+                ? 'Изменяем код файла…'
+                : (envelope ? 'Подготавливаем вывод…' : _tail(step.text))))
         // 结束后**不再**留预览（上一条用户要求）—— 不是空字符串就是死代码
         : '';
 
@@ -245,7 +245,7 @@ class _StreamStepViewState extends State<StreamStepView> {
           if (step.finished && !step.hasBody) ...[
             const SizedBox(height: HSpace.sm),
             Text(
-              step.isEmpty ? '本轮没有生成内容' : '本轮未返回内容',
+              step.isEmpty ? 'В этом цикле ничего не создано' : 'В этом цикле нет ответа',
               style:
                   TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
             ),
@@ -304,12 +304,12 @@ class _StreamStepViewState extends State<StreamStepView> {
     // 都是假话，保留「输出」语义。判据用 title 只做这一种兜底 ——
     // `local_agent` 在"正文先到"时标的标题正是「本轮输出」。
     if (step.reasoning.isEmpty && step.title == '本轮输出') {
-      return step.finished ? '输出完成' : '正在输出';
+      return step.finished ? 'Вывод готов' : 'Выводим результат';
     }
     if (_stepOrdinal(step) == 1) {
-      return step.finished ? '分析完成' : '正在分析';
+      return step.finished ? 'Анализ завершён' : 'Анализируем';
     }
-    return step.finished ? '思考完成' : '正在思考';
+    return step.finished ? 'Рассуждение завершено' : 'Рассуждаем';
   }
 
   /// 该步骤在**本次运行**里的轮次序号（1 起）；判不出来返回 null。
@@ -776,8 +776,8 @@ class _ToolSubEntryState extends State<_ToolSubEntry> {
     if (!widget.finished) {
       // 流式中：内容还在涨，只报字符数
       return (
-        label: tr('正在修改文件代码…'),
-        detail: t.isEmpty ? '…' : '已生成 ${t.length} 字符（仍在写入）',
+        label: tr('Изменяем код файла…'),
+        detail: t.isEmpty ? '…' : 'Создано символов: ${t.length} (запись продолжается)',
       );
     }
     // 已结束：解析完整 JSON
@@ -794,12 +794,12 @@ class _ToolSubEntryState extends State<_ToolSubEntry> {
           contentLen = c is String ? c.length : 0;
         }
         final detail = target.isEmpty
-            ? '工具：$tool'
-            : '工具：$tool → $target${contentLen > 0 ? '（$contentLen 字符）' : ''}';
+            ? 'Инструмент: $tool'
+            : 'Инструмент: $tool → $target${contentLen > 0 ? ' ($contentLen симв.)' : ''}';
         return (
           label: tool == 'write_file'
-              ? (target.isEmpty ? '已写入文件' : '已写入 $target')
-              : '已执行 $tool',
+              ? (target.isEmpty ? 'Файл записан' : 'Записан файл: $target')
+              : 'Выполнен инструмент: $tool',
           detail: detail,
         );
       }
@@ -807,7 +807,7 @@ class _ToolSubEntryState extends State<_ToolSubEntry> {
       // 半截 JSON（工具调到一半被停止）—— 如实说明
       return (
         label: tr('已中断的工具调用'),
-        detail: '已生成 ${t.length} 字符（未完成）',
+        detail: 'Создано символов: ${t.length} (не завершено)',
       );
     }
     return (label: tr('工具调用'), detail: t);
