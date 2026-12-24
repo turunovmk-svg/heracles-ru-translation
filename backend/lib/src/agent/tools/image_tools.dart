@@ -89,7 +89,7 @@ List<Tool> buildImageTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '图片路径，如 "preview.png"。',
+            'description': '图片输出路径。',
           },
         },
         'required': ['path'],
@@ -152,22 +152,22 @@ List<Tool> buildImageTools(
         'properties': {
           'html_path': {
             'type': 'string',
-            'description': 'HTML 路径。',
+            'description': 'HTML 输出路径。',
           },
           'output_path': {
             'type': 'string',
-            'description': '输出路径。',
+            'description': '输出输出路径。',
           },
           'width': {
             'type': 'integer',
-            'description': '宽度像素（320–2160，默认 1080）。',
+            'description': '宽度像素。',
             'default': 1080,
             'minimum': 320,
             'maximum': 2160,
           },
           'full_page': {
             'type': 'boolean',
-            'description': '是否整页高度（默认 true）。',
+            'description': '是否整页。',
             'default': true,
           },
         },
@@ -241,11 +241,11 @@ List<Tool> buildImageTools(
       parameters: {
         'type': 'object',
         'properties': {
-          'prompt': {'type': 'string', 'description': '描述。'},
-          'output_path': {'type': 'string', 'description': '路径。'},
-          'size': {'type': 'string', 'description': '尺寸。'},
-          'quality': {'type': 'string', 'description': '质量。'},
-          'reference_image_path': {'type': 'string', 'description': '原图。'},
+          'prompt': {'type': 'string', 'description': '生成提示。'},
+          'output_path': {'type': 'string', 'description': '输出路径。'},
+          'size': {'type': 'string', 'description': '图像尺寸。'},
+          'quality': {'type': 'string', 'description': '生成质量。'},
+          'reference_image_path': {'type': 'string', 'description': '参考图路径。'},
         },
         'required': ['prompt', 'output_path'],
       },
@@ -333,10 +333,10 @@ List<Tool> buildImageTools(
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
-          'prompt': {'type': 'string', 'description': '视频生成的自然语言描述，说明主体、场景与期望效果。'},
-          'output_path': {'type': 'string', 'description': '输出文件在工作区中的相对路径。'},
-          'duration': {'type': 'integer', 'description': '生成视频的时长（秒）。'},
-          'aspect_ratio': {'type': 'string', 'description': '视频画面比例，例如 16:9 或 9:16。'},
+          'prompt': {'type': 'string', 'description': '视频内容提示。'},
+          'output_path': {'type': 'string', 'description': '输出相对输出路径。'},
+          'duration': {'type': 'integer', 'description': '时长（秒）。'},
+          'aspect_ratio': {'type': 'string', 'description': '画面比例，如 16:9。'},
         },
         'required': ['prompt', 'output_path'],
       },
