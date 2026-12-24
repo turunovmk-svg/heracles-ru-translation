@@ -1774,7 +1774,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                         "success" to granted,
                         "message" to if (granted) {
                             "权限已授予（无障碍自愈可用）—— " +
-                                "本次通过 ${DeviceShellManager.currentRoute().label}"
+                                "Выполнено через ${DeviceShellManager.currentRoute().label}"
                         } else {
                             "命令已执行但权限未生效。\n" +
                                 "系统反馈：${output.ifBlank { "（无输出）" }}\n" +

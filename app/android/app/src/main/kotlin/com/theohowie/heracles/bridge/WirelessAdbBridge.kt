@@ -136,13 +136,13 @@ class WirelessAdbBridge(private val context: Context) {
                         )
                         else -> mapOf(
                             "ok" to false,
-                            "error" to "未知方法：${call.method}",
+                            "error" to "Неизвестный метод: ${call.method}",
                         )
                     }
                 } catch (e: Throwable) {
                     mapOf(
                         "ok" to false,
-                        "error" to "无线 ADB 调用失败：${e.javaClass.simpleName}: ${e.message}",
+                        "error" to "Ошибка вызова беспроводного ADB: ${e.javaClass.simpleName}: ${e.message}",
                     )
                 }
                 mainHandler.post { result.success(reply) }
@@ -176,7 +176,7 @@ class WirelessAdbBridge(private val context: Context) {
         if (binaryFile() == null) {
             return mapOf(
                 "ok" to false,
-                "error" to "APK 里没有 arm64 的 adb（nativeLibraryDir/libadb.so 不存在）",
+                "error" to "В APK отсутствует arm64 adb (nativeLibraryDir/libadb.so не найден)",
             )
         }
         val out = exec(arrayOf("version"), 15_000)
@@ -195,7 +195,7 @@ class WirelessAdbBridge(private val context: Context) {
         if (h.isEmpty() || pairPort <= 0 || code.isEmpty()) {
             return mapOf(
                 "ok" to false,
-                "error" to "配对需要 host、配对端口与配对码（来自系统「使用配对码配对设备」）",
+                "error" to "Для сопряжения нужны host, порт и код из системного раздела «Сопряжение устройства по коду»",
             )
         }
         val out = exec(arrayOf("pair", "$h:$pairPort", code), 60_000)
@@ -210,7 +210,7 @@ class WirelessAdbBridge(private val context: Context) {
         return mapOf(
             "ok" to ok,
             "output" to out.output,
-            "error" to if (ok) "" else "配对失败（adb 原始输出见 output）",
+            "error" to if (ok) "" else "Не удалось выполнить сопряжение (исходный вывод adb см. в output)",
         )
     }
 
@@ -218,7 +218,7 @@ class WirelessAdbBridge(private val context: Context) {
     fun connect(host: String, port: Int): Map<String, Any?> {
         val h = host.trim()
         if (h.isEmpty() || port <= 0) {
-            return mapOf("ok" to false, "error" to "连接需要 IP 与端口（来自「无线调试」页）")
+            return mapOf("ok" to false, "error" to "Для подключения нужны IP-адрес и порт со страницы «Беспроводная отладка»")
         }
         val out = exec(arrayOf("connect", "$h:$port"), 60_000)
         val low = out.output.lowercase()
@@ -235,7 +235,7 @@ class WirelessAdbBridge(private val context: Context) {
             "output" to out.output,
             "host" to h,
             "port" to port,
-            "error" to if (ok) "" else "连接失败（adb 原始输出见 output）",
+            "error" to if (ok) "" else "Не удалось подключиться (исходный вывод adb см. в output)",
         )
     }
 
@@ -244,7 +244,7 @@ class WirelessAdbBridge(private val context: Context) {
         val host = prefs.getString(KEY_HOST, "") ?: ""
         val port = prefs.getInt(KEY_PORT, 0)
         if (host.isEmpty() || port <= 0) {
-            return mapOf("ok" to true, "output" to "未连接")
+            return mapOf("ok" to true, "output" to "Не подключено")
         }
         val out = exec(arrayOf("disconnect", "$host:$port"), 30_000)
         return mapOf("ok" to (out.code == 0), "output" to out.output)
@@ -257,11 +257,11 @@ class WirelessAdbBridge(private val context: Context) {
         if (host.isEmpty() || port <= 0) {
             return mapOf(
                 "ok" to false,
-                "error" to "还没有连接：先在「无线 ADB」里完成配对并连接",
+                "error" to "Нет подключения: сначала выполните сопряжение и подключитесь в разделе «Беспроводной ADB»",
             )
         }
         if (command.trim().isEmpty()) {
-            return mapOf("ok" to false, "error" to "命令为空")
+            return mapOf("ok" to false, "error" to "Команда пуста")
         }
         exec(arrayOf("connect", "$host:$port"), 30_000)
         val out = exec(
@@ -290,13 +290,13 @@ class WirelessAdbBridge(private val context: Context) {
         if (binaryFile() == null) {
             return mapOf(
                 "ok" to false,
-                "error" to "APK 里没有 arm64 的 adb（nativeLibraryDir/libadb.so 不存在）",
+                "error" to "В APK отсутствует arm64 adb (nativeLibraryDir/libadb.so не найден)",
             )
         }
         if (!notificationsAvailable()) {
             return mapOf(
                 "ok" to false,
-                "error" to "通知不可用：请在系统设置里允许 Heracles 发通知",
+                "error" to "Уведомления недоступны: разрешите Heracles отправлять уведомления в настройках системы",
             )
         }
         WirelessPairingService.start(appContext)
@@ -331,7 +331,7 @@ class WirelessAdbBridge(private val context: Context) {
         } catch (e: Throwable) {
             mapOf(
                 "ok" to false,
-                "error" to "打不开系统设置页：${e.javaClass.simpleName}: ${e.message}",
+                "error" to "Не удалось открыть системные настройки: ${e.javaClass.simpleName}: ${e.message}",
             )
         }
     }
@@ -384,7 +384,7 @@ class WirelessAdbBridge(private val context: Context) {
     /** 使用独立环境与端口执行内置 adb 二进制并收集输出。 */
     private fun exec(args: Array<String>, timeoutMs: Long): ExecOut {
         val bin = binaryFile()
-            ?: return ExecOut(-1, "APK 里没有可执行的 adb（libadb.so）", false)
+            ?: return ExecOut(-1, "В APK отсутствует исполняемый файл adb (libadb.so)", false)
         val home = File(appContext.filesDir, "adb-home").apply { mkdirs() }
         val cmd = ArrayList<String>(args.size + 1).apply {
             add(bin.absolutePath)
@@ -401,7 +401,7 @@ class WirelessAdbBridge(private val context: Context) {
         val process = try {
             pb.start()
         } catch (e: Throwable) {
-            return ExecOut(-1, "启动 adb 失败：${e.javaClass.simpleName}: ${e.message}", false)
+            return ExecOut(-1, "Не удалось запустить adb: ${e.javaClass.simpleName}: ${e.message}", false)
         }
         val buf = StringBuilder()
         val reader = Thread {
@@ -423,7 +423,7 @@ class WirelessAdbBridge(private val context: Context) {
         if (!finished) {
             runCatching { process.destroyForcibly() }
             runCatching { reader.join(500) }
-            return ExecOut(-1, "${buf}\n[超时 ${timeoutMs}ms，已强制结束]".trim(), true)
+            return ExecOut(-1, "${buf}\n[превышено время ожидания ${timeoutMs}ms; процесс принудительно завершён]".trim(), true)
         }
         runCatching { reader.join(2_000) }
         return ExecOut(process.exitValue(), buf.toString().trim(), false)

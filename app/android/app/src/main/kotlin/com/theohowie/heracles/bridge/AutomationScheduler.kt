@@ -192,7 +192,7 @@ class AutomationReceiver : BroadcastReceiver() {
             arr.put(taskId)
             prefs.edit().putString("pending", arr.toString()).apply()
         }
-        // 通知：告诉用户"有个定时任务到点了"，点进来由 App 执行
+        // 通知：告诉用户"有个Время выполнить запланированную задачу"，点进来由 App 执行
         runCatching {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE)
                 as android.app.NotificationManager
@@ -212,8 +212,8 @@ class AutomationReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val n = android.app.Notification.Builder(context, "heracles_automation")
-                .setContentTitle("定时任务到点了")
-                .setContentText("打开 Heracles 继续执行（任务 id: $taskId）")
+                .setContentTitle("Время выполнить запланированную задачу")
+                .setContentText("Откройте Heracles, чтобы продолжить (ID задачи: $taskId)")
                 .setSmallIcon(android.R.drawable.stat_notify_sync)
                 .setContentIntent(open)
                 .setAutoCancel(true)

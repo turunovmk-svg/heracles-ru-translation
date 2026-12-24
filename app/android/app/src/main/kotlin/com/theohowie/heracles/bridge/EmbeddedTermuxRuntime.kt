@@ -148,7 +148,7 @@ class EmbeddedTermuxRuntime(
             return ActivateResult(
                 ok = false,
                 summary = "未安装",
-                error = "Termux 激活失败：${e.message ?: e.javaClass.simpleName}",
+                error = "Не удалось запустить Termux: ${e.message ?: e.javaClass.simpleName}",
             )
         }
     }

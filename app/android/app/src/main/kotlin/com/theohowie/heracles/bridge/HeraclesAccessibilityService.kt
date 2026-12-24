@@ -38,7 +38,7 @@ class HeraclesAccessibilityService : AccessibilityService() {
         @Volatile private var instance: HeraclesAccessibilityService? = null
         @Volatile private var appInForeground = false
         @Volatile private var islandVisibleRequested = false
-        @Volatile private var islandText: String = "Heracles · 执行中"
+        @Volatile private var islandText: String = "Heracles · Выполняется"
         @Volatile private var islandSessionId: String = ""
         @Volatile private var islandWorkspacePath: String = ""
         @Volatile internal var lastOpenSessionForTest: String = ""
@@ -89,7 +89,7 @@ class HeraclesAccessibilityService : AccessibilityService() {
             val svc = instance ?: return false
             islandSessionId = sessionId
             islandWorkspacePath = workspacePath
-            islandText = text.ifBlank { "Heracles · 执行中" }
+            islandText = text.ifBlank { "Heracles · Выполняется" }
             takeoverGate.reset()
             islandVisibleRequested = true
             svc.mainHandler.post {
@@ -102,7 +102,7 @@ class HeraclesAccessibilityService : AccessibilityService() {
         /** 更新悬浮小岛当前展示的状态文案。 */
         fun updateIsland(text: String): Boolean {
             val svc = instance ?: return false
-            islandText = text.ifBlank { "Heracles · 执行中" }
+            islandText = text.ifBlank { "Heracles · Выполняется" }
             svc.mainHandler.post { svc.updateIslandText() }
             return true
         }
@@ -200,16 +200,16 @@ class HeraclesAccessibilityService : AccessibilityService() {
         fun observe(): Map<String, Any?> {
             val svc = instance ?: return failure(
                 "E_PHONE_NO_SERVICE",
-                "无障碍服务未启用或未连接。请到 Heracles 的「设备权限」开启无障碍服务。",
+                "Служба специальных возможностей не включена или не подключена. Включите её в разделе «Разрешения устройства» Heracles.",
             )
             val root = svc.automationRoot() ?: return failure(
                 "E_PHONE_NO_WINDOW",
-                "当前没有可读取的活动窗口。请先打开目标 App，并保持屏幕解锁。",
+                "Нет активного окна для чтения. Откройте целевое приложение и не блокируйте экран.",
             )
             val xml = runCatching { svc.serialize(root) }.getOrElse {
                 return failure(
                     "E_PHONE_NO_WINDOW",
-                    "读取界面失败：${it.javaClass.simpleName}: ${it.message}",
+                    "Не удалось прочитать экран: ${it.javaClass.simpleName}: ${it.message}",
                 )
             }
             val pkg = root.packageName?.toString().orEmpty()
@@ -226,7 +226,7 @@ class HeraclesAccessibilityService : AccessibilityService() {
         /** 根据动作类型分发并执行对应的无障碍界面操作。 */
         fun act(action: String, args: Map<String, Any?>): Map<String, Any?> {
             val svc = instance
-                ?: return failure("E_PHONE_NO_SERVICE", "无障碍服务未启用或未连接。")
+                ?: return failure("E_PHONE_NO_SERVICE", "Служба специальных возможностей не включена или не подключена.")
             return when (action.trim().lowercase()) {
                 "tap" -> svc.tap(args)
                 "long_press" -> svc.longPress(args)
@@ -236,14 +236,14 @@ class HeraclesAccessibilityService : AccessibilityService() {
                 "home" -> svc.globalAction(AccessibilityService.GLOBAL_ACTION_HOME, "home")
                 "recents" -> svc.globalAction(AccessibilityService.GLOBAL_ACTION_RECENTS, "recents")
                 "key" -> svc.keyAction(args)
-                else -> failure("E_PHONE_BAD_ARG", "不支持的无障碍动作：$action")
+                else -> failure("E_PHONE_BAD_ARG", "Неподдерживаемое действие специальных возможностей: $action")
             }
         }
 
         /** 按包名、组件名或应用名称查找并启动目标应用。 */
         fun launchApp(context: Context, target: String): Map<String, Any?> {
             val q = target.trim()
-            if (q.isEmpty()) return failure("E_PHONE_BAD_ARG", "target 不能为空。")
+            if (q.isEmpty()) return failure("E_PHONE_BAD_ARG", "Параметр target не может быть пустым.")
             val pm = context.packageManager
             val base = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val candidates = runCatching {
@@ -263,7 +263,7 @@ class HeraclesAccessibilityService : AccessibilityService() {
                 it.activityInfo.packageName.contains(q, ignoreCase = true)
             }
             val hit = exact ?: byActivity ?: byName
-                ?: return failure("E_PHONE_APP_NOT_FOUND", "找不到可启动的 App：$q")
+                ?: return failure("E_PHONE_APP_NOT_FOUND", "Не удалось найти приложение для запуска: $q")
             val launch = Intent(base)
                 .setClassName(hit.activityInfo.packageName, hit.activityInfo.name)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
@@ -279,7 +279,7 @@ class HeraclesAccessibilityService : AccessibilityService() {
             }.getOrElse {
                 failure(
                     "E_PHONE_ACTION_FAILED",
-                    "启动 App 失败：${it.javaClass.simpleName}: ${it.message}",
+                    "Не удалось запустить приложение: ${it.javaClass.simpleName}: ${it.message}",
                 )
             }
         }
@@ -447,7 +447,7 @@ class HeraclesAccessibilityService : AccessibilityService() {
             setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0))
         }
         val collapse = TextView(context).apply {
-            text = "收起"
+            text = "Свернуть"
             setTextColor(IslandSkin.COLOR_TEXT_DIM)
             textSize = 11f
             setPadding(dp(12), dp(4), 0, dp(4))
@@ -477,8 +477,8 @@ class HeraclesAccessibilityService : AccessibilityService() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val takeover = actionButton(context, "自行接管", filled = true)
-        val exit = actionButton(context, "退出自动操控", filled = false)
+        val takeover = actionButton(context, "Взять управление", filled = true)
+        val exit = actionButton(context, "Остановить автоматическое управление", filled = false)
         // ★ 间距统一（2026-11-24 用户要求）：42dp 高、10dp 间隙，与决策卡的按钮同规格。
         actions.addView(
             takeover,
@@ -494,7 +494,7 @@ class HeraclesAccessibilityService : AccessibilityService() {
         }
 
         val openApp = TextView(context).apply {
-            text = "返回 Heracles"
+            text = "Вернуться в Heracles"
             setTextColor(IslandSkin.COLOR_TEXT_DIM)
             textSize = 11f
             gravity = Gravity.CENTER
@@ -592,16 +592,16 @@ class HeraclesAccessibilityService : AccessibilityService() {
         val paused = isTakeoverPaused()
         val firstLine = islandText.substringBefore('\n').trim()
         islandPillLabel?.text = IslandSkin.colorize(
-            if (paused) "已由你接管 · 自动操作暂停" else firstLine,
+            if (paused) "Вы взяли управление · автоматические действия приостановлены" else firstLine,
         )
         islandStatusLabel?.text = IslandSkin.colorize(
             if (paused) {
-                "你已接管控制权，Heracles 的自动点击已暂停。"
+                "Вы взяли управление; автоматические нажатия Heracles приостановлены."
             } else {
                 islandText
             },
         )
-        islandTakeoverButton?.text = if (paused) "归还控制权" else "自行接管"
+        islandTakeoverButton?.text = if (paused) "Вернуть управление" else "Взять управление"
         val stateColor = if (paused) IslandSkin.COLOR_WAIT else IslandSkin.dotColor(islandText)
         islandCollapsedDot?.setTextColor(stateColor)
         islandDot?.setTextColor(stateColor)
@@ -899,9 +899,9 @@ class HeraclesAccessibilityService : AccessibilityService() {
         val y = numberArg(args, "y")
         if (x != null && y != null) return gestureTap(x.toFloat(), y.toFloat(), 0L)
         val node = findNode(args)
-            ?: return failure("E_PHONE_ACTION_FAILED", "找不到要点击的节点。建议先 observe。")
+            ?: return failure("E_PHONE_ACTION_FAILED", "Не найден узел для нажатия. Сначала выполните observe.")
         if (node.isClickable && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
-            return mapOf("ok" to true, "action" to "tap", "message" to "已通过无障碍节点点击。")
+            return mapOf("ok" to true, "action" to "tap", "message" to "Нажатие выполнено через службу специальных возможностей.")
         }
         val rect = Rect()
         node.getBoundsInScreen(rect)
@@ -916,17 +916,17 @@ class HeraclesAccessibilityService : AccessibilityService() {
             node.getBoundsInScreen(rect)
             return gestureTap(rect.exactCenterX(), rect.exactCenterY(), 650L)
         }
-        val x = numberArg(args, "x") ?: return failure("E_PHONE_BAD_ARG", "long_press 缺少 x。")
-        val y = numberArg(args, "y") ?: return failure("E_PHONE_BAD_ARG", "long_press 缺少 y。")
+        val x = numberArg(args, "x") ?: return failure("E_PHONE_BAD_ARG", "Для long_press не указан x.")
+        val y = numberArg(args, "y") ?: return failure("E_PHONE_BAD_ARG", "Для long_press не указан y.")
         return gestureTap(x.toFloat(), y.toFloat(), 650L)
     }
 
     /** 向当前聚焦或首个可编辑输入框写入指定文本。 */
     private fun typeText(args: Map<String, Any?>): Map<String, Any?> {
         val text = (args["text"] as? String).orEmpty()
-        if (text.isEmpty()) return failure("E_PHONE_BAD_ARG", "type 缺少 text。")
+        if (text.isEmpty()) return failure("E_PHONE_BAD_ARG", "Для type не указан text.")
         val node = findFocusedEditable() ?: findEditable()
-            ?: return failure("E_PHONE_ACTION_FAILED", "当前界面没有可编辑输入框。")
+            ?: return failure("E_PHONE_ACTION_FAILED", "На текущем экране нет редактируемого поля ввода.")
         val bundle = Bundle().apply {
             putCharSequence(
                 AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
@@ -934,18 +934,18 @@ class HeraclesAccessibilityService : AccessibilityService() {
             )
         }
         return if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, bundle)) {
-            mapOf("ok" to true, "action" to "type", "message" to "已通过无障碍服务输入文本。")
+            mapOf("ok" to true, "action" to "type", "message" to "Текст введён через службу специальных возможностей.")
         } else {
-            failure("E_PHONE_ACTION_FAILED", "输入框拒绝了 ACTION_SET_TEXT。")
+            failure("E_PHONE_ACTION_FAILED", "Поле ввода отклонило ACTION_SET_TEXT.")
         }
     }
 
     /** 根据起止坐标与时长派发滑动手势。 */
     private fun swipe(args: Map<String, Any?>): Map<String, Any?> {
-        val x1 = numberArg(args, "x") ?: return failure("E_PHONE_BAD_ARG", "swipe 缺少 x。")
-        val y1 = numberArg(args, "y") ?: return failure("E_PHONE_BAD_ARG", "swipe 缺少 y。")
-        val x2 = numberArg(args, "x2") ?: return failure("E_PHONE_BAD_ARG", "swipe 缺少 x2。")
-        val y2 = numberArg(args, "y2") ?: return failure("E_PHONE_BAD_ARG", "swipe 缺少 y2。")
+        val x1 = numberArg(args, "x") ?: return failure("E_PHONE_BAD_ARG", "Для swipe не указан x.")
+        val y1 = numberArg(args, "y") ?: return failure("E_PHONE_BAD_ARG", "Для swipe не указан y.")
+        val x2 = numberArg(args, "x2") ?: return failure("E_PHONE_BAD_ARG", "Для swipe не указан x2.")
+        val y2 = numberArg(args, "y2") ?: return failure("E_PHONE_BAD_ARG", "Для swipe не указан y2.")
         val duration = (numberArg(args, "ms") ?: 300L).coerceIn(50L, 5000L)
         val path = Path().apply {
             moveTo(x1.toFloat(), y1.toFloat())
@@ -955,9 +955,9 @@ class HeraclesAccessibilityService : AccessibilityService() {
             .addStroke(GestureDescription.StrokeDescription(path, 0, duration))
             .build()
         return if (dispatchGesture(gesture, null, null)) {
-            mapOf("ok" to true, "action" to "swipe", "message" to "已发送滑动。")
+            mapOf("ok" to true, "action" to "swipe", "message" to "Свайп выполнен.")
         } else {
-            failure("E_PHONE_ACTION_FAILED", "系统拒绝滑动手势。")
+            failure("E_PHONE_ACTION_FAILED", "Система отклонила жест прокрутки.")
         }
     }
 
@@ -968,16 +968,16 @@ class HeraclesAccessibilityService : AccessibilityService() {
             "back", "4" -> globalAction(AccessibilityService.GLOBAL_ACTION_BACK, "back")
             "home", "3" -> globalAction(AccessibilityService.GLOBAL_ACTION_HOME, "home")
             "recents", "187" -> globalAction(AccessibilityService.GLOBAL_ACTION_RECENTS, "recents")
-            else -> failure("E_PHONE_BAD_ARG", "当前无障碍通道支持 back/home/recents。")
+            else -> failure("E_PHONE_BAD_ARG", "Канал специальных возможностей поддерживает back/home/recents.")
         }
     }
 
     /** 调用无障碍服务执行系统级全局动作并返回结果。 */
     private fun globalAction(action: Int, name: String): Map<String, Any?> =
         if (performGlobalAction(action)) {
-            mapOf("ok" to true, "action" to name, "message" to "已执行系统动作：$name")
+            mapOf("ok" to true, "action" to name, "message" to "Системное действие выполнено: $name")
         } else {
-            failure("E_PHONE_ACTION_FAILED", "系统拒绝动作：$name")
+            failure("E_PHONE_ACTION_FAILED", "Система отклонила действие: $name")
         }
 
     /** 在指定屏幕坐标派发点击或长按手势。 */
@@ -990,10 +990,10 @@ class HeraclesAccessibilityService : AccessibilityService() {
             mapOf(
                 "ok" to true,
                 "action" to if (holdMs > 0) "long_press" else "tap",
-                "message" to "已发送点击。",
+                "message" to "Нажатие выполнено.",
             )
         } else {
-            failure("E_PHONE_ACTION_FAILED", "系统拒绝点击手势。")
+            failure("E_PHONE_ACTION_FAILED", "Система отклонила жест нажатия.")
         }
     }
 
@@ -1074,7 +1074,7 @@ class HeraclesAccessibilityService : AccessibilityService() {
             return
         }
         val title = TextView(this).apply {
-            text = gate.title.ifBlank { "需要你确认" }
+            text = gate.title.ifBlank { "Требуется подтверждение" }
             setTextColor(IslandSkin.COLOR_UPDATE)
             textSize = 12f
             // ★ 间距明确（用户要求）：标题与按钮排之间 10dp，卡片与下方按钮行 12dp。

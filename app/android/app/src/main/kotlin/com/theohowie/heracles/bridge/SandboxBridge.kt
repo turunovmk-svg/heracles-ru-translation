@@ -94,7 +94,7 @@ class SandboxBridge(
     /** 生成当前 rootfs 对应的环境清单存储键。 */
     private fun envStateKey(): String {
         val root = core.rootfs.rootfsHostPath()
-            ?: error("rootfs 尚未就绪，不能读写环境清单")
+            ?: error("rootfs ещё не готов; список окружений пока нельзя читать или изменять")
         val digest = java.security.MessageDigest.getInstance("SHA-256")
             .digest(root.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it.toInt() and 0xff) }
@@ -119,7 +119,7 @@ class SandboxBridge(
     /** 给 Dart 看的一行 rootfs 摘要。 */
     private fun rootfsSummary(): String = runCatching {
         val s = core.rootfs.status()
-        if (!s.installed) "未安装" else "${s.label} (source=${s.source}, ${s.sizeBytes} B, snapshots=${s.snapshotCount})"
+        if (!s.installed) "Не установлено" else "${s.label} (source=${s.source}, ${s.sizeBytes} B, snapshots=${s.snapshotCount})"
     }.getOrDefault("未知")
 
     /** 命名挂载注册表：模型只写 `@name/...`，物理路径由这里解析。 */
@@ -391,7 +391,7 @@ class SandboxBridge(
         try {
             dispatch(call, result)
         } catch (e: Throwable) {
-            reply(result, failure("沙箱桥内部错误：${e.javaClass.simpleName}: ${e.message}"))
+            reply(result, failure("Внутренняя ошибка моста песочницы: ${e.javaClass.simpleName}: ${e.message}"))
         }
     }
 
@@ -412,7 +412,7 @@ class SandboxBridge(
                 val progressId = nextExecutionId()
                 scope.launch {
                     val outcome = withContext(Dispatchers.IO) {
-                        emitProgress(progressId, 0L, -1L, "激活 Alpine 沙箱")
+                        emitProgress(progressId, 0L, -1L, "Активация песочницы Alpine")
                         val rootfsOk = activateRootfs(ociRef)
                         var termuxError: String? = null
                         if (rootfsOk) {
@@ -438,7 +438,7 @@ class SandboxBridge(
 
             "execute" -> {
                 val command = call.argument<String>("command")
-                    ?: return reply(result, failure("execute 缺少参数 command"))
+                    ?: return reply(result, failure("Для execute не указан параметр command"))
                 val workdir = call.argument<String>("workdir") ?: "/workspace"
                 val timeoutMs = (call.argument<Number>("timeoutMs"))?.toLong() ?: 120_000L
                 val usePty = call.argument<Boolean>("usePty") ?: false
@@ -452,7 +452,7 @@ class SandboxBridge(
 
             "readFile" -> {
                 val path = call.argument<String>("path")
-                    ?: return reply(result, failure("readFile 缺少参数 path"))
+                    ?: return reply(result, failure("Для readFile не указан параметр path"))
                 scope.launch {
                     val r = withContext(Dispatchers.IO) { files.read(path, PathView.HOST) }
                     reply(result, fileResultMap(r))
@@ -461,9 +461,9 @@ class SandboxBridge(
 
             "writeFile" -> {
                 val path = call.argument<String>("path")
-                    ?: return reply(result, failure("writeFile 缺少参数 path"))
+                    ?: return reply(result, failure("Для writeFile не указан параметр path"))
                 val text = call.argument<String>("text")
-                    ?: return reply(result, failure("writeFile 缺少参数 text"))
+                    ?: return reply(result, failure("Для writeFile не указан параметр text"))
                 scope.launch {
                     val r = withContext(Dispatchers.IO) {
                         files.write(path, text.toByteArray(Charsets.UTF_8), PathView.HOST)
@@ -474,10 +474,10 @@ class SandboxBridge(
 
             "registerMount" -> {
                 val name = call.argument<String>("name")
-                    ?: return reply(result, failure("registerMount 缺少参数 name"))
+                    ?: return reply(result, failure("Для registerMount не указан параметр name"))
                 val backendWire = call.argument<Number>("backend")?.toInt() ?: 0
                 val backend = MountBackend.fromWire(backendWire)
-                    ?: return reply(result, failure("未知 backend=$backendWire"))
+                    ?: return reply(result, failure("Неизвестный backend=$backendWire"))
                 val entry = MountEntry(
                     name = name,
                     backend = backend,
@@ -550,7 +550,7 @@ class SandboxBridge(
 
             "snapshot" -> {
                 val name = call.argument<String>("name") ?: ""
-                if (name.isBlank()) return reply(result, failure("snapshot 需要 name"))
+                if (name.isBlank()) return reply(result, failure("Для snapshot требуется name"))
                 scope.launch {
                     val r = withContext(Dispatchers.IO) {
                         runCatching { runBlocking { core.snapshotRootfs(name) } }
@@ -745,7 +745,7 @@ class SandboxBridge(
                             if (installResult["ok"] == true &&
                                 !updateInstalledEnv(installedName, installed = true)
                             ) {
-                                installResult + ("registryWarning" to "安装已验证，但已安装环境清单未能保存")
+                                installResult + ("registryWarning" to "Установка проверена, но не удалось сохранить список установленных окружений")
                             } else {
                                 installResult
                             }
@@ -753,7 +753,7 @@ class SandboxBridge(
                             mapOf(
                                 "ok" to false,
                                 "name" to name,
-                                "error" to "安装异常：${e.message ?: e.javaClass.simpleName}",
+                                "error" to "Ошибка установки: ${e.message ?: e.javaClass.simpleName}",
                             )
                         }
                     }
@@ -765,7 +765,7 @@ class SandboxBridge(
                 val name = call.argument<String>("name") ?: ""
                 val recipe = SandboxEnvManager.recipe(name)
                 if (recipe == null) {
-                    reply(result, mapOf("ok" to false, "error" to "未知环境：$name（不猜）"))
+                    reply(result, mapOf("ok" to false, "error" to "Неизвестная среда: $name (без предположений)"))
                 } else {
                     // 卸载：按配方的安装来源反向删（apk 装的用 apk del；其它明确未接）
                     scope.launch {
@@ -776,7 +776,7 @@ class SandboxBridge(
                                     mapOf(
                                         "ok" to false,
                                         "name" to name,
-                                        "error" to "该环境的卸载方式未接线（非 apk 来源：${recipe.source}）",
+                                        "error" to "Способ удаления этой среды не подключён (источник не APK: ${recipe.source})",
                                     )
                                 } else {
                                     val pkg = recipe.installCommands
@@ -812,22 +812,22 @@ class SandboxBridge(
                                             mapOf(
                                                 "ok" to true,
                                                 "name" to name,
-                                                "message" to "已卸载 $pkg",
-                                                "registryWarning" to "卸载已完成，但已安装环境清单未能更新",
+                                                "message" to "Удалено: $pkg",
+                                                "registryWarning" to "Удаление завершено, но не удалось обновить список установленных окружений",
                                             )
                                         } else {
-                                            mapOf("ok" to true, "name" to name, "message" to "已卸载 $pkg")
+                                            mapOf("ok" to true, "name" to name, "message" to "Удалено: $pkg")
                                         }
                                     } else {
                                         mapOf(
                                             "ok" to false,
                                             "name" to name,
-                                            "error" to "apk del 失败（exit=${r.exitCode}）：${r.stderr.takeLast(300)}",
+                                            "error" to "Ошибка apk del (код ${r.exitCode}): ${r.stderr.takeLast(300)}",
                                         )
                                     }
                                 }
                             }.getOrElse { e ->
-                                mapOf("ok" to false, "error" to "卸载异常：${e.message ?: e.javaClass.simpleName}")
+                                mapOf("ok" to false, "error" to "Ошибка удаления: ${e.message ?: e.javaClass.simpleName}")
                             }
                         }
                         reply(result, out)
@@ -843,7 +843,7 @@ class SandboxBridge(
                 ))
             }
 
-            else -> reply(result, failure("未知方法：${call.method}"))
+            else -> reply(result, failure("Неизвестный метод: ${call.method}"))
         }
     }
 
@@ -885,7 +885,7 @@ class SandboxBridge(
                     name = "workspace",
                     backend = MountBackend.ROOTFS_RELATIVE,
                     hostPath = "opt/ws",
-                    description = "沙箱工作区（读写）",
+                    description = "Рабочая область песочницы (чтение и запись)",
                 ),
             )
             File(baseDir, "rootfs/opt/ws").mkdirs()

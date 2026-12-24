@@ -49,7 +49,7 @@ object ApprovalNotifier {
                 "需要你审批",
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "模型要执行敏感操作时提醒你回来批准"
+                description = "Напоминание о подтверждении чувствительных действий модели"
                 enableVibration(true)
             },
         )
