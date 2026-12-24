@@ -73,7 +73,7 @@ class PermissionLaunchResult {
     : ok = false,
       action = PermissionAction.unknown,
       granted = false,
-      error = error ?? '宿主未实现 requestPermission';
+      error = error ?? 'Среда выполнения не поддерживает requestPermission';
 
   final bool ok;
   final PermissionAction action;
@@ -115,16 +115,16 @@ Future<void> mirrorGateToIsland(
           kind: 'approval',
           gateId: callId,
           title: (event.reason ?? '').trim().isEmpty
-              ? '需要你确认'
+              ? 'Требуется ваше подтверждение'
               : (event.reason ?? '').trim(),
           options: const <Map<String, String>>[
             // ★ 2026-11-25：与 dsh-go 同序 —— 先是「本轮允许」（整轮豁免），
             //   再是只放一次，最后才拒绝。持久化的「始终允许」仍按工具名记，
             //   口径与旧版一致（避免一次误触拿到永久授权）。
-            {'value': 'task', 'label': '本轮允许'},
-            {'value': 'once', 'label': '允许一次'},
-            {'value': 'always', 'label': '始终允许'},
-            {'value': 'deny', 'label': '拒绝'},
+            {'value': 'task', 'label': 'Разрешить на этот запуск'},
+            {'value': 'once', 'label': 'Разрешить один раз'},
+            {'value': 'always', 'label': 'Всегда разрешать'},
+            {'value': 'deny', 'label': 'Отклонить'},
           ],
         );
       case AgentEvent.kAskUser:
@@ -232,7 +232,7 @@ String approvalNotificationBody(AgentEvent event) {
       if (q.isNotEmpty) {
         // 问题本身是模型写给你看的（不是密码/正文），但照样限长。
         final clipped = q.length <= 60 ? q : '${q.substring(0, 59)}…';
-        return '$clipped\n点这里回到 Heracles 回答。';
+        return '$clipped\nНажмите, чтобы вернуться в Heracles и ответить.';
       }
     }
     return 'Модели нужен ваш ответ. Нажмите, чтобы вернуться в Heracles.';
@@ -240,7 +240,7 @@ String approvalNotificationBody(AgentEvent event) {
   final reason = (event.reason ?? event.message ?? '').trim();
   if (reason.isNotEmpty) {
     final clipped = reason.length <= 60 ? reason : '${reason.substring(0, 59)}…';
-    return '$clipped\n点这里回到 Heracles 批准或拒绝。';
+    return '$clipped\nНажмите, чтобы вернуться в Heracles и подтвердить или отклонить действие.';
   }
   return 'Модель ждёт подтверждения действия. Нажмите, чтобы вернуться в Heracles.';
 }
@@ -1391,7 +1391,7 @@ class AgentBridge {
       throw ArgumentError.value(
         kind,
         'kind',
-        '未知的引导类型（必须是 ${kinds.toList()..sort()} 之一）',
+        'Неизвестный тип начальной инструкции (допустимые значения: ${kinds.toList()..sort()})',
       );
     }
     try {
@@ -1658,7 +1658,7 @@ class AgentBridge {
     } on PlatformException catch (e) {
       throw AgentBridgeException(e.message ?? e.code);
     } on MissingPluginException {
-      throw const AgentBridgeException('桥接未就绪');
+      throw const AgentBridgeException('Связь с платформой ещё не готова');
     } finally {
       deadline.cancel();
     }
@@ -2115,8 +2115,8 @@ class AgentBridge {
         provider.baseUrl.trim().isEmpty ||
         (needsKey && provider.apiKey.trim().isEmpty)) {
       throw const AgentBridgeException(
-        '还没有可用的模型提供商：请到「设置 → 模型」里选一个云端提供商并填入 API Key，'
-        '然后回到这里重发。',
+        'Нет доступного поставщика моделей: откройте «Настройки → Модели», выберите облачного поставщика и укажите API Key, '
+        'затем вернитесь сюда и повторите отправку.',
       );
     }
 
@@ -2581,7 +2581,7 @@ class AgentBridge {
       );
       return (ok: raw?['ok'] == true, error: raw?['error'] as String?);
     } on MissingPluginException {
-      return (ok: false, error: '当前宿主不支持聊天后台运行');
+      return (ok: false, error: 'Текущая платформа не поддерживает выполнение чата в фоне');
     } on PlatformException catch (e) {
       return (ok: false, error: e.message ?? e.code);
     }
@@ -2884,9 +2884,9 @@ class AgentBridge {
         message: (m?['message'] as String?) ?? '',
       );
     } on MissingPluginException {
-      return (success: false, message: '平台未实现');
+      return (success: false, message: 'Платформа не реализует этот метод');
     } on PlatformException catch (e) {
-      return (success: false, message: e.message ?? '调用失败');
+      return (success: false, message: e.message ?? 'Вызов не выполнен');
     }
   }
 
@@ -2941,7 +2941,7 @@ class AgentBridge {
   /// 签名与调用方兼容。⚠️ **不要**为了"让按钮有反应"去恢复 Kotlin handler：
   /// 那等于把已删掉的能力重新开回来（属于契约变更，得先改 docs/INTERFACE.md）。
   Future<String> encodeSelfCheck() async {
-    return '不可用：编码层自检能力已在当前版本移除（宿主通道方法已下线）。';
+    return 'Недоступно: самопроверка уровня кодирования удалена в этой версии (метод платформенного канала больше не поддерживается).';
   }
 
   /// **ask_user 的回答通道**（2026-10-16 引入；**2026-10-23 改回进程内**）。
@@ -2997,7 +2997,7 @@ class AgentBridge {
   }) async {
     final provider = settings.effectiveProvider;
     if (provider == null || !settings.hasUsableProvider) {
-      throw const AgentBridgeException('没有可用的模型配置，无法做摘要压缩');
+      throw const AgentBridgeException('Нет доступной конфигурации модели для сжатия сводки');
     }
     final store = SessionStore(workspaceRoot: workspacePath);
     final rows = await store.loadMessages(sessionId);
@@ -3017,7 +3017,7 @@ class AgentBridge {
     }
     var transcript = buf.toString().trim();
     if (transcript.isEmpty) {
-      return '这个会话还没有内容，不需要压缩。';
+      return 'В этом сеансе пока нет содержимого для сжатия.';
     }
     // 尾部 5 万字符：摘要关心"最近在干什么"，最早的开头丢了也可接受
     //（且明确是有损取舍，不是静默 —— 这句话写在这里，改的人看得见）。
@@ -3041,7 +3041,7 @@ class AgentBridge {
       focus: focus,
     );
     if (summary.isEmpty) {
-      throw const AgentBridgeException('模型没有返回摘要内容，未写入压缩标记');
+      throw const AgentBridgeException('Модель не вернула текст сводки; отметка о сжатии не записана');
     }
 
     await store.appendMessage(sessionId, {
@@ -3049,8 +3049,8 @@ class AgentBridge {
       'summary': summary,
       'ts': DateTime.now().millisecondsSinceEpoch,
     });
-    return '✅ 会话已压缩（/compact）。更早的细节从下一次对话起不再进入上下文，'
-        '摘要如下：\n\n$summary';
+    return '✅ Контекст сеанса сжат (/compact). Начиная со следующего сообщения, более ранние подробности не будут включаться в контекст, '
+        'сводка:\n\n$summary';
   }
 
   /// **危险操作审批通道**（2026-10-19 引入；**2026-10-24 改回进程内**）。
@@ -3179,7 +3179,7 @@ class AgentBridge {
     } on MemoryServiceError catch (e) {
       return (entries: const <MemoryEntry>[], error: e.message);
     } catch (e) {
-      return (entries: const <MemoryEntry>[], error: '读取记忆失败：$e');
+      return (entries: const <MemoryEntry>[], error: 'Не удалось прочитать память: $e');
     }
   }
 
@@ -3371,7 +3371,7 @@ class AgentBridge {
     } on MemoryServiceError catch (e) {
       return MemoryWriteResult.failure(e.message);
     } catch (e) {
-      return MemoryWriteResult.failure('记忆写入失败：$e');
+      return MemoryWriteResult.failure('Не удалось записать память: $e');
     }
   }
 
@@ -3654,7 +3654,7 @@ class AgentBridge {
       client.close();
 
       if (resp.statusCode == 401) {
-        throw const AgentBridgeException('API Key 不对（401）');
+        throw const AgentBridgeException('Неверный API Key (401)');
       }
       if (resp.statusCode != 200) {
         var snippet = hb.sanitizeMcpError(body, maxChars: 100);
@@ -3699,7 +3699,7 @@ class AgentBridge {
         }
       }
       if (ids.isEmpty) {
-        throw const AgentBridgeException('后端返回了空模型列表');
+        throw const AgentBridgeException('Сервер вернул пустой список моделей');
       }
       ids.sort();
 
@@ -3719,7 +3719,7 @@ class AgentBridge {
       _lastFetchedCaps = caps;
       return ids.toSet().toList();
     } on FormatException {
-      throw const AgentBridgeException('响应不是合法 JSON —— 检查 Base URL 是否正确');
+      throw const AgentBridgeException('Ответ не является корректным JSON — проверьте правильность Base URL');
     } on SocketException catch (e) {
       throw AgentBridgeException('连不上：${e.message}');
     } on HttpException catch (e) {
