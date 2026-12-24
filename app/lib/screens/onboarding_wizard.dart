@@ -393,7 +393,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
       if (!mounted) return;
       setState(() {
         _voiceReady = r.ok;
-        _voiceMsg = r.ok ? '语音模型已就绪' : (r.message);
+        _voiceMsg = r.ok ? tr('语音模型已就绪') : (r.message);
       });
     } catch (e) {
       if (mounted) setState(() => _voiceMsg = '$e');
@@ -585,8 +585,8 @@ class _OnboardingWizardState extends State<OnboardingWizard>
   Widget _sandboxPage(Hue h) {
     return ListView(
       children: [
-        _pageTitle(h, '第 1 步 · 激活沙箱'),
-        const SettingsSectionLabel('沙箱'),
+        _pageTitle(h, tr('第 1 步 · 激活沙箱')),
+        SettingsSectionLabel(tr('沙箱')),
         Padding(
           padding: const EdgeInsets.fromLTRB(HSpace.lg, 0, HSpace.lg, 10),
           child: Container(
@@ -756,8 +756,8 @@ class _OnboardingWizardState extends State<OnboardingWizard>
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: HSpace.sm),
       children: [
-        _pageTitle(h, '第 2 步 · 选择外观'),
-        const SettingsSectionLabel('深浅'),
+        _pageTitle(h, tr('第 2 步 · 选择外观')),
+        SettingsSectionLabel(tr('深浅')),
         SettingsDepthCards(
           value: s.appearance,
           // ★ 2026-11-27（用户追问）：「我第二步的切换深浅的动画呢？」
@@ -786,7 +786,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
             }
           },
         ),
-        const SettingsSectionLabel('主题'),
+        SettingsSectionLabel(tr('主题')),
         for (final t in AppThemeStyle.values)
           SettingsThemeCard(
             label: t.label,
@@ -981,8 +981,8 @@ class _OnboardingWizardState extends State<OnboardingWizard>
     final cur = widget.settings.value.confirmMode;
     return ListView(
       children: [
-        _pageTitle(h, '第 4 步 · 操控手机确认方式'),
-        const SettingsSectionLabel('权限'),
+        _pageTitle(h, tr('第 4 步 · 操控手机确认方式')),
+        SettingsSectionLabel(tr('权限')),
         SettingsCard(
           title: tr('确认方式'),
           subtitle: cur.description,
@@ -1034,37 +1034,37 @@ class _OnboardingWizardState extends State<OnboardingWizard>
 
     return ListView(
       children: [
-        _pageTitle(h, '第 5 步 · 开启权限'),
-        const SettingsSectionLabel('权限'),
+        _pageTitle(h, tr('第 5 步 · 开启权限')),
+        SettingsSectionLabel(tr('权限')),
         SettingsGroupCard(
           children: [
             row(
               key: 'files',
-              title: '文件访问',
+              title: tr('文件访问'),
               granted: (p['media'] ?? '') == 'granted',
               hint: null,
             ),
             row(
               key: 'background',
-              title: '后台运行',
+              title: tr('后台运行'),
               granted: (p['notifications'] ?? '') == 'granted' && _batteryExempt,
               hint: null,
             ),
             row(
               key: 'accessibility',
-              title: '无障碍服务',
+              title: tr('无障碍服务'),
               granted: (p['accessibility'] ?? '') == 'granted',
               hint: null,
             ),
             row(
               key: 'overlay',
-              title: '悬浮窗',
+              title: tr('悬浮窗'),
               granted: (p['overlay'] ?? '') == 'granted',
               hint: null,
             ),
             SettingsRow(
               key: const Key('perm-autostart'),
-              title: '自启动',
+              title: tr('自启动'),
               onTap: _openingSystem
                   ? null
                   : () => unawaited(_onPermission('autostart')),
@@ -1072,7 +1072,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
             ),
             row(
               key: 'battery',
-              title: '电池无限制',
+              title: tr('电池无限制'),
               granted: _batteryExempt,
               hint: null,
             ),
@@ -1306,7 +1306,7 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: HSpace.sm),
                       child: Text(
-                        query.isEmpty ? '还没有可选模型' : tr('未找到匹配模型'),
+                        query.isEmpty ? tr('还没有可选模型') : tr('未找到匹配模型'),
                         key: const Key('onboarding-model-empty'),
                         style: TextStyle(
                             fontSize: kBodySize, color: h.textFaint),
@@ -1354,14 +1354,14 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
     final key = _keyCtrl.text.trim();
     final name = _nameCtrl.text.trim();
     if (baseUrl.isEmpty || baseUrl == 'https://' || model.isEmpty) {
-      setState(() => _error = 'Base URL 和模型都要填');
+      setState(() => _error = tr('Base URL 和模型都要填'));
       return;
     }
     final isLocal = AppSettings.isLocalConfig(
       ModelProviderConfig(id: '', name: '', baseUrl: baseUrl, model: model),
     );
     if (key.isEmpty && !isLocal) {
-      setState(() => _error = '请填写 API Key');
+      setState(() => _error = tr('请填写 API Key'));
       return;
     }
 

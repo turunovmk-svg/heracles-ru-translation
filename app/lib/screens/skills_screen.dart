@@ -210,7 +210,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      showIosToast(context, '没有生效：$e');
+      showIosToast(context, tr('没有生效：{error}', args: {'error': e}));
     } finally {
       if (mounted) setState(() => _toggling.remove(skill.name));
       await _reload();

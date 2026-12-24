@@ -97,7 +97,7 @@ class _DecisionPanelState extends State<DecisionPanel> {
     final jev = widget.jev;
     final picked = await showBwRadioSheet<JevSource>(
       context,
-      title: '引擎来源',
+      title: tr('引擎来源'),
       options: const [JevSource.cloud],
       current: JevSource.cloud,
       labelOf: (s) => s.label,
@@ -194,8 +194,8 @@ class _DecisionPanelState extends State<DecisionPanel> {
   Future<void> _confirmClear() async {
     final ok = await showBwConfirmSheet(
       context,
-      title: '清空决策历史？',
-      message: '所有问答记录都会删掉，不可恢复。',
+      title: tr('清空决策历史？'),
+      message: tr('所有问答记录都会删掉，不可恢复。'),
       confirmLabel: '清空',
       cancelLabel: '取消',
     );
@@ -852,7 +852,7 @@ class _ThinkingRow extends StatelessWidget {
       children: [
         CupertinoActivityIndicator(radius: 9, color: h.textDim),
         const SizedBox(width: 9),
-        Text('正在判断…', style: HTxt.body.copyWith(color: h.textDim)),
+        Text(tr('正在判断…'), style: HTxt.body.copyWith(color: h.textDim)),
       ],
     );
   }

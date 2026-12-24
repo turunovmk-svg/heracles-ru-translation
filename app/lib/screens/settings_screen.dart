@@ -408,7 +408,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               _HomeRow(
                 title: tr('开源许可'),
-                subtitle: '${kOssEntries.length} 个开源项目',
+                subtitle: tr('{count} 个开源项目', args: {'count': kOssEntries.length}),
                 selected: split && _selectedId == 'licenses',
                 showChevron: !split,
                 onTap: () => _open(
@@ -861,7 +861,7 @@ class _ShellRouteEntryState extends State<_ShellRouteEntry> {
     final raw = await _ch.call('shell.route');
     if (!mounted) return;
     setState(() {
-      _label = (raw['label'] as String?) ?? '无';
+      _label = (raw['label'] as String?) ?? tr('无');
     });
   }
 
@@ -1371,7 +1371,7 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
   Future<void> _explainCannotClose(String key, String label) async {
     _pendingCloseKey = key;
     _pendingCloseLabel = label;
-    showIosToast(context, '系统不允许 App 自行关闭权限，请在应用详情页里关闭「$label」');
+    showIosToast(context, tr('系统不允许 App 自行关闭权限，请在应用详情页里关闭「{label}」', args: {'label': label}));
     await _requestPermission('appSettings');
   }
 
@@ -2690,7 +2690,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     final noun = _scopeNoun(scope);
     final ok = await showBwConfirmSheet(
       context,
-      title: '清空$noun？',
+      title: tr('清空{name}？', args: {'name': noun}),
       message: switch (scope) {
         MemoryScopeView.global =>
           '所有跨会话记忆都会被删除，无法恢复。'
@@ -4563,7 +4563,7 @@ class _JevCardState extends State<_JevCard> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '来源 ${config.source.label} · $status',
+                        tr('来源 {source} · {status}', args: {'source': config.source.label, 'status': status}),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: kBodySize, color: h.textFaint),

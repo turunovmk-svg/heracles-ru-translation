@@ -135,7 +135,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
       if (st.termuxInstalled) {
         showIosToast(context, tr('沙箱 2.0（含内嵌 Termux）已激活'));
       } else if (st.termuxError.isNotEmpty) {
-        showIosToast(context, 'Alpine 已就绪；${st.termuxError}');
+        showIosToast(context, tr('Alpine 已就绪；{error}', args: {'error': st.termuxError}));
       } else {
         showIosToast(context, tr('沙箱已激活'));
       }
@@ -285,14 +285,14 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     if (!mounted) return;
                     setState(() => _snapshotBusy = false);
                     if (res == null || !res.ok) {
-                      showIosToast(context, res?.error ?? '创建快照失败');
+                      showIosToast(context, res?.error ?? tr('创建快照失败'));
                       return;
                     }
                     final next = [res.name, ..._snapshots.where((s) => s != res.name)];
                     setState(() => _snapshots = next);
                     await _saveSnapshots(next);
                     if (!mounted) return;
-                    showIosToast(context, '已保存快照：${res.name}');
+                    showIosToast(context, tr('已保存快照：{name}', args: {'name': res.name}));
                   },
           ),
           if (_snapshots.isNotEmpty) ...[
@@ -320,7 +320,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                               await _service.reset(snapshot: snap);
                               if (!mounted) return;
                               setState(() => _snapshotBusy = false);
-                              showIosToast(context, '已回滚到 $snap');
+                              showIosToast(context, tr('已回滚到 {snapshot}', args: {'snapshot': snap}));
                             },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -439,7 +439,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     setState(() => _installingGitSsh = false);
                     showIosToast(
                       context,
-                      res.ok ? res.message : '安装失败：${res.message}',
+                      res.ok ? res.message : tr('安装失败：{error}', args: {'error': res.message}),
                     );
                   },
           ),
