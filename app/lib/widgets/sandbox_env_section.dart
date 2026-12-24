@@ -140,7 +140,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
         ? 'Версия не проверена'
         : 'Версия ${r.verifiedVersion}';
     final size = r.approxBytes > 0
-        ? ' · 约 ${(r.approxBytes / (1024 * 1024)).toStringAsFixed(0)} MB'
+        ? ' · примерно ${(r.approxBytes / (1024 * 1024)).toStringAsFixed(0)} МБ'
         : '';
     return '${install ? 'Установлено' : 'Удалено'}: $name · $ver$size';
   }
