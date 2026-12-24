@@ -66,7 +66,16 @@ void main() {
         }
         final propType = raw['type'];
         if (propType == null) {
-          problems.add('${t.name}.$key: 缺少 type');
+          final anyOf = raw['anyOf'];
+          final validUnion = anyOf is List &&
+              anyOf.isNotEmpty &&
+              anyOf.every((option) =>
+                  option is Map &&
+                  option['type'] is String &&
+                  _validTypes.contains(option['type']));
+          if (!validUnion) {
+            problems.add('${t.name}.$key: 缺少 type 或有效的 anyOf 类型联合');
+          }
         } else if (propType is! String || !_validTypes.contains(propType)) {
           problems.add('${t.name}.$key: 非法 type `$propType`');
         }
