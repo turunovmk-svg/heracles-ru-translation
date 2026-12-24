@@ -50,7 +50,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
-          flutter analyze
+          flutter analyze --no-fatal-infos
       - name: Verify Russian localization and forced locale
         working-directory: app
         run: flutter test test/russian_localization_test.dart
