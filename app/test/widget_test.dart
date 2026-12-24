@@ -325,7 +325,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(const Key('background-keepalive-card')), findsOneWidget);
-    expect(find.textContaining('Без ограничений'), findsWidgets);
+    expect(find.text('Игнорировать оптимизацию батареи'), findsOneWidget);
+    expect(find.text('Самозапуск'), findsOneWidget);
   });
 
   testWidgets('权限档位描述会被展示', (tester) async {
