@@ -32,7 +32,7 @@ List<Tool> buildSettingsTools(ToolFactory f, Capabilities caps) {
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
-          'key': {'type': 'string', 'description': '设置键。'},
+          'key': {'type': 'string', 'description': '键。'},
           'value': <String, dynamic>{
             'description': 'Значение: строка, число, bool, массив, объект или null.',
             'anyOf': [
