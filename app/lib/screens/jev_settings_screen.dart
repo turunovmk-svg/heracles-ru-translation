@@ -162,7 +162,7 @@ String jevHintCopy(JevHintKind kind) => switch (kind) {
 const String kJev422Categories =
     '422 三类常见原因：① 参数形状（state + questions 报文形状）'
     ' ② 上游限制（题数 >16 / 请求体 >1MiB / 上游过载、限流）'
-    ' ③ 模型权限（账号没有 $kJevDefaultModel 的权限）';
+    ' ③ 模型权限（账号没有 {model} 的权限）';
 
 /// 结果区默认那一行结论（成功/失败都只一行，技术细节收进「详情」）。
 String jevOutcomeHeadline(JevTestReport r) {
@@ -797,7 +797,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
           if (is422) ...[
             const SizedBox(height: 4),
             Text(
-              tr(kJev422Categories),
+              tr(kJev422Categories, args: {'model': kJevDefaultModel}),
               key: const ValueKey('jev-422-categories'),
               style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
             ),
