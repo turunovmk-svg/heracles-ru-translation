@@ -122,6 +122,13 @@ void main() {
       expect(tr('连接失败：{label}', args: {'label': 'timeout'}), 'Ошибка подключения: timeout');
     });
 
+    test('run-tier notice explicitly says the new mode applies next run', () {
+      const source = '本轮已开始，新档位从下次运行生效';
+      expect(hasRussianTranslation(source), isTrue);
+      expect(tr(source), 'Текущий запуск уже начался; новый режим вступит в силу при следующем запуске.');
+      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(source)), isFalse);
+    });
+
     test('tool call card labels resolve to Russian, including placeholders', () {
       expect(tr('复制'), 'Копировать');
       expect(tr('未激活'), 'Не активировано');
