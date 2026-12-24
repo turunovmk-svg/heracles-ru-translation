@@ -100,15 +100,18 @@ class UsageSidebar extends StatelessWidget {
           children: [
             Icon(AppIcons.usage, size: 19, color: h.accent),
             const SizedBox(width: HSpace.sm),
-            Text(
-              'Использование и контекст',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: h.text,
+            Expanded(
+              child: Text(
+                'Использование и контекст',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: h.text,
+                ),
               ),
             ),
-            const Spacer(),
             Tooltip(
               message: tr('关闭'),
               child: CupertinoButton(
