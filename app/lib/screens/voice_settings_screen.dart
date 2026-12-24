@@ -570,6 +570,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                     const SizedBox(height: 1),
                     Text(
                       _statusLine(state),
+                      key: const Key('voice-sensevoice-status'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       // ★ tabular figures：数字等宽 ⇒ 位数变化也不挤动文本
@@ -648,7 +649,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     if (state.phase == VoiceModelPhase.downloading) {
       return tr('已下载 {received} / {total}', args: {'received': _fmtFixed(state.received), 'total': _fmtFixed(state.total)});
     }
-    return '${tr('ONNX 量化版 · {size}', args: {'size': voiceFormatBytes(kVoiceModelTotalBytes)})} · ${tr(_statusText(state))}';
+    return '${tr('ONNX 量化版 · {size}', args: {'size': voiceFormatBytes(kVoiceModelTotalBytes)})} · ${_statusText(state)}';
   }
 
   /// 固定 1 位小数的字节数（**宽度稳定**优先于单位语义）：

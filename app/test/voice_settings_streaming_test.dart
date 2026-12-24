@@ -315,6 +315,9 @@ void main() {
     await pumpScreen(tester);
 
     expect(textOf(tester, 'voice-total-status'), contains('语音输入可用'));
+    expect(textOf(tester, 'voice-sensevoice-status'), contains('Загружено'),
+        reason: 'статус уже переведён и не должен повторно проходить через tr()');
+    expect(textOf(tester, 'voice-sensevoice-status'), isNot(contains('Перевод отсутствует')));
     expect(inCard('voice-sensevoice-card', find.text('删除')), findsOneWidget);
     expect(textOf(tester, 'voice-streaming-status'), contains('已就绪'));
   });
