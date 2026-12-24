@@ -37,6 +37,32 @@ void main() {
     );
   });
 
+  test('approval notifications use Russian guidance and preserve the supplied prompt', () {
+    final ask = AgentEvent(
+      type: AgentEvent.kAskUser,
+      ts: 0,
+      questions: const [
+        {'question': 'Какой вариант выбрать?', 'options': ['A', 'B']},
+      ],
+    );
+    expect(approvalNotificationTitle(ask), 'Модель ждёт вашего ответа');
+    expect(
+      approvalNotificationBody(ask),
+      'Какой вариант выбрать?\\nНажмите, чтобы вернуться в Heracles и ответить.',
+    );
+
+    final approval = AgentEvent(
+      type: AgentEvent.kApprovalRequired,
+      ts: 0,
+      reason: 'Требуется доступ к файлу',
+    );
+    expect(approvalNotificationTitle(approval), 'Модель ждёт подтверждения');
+    expect(
+      approvalNotificationBody(approval),
+      'Требуется доступ к файлу\\nНажмите, чтобы вернуться в Heracles и подтвердить или отклонить действие.',
+    );
+  });
+
   test('小岛不复述用户输入正文', () {
     final text = phoneIslandTextForEvent(
       AgentEvent(
