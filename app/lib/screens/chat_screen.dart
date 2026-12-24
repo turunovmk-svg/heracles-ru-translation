@@ -6387,9 +6387,7 @@ class _ChatScreenState extends State<ChatScreen> {
         _error = tr('请先选择一个工作区');
         _messages.add(HAssistantMessage(
           id: _nextId(),
-          text: '还没有工作区。\n\n'
-              '工作区就是你让智能体操作的那个项目文件夹。'
-              '点左上角菜单 → ⊕ 选择工作区。',
+          text: tr('还没有工作区。\n\n工作区就是你让智能体操作的那个项目文件夹。点左上角菜单 → ⊕ 选择工作区。'),
         ));
       });
       _followBottomIfNeeded();
