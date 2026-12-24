@@ -79,13 +79,13 @@ List<Tool> buildShellTools(
       //   再给事实细节 —— 模型对工具的第一印象来自 description 前几句。
       //   定位：这是工作台执行面；宿主（手机）侧只做交付与力所能及的查询。
       //   wire 不变（只改 description 文案）⇒ 不触发真 Key 门禁。
-      description: '执行 shell 命令并返回输出与退出码。**沙箱优先**：构建、测试、脚本和文件处理默认在沙箱执行；沙箱 `/workspace` 与用户工作区不同。Android 系统命令由系统自动路由到手机 shell。沙箱未激活时明确报错，不会偷偷切换执行面。用 `@name/...` 引用沙箱挂载点；用户工作区文件请用 read_file/list_files/find_files/grep_files。命令为非交互模式。',
+      description: '执行命令并返回输出/退出码。**沙箱优先**：这是工作台执行面，构建、测试、文件处理默认在沙箱；宿主侧负责把产物交付给用户及力所能及的系统查询。缺工具链先安装，装不了就自己写脚本运行。沙箱未激活会明确报错，不会偷偷改在手机 shell 上跑。⚠️ shell 的沙箱 `/workspace` 与用户工作区是两套文件系统：沙箱为 Alpine/ash，手机 shell 为 Android mksh，实际执行面由系统决定。用户工作区文件用 read_file/list_files/find_files/grep_files；命令非交互。',
       parameters: {
         'type': 'object',
         'properties': {
           'command': {
             'type': 'string',
-            'description': '命令在沙箱或手机 shell 执行，不是用户工作区；沙箱路径以 `/workspace` 为基准，可用 `@name/...` 引用挂载点。',
+            'description': '执行面自己的路径，不是用户工作区；沙箱相 относительные пути в `/workspace`, `@name/...` — именованные точки монтирования, включая `@workspace/dist`; `@workspace` — имя монтирования в песочнице, не пользовательская рабочая область.',
           },
           'timeout_seconds': {
             'type': 'integer',
