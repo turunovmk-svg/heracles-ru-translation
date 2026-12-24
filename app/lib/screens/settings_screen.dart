@@ -1777,22 +1777,24 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
         _diag['stellarInstalled'] == true || _diag['shizukuInstalled'] == true;
 
     if (route == 'Stellar') {
-      return '本机通过 Stellar 提供 shell 能力'
-          '${_diag['stellarRoot'] == true ? "（Root 模式，能力最强）" : "（ADB/Shell 模式）"}。'
-          '授权请到 Stellar 的「授权应用」里查看。';
+      final mode = _diag['stellarRoot'] == true
+          ? tr('（Root 模式，能力最强）')
+          : tr('（ADB/Shell 模式）');
+      return '${tr('本机通过 Stellar 提供 shell 能力')} $mode. '
+          '${tr('授权请到 Stellar 的「授权应用」里查看。')}';
     }
     if (route == 'Shizuku') {
-      return '本机通过 Shizuku 提供 shell 能力。'
-          '若 Shizuku 界面显示 0 个已授权应用，那是它自身的列表问题，不影响功能。';
+      return '${tr('本机通过 Shizuku 提供 shell 能力。')} '
+          '${tr('若 Shizuku 界面显示 0 个已授权应用，那是它自身的列表问题，不影响功能。')}';
     }
     if (!anyInstalled) {
-      return '未安装 Stellar / Shizuku。请先安装其一并启动服务，再回到这里点授权按钮。';
+      return tr('未安装 Stellar / Shizuku。请先安装其一并启动服务，再回到这里点授权按钮。');
     }
     if (!stellarGranted && _diag['stellarRunning'] == true) {
-      return 'Stellar 服务在运行但尚未授权本 App —— 点上方按钮会弹出它的授权框。';
+      return tr('Stellar 服务在运行但尚未授权本 App —— 点上方按钮会弹出它的授权框。');
     }
-    return '检测到管理器但服务未运行（或未授权）。'
-        '请先在 Stellar / Shizuku 里启动服务，再回到这里点授权按钮。';
+    return '${tr('检测到管理器但服务未运行（或未授权）。')} '
+        '${tr('请先在 Stellar / Shizuku 里启动服务，再回到这里点授权按钮。')}';
   }
 }
 
@@ -2379,7 +2381,7 @@ String _memorySourceLabel(String source) => switch (source) {
 /// 将毫秒时间戳格式化为「月日」短日期。
 String _memoryDate(int ms) {
   final d = DateTime.fromMillisecondsSinceEpoch(ms);
-  return '${d.month}月${d.day}日';
+  return '${d.day}.${d.month}';
 }
 
 /// 卡片头行的短标签（概念图 03 的标签形态：偏好 / 背景 / 习惯 / 其他）
@@ -2395,7 +2397,7 @@ String _memoryDateTime(int ms) {
   final d = DateTime.fromMillisecondsSinceEpoch(ms);
   final hh = d.hour.toString().padLeft(2, '0');
   final mm = d.minute.toString().padLeft(2, '0');
-  return '${d.month}月${d.day}日 $hh:$mm';
+  return '${d.day}.${d.month} $hh:$mm';
 }
 
 class _GlobalMemoryPageState extends State<GlobalMemoryPage> {

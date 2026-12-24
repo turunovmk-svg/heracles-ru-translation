@@ -68,6 +68,16 @@ void main() {
         '检测中',
         '未知',
 
+        '本机通过 Stellar 提供 shell 能力',
+        '（Root 模式，能力最强）',
+        '（ADB/Shell 模式）',
+        '授权请到 Stellar 的「授权应用」里查看。',
+        '本机通过 Shizuku 提供 shell 能力。',
+        '若 Shizuku 界面显示 0 个已授权应用，那是它自身的列表问题，不影响功能。',
+        '未安装 Stellar / Shizuku。请先安装其一并启动服务，再回到这里点授权按钮。',
+        'Stellar 服务在运行但尚未授权本 App —— 点上方按钮会弹出它的授权框。',
+        '检测到管理器但服务未运行（或未授权）。',
+        '请先在 Stellar / Shizuku 里启动服务，再回到这里点授权按钮。',
       ];
       for (final source in audited) {
         expect(tr(source), isNot(source), reason: 'Untranslated source key: $source');
