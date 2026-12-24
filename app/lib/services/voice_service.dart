@@ -473,7 +473,9 @@ class StreamingModelPaths {
   final bool bundled;
 
   /// 人话标签（诊断/日志用，不打印识别正文）。
-  String get label => bundled ? '内置 14M 中文流式模型' : '可选下载的中英双语流式模型';
+  String get label => bundled
+      ? 'Встроенная потоковая модель китайского языка (14M)'
+      : 'Дополнительная потоковая модель китайского и английского языков';
 }
 
 class VoiceDownloadState {

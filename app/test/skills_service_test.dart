@@ -352,7 +352,7 @@ $body
       isNotEmpty,
       reason: '必须有一条说明性 errors 告诉用户为什么看不到自己的技能',
     );
-    expect(snapshot.errors.first, contains('技能通道'));
+    expect(snapshot.errors.first, contains('канал навыков'));
 
     final install = await SkillsService(
       workspace: '/ws',
