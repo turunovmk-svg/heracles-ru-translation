@@ -3169,7 +3169,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final prefix = _inputCtrl.text.trim().isEmpty
           ? ''
           : '${_inputCtrl.text.trimRight()}\n';
-      _inputCtrl.text = '$prefix使用 MCP ${action.mcpName}：';
+      _inputCtrl.text = '$prefixИспользовать MCP ${action.mcpName}: ';
       _inputCtrl.selection = TextSelection.collapsed(
         offset: _inputCtrl.text.length,
       );
