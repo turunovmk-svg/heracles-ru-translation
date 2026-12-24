@@ -24,9 +24,9 @@ void main() {
       );
     }
 
-    final literalRun = RegExp(r"\\btr\\s*\\(\\s*((?:'(?:\\\\.|[^'\\\\])*'\\s*)+)");
-    final literalPart = RegExp(r"'((?:\\\\.|[^'\\\\])*)'");
-    final cjk = RegExp(r'[\\u3400-\\u9fff]');
+    final literalRun = RegExp(r"\btr\s*\(\s*((?:'(?:\\.|[^'\\])*'\s*)+)");
+    final literalPart = RegExp(r"'((?:\\.|[^'\\])*)'");
+    final cjk = RegExp(r'[\u3400-\u9fff]');
     final missing = <String>{};
 
     for (final file in files) {
@@ -35,7 +35,7 @@ void main() {
         final run = match.group(1)!;
         final pieces = literalPart
             .allMatches(run)
-            .map((part) => part.group(1)!.replaceAll(r'\\n', '\\n'))
+            .map((part) => part.group(1)!.replaceAll(r'\n', '\n'))
             .toList();
         final key = pieces.join();
         // Interpolated keys need runtime-specific values and are covered by
@@ -48,8 +48,8 @@ void main() {
     expect(
       missing,
       isEmpty,
-      reason: 'Missing Russian translations for literal tr() keys:\\n'
-          + missing.take(60).join('\\n'),
+      reason: 'Missing Russian translations for literal tr() keys:\n'
+          + missing.take(60).join('\n'),
     );
   });
 }
