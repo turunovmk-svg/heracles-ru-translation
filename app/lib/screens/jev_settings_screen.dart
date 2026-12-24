@@ -170,8 +170,8 @@ String jevOutcomeHeadline(JevTestReport r) {
     final res = r.result!;
     final pct = (res.confidence * 100).toStringAsFixed(0);
     final sec = (res.diagnostics.elapsedMs / 1000).toStringAsFixed(1);
-    return '连接成功：决策服务返回「${res.recommended ? tr('是') : '否'}」，'
-        '置信度 $pct% · 耗时 $sec 秒';
+    return tr('连接成功：决策服务返回「{decision}」，置信度 {pct}% · 耗时 {sec} 秒',
+        args: {'decision': res.recommended ? tr('是') : tr('否'), 'pct': pct, 'sec': sec});
   }
   final d = r.diagnostics;
   final status = d?.httpStatus;
@@ -797,7 +797,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
           if (is422) ...[
             const SizedBox(height: 4),
             Text(
-              kJev422Categories,
+              tr(kJev422Categories),
               key: const ValueKey('jev-422-categories'),
               style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
             ),
