@@ -1602,11 +1602,15 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
                                 ),
                               ),
                               Text(
-                                (_diag['route'] as String?) ?? tr('无'),
+                                ((_diag['route'] as String?) == null ||
+                                        (_diag['route'] as String?) == '无')
+                                    ? 'Не определён'
+                                    : _diag['route'] as String,
                                 style: TextStyle(
                                   fontSize: kBodySize,
                                   fontWeight: FontWeight.w700,
-                                  color: (_diag['route'] as String?) == '无'
+                                  color: ((_diag['route'] as String?) == null ||
+                                          (_diag['route'] as String?) == '无')
                                       ? HColors.errorOn(h.dark)
                                       : HColors.successOn(h.dark),
                                 ),
