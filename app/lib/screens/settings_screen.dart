@@ -181,7 +181,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 subtitle: s.effectiveProvider == null
                     ? tr('未选择')
                     : '${s.effectiveProvider!.model.isEmpty ? s.effectiveProvider!.name : '${s.effectiveProvider!.name} · ${s.effectiveProvider!.model}'}'
-                          ' · 窗口 ${s.effectiveProvider!.effectiveContextWindow > 0 ? formatTokenCount(s.effectiveProvider!.effectiveContextWindow) : '未设置(默认128K)'}',
+                          ' · 窗口 ${s.effectiveProvider!.effectiveContextWindow > 0 ? formatTokenCount(s.effectiveProvider!.effectiveContextWindow) : 'не задано (по умолчанию 128K)'}',
                 selected: split && _selectedId == 'model',
                 showChevron: !split,
                 onTap: () => _open(
@@ -1616,11 +1616,11 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
                           const SizedBox(height: HSpace.xs),
                           Divider(height: 1, color: h.border),
                           const SizedBox(height: HSpace.xs),
-                          _diagRow(h, 'Stellar 已安装', _diag['stellarInstalled']),
-                          _diagRow(h, 'Stellar 服务在运行', _diag['stellarRunning']),
+                          _diagRow(h, 'Stellar установлен', _diag['stellarInstalled']),
+                          _diagRow(h, 'Служба Stellar запущена', _diag['stellarRunning']),
                           _diagRow(
                             h,
-                            'Stellar 已授权本 App',
+                            'Stellar разрешён для этого приложения',
                             _diag['stellarGranted'],
                           ),
                           if (_diag['stellarGranted'] == true)
@@ -1628,23 +1628,23 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
                               h,
                               (_diag['stellarRoot'] == true)
                                   ? tr('Stellar 模式：Root（能力最强）')
-                                  : 'Stellar 模式：ADB / Shell（uid=${_diag['stellarUid']}）',
+                                  : 'Режим Stellar: ADB / Shell (uid=${_diag['stellarUid']})',
                             ),
                           const SizedBox(height: HSpace.xs),
-                          _diagRow(h, 'Shizuku 已安装', _diag['shizukuInstalled']),
+                          _diagRow(h, 'Shizuku установлен', _diag['shizukuInstalled']),
                           _diagRow(
                             h,
-                            'Shizuku binder 连通',
+                            'Связь с Shizuku binder установлена',
                             _diag['shizukuPing'],
                           ),
                           _diagRow(
                             h,
-                            'Shizuku 已授权本 App',
+                            'Shizuku разрешён для этого приложения',
                             _diag['shizukuGranted'],
                           ),
                           _diagRow(
                             h,
-                            'Shizuku 版本过旧(pre-v11)',
+                            'Версия Shizuku устарела (до v11)',
                             _diag['shizukuPreV11'],
                           ),
                           const SizedBox(height: HSpace.sm),
@@ -1933,9 +1933,9 @@ enum MemoryScopeView { global, workspace, session }
 
 /// 段标题（三段统一用这一份，别在别处再写字面量）。
 const _memoryScopeTitles = {
-  MemoryScopeView.global: '全局',
-  MemoryScopeView.workspace: '本工作区',
-  MemoryScopeView.session: '本会话',
+  MemoryScopeView.global: 'Глобальная',
+  MemoryScopeView.workspace: 'Это рабочее пространство',
+  MemoryScopeView.session: 'Этот сеанс',
 };
 
 /// 一条记忆的 **UI 视图模型**。
@@ -2140,7 +2140,7 @@ class BridgeMemoryDataSource implements MemoryDataSource {
   final String? sessionId;
   final String? workspacePath;
 
-  static const _b1Note = '后端 B1 接入中：本作用域的记忆读取与写入尚未接通';
+  static const _b1Note = 'Подключение серверной части B1: чтение и запись памяти в этой области пока недоступны';
 
   /// 加载作用域记忆；目前仅全局作用域返回真实数据，其余降级为未接入。
   @override
@@ -2234,7 +2234,7 @@ class BridgeMemoryDataSource implements MemoryDataSource {
     final ok = await const GlobalMemory().clear();
     return ok
         ? const MemoryWriteOutcome.ok()
-        : const MemoryWriteOutcome.failure('清空失败');
+        : const MemoryWriteOutcome.failure('Не удалось очистить');
   }
 
   /// 暂不支持处理记忆提议，直接返回未接入提示。
@@ -2292,7 +2292,7 @@ class _GlobalMemoryEntryState extends State<_GlobalMemoryEntry> {
     // 读不出来**不说**"暂无记忆" —— 那是两句话，说错就骗人
     setState(() {
       if (g.status == MemoryLoadStatus.error) {
-        _badge = '读取失败';
+        _badge = 'Ошибка чтения';
         return;
       }
       final gn = g.entries.length;
@@ -2311,7 +2311,7 @@ class _GlobalMemoryEntryState extends State<_GlobalMemoryEntry> {
   Widget build(BuildContext context) {
     return _HomeRow(
       key: const ValueKey('memory_home_row'),
-      title: tr('全局记忆'),
+      title: tr('Глобальная память'),
       // 规模作卡片副行 —— 不进二级页也知道记了多少
       subtitle: _badge ?? '…',
       selected: widget.selected,
@@ -2363,18 +2363,18 @@ class GlobalMemoryPage extends StatefulWidget {
 /// kind 词表（后端定，前端只展示）：分组顺序与中文名。
 const _memoryKindOrder = ['preference', 'background', 'habit', 'other'];
 const _memoryKindLabels = {
-  'preference': '长期偏好',
-  'background': '项目背景',
-  'habit': '使用习惯',
-  'other': '其他',
+  'preference': 'Долгосрочные предпочтения',
+  'background': 'Контекст проекта',
+  'habit': 'Привычки использования',
+  'other': 'Другое',
 };
 
 /// 将记忆来源标识映射为界面展示文案。
 String _memorySourceLabel(String source) => switch (source) {
-  'user' => '手动添加',
-  'agent' => '模型记的',
-  'legacy' => '旧格式',
-  'promoted' => '提议晋升',
+  'user' => 'Добавлено вручную',
+  'agent' => 'Запомнено моделью',
+  'legacy' => 'Старый формат',
+  'promoted' => 'Предложено повысить уровень',
   _ => source,
 };
 
@@ -2386,10 +2386,10 @@ String _memoryDate(int ms) {
 
 /// 卡片头行的短标签（概念图 03 的标签形态：偏好 / 背景 / 习惯 / 其他）
 const _memoryKindShort = {
-  'preference': '偏好',
-  'background': '背景',
+  'preference': 'Предпочтения',
+  'background': 'Контекст',
   'habit': '习惯',
-  'other': '其他',
+  'other': 'Другое',
 };
 
 /// 将毫秒时间戳格式化为「月日 时:分」时间文本。
@@ -2667,7 +2667,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     try {
       return await _src.loadProposals();
     } catch (e) {
-      return MemoryProposalsSnapshot.unavailable('提议列表读取失败：$e');
+      return MemoryProposalsSnapshot.unavailable('Не удалось прочитать список предложений: $e');
     }
   }
 
@@ -2676,15 +2676,15 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     try {
       return await _src.loadBudget();
     } catch (e) {
-      return MemoryBudgetSnapshot.unavailable('预算读取失败：$e');
+      return MemoryBudgetSnapshot.unavailable('Не удалось прочитать бюджет: $e');
     }
   }
 
   /// 返回记忆作用域对应的中文名称。
   String _scopeNoun(MemoryScopeView scope) => switch (scope) {
-    MemoryScopeView.global => '全局记忆',
-    MemoryScopeView.workspace => '本工作区记忆',
-    MemoryScopeView.session => '本会话记忆',
+    MemoryScopeView.global => 'Глобальная память',
+    MemoryScopeView.workspace => 'Память рабочего пространства',
+    MemoryScopeView.session => 'Память сеанса',
   };
 
   /// 清空**不可逆** —— 按作用域分开确认（禁止一个按钮清三层）。
@@ -2695,12 +2695,12 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
       title: tr('清空{name}？', args: {'name': noun}),
       message: switch (scope) {
         MemoryScopeView.global =>
-          '所有跨会话记忆都会被删除，无法恢复。'
-              '之后的新会话不再带着这些内容开始。',
-        MemoryScopeView.workspace => '本工作区的共享记忆都会被删除（其它作用域不受影响），无法恢复。',
+          'Вся память между сеансами будет удалена без возможности восстановления.'
+              'Новые сеансы больше не будут начинаться с этими данными.',
+        MemoryScopeView.workspace => 'Общая память этого рабочего пространства будет удалена без возможности восстановления; другие области не затрагиваются.',
         MemoryScopeView.session =>
-          '这个会话的私有记忆会被删除'
-              '（工作区 / 全局不受影响），无法恢复。',
+          'Приватная память этого сеанса будет удалена'
+              '(память рабочего пространства и глобальная память не затрагиваются); отменить удаление нельзя.',
       },
       confirmLabel: tr('清空记忆'),
       destructive: true,
@@ -2711,7 +2711,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
-      showIosToast(context, r.error ?? tr('清空失败'));
+      showIosToast(context, r.error ?? tr('Не удалось очистить'));
       return;
     }
     await _load();
@@ -2800,9 +2800,9 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
       if (snap == null) {
         right = '…';
       } else if (snap.status == MemoryLoadStatus.error) {
-        right = '读取失败';
+        right = 'Ошибка чтения';
       } else if (snap.status == MemoryLoadStatus.unavailable) {
-        right = '待后端 B1 接入';
+        right = 'Ожидает подключения серверной части B1';
       } else {
         final used = snap.usedBytes;
         final soft = snap.softMaxBytes;
@@ -2835,12 +2835,12 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     if (budget != null && budget.status == MemoryLoadStatus.ok) {
       injection.addAll([
         Text(
-          '每轮最多 ${budget.globalWorkspaceInjectChars} 字符（全局 + 本工作区）',
+          'Не более ${budget.globalWorkspaceInjectChars} символов за ход (глобальная память + рабочее пространство)',
           style: TextStyle(fontSize: kBodySize, color: h.textDim),
         ),
         const SizedBox(height: 4),
         Text(
-          '每轮最多 ${budget.sessionInjectChars} 字符（本会话）',
+          'Не более ${budget.sessionInjectChars} символов за ход (память сеанса)',
           style: TextStyle(fontSize: kBodySize, color: h.textDim),
         ),
         const SizedBox(height: 6),
@@ -2852,7 +2852,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     } else {
       injection.add(
         Text(
-          budget?.message ?? tr('待后端 B1 接入'),
+          budget?.message ?? tr('Ожидает подключения серверной части B1'),
           style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
         ),
       );
@@ -2906,9 +2906,9 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
 
   /// 返回作用域段标题下方的说明文案。
   String _scopeCaption(MemoryScopeView scope) => switch (scope) {
-    MemoryScopeView.global => '全局记忆对所有会话只读 · 模型只能提议，不能直接写',
-    MemoryScopeView.workspace => '本工作区所有会话共享',
-    MemoryScopeView.session => '只在本会话生效',
+    MemoryScopeView.global => 'Глобальная память доступна всем сеансам только для чтения · модель может предлагать изменения, но не записывать их напрямую',
+    MemoryScopeView.workspace => 'Общая для всех сеансов этого рабочего пространства',
+    MemoryScopeView.session => 'Действует только в этом сеансе',
   };
 
   /// 构建作用域头部的文字操作按钮。
@@ -2994,7 +2994,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
         // ★ 读失败 ≠ 暂无记忆：显式说"读取失败"并给重试，绝不画成空
         return [
           Text(
-            tr('读取失败'),
+            tr('Ошибка чтения'),
             style: TextStyle(
               fontSize: kBodySize,
               fontWeight: FontWeight.w600,
@@ -3063,7 +3063,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '模型想记住（${p.entries.length}）',
+            'Модель предлагает запомнить (${p.entries.length})',
             style: TextStyle(
               fontSize: kBodySize,
               fontWeight: FontWeight.w600,
@@ -3147,7 +3147,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
       return Scaffold(
         backgroundColor: h.bg,
         appBar: AppBar(
-          title: Text(tr('全局记忆')),
+          title: Text(tr('Глобальная память')),
           leading: _iosBackLeading(context),
         ),
         body: !_loaded
@@ -3318,7 +3318,7 @@ class _MemoryCard extends StatelessWidget {
     // 卡底元信息：来源（手动添加 / 模型记的 / 旧格式 / 提议晋升）+ 到期标注
     final meta = <String>[
       _memorySourceLabel(entry.source),
-      if (entry.expiresAt != null) '到期 ${_memoryDate(entry.expiresAt!)}',
+      if (entry.expiresAt != null) 'Истекает ${_memoryDate(entry.expiresAt!)}',
     ];
     return Container(
       width: double.infinity,
@@ -3718,7 +3718,7 @@ class GeneralSettingsPage extends StatelessWidget {
                         if (s.permission.requiresElevation) ...[
                           const SizedBox(height: 13),
                           const _CardWarnNote(
-                            '「完全访问」需要 Shizuku 或 root 才能真正生效。',
+                            'Для полноценной работы режима «Полный доступ» требуется Shizuku или root.',
                           ),
                         ],
                       ],
@@ -4323,8 +4323,8 @@ class _ProviderCard extends StatelessWidget {
         context,
         title: tr('删除这个提供商？'),
         message:
-            '「${provider.name.isEmpty ? "(未命名)" : provider.name}」的配置'
-            '与已保存的 API Key 都会被清除，无法恢复。',
+            'Настройки «${provider.name.isEmpty ? "(без названия)" : provider.name}»'
+            'и сохранённый API-ключ будут удалены без возможности восстановления.',
         confirmLabel: tr('删除'),
         destructive: true,
       );
@@ -4510,13 +4510,13 @@ class _JevCardState extends State<_JevCard> {
             // 地址已预置（2026-10-29）→「配没配好」看密钥在不在位。
             if (!config.cloudReady) {
               ready = false;
-              status = '未配置接口地址';
+              status = 'Адрес API не указан';
             } else if (!_jev.cloudKeyPresent) {
               ready = false;
-              status = '待填密钥';
+              status = 'Нужно указать ключ';
             } else {
               ready = true;
-              status = '已配置';
+              status = 'Настроено';
             }
           case JevSource.local08:
           case JevSource.local2b:
@@ -5585,7 +5585,7 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
     final baseUrl = _baseUrl.text.trim();
     final apiKey = _apiKey.text.trim();
     if (baseUrl.isEmpty) {
-      if (!autoTriggered) setState(() => _modelsError = '先填 API 地址');
+      if (!autoTriggered) setState(() => _modelsError = 'Сначала укажите адрес API');
       return;
     }
     setState(() {
@@ -5640,7 +5640,7 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
           .length;
       showIosToast(
         context,
-        '找到 ${models.length} 个模型'
+        'Найдено моделей: ${models.length}'
         '${withCaps > 0 ? "（已自动填入 $withCaps 个模型上限）" : ""}',
       );
     } on AgentBridgeException catch (e) {
@@ -5943,9 +5943,9 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
                 padding: const EdgeInsets.only(top: HSpace.xs),
                 child: Text(
                   hasWs
-                      ? '⚠️ Key 共 ${k.length} 字符，但首尾有空白'
-                            '（${k.length - trimmed.length} 个）—— 请删掉'
-                      : 'Key 共 ${k.length} 字符'
+                      ? '⚠️ Длина ключа — ${k.length} символов, но в начале или конце есть пробелы'
+                            '(${k.length - trimmed.length}) — удалите их'
+                      : 'Длина ключа: ${k.length} символов'
                             '（${k.substring(0, k.length >= 4 ? 4 : k.length)}…'
                             '${k.length >= 4 ? k.substring(k.length - 4) : ""}）',
                   style: TextStyle(
