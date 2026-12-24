@@ -519,7 +519,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
               ),
               const SizedBox(width: HSpace.sm),
               Text(
-                st == null ? tr('正在读取状态…') : (installed ? tr('已激活') : '未激活'),
+                st == null ? tr('正在读取状态…') : (installed ? tr('已激活') : tr('未激活')),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -744,7 +744,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      _mounts[i].readOnly ? tr('只读') : '读写',
+                      _mounts[i].readOnly ? tr('只读') : tr('读写'),
                       style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w600,
@@ -926,7 +926,9 @@ class _SandboxScreenState extends State<SandboxScreen> {
     });
     showIosToast(
       context,
-      r.ok ? (r.alreadyReady ? tr('编译环境已就绪') : '编译环境已装好') : '失败：${r.message}',
+      r.ok
+          ? (r.alreadyReady ? tr('编译环境已就绪') : tr('编译环境已装好'))
+          : tr('失败：{error}', args: {'error': r.message}),
     );
   }
 
