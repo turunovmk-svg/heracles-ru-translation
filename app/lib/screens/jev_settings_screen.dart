@@ -797,7 +797,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
           if (is422) ...[
             const SizedBox(height: 4),
             Text(
-              tr(kJev422Categories, args: {'model': kJevDefaultModel}),
+              kJev422Categories.replaceAll('{model}', kJevDefaultModel),
               key: const ValueKey('jev-422-categories'),
               style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
             ),

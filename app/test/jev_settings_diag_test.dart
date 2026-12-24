@@ -278,9 +278,11 @@ void main() {
 
       // 三类文案（用户要求分三类，不能把 422 说成单一原因）。
       expect(find.byKey(const ValueKey('jev-422-categories')), findsOneWidget);
-      expect(find.textContaining('① 参数形状'), findsOneWidget);
-      expect(find.textContaining('② 上游限制'), findsOneWidget);
-      expect(find.textContaining('③ 模型权限'), findsOneWidget);
+      expect(find.textContaining('① неверный формат параметров'), findsOneWidget);
+      expect(find.textContaining('② ограничения сервера'), findsOneWidget);
+      expect(find.textContaining('③ права модели'), findsOneWidget);
+      expect(find.textContaining(kJevDefaultModel), findsWidgets);
+      expect(find.textContaining('{model}'), findsNothing);
 
       // traceId 没有就如实标「（无）」，也不编 HTTP 细节。
       expect(find.text('traceId：（无）'), findsOneWidget);
