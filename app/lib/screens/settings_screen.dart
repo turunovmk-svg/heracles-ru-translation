@@ -7631,7 +7631,7 @@ class _SubAgentRoleModelsList extends StatelessWidget {
   final AppSettings settings;
   final SettingsController controller;
 
-  static const List<({String id, String label})> _roles = [
+  static final List<({String id, String label})> _roles = [
     (id: 'researcher', label: tr('调研员')),
     (id: 'coder', label: tr('实现员')),
     (id: 'reviewer', label: tr('审查员')),

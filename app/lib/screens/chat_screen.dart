@@ -7878,7 +7878,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         child: Text(
                           _customModeEditingFeatureId == null
                               ? '自定义模式'
-                              : tr('自定义模式 · {name}', args: {'name': CustomModeStore.instance.featureById(_customModeEditingFeatureId!)?.spec.title ?? _customModeEditingFeatureId}),
+                              : tr('自定义模式 · {name}', args: {'name': CustomModeStore.instance.featureById(_customModeEditingFeatureId!)?.spec.title ?? _customModeEditingFeatureId ?? ''}),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
