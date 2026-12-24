@@ -156,7 +156,7 @@ class _DecisionPanelState extends State<DecisionPanel> {
                     Row(
                       children: [
                         Text(
-                          '决策历史',
+                          tr('决策历史'),
                           style: HTxt.body.copyWith(fontWeight: FontWeight.w600).copyWith(color: h.textDim),
                         ),
                         const Spacer(),
@@ -164,7 +164,7 @@ class _DecisionPanelState extends State<DecisionPanel> {
                           onTap: () => unawaited(_confirmClear()),
                           behavior: HitTestBehavior.opaque,
                           child: Text(
-                            '清空',
+                            tr('清空'),
                             style: HTxt.body.copyWith(color: h.textFaint),
                           ),
                         ),
@@ -198,8 +198,8 @@ class _DecisionPanelState extends State<DecisionPanel> {
       context,
       title: tr('清空决策历史？'),
       message: tr('所有问答记录都会删掉，不可恢复。'),
-      confirmLabel: '清空',
-      cancelLabel: '取消',
+      confirmLabel: tr('清空'),
+      cancelLabel: tr('取消'),
     );
     if (ok) {
       setState(() => _displayId = null);
@@ -209,14 +209,14 @@ class _DecisionPanelState extends State<DecisionPanel> {
 
   /// 构建无决策记录时的空态引导与快捷提问示例列表。
   Widget _emptyState(Hue h) {
-    const examples = ['今晚要不要熬夜把这个功能做完', '周末要不要去参加线下活动', '现在换新手机划算吗'];
+    final examples = [tr('今晚要不要熬夜把这个功能做完'), tr('周末要不要去参加线下活动'), tr('现在换新手机划算吗')];
     return Padding(
       padding: const EdgeInsets.only(top: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '有什么拿不准的？\n交给决策引擎判断',
+            tr('有什么拿不准的？\n交给决策引擎判断'),
             style: TextStyle(
               fontSize: 27,
               fontWeight: FontWeight.w800,
@@ -226,7 +226,7 @@ class _DecisionPanelState extends State<DecisionPanel> {
           ),
           const SizedBox(height: HSpace.md),
           Text(
-            '它只做判断：亮绿灯是推荐、红灯是不推荐，并给出置信度。',
+            tr('它只做判断：亮绿灯是推荐、红灯是不推荐，并给出置信度。'),
             style: HTxt.body.copyWith(color: h.textFaint, height: 1.5),
           ),
           const SizedBox(height: HSpace.xl),
@@ -329,7 +329,7 @@ class _DecisionPanelState extends State<DecisionPanel> {
                           minLines: 1,
                           textInputAction: TextInputAction.send,
                           onSubmitted: (_) => unawaited(_send()),
-                          placeholder: '说一件你拿不准的事…',
+                          placeholder: tr('说一件你拿不准的事…'),
                           placeholderStyle: TextStyle(
                             fontSize: 15,
                             // 深色下 textFaint 压在卡面上几乎看不见
@@ -518,13 +518,13 @@ class _DecisionPanelState extends State<DecisionPanel> {
                       children: [
                         Text(
                           jev.config.source == JevSource.cloud
-                              ? '经云端接口出决策'
-                              : '本地模型在本机出决策 · 不联网',
+                              ? tr('经云端接口出决策')
+                              : tr('本地模型在本机出决策 · 不联网'),
                           style: HTxt.body.copyWith(color: h.textDim),
                         ),
                         const Spacer(),
                         Text(
-                          '历史保存在本机',
+                          tr('历史保存在本机'),
                           style: HTxt.body.copyWith(color: h.textFaint),
                         ),
                       ],
@@ -601,13 +601,13 @@ class _DecisionCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '置信度（${yes ? '推荐' : '不推荐'}）',
+                tr('置信度（{result}）', args: {'result': yes ? tr('推荐') : tr('不推荐')}),
                 style: HTxt.body.copyWith(color: h.textDim),
               ),
               if (decision.confidence < 0.55) ...[
                 const SizedBox(width: 8),
                 Text(
-                  '把握不大，当个参考',
+                  tr('把握不大，当个参考'),
                   style: HTxt.body.copyWith(color: h.textFaint),
                 ),
               ],
@@ -633,12 +633,12 @@ class _DecisionCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                '推荐 $yesPct%',
+                tr('推荐 {percent}%', args: {'percent': yesPct}),
                 style: HTxt.body.copyWith(color: h.textFaint),
               ),
               const Spacer(),
               Text(
-                '不推荐 ${100 - yesPct}%',
+                tr('不推荐 {percent}%', args: {'percent': 100 - yesPct}),
                 style: HTxt.body.copyWith(color: h.textFaint),
               ),
             ],
@@ -648,7 +648,7 @@ class _DecisionCard extends StatelessWidget {
             Divider(height: 1, color: h.border),
             const SizedBox(height: HSpace.md),
             Text(
-              '理由',
+              tr('理由'),
               style: TextStyle(
                 fontSize: kBodySize,
                 fontWeight: FontWeight.w700,
@@ -710,7 +710,7 @@ class _DecisionCard extends StatelessWidget {
           ),
           const SizedBox(width: 9),
           Text(
-            isYes ? '推荐' : '不推荐',
+            isYes ? tr('推荐') : tr('不推荐'),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -724,8 +724,8 @@ class _DecisionCard extends StatelessWidget {
 
   /// 将耗时毫秒数格式化为可读的秒或毫秒文本。
   static String _elapsedText(int ms) {
-    if (ms >= 1000) return '耗时 ${(ms / 1000).toStringAsFixed(1)} 秒';
-    return '耗时 $ms 毫秒';
+    if (ms >= 1000) return tr('耗时 {time} 秒', args: {'time': (ms / 1000).toStringAsFixed(1)});
+    return tr('耗时 {time} 毫秒', args: {'time': ms});
   }
 
   /// 将时间格式化为 `HH:mm` 文本。
@@ -790,7 +790,7 @@ class _HistoryRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${yes ? '推荐' : '不推荐'} · 置信度 '
+                      '${yes ? tr('推荐') : tr('不推荐')} · ${tr('置信度')} '
                       '${(decision.confidence * 100).round()}% · '
                       '${decision.engineLabel} · ${_whenText(decision.createdAt)}',
                       style: HTxt.body.copyWith(color: h.textFaint),
@@ -813,13 +813,13 @@ class _HistoryRow extends StatelessWidget {
     String two(int v) => v.toString().padLeft(2, '0');
     final hm = '${two(t.hour)}:${two(t.minute)}';
     final diff = today.difference(day).inDays;
-    if (diff == 0) return '今天 $hm';
-    if (diff == 1) return '昨天 $hm';
+    if (diff == 0) return tr('今天 {time}', args: {'time': hm});
+    if (diff == 1) return tr('昨天 {time}', args: {'time': hm});
     if (diff < 7) {
-      const names = ['一', '二', '三', '四', '五', '六', '日'];
-      return '周${names[t.weekday - 1]} $hm';
+      const names = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+      return tr('{weekday} {time}', args: {'weekday': names[t.weekday - 1], 'time': hm});
     }
-    return '${t.month}月${t.day}日 $hm';
+    return tr('{day}.{month} {time}', args: {'day': t.day, 'month': t.month, 'time': hm});
   }
 }
 
@@ -899,7 +899,7 @@ class _ErrorCard extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               child: Text(
-                '去配置',
+                tr('去配置'),
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
