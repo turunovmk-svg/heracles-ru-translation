@@ -8,6 +8,7 @@
 // ③ 分步（步骤未全完成不许 DONE）· ⑤ 修改 · ⑥ 暂停 · ⑦ 删除（存储层）
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/services/goal_service.dart';
 
 void main() {
@@ -270,6 +271,7 @@ GOAL_EVIDENCE: 还没开始正文
   });
 
   group('目标多步拆分计数（进行中 / 待处理 / 已完成）', () {
+    setUp(() => setAppLocale('ru'));
     test('active 且有部分完成 ⇒ 第一个未完成计为进行中，其余未完成为待处理', () {
       const g = SessionGoal(
         objective: '发布新版本',
@@ -284,7 +286,7 @@ GOAL_EVIDENCE: 还没开始正文
       expect(g.activeSteps, 1);
       expect(g.pendingSteps, 2);
       expect(g.doneSteps, 1);
-      expect(goalStepProgressLabel(g), '进行中 1 · 待处理 2 · 已完成 1');
+      expect(goalStepProgressLabel(g), 'Выполняется 1 · В ожидании 2 · Завершено 1');
     });
 
     test('paused ⇒ 无进行中步骤，所有未完成都算待处理', () {
@@ -301,7 +303,7 @@ GOAL_EVIDENCE: 还没开始正文
       expect(g.activeSteps, 0);
       expect(g.pendingSteps, 2);
       expect(g.doneSteps, 1);
-      expect(goalStepProgressLabel(g), '进行中 0 · 待处理 2 · 已完成 1');
+      expect(goalStepProgressLabel(g), 'Выполняется 0 · В ожидании 2 · Завершено 1');
     });
 
     test('全部完成 ⇒ 进行中 0 · 待处理 0 · 已完成 N', () {
@@ -317,7 +319,7 @@ GOAL_EVIDENCE: 还没开始正文
       expect(g.activeSteps, 0);
       expect(g.pendingSteps, 0);
       expect(g.doneSteps, 2);
-      expect(goalStepProgressLabel(g), '进行中 0 · 待处理 0 · 已完成 2');
+      expect(goalStepProgressLabel(g), 'Выполняется 0 · В ожидании 0 · Завершено 2');
     });
 
     test('无步骤 ⇒ 返回空串', () {
