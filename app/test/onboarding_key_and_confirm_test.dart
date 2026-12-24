@@ -103,7 +103,7 @@ void main() {
     // 也不给"跳过"（没 Key 进主界面只会 401）
     expect(find.byKey(const Key('onboarding-skip')), findsNothing);
     // 点编辑弹出配置抽屉，三个输入框都在抽屉里
-    await tester.tap(find.text('Редактировать').first);
+    await tester.tap(find.text('Правка').first);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('onboarding-base-url')), findsOneWidget);
     expect(find.byKey(const Key('onboarding-model')), findsOneWidget);
@@ -115,7 +115,7 @@ void main() {
     await tapNext(tester);
     await tapNext(tester);
 
-    await tester.tap(find.text('编辑').first);
+    await tester.tap(find.text('Правка').first);
     await tester.pumpAndSettle();
 
     await tester.enterText(
