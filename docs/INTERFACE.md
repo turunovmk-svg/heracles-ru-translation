@@ -1519,3 +1519,28 @@ Stellar / Shizuku 都不可用时，若无线 ADB 已配置 host+port，则兜�
 | `savePreparedFile` | `{operationId}` | `{ok, status: saved\|cancelled\|write_unknown\|busy\|failed, opId, savedUri?, savedName?, bytes?, sha256?, code?, error?}`。走 `ACTION_CREATE_DOCUMENT`（单选择器锁），结果持久化供 Activity 重建恢复。 |
 | `sharePreparedFile` | `{operationId}` | `{ok, status: chooserOpened\|failed, opId, fileName?, mime?, path?, error?}` |
 | `queryExportState` | `{operationId?}` | 返回指定操作或最近一次持久化的导出/保存状态 Map。 |
+
+
+---
+
+## 12. 扩展 Agent 工具登记（2026-12-24）
+
+以下工具已接入后端工具面；能力未注入时必须明确失败，不得伪造成功：
+
+| 工具 | 主要用途 | 能力边界 |
+|---|---|---|
+| `android_media_action` | Android 日志、分享、剪贴板、TTS、媒体抽取与 OCR | 依赖宿主 AndroidMediaCapability |
+| `browser_action` | 内置浏览器导航、点击、输入、滚动、DOM 与控制台日志 | 依赖宿主 BrowserCapability；URL/元素操作仍受宿主安全策略约束 |
+| `ecosystem_action` | 技能、MCP 服务器、资源与已连接账号管理 | 依赖宿主 EcosystemCapability |
+| `generate_image` | 生成图像并保存到工作区 | 依赖图像生成能力；未配置时如实失败 |
+| `generate_video` | 根据提示生成视频并保存到工作区 | 依赖视频生成能力；未配置时如实失败 |
+| `github_pr` | 查询/创建 PR、读取 diff、issue 与 CI | 依赖已授权的 GitHub PR 能力 |
+| `list_settings` / `update_setting` | 查询或修改非密钥设置 | 禁止通过工具读取或写入 API Key、Token 等密钥 |
+| `lsp_action` | 诊断、定义、引用、悬停、符号与重命名 | 依赖宿主 LSP 能力 |
+| `orchestration_action` | 子代理、工作流与定时任务 | 依赖宿主编排能力；未实现的路径必须返回明确失败 |
+| `process_action` | 启动、查看、输入与停止后台进程 | 依赖宿主进程管理能力；停止操作只针对本工具管理的进程 |
+| `session_memory_action` | 会话、记忆与 Artifact 管理 | 依赖宿主会话记忆能力 |
+| `update_setting` | 按设置键写入非密钥配置值 | 值类型由设置项决定；schema 使用 JSON 类型联合，不应强制转成字符串 |
+| `workspace_extra` | 检查点、文件大纲、批量改动、Notebook、测试与工具链 | 具体动作依赖对应工作区能力；尚未实现的动作明确返回失败 |
+
+登记约束：新增工具必须同步本节、工具 wire 快照与发布验收材料。工具 schema 应为每个参数提供非空描述，并准确表达参数类型；不能用弱化安全校验的方式让 lint 通过。
