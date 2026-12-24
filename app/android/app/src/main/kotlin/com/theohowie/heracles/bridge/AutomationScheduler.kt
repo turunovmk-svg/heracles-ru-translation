@@ -192,7 +192,7 @@ class AutomationReceiver : BroadcastReceiver() {
             arr.put(taskId)
             prefs.edit().putString("pending", arr.toString()).apply()
         }
-        // 通知：告诉用户"有个Время выполнить запланированную задачу"，点进来由 App 执行
+        // Уведомление сообщает о наступлении времени задачи; нажатие открывает Heracles для выполнения.
         runCatching {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE)
                 as android.app.NotificationManager

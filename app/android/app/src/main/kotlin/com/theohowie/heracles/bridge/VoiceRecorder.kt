@@ -118,7 +118,7 @@ class VoiceRecorder(private val activity: Activity) {
         } catch (e: Exception) {
             return mapOf(
                 "ok" to false,
-                "error" to "Не удалось открыть микрофон (${e.javaClass.simpleName}：${e.message ?: "неизвестная причина"}）",
+                "error" to "Не удалось открыть микрофон (${e.javaClass.simpleName}: ${e.message ?: "неизвестная причина"})",
             )
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) {

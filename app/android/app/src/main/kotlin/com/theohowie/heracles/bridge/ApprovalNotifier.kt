@@ -46,7 +46,7 @@ object ApprovalNotifier {
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "需要你审批",
+                "Требуется подтверждение",
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 description = "Напоминание о подтверждении чувствительных действий модели"
@@ -56,7 +56,7 @@ object ApprovalNotifier {
     }
 
     /**
-     * 发一条"需要你审批"的提醒。
+     * 发一条"Требуется подтверждение"的提醒。
      *
      * @param callId 审批调用 id（同一 id 覆盖，避免堆一串）
      * @param title  一句话标题（不含敏感原文）

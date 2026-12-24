@@ -120,7 +120,7 @@ class SandboxBridge(
     private fun rootfsSummary(): String = runCatching {
         val s = core.rootfs.status()
         if (!s.installed) "Не установлено" else "${s.label} (source=${s.source}, ${s.sizeBytes} B, snapshots=${s.snapshotCount})"
-    }.getOrDefault("未知")
+    }.getOrDefault("Неизвестно")
 
     /** 命名挂载注册表：模型只写 `@name/...`，物理路径由这里解析。 */
     val mounts: MountRegistry = MountRegistry {

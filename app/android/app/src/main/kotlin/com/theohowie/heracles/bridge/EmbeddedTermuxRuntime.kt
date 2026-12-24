@@ -76,7 +76,7 @@ class EmbeddedTermuxRuntime(
 
     /** 返回面向用户的一行摘要。 */
     fun summary(): String {
-        if (!isInstalled()) return "未安装"
+        if (!isInstalled()) return "Не установлено"
         val arch = detectTermuxArch()
         val hasPkg = File(usrDir, "bin/pkg").exists()
         val hasApt = File(usrDir, "bin/apt").exists()
@@ -147,7 +147,7 @@ class EmbeddedTermuxRuntime(
             runCatching { partFile.delete() }
             return ActivateResult(
                 ok = false,
-                summary = "未安装",
+                summary = "Не установлено",
                 error = "Не удалось запустить Termux: ${e.message ?: e.javaClass.simpleName}",
             )
         }
