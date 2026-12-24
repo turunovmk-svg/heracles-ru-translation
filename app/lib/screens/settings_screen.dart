@@ -181,7 +181,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 subtitle: s.effectiveProvider == null
                     ? tr('未选择')
                     : '${s.effectiveProvider!.model.isEmpty ? s.effectiveProvider!.name : '${s.effectiveProvider!.name} · ${s.effectiveProvider!.model}'}'
-                          ' · 窗口 ${s.effectiveProvider!.effectiveContextWindow > 0 ? formatTokenCount(s.effectiveProvider!.effectiveContextWindow) : 'не задано (по умолчанию 128K)'}',
+                          ' · окно контекста ${s.effectiveProvider!.effectiveContextWindow > 0 ? formatTokenCount(s.effectiveProvider!.effectiveContextWindow) : 'не задано (по умолчанию 128K)'}',
                 selected: split && _selectedId == 'model',
                 showChevron: !split,
                 onTap: () => _open(
