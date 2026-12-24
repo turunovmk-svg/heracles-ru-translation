@@ -23,6 +23,17 @@ void main() {
       );
     });
 
+    test('starred-session labels resolve to Russian', () {
+      expect(tr('收藏对话'), 'Избранные диалоги');
+      expect(tr('没有收藏的对话'), 'Нет избранных диалогов');
+      expect(tr('取消收藏'), 'Убрать из избранного');
+      for (final source in ['收藏对话', '没有收藏的对话', '取消收藏']) {
+        expect(tr(source), isNot(source), reason: 'Untranslated source key: $source');
+        expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(source)), isFalse,
+            reason: 'Chinese fallback remains for: $source');
+      }
+    });
+
     test('JEV diagnostics and placeholders resolve to Russian', () {
       expect(
         tr('参数形状不符合平台要求'),
