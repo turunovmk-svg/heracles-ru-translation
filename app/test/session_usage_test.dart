@@ -386,7 +386,7 @@ void main() {
       // 与参考图一致（`docs/24` §2.2 第一行也叫 Token 用量），
       // 所以这里断 `findsWidgets` 而不是 `findsOneWidget`。
       expect(find.text('Использование токенов'), findsWidgets);
-      expect(find.text('上下文已用'), findsOneWidget);
+      expect(find.text('Использовано контекста'), findsOneWidget);
       expect(find.text('Статистика сеанса'), findsOneWidget);
     });
 
