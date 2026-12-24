@@ -106,13 +106,6 @@ Map<String, String> get _dictRu {
   return merged;
 }
 
-/// Выбирает словарь переводов в зависимости от текущего языка.
-Map<String, String> get _dict {
-  final code = appLocale.value.languageCode;
-  if (code == 'ru') return _dictRu;
-  return _dictEn; // по умолчанию для 'zh' (original Chinese) и 'en'
-}
-
 /// Количество зарегистрированных английских записей (для диагностики/тестов).
 int get englishEntryCount => _dictEn.length;
 
