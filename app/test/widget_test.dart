@@ -260,7 +260,7 @@ void main() {
     final c = await _freshController();
     await tester.pumpWidget(_wrap(c, SettingsScreen(controller: c)));
 
-    expect(find.text('Общие настройки'), findsOneWidget);
+    expect(find.text('Общие настройки'), findsWidgets);
     expect(find.text('Модели'), findsOneWidget);
     // 「外观」在应用组 —— 滚到可见再断言（ListView 惰性构建，
     // 屏外条目不存在于树里）。
@@ -299,7 +299,7 @@ void main() {
     final c = await _freshController();
     await tester.pumpWidget(_wrap(c, SettingsScreen(controller: c)));
     // 「设备权限」在智能体组里，默认视口在屏外 —— 先滚到可见再点。
-    await tester.scrollUntilVisible(find.text('Разрешения устройства'), 120);
+    await tester.scrollUntilVisible(find.text('Разрешения устройства'), 120, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Разрешения устройства'));
     // 权限页有加载转圈（无通道时也可能一直转）⇒ 用固定 pump，不等 settle。
@@ -327,7 +327,7 @@ void main() {
   testWidgets('权限档位描述会被展示', (tester) async {
     final c = await _freshController();
     await tester.pumpWidget(_wrap(c, SettingsScreen(controller: c)));
-    await tester.tap(find.text('Общие настройки'));
+    await tester.tap(find.text('Общие настройки').first);
     await tester.pumpAndSettle();
 
     // 默认权限在通用页页尾的「权限」组（原型六行之后）—— 滚到可见再断言

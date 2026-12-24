@@ -957,7 +957,14 @@ class _WorkspaceDrawerBody extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Text(label, style: TextStyle(fontSize: kBodySize, color: h.text)),
+          child: Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: kBodySize, color: h.text),
+              ),
+            ),
         ),
       );
 

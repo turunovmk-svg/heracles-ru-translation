@@ -396,7 +396,7 @@ void main() {
     expect(written['path'], '$appWorkspacePath/.heracles/sessions.json',
         reason: '会话索引必须写在通道返回的那个 path 下 —— '
             '写错地方等于用户看不到自己的会话');
-    expect(written['text'], contains('"title":"新会话"'),
+    expect(written['text'], contains('"title":"Новый чат"'),
         reason: '写进去的索引里必须有这次建的那条会话（标题「新会话」）');
 
     // 顺序也要对：先 ensure 再建会话（反过来就是"先建会话才想起要目录"）
