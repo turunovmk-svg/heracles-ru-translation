@@ -206,7 +206,10 @@ class _SkillsScreenState extends State<SkillsScreen> {
       final r = await svc.setSkillEnabled(skill.name, enabled);
       if (!mounted) return;
       if (!r.ok) {
-        showIosToast(context, '没有生效：${r.error ?? tr('未知原因')}');
+        showIosToast(
+          context,
+          tr('没有生效：{error}', args: {'error': r.error ?? tr('未知原因')}),
+        );
       }
     } catch (e) {
       if (!mounted) return;
@@ -398,7 +401,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        s.source == 'builtin' ? tr('内置') : '用户',
+                        s.source == 'builtin' ? tr('内置') : tr('用户'),
                         style: TextStyle(
                             fontSize: kBodySize, color: h.textFaint),
                       ),
