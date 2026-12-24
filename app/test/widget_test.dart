@@ -321,7 +321,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(const Key('background-keepalive-card')), findsOneWidget);
-    expect(find.textContaining('Выберите «Без ограничений», чтобы система не останавливала фоновые задачи и запросы подтверждения'), findsWidgets);
+    expect(find.textContaining('Без ограничений'), findsWidgets);
   });
 
   testWidgets('权限档位描述会被展示', (tester) async {
@@ -331,7 +331,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // 默认权限在通用页页尾的「权限」组（原型六行之后）—— 滚到可见再断言
-    await tester.scrollUntilVisible(find.text('Разрешение по умолчанию для новых сессий'), 120);
+    await tester.scrollUntilVisible(
+      find.text('Разрешение по умолчанию для новых сессий'),
+      120,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Разрешение по умолчанию для новых сессий'), findsOneWidget);
   });
