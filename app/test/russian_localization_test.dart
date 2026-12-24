@@ -19,6 +19,32 @@ void main() {
       expect(tr('保存'), 'Сохранить');
     });
 
+    test('JEV diagnostics and placeholders resolve to Russian', () {
+      expect(
+        tr('参数形状不符合平台要求'),
+        'Формат параметров не соответствует требованиям сервиса',
+      );
+      expect(
+        tr('模型权限：账号可能没有 {model} 的调用权限（「获取可用模型」的目录里查不到它时尤其可能）。',
+            args: {'model': 'decision-model'}),
+        'Недостаточно прав для модели decision-model. Это особенно вероятно, если модель отсутствует в списке «Получить доступные модели».',
+      );
+      expect(
+        tr('连接失败（HTTP {status}）', args: {'status': 422}),
+        'Ошибка подключения (HTTP 422)',
+      );
+      expect(
+        tr('连接成功：决策服务返回「{decision}」，置信度 {pct}% · 耗时 {sec} 秒',
+            args: {'decision': 'Да', 'pct': '91', 'sec': '0.4'}),
+        'Подключение успешно: сервис вернул «Да», уверенность 91%, время ответа 0.4 с',
+      );
+      expect(
+        tr('422 三类常见原因：① 参数形状（state + questions 报文形状） ② 上游限制（题数 >16 / 请求体 >1MiB / 上游过载、限流） ③ 模型权限（账号没有 {model} 的权限）',
+            args: {'model': 'decision-model'}),
+        contains('decision-model'),
+      );
+    });
+
     test('voice, local-model and bot screens do not fall back to Chinese for audited labels', () {
       final audited = <String>[
         '语音输入需准备',
