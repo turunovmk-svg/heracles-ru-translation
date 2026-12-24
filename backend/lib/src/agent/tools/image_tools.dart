@@ -156,18 +156,18 @@ List<Tool> buildImageTools(
           },
           'output_path': {
             'type': 'string',
-            'description': '输出文件路径。',
+            'description': '路径。',
           },
           'width': {
             'type': 'integer',
-            'description': '宽度像素。',
+            'description': '宽度。',
             'default': 1080,
             'minimum': 320,
             'maximum': 2160,
           },
           'full_page': {
             'type': 'boolean',
-            'description': '是否整页。',
+            'description': '整页。',
             'default': true,
           },
         },
@@ -241,11 +241,11 @@ List<Tool> buildImageTools(
       parameters: {
         'type': 'object',
         'properties': {
-          'prompt': {'type': 'string', 'description': '生成提示。'},
-          'output_path': {'type': 'string', 'description': '输出路径。'},
+          'prompt': {'type': 'string', 'description': '提示。'},
+          'output_path': {'type': 'string', 'description': '路径。'},
           'size': {'type': 'string', 'description': '尺寸。'},
           'quality': {'type': 'string', 'description': '质量。'},
-          'reference_image_path': {'type': 'string', 'description': '参考图路径。'},
+          'reference_image_path': {'type': 'string', 'description': '参考图。'},
         },
         'required': ['prompt', 'output_path'],
       },
@@ -333,8 +333,8 @@ List<Tool> buildImageTools(
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
-          'prompt': {'type': 'string', 'description': '视频提示。'},
-          'output_path': {'type': 'string', 'description': '输出路径。'},
+          'prompt': {'type': 'string', 'description': '提示。'},
+          'output_path': {'type': 'string', 'description': '路径。'},
           'duration': {'type': 'integer', 'description': '时长（秒）。'},
           'aspect_ratio': {'type': 'string', 'description': '画面比例。'},
         },
