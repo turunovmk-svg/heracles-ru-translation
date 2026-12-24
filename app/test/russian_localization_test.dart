@@ -2,9 +2,70 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/i18n/ru_common.dart';
 import 'package:heracles/i18n/ru_screens.dart';
+import 'package:heracles/i18n/ru_widgets.dart';
+import 'package:heracles/i18n/ru_meeting.dart';
 
 void main() {
   group('Russian-only localization', () {
+    test('all Russian dictionaries are conflict-free and preserve placeholders', () {
+      final dictionaries = <Map<String, String>>[
+        ruCommon,
+        ruScreens,
+        ruWidgets,
+        ruMeeting,
+      ];
+      final ownerByKey = <String, String>{};
+      final valueByKey = <String, String>{};
+      final conflicts = <String>[];
+      final cjk = RegExp(r'[\\u3400-\\u9fff]');
+      final placeholders = RegExp(r'\\{([^}]+)\\}');
+      final placeholderMismatches = <String>[];
+      final untranslatedValues = <String>[];
+
+      for (var i = 0; i < dictionaries.length; i++) {
+        final dictionary = dictionaries[i];
+        final name = ['ruCommon', 'ruScreens', 'ruWidgets', 'ruMeeting'][i];
+        for (final entry in dictionary.entries) {
+          final previous = valueByKey[entry.key];
+          if (previous != null && previous != entry.value) {
+            conflicts.add(
+              '${entry.key}: $previous != ${entry.value} '
+              '(first in ${ownerByKey[entry.key]}, also in $name)',
+            );
+          } else {
+            valueByKey.putIfAbsent(entry.key, () => entry.value);
+            ownerByKey.putIfAbsent(entry.key, () => name);
+          }
+
+          final sourceTokens = placeholders
+              .allMatches(entry.key)
+              .map((match) => match.group(1)!)
+              .toList()
+            ..sort();
+          final translatedTokens = placeholders
+              .allMatches(entry.value)
+              .map((match) => match.group(1)!)
+              .toList()
+            ..sort();
+          if (sourceTokens.join('|') != translatedTokens.join('|')) {
+            placeholderMismatches.add(
+              '$name[${entry.key}]: $sourceTokens != $translatedTokens',
+            );
+          }
+          if (cjk.hasMatch(entry.value)) {
+            untranslatedValues.add('$name[${entry.key}]: ${entry.value}');
+          }
+        }
+      }
+
+      expect(conflicts, isEmpty,
+          reason: 'Conflicting duplicate Russian keys:\\n${conflicts.join('\\n')}');
+      expect(placeholderMismatches, isEmpty,
+          reason: 'Placeholder mismatch:\\n${placeholderMismatches.join('\\n')}');
+      expect(untranslatedValues, isEmpty,
+          reason: 'Chinese characters remain in Russian values:\\n'
+              '${untranslatedValues.join('\\n')}');
+    });
     setUp(() {
       resetTranslationCache();
       setAppLocale('ru');
