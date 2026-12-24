@@ -722,8 +722,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     final ok = await showBwConfirmSheet(
       context,
       title: tr('卸载语音输入？'),
-      message: tr('会删除内置流式模型（约 24 MB）与 SenseVoice（若已下载），'
-          'Голосовой ввод станет недоступен. Восстановить его можно в любое время кнопкой «Переустановить» на этой странице.'),
+      message: tr('会删除内置流式模型（约 24 MB）与 SenseVoice（若已下载），语音输入随即不可用；可随时在本页「重新安装」。'),
       confirmLabel: tr('确认卸载'),
       destructive: true,
     );
