@@ -113,7 +113,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
               title: Text(tr('上次操作结果未知')),
               content: SingleChildScrollView(
                 child: SelectableText(
-                  '请先核对执行现场。恢复后将跳过这些操作，不会自动重放。\n${unknown.join('\n')}',
+                  'Сначала проверьте текущее состояние. После возобновления эти действия будут пропущены и не будут повторены автоматически.\n${unknown.join('\n')}',
                 ),
               ),
               actions: [
@@ -209,10 +209,10 @@ class _SubAgentBarState extends State<SubAgentBar> {
                 spacing: 8,
                 children: [
                   for (final item in [
-                    ('message', '发送指令'),
-                    ('update', '修改目标'),
-                    if (status.active) ('pause', '暂停') else ('resume', '恢复'),
-                    ('cancel', '取消任务'),
+                    ('message', 'Отправить инструкцию'),
+                    ('update', 'Изменить цель'),
+                    if (status.active) ('pause', 'Приостановить') else ('resume', 'Возобновить'),
+                    ('cancel', 'Отменить задачу'),
                   ])
                     OutlinedButton(
                       onPressed: () => Navigator.pop(context, item.$1),
@@ -285,7 +285,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                   ),
                   Expanded(
                     child: Text(
-                      '子任务 $count 运行 · $done 完成 · $failed 失败',
+                      'Подзадач: $count · выполнено: $done · ошибок: $failed',
                       style: Theme.of(context).textTheme.labelMedium,
                     ),
                   ),
@@ -308,8 +308,8 @@ class _SubAgentBarState extends State<SubAgentBar> {
                         ? colors.primary
                         : colors.outline,
                     semanticLabel: data['foreground'] == true
-                        ? '前台服务运行中'
-                        : '前台服务已停止',
+                        ? 'Фоновая служба работает'
+                        : 'Фоновая служба остановлена',
                   ),
                 ],
               ),
@@ -326,7 +326,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                 children: [
                   if (queue.isNotEmpty) ...[
                     Text(
-                      '待审批 · ${queue.length}',
+                      'Ожидают подтверждения · ${queue.length}',
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                     for (final q in queue.take(1))
@@ -391,7 +391,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                       subtitle: Text(root['objective'] as String),
                       children: [
                         SelectableText(
-                          root['result_summary']?.toString() ?? '暂无汇总',
+                          root['result_summary']?.toString() ?? 'Сводка отсутствует',
                         ),
                       ],
                     ),
@@ -421,7 +421,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
             onPressed: () => details(failed),
             icon: const Icon(AppIcons.error),
             label: Text(
-              "查看失败节点 · ${failed['objective']}",
+              "Посмотреть узел с ошибкой · ${failed['objective']}",
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -448,7 +448,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
           key: PageStorageKey(a['id']),
           initiallyExpanded: true,
           title: Text(
-            "第 ${(a['depth'] as int) + 1} 层 · ${children.length} 个子任务",
+            "Уровень ${(a['depth'] as int) + 1} · подзадач: ${children.length}",
           ),
           childrenPadding: const EdgeInsets.only(left: 16),
           children: [for (final c in children) _node(c, agents)],
