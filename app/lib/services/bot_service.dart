@@ -19,6 +19,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:heracles/i18n/l10n.dart';
 
 import 'agent_bridge.dart';
 import 'device_capabilities.dart';
@@ -50,13 +51,13 @@ class BotChannelSnapshot {
   final String? failureReason;
   final int queuedCount;
 
-  /// 通道状态的中文展示标签。
+  /// Канал статуса, локализованный для текущего языка приложения.
   String get statusLabel => switch (status) {
-        ContractBot.statusConnected => '已连接',
-        ContractBot.statusConnecting => '连接中',
-        ContractBot.statusFailed => '失败',
-        ContractBot.statusDisabled => '已停用',
-        _ => '未配置',
+        ContractBot.statusConnected => tr('已连接'),
+        ContractBot.statusConnecting => tr('连接中'),
+        ContractBot.statusFailed => tr('失败'),
+        ContractBot.statusDisabled => tr('已停用'),
+        _ => tr('未配置'),
       };
 }
 
@@ -1370,12 +1371,12 @@ class BotService extends ChangeNotifier {
   /// 机器人任务窗口在默认工作区侧边栏里的展示标题。
   static String sessionTitleFor(BotInboundMessage msg) {
     final prefix = switch (msg.channel) {
-      ContractBot.channelWechatClaw => '微信 ClawBot',
-      ContractBot.channelFeishu => '飞书机器人',
-      ContractBot.channelQqOfficial => 'QQ 官方机器人',
-      _ => 'QQ 机器人',
+      ContractBot.channelWechatClaw => tr('微信 ClawBot'),
+      ContractBot.channelFeishu => tr('飞书机器人'),
+      ContractBot.channelQqOfficial => tr('QQ 官方机器人'),
+      _ => tr('QQ 机器人'),
     };
-    final scope = msg.chatType == BotChatType.group ? '群聊' : '私聊';
+    final scope = tr(msg.chatType == BotChatType.group ? '群聊' : '私聊');
     return '$prefix · $scope';
   }
 
