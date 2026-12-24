@@ -119,7 +119,7 @@ String capFailureLines(String raw, {int maxLines = 10}) {
   if (text.isEmpty) return text;
   final lines = text.split('\n');
   if (lines.length <= maxLines) return text;
-  return '${lines.take(maxLines).join('\n')}\n…（共 ${lines.length} 行，已截断）';
+  return '${lines.take(maxLines).join('\n')}\n… (всего строк: ${lines.length}, текст обрезан)';
 }
 /// **错误原文（完整，不截断）** —— 会话流里要按原样展示。
 ///
