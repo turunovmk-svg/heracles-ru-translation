@@ -65,6 +65,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
+            'description': '要执行的操作名称，必须选择枚举中的值。',
             'enum': [
               'list_changed_files',
               'diff_summary',
@@ -84,11 +85,11 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'sandbox_rollback',
             ],
           },
-          'path': {'type': 'string'},
-          'target': {'type': 'string'},
-          'query': {'type': 'string'},
-          'replacement': {'type': 'string'},
-          'index': {'type': 'integer'},
+          'path': {'type': 'string', 'description': '工作区内的文件或目录相对路径。'},
+          'target': {'type': 'string', 'description': '操作目标，例如文件、任务、分支或快照标识。'},
+          'query': {'type': 'string', 'description': '用于搜索或匹配的查询文本。'},
+          'replacement': {'type': 'string', 'description': '批量替换时写入的新文本。'},
+          'index': {'type': 'integer', 'description': '目标列表或步骤的从零开始的索引。'},
         },
         'required': ['action'],
       },
@@ -190,12 +191,13 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
+            'description': '要执行的操作名称，必须选择枚举中的值。',
             'enum': ['diagnostics', 'definition', 'references', 'hover', 'symbols', 'rename', 'code_action'],
           },
-          'path': {'type': 'string'},
-          'line': {'type': 'integer'},
-          'column': {'type': 'integer'},
-          'new_name': {'type': 'string'},
+          'path': {'type': 'string', 'description': '工作区内的文件或目录相对路径。'},
+          'line': {'type': 'integer', 'description': '文件中的行号，从 1 开始。'},
+          'column': {'type': 'integer', 'description': '文件中的列号，从 1 开始。'},
+          'new_name': {'type': 'string', 'description': '重命名操作使用的新符号名称。'},
         },
         'required': ['action'],
       },
@@ -228,6 +230,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
+            'description': '要执行的操作名称，必须选择枚举中的值。',
             'enum': [
               'search_sessions',
               'read_transcript',
@@ -241,9 +244,9 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'artifact_upsert',
             ],
           },
-          'id': {'type': 'string'},
-          'text': {'type': 'string'},
-          'name': {'type': 'string'},
+          'id': {'type': 'string', 'description': '会话、任务、子代理或记录的标识符。'},
+          'text': {'type': 'string', 'description': '要输入、发送、搜索或保存的文本内容。'},
+          'name': {'type': 'string', 'description': '设置、技能、子代理或资源的名称。'},
         },
         'required': ['action'],
       },
@@ -279,6 +282,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
+            'description': '要执行的操作名称，必须选择枚举中的值。',
             'enum': [
               'define_subagent',
               'list_subagents',
@@ -295,12 +299,12 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'cancel_schedule',
             ],
           },
-          'id': {'type': 'string'},
-          'name': {'type': 'string'},
-          'text': {'type': 'string'},
-          'cron': {'type': 'string'},
-          'enabled': {'type': 'boolean'},
-          'delay_seconds': {'type': 'integer'},
+          'id': {'type': 'string', 'description': '会话、任务、子代理或记录的标识符。'},
+          'name': {'type': 'string', 'description': '设置、技能、子代理或资源的名称。'},
+          'text': {'type': 'string', 'description': '要输入、发送、搜索或保存的文本内容。'},
+          'cron': {'type': 'string', 'description': '自动化任务使用的 cron 调度表达式。'},
+          'enabled': {'type': 'boolean', 'description': '是否启用该功能或任务。'},
+          'delay_seconds': {'type': 'integer', 'description': '一次性计划任务的延迟秒数。'},
         },
         'required': ['action'],
       },
@@ -339,6 +343,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
+            'description': '要执行的操作名称，必须选择枚举中的值。',
             'enum': [
               'search_marketplace',
               'list_skills',
@@ -351,10 +356,10 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'list_accounts',
             ],
           },
-          'name': {'type': 'string'},
-          'query': {'type': 'string'},
-          'uri': {'type': 'string'},
-          'enabled': {'type': 'boolean'},
+          'name': {'type': 'string', 'description': '设置、技能、子代理或资源的名称。'},
+          'query': {'type': 'string', 'description': '用于搜索或匹配的查询文本。'},
+          'uri': {'type': 'string', 'description': '要读取的 MCP 资源 URI。'},
+          'enabled': {'type': 'boolean', 'description': '是否启用该功能或任务。'},
         },
         'required': ['action'],
       },
@@ -389,6 +394,7 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
+            'description': '要执行的操作名称，必须选择枚举中的值。',
             'enum': [
               'read_logcat',
               'share_file',
@@ -405,11 +411,11 @@ List<Tool> buildExtendedTools(ToolFactory f, Capabilities caps) {
               'ocr_image',
             ],
           },
-          'path': {'type': 'string'},
-          'output_path': {'type': 'string'},
-          'text': {'type': 'string'},
-          'url': {'type': 'string'},
-          'tag': {'type': 'string'},
+          'path': {'type': 'string', 'description': '工作区内的文件或目录相对路径。'},
+          'output_path': {'type': 'string', 'description': '输出文件在工作区中的相对路径。'},
+          'text': {'type': 'string', 'description': '要输入、发送、搜索或保存的文本内容。'},
+          'url': {'type': 'string', 'description': '要打开或导航到的 HTTP(S) 地址。'},
+          'tag': {'type': 'string', 'description': '用于筛选或标记操作的标签。'},
         },
         'required': ['action'],
       },
