@@ -580,7 +580,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
   Widget _sandboxPage(Hue h) {
     return ListView(
       children: [
-        _pageTitle(h, '第 1 步 · 激活沙箱'),
+        _pageTitle(h, tr('第 1 步 · 激活沙箱')),
         SettingsSectionLabel(tr('沙箱')),
         Padding(
           padding: const EdgeInsets.fromLTRB(HSpace.lg, 0, HSpace.lg, 10),
@@ -751,7 +751,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: HSpace.sm),
       children: [
-        _pageTitle(h, '第 2 步 · 选择外观'),
+        _pageTitle(h, tr('第 2 步 · 选择外观')),
         SettingsSectionLabel(tr('深浅')),
         SettingsDepthCards(
           value: s.appearance,
@@ -976,7 +976,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
     final cur = widget.settings.value.confirmMode;
     return ListView(
       children: [
-        _pageTitle(h, '第 4 步 · 操控手机确认方式'),
+        _pageTitle(h, tr('第 4 步 · 操控手机确认方式')),
         SettingsSectionLabel(tr('权限')),
         SettingsCard(
           title: tr('确认方式'),
@@ -1029,7 +1029,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
 
     return ListView(
       children: [
-        _pageTitle(h, '第 5 步 · 开启权限'),
+        _pageTitle(h, tr('第 5 步 · 开启权限')),
         SettingsSectionLabel(tr('权限')),
         SettingsGroupCard(
           children: [
@@ -1088,7 +1088,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
   Widget _voicePage(Hue h) {
     return ListView(
       children: [
-        _pageTitle(h, '第 6 步 · 语音识别'),
+        _pageTitle(h, tr('第 6 步 · 语音识别')),
         _OnboardingVoiceSection(
           h: h,
           voiceReady: _voiceReady,
