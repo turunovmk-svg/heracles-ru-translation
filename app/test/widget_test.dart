@@ -277,6 +277,10 @@ void main() {
   });
 
   testWidgets('设备权限页第一行是「后台运行」，点进去是独立设置页', (tester) async {
+    tester.view.physicalSize = const Size(600, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     // 权限页加载要读命令通道；测试里没有原生实现 ⇒ 不 mock 会一直转圈。
     const commandChannel = MethodChannel('heracles/command');
     final messenger =
@@ -325,6 +329,10 @@ void main() {
   });
 
   testWidgets('权限档位描述会被展示', (tester) async {
+    tester.view.physicalSize = const Size(600, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final c = await _freshController();
     await tester.pumpWidget(_wrap(c, SettingsScreen(controller: c)));
     await tester.tap(find.text('Общие настройки').first);
