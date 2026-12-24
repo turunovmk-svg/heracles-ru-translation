@@ -360,7 +360,7 @@ void main() {
 
     expect(r.status, ContractMcp.statusFailed);
     expect(r.tools, isNull, reason: '没有真连上就不能有工具数');
-    expect(r.error, contains('не подключено'));
+    expect(r.error, contains('недоступна'));
   });
 
   test('④ 生产默认 = 真探活：会真的去连（失败原因必须来自网络层，不是"未接入"）',
