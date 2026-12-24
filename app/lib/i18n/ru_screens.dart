@@ -1205,4 +1205,5 @@ Map<String, String> get ruScreens => const <String, String>{
       '选择文件失败：{error}': 'Не удалось выбрать файл: {error}',
       '建立分支失败：{error}': 'Не удалось создать ветку: {error}',
       '压缩失败：{error}': 'Не удалось сжать: {error}',
+  '内容为空': 'Содержимое пусто',
 };

@@ -3415,7 +3415,7 @@ class _MemoryEditorSheetState extends State<_MemoryEditorSheet> {
   Future<void> _save() async {
     final text = _ctrl.text.trim();
     if (text.isEmpty) {
-      setState(() => _error = '内容为空');
+      setState(() => _error = tr('内容为空'));
       return;
     }
     setState(() {
