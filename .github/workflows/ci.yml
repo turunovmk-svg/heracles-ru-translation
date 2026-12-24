@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
   pull_request:
-    branches: [master]
+    branches: [main, master]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -50,6 +50,9 @@ jobs:
         run: |
           flutter pub get
           flutter analyze
+      - name: Verify Russian localization and forced locale
+        working-directory: app
+        run: flutter test test/russian_localization_test.dart
       - name: Run core widget & regression tests
         working-directory: app
         run: |
