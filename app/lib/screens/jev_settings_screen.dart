@@ -645,7 +645,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
                   SizedBox(
                     width: 140,
                     child: IosButton(
-                      label: _testing ? tr('测试中…') : '测试连接',
+                      label: _testing ? tr('测试中…') : tr('测试连接'),
                       filled: false,
                       color: h.accent,
                       busy: _testing,
