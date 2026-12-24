@@ -346,7 +346,7 @@ void main() {
       )));
       await tester.pump();
 
-      expect(find.text('上下文已用'), findsOneWidget);
+      expect(find.text('Использовано контекста'), findsOneWidget);
       // 总量与两个分项都必须带 `~`
       expect(find.textContaining('~388.2K'), findsOneWidget);
       expect(find.text('~5.2K'), findsOneWidget);
@@ -385,9 +385,9 @@ void main() {
       // 「Token 用量」出现两次：组标题 + 第一行（"Token 用量 123"）——
       // 与参考图一致（`docs/24` §2.2 第一行也叫 Token 用量），
       // 所以这里断 `findsWidgets` 而不是 `findsOneWidget`。
-      expect(find.text('Token 用量'), findsWidgets);
+      expect(find.text('Использование токенов'), findsWidgets);
       expect(find.text('上下文已用'), findsOneWidget);
-      expect(find.text('会话统计'), findsOneWidget);
+      expect(find.text('Статистика сеанса'), findsOneWidget);
     });
 
     testWidgets('★ 开发者用的「待二期埋点」说明已删除（用户界面不留开发笔记）',

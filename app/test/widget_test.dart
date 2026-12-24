@@ -264,7 +264,7 @@ void main() {
     expect(find.text('Модели'), findsOneWidget);
     // 「外观」在应用组 —— 滚到可见再断言（ListView 惰性构建，
     // 屏外条目不存在于树里）。
-    await tester.scrollUntilVisible(find.text('Внешний вид'), 120);
+    await tester.scrollUntilVisible(find.text('Внешний вид'), 120, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     expect(find.text('Внешний вид'), findsOneWidget);
 
@@ -301,7 +301,7 @@ void main() {
     // 「设备权限」在智能体组里，默认视口在屏外 —— 先滚到可见再点。
     await tester.scrollUntilVisible(find.text('Разрешения устройства'), 120, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Разрешения устройства'));
+    await tester.tap(find.text('Разрешения устройства').first);
     // 权限页有加载转圈（无通道时也可能一直转）⇒ 用固定 pump，不等 settle。
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -312,12 +312,12 @@ void main() {
     final rowTop = tester.getTopLeft(
       find.byKey(const Key('device-permission-background-row')),
     );
-    final pageTop = tester.getTopLeft(find.text('Разрешения устройства'));
+    final pageTop = tester.getTopLeft(find.text('Разрешения устройства').first);
     expect(rowTop.dy, greaterThan(pageTop.dy));
     expect(rowTop.dy, lessThan(400),
         reason: '后台运行必须在权限页最上方第一行');
 
-    await tester.tap(find.text('Работа в фоне'));
+    await tester.tap(find.text('Работа в фоне').first);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(const Key('background-keepalive-card')), findsOneWidget);

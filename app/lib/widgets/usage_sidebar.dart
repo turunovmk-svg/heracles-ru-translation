@@ -201,7 +201,7 @@ class UsageSidebar extends StatelessWidget {
         _kv(h, '· 命中缓存', formatTokensFull(usage.cachedTokens)),
         _kv(h, '· 未命中', formatTokensFull(usage.uncachedInputTokens)),
         _kv(h, '输出', formatTokensFull(usage.outputTokens)),
-        _kv(h, 'Token 用量', formatTokensFull(usage.totalInputTokens + usage.outputTokens)),
+        _kv(h, tr('Token 用量'), formatTokensFull(usage.totalInputTokens + usage.outputTokens)),
         // ★ 2026-10-22：删掉「"输出" = provider 上报的 completion_tokens 累加…」
         //   这句公式说明（用户：不是写给用户看的）。口径留在上面的代码注释里。
         // ★ 分母标注（docs/24 §4.1 硬要求）——

@@ -49,7 +49,7 @@ void main() {
     expect(e401.action, ErrorRecoveryAction.openModelSettings);
 
     final e402 = FriendlyError.format('402 insufficient_quota');
-    expect(e402.message, contains('余额'));
+    expect(e402.message, contains('средств'));
     expect(e402.action, ErrorRecoveryAction.openModelSettings);
 
     final e429 = FriendlyError.format('HTTP 429 rate_limit_exceeded');

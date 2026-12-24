@@ -1019,8 +1019,15 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     children: [
                       Icon(CupertinoIcons.house, size: 18, color: h.accent),
                       const SizedBox(width: HSpace.sm),
-                      Text(tr('使用默认工作区'),
-                          style: TextStyle(fontSize: kBodySize, color: h.accent)),
+                      Flexible(
+                        child: Text(
+                          tr('使用默认工作区'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: true,
+                          style: TextStyle(fontSize: kBodySize, color: h.accent),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -2483,7 +2490,14 @@ class _DrawerNavRow extends StatelessWidget {
               child: Icon(icon, size: 17, color: h.text),
             ),
             const SizedBox(width: HSpace.md),
-            Text(label, style: TextStyle(fontSize: kBodySize, color: h.text)),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: kBodySize, color: h.text),
+              ),
+            ),
           ],
         ),
       ),

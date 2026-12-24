@@ -92,7 +92,7 @@ void main() {
     expect(find.text('Шаг 2 · Выбор оформления'), findsOneWidget);
     await tapNext(tester);
 
-    expect(find.text('第 3 步 · 连接模型'), findsOneWidget,
+    expect(find.text('Шаг 3 · Подключение модели'), findsOneWidget,
         reason: '用户要求引导页能设置 Key');
     // 添加第三方入口在
     expect(find.byKey(const Key('onboarding-add-provider')), findsOneWidget);
@@ -103,7 +103,7 @@ void main() {
     // 也不给"跳过"（没 Key 进主界面只会 401）
     expect(find.byKey(const Key('onboarding-skip')), findsNothing);
     // 点编辑弹出配置抽屉，三个输入框都在抽屉里
-    await tester.tap(find.text('编辑').first);
+    await tester.tap(find.text('Редактировать').first);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('onboarding-base-url')), findsOneWidget);
     expect(find.byKey(const Key('onboarding-model')), findsOneWidget);
