@@ -15,7 +15,7 @@ List<Tool> buildBrowserTools(ToolFactory f, Capabilities caps) {
   return [
     f.build(
       name: 'browser_action',
-      description: '操作内置浏览器并读取 JS 错误。',
+      description: '浏览器操作/JS 错误。',
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
