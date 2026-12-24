@@ -331,7 +331,7 @@ void main() {
         reason: '模型落盘目录是内部实现，不占界面');
     expect(find.textContaining('/voice_models'), findsNothing);
     // 隐私事实仍在，但收在说明抽屉里（页面上不重复铺一遍）
-    expect(kVoiceHelpP3, contains('录音不上传'),
+    expect(kVoiceHelpP3, contains('Записи никуда не отправляются'),
         reason: '录音不上传是决策必需事实，必须留在说明里');
   });
 
@@ -377,11 +377,11 @@ void main() {
 
     expect(find.text('语音识别说明'), findsOneWidget, reason: '抽屉标题');
     // 三段原文搬进抽屉（不是删掉）。
-    expect(find.textContaining('流式识别（内置）：14M 中文 streaming zipformer'),
+    expect(find.textContaining('Потоковое распознавание (встроенное): китайская streaming-модель Zipformer 14M'),
         findsOneWidget);
-    expect(find.textContaining('整段识别（可选）：SenseVoiceSmall'), findsOneWidget);
-    expect(find.textContaining('「卸载语音输入」会删掉两套模型'), findsOneWidget);
-    expect(find.textContaining('麦克风权限在「设置 → 设备权限」里统一开启'), findsOneWidget);
+    expect(find.textContaining('Распознавание целой записи (необязательно): мультиязычная модель SenseVoiceSmall'), findsOneWidget);
+    expect(find.textContaining('Обе модели хранятся в приватном каталоге приложения'), findsOneWidget);
+    expect(find.textContaining('Разрешение микрофона настраивается в «Настройки → Разрешения устройства»'), findsOneWidget);
 
     // 统一抓手由 BwSheetShell 默认渲染（别自绘 ⇒ 只能有一个）。
     expect(find.byType(BwSheetHandle), findsOneWidget,

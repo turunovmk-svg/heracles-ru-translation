@@ -809,19 +809,19 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            tr(kVoiceHelpP1),
+                            kVoiceHelpP1,
                             key: const Key('voice-help-p1'),
                             style: _helpTextStyle(h),
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            tr(kVoiceHelpP2),
+                            kVoiceHelpP2,
                             key: const Key('voice-help-p2'),
                             style: _helpTextStyle(h),
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            tr(kVoiceHelpP3),
+                            kVoiceHelpP3,
                             key: const Key('voice-help-p3'),
                             style: _helpTextStyle(h),
                           ),
