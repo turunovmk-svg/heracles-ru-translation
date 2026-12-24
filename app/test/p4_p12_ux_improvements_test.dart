@@ -40,7 +40,7 @@ void main() {
         type: DioExceptionType.connectionTimeout,
       ),
     );
-    expect(timeoutMsg, contains('истекло'));
+    expect(timeoutMsg, contains('Истекло'));
   });
 
   test('P5：FriendlyError 正确翻译常见 API 报错并脱敏 Key', () {
