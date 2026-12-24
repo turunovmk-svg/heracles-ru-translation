@@ -133,16 +133,16 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   static String _resultText(SandboxEnvInstallResult r,
       {required String name, required bool install}) {
     if (!r.ok) {
-      final why = r.error ?? r.message ?? '未给出原因';
-      return '${install ? '安装' : '移除'}失败：$why';
+      final why = r.error ?? r.message ?? 'Причина не указана';
+      return '${install ? 'Установка' : 'Удаление'} не выполнены: $why';
     }
     final ver = r.verifiedVersion == null
-        ? '版本未校验'
-        : '版本 ${r.verifiedVersion}';
+        ? 'Версия не проверена'
+        : 'Версия ${r.verifiedVersion}';
     final size = r.approxBytes > 0
         ? ' · 约 ${(r.approxBytes / (1024 * 1024)).toStringAsFixed(0)} MB'
         : '';
-    return '${install ? '已安装' : '已移除'} $name · $ver$size';
+    return '${install ? 'Установлено' : 'Удалено'}: $name · $ver$size';
   }
 
   /// 将通道或服务异常转换为可读的中文错误提示。
@@ -150,12 +150,12 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
     final s = e.toString();
     // 通道未实现/未接通是"能力缺失"，不是用户操作错误
     if (s.contains('未知方法') || s.contains('MethodNotFound')) {
-      return '当前版本不支持环境管理（通道未实现 envProfile）';
+      return 'Эта версия не поддерживает управление окружением (канал envProfile не реализован)';
     }
     if (s.contains('不存在') || s.contains('not found')) {
-      return '环境服务不可用：$s';
+      return 'Служба окружения недоступна: $s';
     }
-    return '读取环境信息失败：$s';
+    return 'Не удалось прочитать сведения об окружении: $s';
   }
 
   /// 已安装的配方（**只列真实的**；未知名字不画成长假开关）。
@@ -274,7 +274,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
           const SizedBox(height: 8),
           if (_degrade != null) ...[
             Text(
-              '当前版本不支持环境管理',
+              'Эта версия не поддерживает управление окружением',
               key: const Key('sandbox-env-degrade'),
               style: TextStyle(
                   fontSize: kBodySize,
@@ -333,8 +333,8 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   Widget _isolationRow(Hue h, SandboxEnvProfile p) {
     final implemented = p.tierImplemented && p.isolationTier == 'process';
     final tierText = implemented
-        ? '已实现（L1 进程级）'
-        : '未实现（${p.isolationTier}）';
+        ? 'Реализовано (уровень L1, изоляция процесса)'
+        : 'Не реализовано (${p.isolationTier})';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -372,8 +372,8 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   /// 构建网络策略、高风险标识、白名单与代理信息行。
   Widget _networkRows(Hue h, SandboxEnvProfile p) {
     final mode = p.allowAllOutbound
-        ? '自由出网（已开启）'
-        : (p.whitelistOnly ? '仅白名单' : '未限制');
+        ? 'Свободный доступ в сеть (включён)'
+        : (p.whitelistOnly ? 'Только белый список' : 'Без ограничений');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -433,8 +433,8 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   /// 构建当前工作区的项目类型识别结果行。
   Widget _projectRow(Hue h) {
     final text = _projectEnvs.isEmpty
-        ? '认不出项目类型（未检测到可识别的项目文件）'
-        : '检测到：${_projectEnvs.join('、')}';
+        ? 'Не удалось определить тип проекта (подходящие файлы не найдены)'
+        : 'Обнаружено: ${_projectEnvs.join(', ')}';
     return Row(
       children: [
         SizedBox(
@@ -470,7 +470,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
           ),
           Expanded(
             child: Text(
-              '已安装',
+              'Установлено',
               key: Key('sandbox-env-$name-status'),
               style: TextStyle(fontSize: kBodySize, color: h.textDim),
             ),
