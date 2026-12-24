@@ -1049,26 +1049,32 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             // ★ 真实 App 图标（连续点击 5 次触发全屏烟花特效彩蛋）
             const _BrandEasterEggIcon(),
             const SizedBox(width: HSpace.md),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Heracles',
-                  style: TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w600,
-                    color: h.text,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Heracles',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w600,
+                      color: h.text,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  'Локальный агент',
-                  style: TextStyle(fontSize: kBodySize, color: h.textFaint),
-                ),
-              ],
+                  const SizedBox(height: 1),
+                  Text(
+                    'Локальный агент',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: kBodySize, color: h.textFaint),
+                  ),
+                ],
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: HSpace.sm),
             Material(
               color: h.text,
               borderRadius: BorderRadius.circular(10),
