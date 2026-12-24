@@ -232,9 +232,12 @@ void main() {
     await tester.tap(drawerAddButton()); // ⊕
     await settle(tester);
 
-    expect(find.text('Использовать рабочую область по умолчанию'), findsOneWidget,
+    final defaultWorkspaceAction =
+        find.text('Использовать рабочую область по умолчанию');
+    // 空态区域本身也有同名快捷按钮；点击 ⊕ 后弹出的菜单项是最后一个匹配项。
+    expect(defaultWorkspaceAction, findsAtLeastNWidgets(1),
         reason: '前提：⊕ 菜单里有「默认工作区」这项 —— 否则后面点了个寂寞');
-    await tester.tap(find.text('Использовать рабочую область по умолчанию'));
+    await tester.tap(defaultWorkspaceAction.last);
     await settle(tester);
   }
 
