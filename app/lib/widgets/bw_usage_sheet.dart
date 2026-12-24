@@ -158,17 +158,17 @@ class _ContextPage extends StatelessWidget {
     'assistant',
   ];
   static const _keyLabels = {
-    'systemPrompt': '系统提示词',
-    'toolDefs': '工具定义',
-    'user': '用户消息',
-    'injected': '注入内容',
-    'skills': '技能注入',
-    'toolResults': '工具结果',
-    'assistant': '助手消息',
+    'systemPrompt': 'Системный промпт',
+    'toolDefs': 'Определения инструментов',
+    'user': 'Сообщение пользователя',
+    'injected': 'Добавленный контекст',
+    'skills': 'Контекст навыков',
+    'toolResults': 'Результаты инструментов',
+    'assistant': 'Сообщение ассистента',
     // 旧键（老后端仍可能只发这些）—— 留着，避免显示错位
-    'system': '系统提示',
-    'reasoning': '思考',
-    'summary': '历史摘要',
+    'system': 'Системные инструкции',
+    'reasoning': 'Рассуждения',
+    'summary': 'Сводка истории',
   };
 
   /// 构建展示上下文分项环形图与各分项占用的页面。
@@ -264,7 +264,7 @@ class _ContextPage extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '已用',
+                      'Использовано',
                       style: TextStyle(fontSize: kBodySize, color: h.textDim),
                     ),
                   ],
@@ -286,14 +286,14 @@ class _ContextPage extends StatelessWidget {
                 swatch: s.color,
               ),
           ] else ...[
-            _kv(h, '冻结内容', '~${formatTokensCompact(contextUsage.frozenTokens)}',
+            _kv(h, 'Зафиксированный контекст', '~${formatTokensCompact(contextUsage.frozenTokens)}',
                 swatch: h.text),
-            _kv(h, '对话内容',
+            _kv(h, 'Содержимое диалога',
                 '~${formatTokensCompact(contextUsage.conversationTokens)}',
                 swatch: h.textDim),
           ],
-          _kv(h, '剩余',
-              limit > 0 ? '~${formatTokensCompact(remaining)}' : '未知',
+          _kv(h, 'Осталось',
+              limit > 0 ? '~${formatTokensCompact(remaining)}' : 'Неизвестно',
               swatch: h.border),
           const SizedBox(height: 16),
           Row(
@@ -314,7 +314,7 @@ class _ContextPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                '已超出上下文上限 —— 下一轮可能被截断',
+                'Превышен лимит контекста — следующая часть диалога может быть обрезана',
                 style: TextStyle(fontSize: kBodySize, color: HColors.errorOn(h.dark)),
               ),
             ),
@@ -352,7 +352,7 @@ class _CachePage extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                rate == null ? '未上报' : '${(rate * 100).round()}%',
+                rate == null ? 'Не передано' : '${(rate * 100).round()}%',
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
@@ -361,7 +361,7 @@ class _CachePage extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '缓存命中（累计·加权）',
+                'Попадания в кэш (накопительно, с весами)',
                 style: TextStyle(fontSize: kBodySize, color: h.textFaint),
               ),
             ],
@@ -370,17 +370,17 @@ class _CachePage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '当前后端未上报缓存字段 —— 不是 0%',
+                'Текущий backend не передал данные кэша — это не 0%',
                 style: TextStyle(fontSize: kBodySize, color: h.textFaint),
               ),
             ),
           const SizedBox(height: 16),
-          _kv(h, '稳态命中率（轮次平均）',
+          _kv(h, 'Стабильная доля попаданий (среднее по циклам)',
               steady == null ? '—' : '${(steady * 100).round()}%'),
-          _kv(h, '输入（含缓存）', formatTokensFull(usage.totalInputTokens)),
-          _kv(h, '· 命中缓存', formatTokensFull(usage.cachedTokens)),
-          _kv(h, '· 未命中', formatTokensFull(usage.uncachedInputTokens)),
-          _kv(h, '输出', formatTokensFull(usage.outputTokens)),
+          _kv(h, 'Вход (включая кэш)', formatTokensFull(usage.totalInputTokens)),
+          _kv(h, '· Из кэша', formatTokensFull(usage.cachedTokens)),
+          _kv(h, '· Не найдено в кэше', formatTokensFull(usage.uncachedInputTokens)),
+          _kv(h, 'Выход', formatTokensFull(usage.outputTokens)),
           _kv(h, 'Token 用量',
               formatTokensFull(usage.totalInputTokens + usage.outputTokens)),
           _kv(
