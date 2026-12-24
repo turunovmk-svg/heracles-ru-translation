@@ -36,6 +36,7 @@ import '../theme/app_theme.dart';
 import 'h_text_field.dart';
 import 'h_ui/h_button.dart';
 import '../widgets/bw_approval.dart';
+import '../i18n/l10n.dart';
 
 /// 弹出 git 面板。
 ///
