@@ -791,8 +791,8 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             children: [
               Text(
                 visible.isEmpty
-                    ? '还没有工作区'
-                    : '工作区还在，但「单列表」只按会话铺行，\n现在一个会话都没有。',
+                    ? 'Рабочих областей пока нет'
+                    : 'Рабочая область существует, но в режиме «Единый список» показываются только диалоги; сейчас диалогов нет.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.5, color: h.textFaint),
@@ -928,7 +928,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            '已选 ${selectedKeys.length} 个',
+            'Выбрано: ${selectedKeys.length}',
             style: TextStyle(
               fontSize: kBodySize,
               fontWeight: FontWeight.w600,
@@ -936,7 +936,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          _textAction(h, '全选', () {
+          _textAction(h, 'Выбрать все', () {
             // 全选 = 当前筛选下**看得见**的会话（_visible 已应用筛选/搜索）
             final items = <(String, String)>[
               for (final w in _visible)
@@ -945,7 +945,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             ];
             onSelectKeys?.call(items);
           }),
-          _textAction(h, '取消', onExitSelect),
+          _textAction(h, 'Отмена', onExitSelect),
         ],
       ),
     );
@@ -974,8 +974,8 @@ class _WorkspaceDrawerBody extends StatelessWidget {
           padding: const EdgeInsets.all(HSpace.xl),
           child: Text(
             searchQuery.isNotEmpty
-                ? '没有匹配「$searchQuery」的会话'
-                : '这个筛选下没有会话',
+                ? 'Нет диалогов по запросу «$searchQuery»'
+                : 'Нет диалогов с такими фильтрами',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
           ),
@@ -997,7 +997,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
               Icon(CupertinoIcons.folder_badge_plus,
                   size: 35, color: h.textFaint),
               const SizedBox(height: HSpace.md),
-              Text(tr('还没有工作区'),
+              Text(tr('Рабочих областей пока нет'),
                   style: TextStyle(
                       fontSize: kBodySize,
                       fontWeight: FontWeight.w500,
@@ -1063,7 +1063,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  '端侧智能体',
+                  'Локальный агент',
                   style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 ),
               ],
@@ -1178,7 +1178,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '搜索：$searchQuery',
+                'Поиск: $searchQuery',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: kBodySize, color: h.accent),
@@ -1227,13 +1227,13 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     // 边框的选项卡（与审批模式/单选抽屉同款），
                     // 选中 = 主文本色边框（浅色下黑边框）；旧版
                     // 「纯文字行 + 右侧对勾」与抓手一起补齐。
-                    _sheetGroupLabel(h, '分组方式'),
-                    _optionCard(h, '按工作区',
+                    _sheetGroupLabel(h, 'Группировка'),
+                    _optionCard(h, 'По рабочим областям',
                         draft.grouping == SessionGrouping.byWorkspace, () {
                       setSheet(() => draft = draft.copyWith(
                           grouping: SessionGrouping.byWorkspace));
                     }),
-                    _optionCard(h, '单列表',
+                    _optionCard(h, 'Единый список',
                         draft.grouping == SessionGrouping.flatList, () {
                       setSheet(() => draft = draft.copyWith(
                           grouping: SessionGrouping.flatList));
@@ -1241,29 +1241,29 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     // ⚠️ 2026-10-19 曾删掉「手动排序」（没有拖拽实现
                     // 的假选项）；2026-10-29 用户点名要回，连拖拽
                     // 实现一起补上（行尾手柄 + manualOrder 持久化）。
-                    _sheetGroupLabel(h, '排序方式'),
-                    _optionCard(h, '最近更新',
+                    _sheetGroupLabel(h, 'Сортировка'),
+                    _optionCard(h, 'Сначала недавно обновлённые',
                         draft.sorting == SessionSorting.recent, () {
                       setSheet(() => draft =
                           draft.copyWith(sorting: SessionSorting.recent));
                     }),
-                    _optionCard(h, '手动排序',
+                    _optionCard(h, 'Вручную',
                         draft.sorting == SessionSorting.manual, () {
                       setSheet(() => draft =
                           draft.copyWith(sorting: SessionSorting.manual));
                     }),
-                    _sheetGroupLabel(h, '筛选会话'),
-                    _optionCard(h, '隐藏已归档',
+                    _sheetGroupLabel(h, 'Фильтр диалогов'),
+                    _optionCard(h, 'Скрыть архивные',
                         draft.filter == SessionFilter.hideArchived, () {
                       setSheet(() => draft = draft.copyWith(
                           filter: SessionFilter.hideArchived));
                     }),
-                    _optionCard(h, '全部对话（显示已归档）',
+                    _optionCard(h, 'Все диалоги (включая архивные)',
                         draft.filter == SessionFilter.all, () {
                       setSheet(() => draft =
                           draft.copyWith(filter: SessionFilter.all));
                     }),
-                    _optionCard(h, '仅显示已归档',
+                    _optionCard(h, 'Только архивные',
                         draft.filter == SessionFilter.onlyArchived, () {
                       setSheet(() => draft = draft.copyWith(
                           filter: SessionFilter.onlyArchived));
@@ -1586,7 +1586,7 @@ class _SectionHeaderState extends State<_SectionHeader>
                     child: Row(
                       children: [
                         Text(
-                          '工作区',
+                          'Рабочая область',
                           style: TextStyle(
                             fontSize: kBodySize,
                             fontWeight: FontWeight.w500,
@@ -1748,7 +1748,7 @@ class _SectionHeaderState extends State<_SectionHeader>
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Text(
-                '搜索',
+                'Поиск',
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
@@ -1989,7 +1989,7 @@ class _WorkspaceGroup extends StatelessWidget {
                       // 这是 2026-10-20 真机 bug 的教训，不能跟着一起删。
                       if (!workspace.exists)
                         Text(
-                          '工作区已失效 · 文件夹不存在',
+                          'Рабочая область недоступна · папка не найдена',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -2004,7 +2004,7 @@ class _WorkspaceGroup extends StatelessWidget {
                             const SizedBox(width: 3),
                             Flexible(
                               child: Text(
-                                '只读（无法写入）',
+                                'Только чтение (запись недоступна)',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -2019,7 +2019,7 @@ class _WorkspaceGroup extends StatelessWidget {
                 ),
                 if (isCurrent)
                   Text(
-                    '当前',
+                    'Текущая',
                     style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                   ),
                 const SizedBox(width: HSpace.xs),
@@ -2033,7 +2033,7 @@ class _WorkspaceGroup extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(
                   46, HSpace.sm, HSpace.lg, HSpace.md),
               child: Text(
-                '还没有会话\n直接发消息就会新建一个',
+                'Диалогов пока нет\nОтправьте сообщение, чтобы создать первый',
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.55, color: h.textFaint),
               ),
@@ -2106,7 +2106,7 @@ class _WorkspaceGroup extends StatelessWidget {
       sheetAnimationStyle: HSheet.routeAnimationStyle,
       shape: const RoundedRectangleBorder(),
       builder: (ctx) => BwSheetShell(
-        title: workspace.name.trim().isNotEmpty ? workspace.name.trim() : tr('工作区'),
+        title: workspace.name.trim().isNotEmpty ? workspace.name.trim() : tr('Рабочая область'),
         onDismissRequest: () => Navigator.of(ctx).pop(),
         child: SafeArea(
         top: false,
@@ -2354,7 +2354,7 @@ class _SessionRow extends StatelessWidget {
     final right = [
       ?subtitle,
       if (session.relativeTime.isNotEmpty) session.relativeTime,
-      if (active) '当前',
+      if (active) 'Текущая',
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
