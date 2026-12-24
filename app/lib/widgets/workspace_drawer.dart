@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+import '../i18n/l10n.dart';
+
 import '../models/view_options.dart';
 import '../models/workspace.dart';
 import '../services/custom_mode_store.dart';

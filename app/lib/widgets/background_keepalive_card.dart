@@ -24,6 +24,7 @@
 // （Android 侧写入）为准；没有数就不显示，绝不编。
 
 import 'package:flutter/material.dart';
+import '../i18n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

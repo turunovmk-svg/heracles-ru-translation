@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../i18n/l10n.dart';
 
 import '../models/session_usage.dart';
 import '../services/usage_math.dart';
