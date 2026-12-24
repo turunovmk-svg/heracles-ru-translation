@@ -2388,7 +2388,7 @@ String _memoryDate(int ms) {
 const _memoryKindShort = {
   'preference': 'Предпочтения',
   'background': 'Контекст',
-  'habit': '习惯',
+  'habit': 'Привычки',
   'other': 'Другое',
 };
 
@@ -2809,9 +2809,9 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
         if (used == null) {
           right = '—';
         } else if (soft == null) {
-          right = '已用 ${_fmtBytes(used)} · 软预算 待后端 B1 接入';
+          right = 'Использовано ${_fmtBytes(used)} · мягкий лимит ожидает подключения B1';
         } else {
-          right = '已用 ${_fmtBytes(used)} · 软预算 ${_fmtBytes(soft)}';
+          right = 'Использовано ${_fmtBytes(used)} · мягкий лимит ${_fmtBytes(soft)}';
         }
       }
       rows.add(
@@ -2949,7 +2949,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
             const SizedBox(width: 8),
             if (ok)
               Text(
-                '$count 条',
+                '$count шт.',
                 style: TextStyle(fontSize: kBodySize, color: h.textFaint),
               ),
             const Spacer(),
@@ -5641,7 +5641,7 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
       showIosToast(
         context,
         'Найдено моделей: ${models.length}'
-        '${withCaps > 0 ? "（已自动填入 $withCaps 个模型上限）" : ""}',
+        '${withCaps > 0 ? " (автоматически заполнены лимиты для $withCaps моделей)" : ""}',
       );
     } on AgentBridgeException catch (e) {
       if (!mounted) return;
