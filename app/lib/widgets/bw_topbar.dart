@@ -176,8 +176,12 @@ class _DynamicIslandState extends State<DynamicIsland>
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 2),
                     child: Text(
-                      '进行中 $active · 待处理 $pending · 已完成 $done'
-                      '${cancelled > 0 ? ' · 已取消 $cancelled' : ''}',
+                      '${tr('进行中 {active} · 待处理 {pending} · 已完成 {done}', args: {
+                        'active': active,
+                        'pending': pending,
+                        'done': done,
+                      })}'
+                      '${cancelled > 0 ? ' · ${tr('已取消 {count}', args: {'count': cancelled})}' : ''}',
                       key: const Key('plan-counts'),
                       style: TextStyle(
                         fontSize: kBodySize,
