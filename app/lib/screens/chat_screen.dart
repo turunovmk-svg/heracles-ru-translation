@@ -260,7 +260,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       setState(() {
         _githubAccount =
-            user?.login ?? (cached.isNotEmpty ? cached : '已连接');
+            user?.login ?? (cached.isNotEmpty ? cached : 'Подключено');
       });
       return;
     }
@@ -1149,11 +1149,11 @@ class _ChatScreenState extends State<ChatScreen> {
     final source = _jev.config.source;
     final (statusText, ready) = switch (source) {
       JevSource.cloud => !_jev.config.cloudReady
-          ? ('未配置', false)
+          ? ('Не настроено', false)
           : !_jev.cloudKeyPresent
-              ? ('待填密钥', false)
-              : ('就绪', true),
-      JevSource.local08 || JevSource.local2b => ('未接入', false),
+              ? ('Нужен API-ключ', false)
+              : ('Готово', true),
+      JevSource.local08 || JevSource.local2b => ('Не подключено', false),
     };
     return Container(
       width: 108,
@@ -1436,7 +1436,7 @@ class _ChatScreenState extends State<ChatScreen> {
     showIosToast(
       context,
       files.isNotEmpty
-          ? '已接收 ${files.length} 个分享文件'
+          ? 'Получено файлов для общего доступа: ${files.length}'
           : tr('已接收分享内容'),
     );
   }
@@ -1804,7 +1804,7 @@ class _ChatScreenState extends State<ChatScreen> {
           {
             'action': 'use_app_workspace',
             'title': tr('使用「默认工作区」'),
-            'detail': 'App 自带目录，不经过系统选择器，不会再被回收。',
+            'detail': 'Встроенная папка приложения: системный выбор каталога не используется, поэтому разрешение не будет сброшено.',
           },
         ],
       });
@@ -1841,9 +1841,9 @@ class _ChatScreenState extends State<ChatScreen> {
     final reason = (ws['reasonCode'] as String?)?.trim() ?? '';
     // 标题按原因分：网盘（无本地路径）、系统受限、选择结果没回来，是三回事。
     final title = switch (reason) {
-      'no_local_path' => '这个位置没有本地文件夹',
+      'no_local_path' => 'В этом расположении нет локальной папки',
       // 超时/桥接失败：不是"文件夹不行"，而是"根本没拿到文件夹"
-      'pick_failed' => '没能收到选择结果',
+      'pick_failed' => 'Не удалось получить результат выбора папки',
       _ => tr('这个文件夹不能用作工作区'),
     };
 
@@ -3846,7 +3846,7 @@ class _ChatScreenState extends State<ChatScreen> {
               title: e.subagentTitle ?? tr('子任务'),
               model: e.subagentModel ?? '',
               running: true,
-              currentAction: '正在分析任务…',
+              currentAction: 'Анализ задачи…',
             ),
           );
           _syncSubAgentsNotifier();
@@ -3869,7 +3869,7 @@ class _ChatScreenState extends State<ChatScreen> {
             _liveSubAgents[idx] = prev.copyWith(
               thoughtText: nextThought,
               currentAction: prev.steps.isEmpty && prev.streamText.isEmpty
-                  ? '正在思考…'
+                  ? 'Обдумывает…'
                   : prev.currentAction,
             );
           } else if (st == 'text_delta') {
@@ -3927,8 +3927,8 @@ class _ChatScreenState extends State<ChatScreen> {
             toolCalls: e.subagentToolCalls ?? 0,
             handoffCount: prev?.handoffCount ?? 0,
             currentAction: (e.ok ?? true)
-                ? '已完成 · ${e.subagentToolCalls ?? 0} 次工具'
-                : '执行失败',
+                ? 'Готово · вызовов инструментов: ${e.subagentToolCalls ?? 0}'
+                : 'Ошибка выполнения',
             thoughtText: prev?.thoughtText ?? '',
             streamText: prev?.streamText ?? '',
             steps: prev?.steps ?? const <SubAgentStepLog>[],
@@ -4523,7 +4523,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted || exempt == true) return;
       showIosToast(
         context,
-        '未忽略电池优化：切到后台的长任务可能被系统暂停（设置 › 设备权限 › 后台运行）',
+        'Оптимизация батареи не отключена: длительная задача может приостанавливаться в фоне (Настройки › Разрешения устройства › Работа в фоне)',
         icon: AppIcons.warning,
       );
     } catch (_) {
@@ -4549,8 +4549,8 @@ class _ChatScreenState extends State<ChatScreen> {
         _messages.add(HAssistantMessage(
           id: _nextId(),
           bare: true,
-          text: '上次任务被系统停止了（后台进程被回收）。'
-              '继续的话再发一次；想减少这种情况：设置 › 设备权限 › 后台运行。',
+          text: 'Система остановила предыдущую задачу (фоновый процесс был завершён).'
+              'Чтобы продолжить, отправьте сообщение ещё раз. Чтобы это случалось реже: Настройки › Разрешения устройства › Работа в фоне.',
         ));
       });
       _followBottomIfNeeded();
@@ -5637,7 +5637,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         _messages.add(HAssistantMessage(
           id: _nextId(),
-          text: '当前还没有会话（先发一条消息创建），无需压缩。',
+          text: 'Пока нет сессии (отправьте сообщение, чтобы создать её); сжимать нечего.',
         ));
       });
       _followBottomIfNeeded();
@@ -6387,9 +6387,9 @@ class _ChatScreenState extends State<ChatScreen> {
         _error = tr('请先选择一个工作区');
         _messages.add(HAssistantMessage(
           id: _nextId(),
-          text: '还没有工作区。\n\n'
-              '工作区就是你让智能体操作的那个项目文件夹。'
-              '点左上角菜单 → ⊕ 选择工作区。',
+          text: 'Рабочая область ещё не выбрана.\n\n'
+              'Рабочая область — это папка проекта, с которой будет работать агент.'
+              'Откройте меню в левом верхнем углу → ⊕ и выберите рабочую область.',
         ));
       });
       _followBottomIfNeeded();
@@ -6898,7 +6898,7 @@ class _ChatScreenState extends State<ChatScreen> {
     // 摘要与原文不同才拼接（相同就只显示一次，避免重复整段）
     final full = (detail.isEmpty || detail == human)
         ? human
-        : '$human\n\n原始报错：\n$detail';
+        : '$human\n\nИсходная ошибка:\n$detail';
     // ★ 与结果渲染用**同一套**判据（2026-10-11）
     //
     // 必须是 `_isViewingRun` 而不是"上下文代号变没变" ——
@@ -6910,7 +6910,7 @@ class _ChatScreenState extends State<ChatScreen> {
       // 没切走 —— 会话流里给出**完整**原因（摘要 + 原文，不截断）
       setState(() {
         _error = human;
-        _messages.add(HAssistantMessage(id: _nextId(), text: '运行失败：$full'));
+        _messages.add(HAssistantMessage(id: _nextId(), text: 'Ошибка выполнения: $full'));
       });
       return;
     }
@@ -6918,7 +6918,7 @@ class _ChatScreenState extends State<ChatScreen> {
     // 已切走 —— 只弹气泡（不碰 _messages / _error）
     showHBubbleNotice(
       context,
-      '上一个会话的运行失败：$human',
+      'Ошибка выполнения в предыдущей сессии: $human',
       kind: HBubbleNoticeKind.error,
       // 与麦克风 toast 同一位置（输入条上方）
       placement: HBubblePlacement.bottom,
@@ -10467,25 +10467,25 @@ class _Hint extends StatelessWidget {  const _Hint({
 /// **V0.4 定位文案**（2026-11-02，对应 #6）：主叙事是"任意代码项目"，
 /// Android/APK 只是能力之一。抽成公开常量便于测试钉住（不再写死在私有类里）。
 const String kWelcomeGreeting =
-    '今天想做些什么？\n任意代码项目都能交给我';
+    'Чем займёмся сегодня?\nМне можно поручить любой проект с кодом';
 
 /// 首屏建议：覆盖 看项目 / 写脚本 / 搭工具 / 修 bug / 写文档，并保留一条 Android 示例。
 const List<(IconData, String)> kWelcomeSuggestions = <(IconData, String)>[
-  (CupertinoIcons.folder, '快速看懂这个项目'),
-  (CupertinoIcons.chevron_left_slash_chevron_right, '帮我写个脚本'),
-  (CupertinoIcons.hammer, '帮我搭个小工具'),
-  (CupertinoIcons.wrench, '帮我修一个 bug'),
-  (CupertinoIcons.doc_text, '帮我写一份文档'),
-  (CupertinoIcons.device_phone_portrait, '做个 Android 小工具'),
+  (CupertinoIcons.folder, 'Быстро разобраться в проекте'),
+  (CupertinoIcons.chevron_left_slash_chevron_right, 'Написать скрипт'),
+  (CupertinoIcons.hammer, 'Создать небольшую утилиту'),
+  (CupertinoIcons.wrench, 'Исправить ошибку'),
+  (CupertinoIcons.doc_text, 'Подготовить документ'),
+  (CupertinoIcons.device_phone_portrait, 'Создать утилиту для Android'),
 ];
 /// P8：普通模式下的职场高频场景模板（默认展示）。
 const List<(IconData, String)> kOfficeWelcomeSuggestions = <(IconData, String)>[
-  (CupertinoIcons.doc_text, '帮我整理会议纪要'),
-  (CupertinoIcons.doc_plaintext, '帮我总结这份 PDF / 文档'),
-  (CupertinoIcons.rectangle_on_rectangle, '帮我生成一份 PPT 大纲'),
-  (CupertinoIcons.pencil, '帮我写一份周报 / 方案'),
-  (CupertinoIcons.table, '帮我分析 Excel 表格数据'),
-  (CupertinoIcons.clock, '帮我设一个定时提醒任务'),
+  (CupertinoIcons.doc_text, 'Оформить протокол встречи'),
+  (CupertinoIcons.doc_plaintext, 'Суммировать PDF или документ'),
+  (CupertinoIcons.rectangle_on_rectangle, 'Составить план презентации'),
+  (CupertinoIcons.pencil, 'Подготовить отчёт или предложение'),
+  (CupertinoIcons.table, 'Проанализировать данные Excel'),
+  (CupertinoIcons.clock, 'Создать напоминание по расписанию'),
 ];
 
 /// 左上顶格两行大字问候，下面一列描边建议胶囊（填充式图标），
