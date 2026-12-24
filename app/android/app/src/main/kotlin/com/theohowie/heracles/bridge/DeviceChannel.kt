@@ -260,7 +260,7 @@ class DeviceChannel(
                 val bytes = call.byteArrayArg("bytes")
                     ?: return reply(
                         result,
-                        failure("fs.writeBytes не указан параметр bytes（或类型不是 ByteArray）"),
+                        failure("fs.writeBytes: не указан параметр bytes (ожидался ByteArray)"),
                     )
                 scope.launch { reply(result, fs.writeBytes(path, bytes)) }
             }
@@ -905,7 +905,7 @@ class DeviceChannel(
                 putExtra(DocumentsContract.EXTRA_INITIAL_URI, initial)
             }
             if (!openSystemPage(intent)) {
-                return failure("这个位置系统文件管理器打不开：$path")
+                return failure("Системный файловый менеджер не может открыть это расположение: $path")
             }
             mapOf("ok" to true)
         } catch (e: Throwable) {
