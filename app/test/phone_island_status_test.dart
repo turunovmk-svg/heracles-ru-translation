@@ -7,7 +7,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('initial phone island fallback is fully Russian and has three status lines', () {
-    expect(phoneIslandInitialText.split('\\n'), <String>[
+    expect(phoneIslandInitialText.split('\n'), <String>[
       'Ожидание… подготовка задачи',
       'Готово: задача запущена',
       'Далее: ожидание решения модели',

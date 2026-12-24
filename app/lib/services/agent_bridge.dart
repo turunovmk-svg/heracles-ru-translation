@@ -2,10 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-/// Начальное состояние острова до получения первого события от модели.
-const String phoneIslandInitialText =
-    'Ожидание… подготовка задачи\nГотово: задача запущена\nДалее: ожидание решения модели';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -27,6 +23,10 @@ import 'global_memory.dart';
 import 'memory_service.dart';
 import 'perf_baseline_telemetry.dart';
 import 'session_store.dart';
+
+/// Начальное состояние острова до получения первого события от модели.
+const String phoneIslandInitialText =
+    'Ожидание… подготовка задачи\nГотово: задача запущена\nДалее: ожидание решения модели';
 
 /// **权限拉起的去向**（B2，2026-10-30）—— 宿主 `requestPermission` 的
 /// `action` 字段（只增字段，旧调用点仍只读 `ok`）。
