@@ -17,8 +17,8 @@ void main() {
       final ownerByKey = <String, String>{};
       final valueByKey = <String, String>{};
       final conflicts = <String>[];
-      final cjk = RegExp(r'[\\u3400-\\u9fff]');
-      final placeholders = RegExp(r'\\{([^}]+)\\}');
+      final cjk = RegExp(r'[\u3400-\u9fff]');
+      final placeholders = RegExp(r'\{([^}]+)\}');
       final placeholderMismatches = <String>[];
       final untranslatedValues = <String>[];
 
@@ -59,12 +59,12 @@ void main() {
       }
 
       expect(conflicts, isEmpty,
-          reason: 'Conflicting duplicate Russian keys:\\n${conflicts.join('\\n')}');
+          reason: 'Conflicting duplicate Russian keys:\n${conflicts.join('\n')}');
       expect(placeholderMismatches, isEmpty,
-          reason: 'Placeholder mismatch:\\n${placeholderMismatches.join('\\n')}');
+          reason: 'Placeholder mismatch:\n${placeholderMismatches.join('\n')}');
       expect(untranslatedValues, isEmpty,
-          reason: 'Chinese characters remain in Russian values:\\n'
-              '${untranslatedValues.join('\\n')}');
+          reason: 'Chinese characters remain in Russian values:\n'
+              '${untranslatedValues.join('\n')}');
     });
     setUp(() {
       resetTranslationCache();
