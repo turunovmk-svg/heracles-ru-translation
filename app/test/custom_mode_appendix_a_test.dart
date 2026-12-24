@@ -109,7 +109,7 @@ void main() {
     for (final item in [('A', '10'), ('B', '2'), ('C', '2')]) {
       await tester.enterText(find.byType(TextField).at(0), item.$1);
       await tester.enterText(find.byType(TextField).at(1), item.$2);
-      await tester.tap(find.text('Добавить'));
+      await tester.tap(find.text('添加'));
       await tester.pump();
     }
     expect(find.text('最低'), findsNWidgets(2));
