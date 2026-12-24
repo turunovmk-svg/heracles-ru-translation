@@ -753,9 +753,9 @@ class _DevicePermissionEntryState extends State<_DevicePermissionEntry> {
   /// 返回副行展示的权限状态摘要文本。
   String get _badge {
     final n = _deniedCount;
-    if (n != null) return n == 0 ? tr('全部开启') : '$n 项未开启';
+    if (n != null) return n == 0 ? tr('全部开启') : tr('{count} 项未开启', args: {'count': n});
     if (_granted == null) return '…';
-    return _granted! ? tr('已授权') : '未授权';
+    return _granted! ? tr('已授权') : tr('未授权');
   }
 
   /// 构建设备权限入口行并在返回后刷新状态。
@@ -1465,7 +1465,7 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
                 if (_granted != null) ...[
                   const SizedBox(height: HSpace.md),
                   Text(
-                    '无障碍自愈${_granted == true ? tr('可用') : '不可用'}',
+                    '${tr('无障碍自愈')}${_granted == true ? tr('可用') : tr('不可用')}',
                     style: TextStyle(
                       fontSize: kBodySize,
                       height: 1.5,
@@ -1562,7 +1562,7 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
                       ),
                       const Spacer(),
                       Text(
-                        _diagExpanded ? tr('收起') : '详情',
+                        _diagExpanded ? tr('收起') : tr('详情'),
                         style: TextStyle(fontSize: kBodySize, color: h.textDim),
                       ),
                       Icon(
@@ -1752,7 +1752,7 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
             ),
           ),
           Text(
-            ok ? tr('是') : '否',
+            ok ? tr('是') : tr('否'),
             style: TextStyle(
               fontSize: kBodySize,
               fontFamily: kMonoFontFamily,
@@ -1862,7 +1862,7 @@ class _SandboxEntryState extends State<_SandboxEntry> {
       title: tr('沙箱'),
       subtitle: _installed == null
           ? tr('内置 Linux 环境')
-          : (_installed! ? tr('内置 Linux 环境 · 已激活') : '内置 Linux 环境 · 未激活'),
+          : (_installed! ? tr('内置 Linux 环境 · 已激活') : '${tr('内置 Linux 环境')} · ${tr('未激活')}'),
       selected: widget.selected,
       showChevron: widget.showChevron,
       onTap: () async {
@@ -1908,7 +1908,7 @@ class _SessionCountEntryState extends State<_SessionCountEntry> {
   /// 重新计算并更新数量徽章文本。
   void _reload() {
     final n = widget.countOf();
-    setState(() => _badge = n == 0 ? tr('暂无') : '$n 个');
+    setState(() => _badge = n == 0 ? tr('暂无') : tr('{count} 个', args: {'count': n}));
   }
 
   /// 构建带数量徽章的会话列表入口行。
@@ -2302,7 +2302,7 @@ class _GlobalMemoryEntryState extends State<_GlobalMemoryEntry> {
       final gn = g.entries.length;
       final wn = w.entries.length;
       if (w.status == MemoryLoadStatus.ok) {
-        _badge = gn == 0 && wn == 0 ? tr('暂无记忆') : '全局 $gn · 本工作区 $wn';
+        _badge = gn == 0 && wn == 0 ? tr('暂无记忆') : tr('全局 {global} · 本工作区 {workspace}', args: {'global': gn, 'workspace': wn});
       } else {
         // 工作区还没接入（B1 未交付）⇒ 只报全局，不画一个假的本工作区数
         _badge = gn == 0 ? tr('暂无记忆') : 'Глобальная память: $gn';
@@ -2766,7 +2766,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     if (saved == true) {
       await _load();
       if (!mounted) return;
-      showIosToast(context, entry == null ? tr('已添加') : '已保存');
+      showIosToast(context, entry == null ? tr('已添加') : tr('已保存'));
     }
   }
 
@@ -2780,12 +2780,12 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
-      showIosToast(context, r.error ?? (promote ? tr('晋升失败') : '操作失败'));
+      showIosToast(context, r.error ?? (promote ? tr('晋升失败') : tr('操作失败')));
       return;
     }
     await _load();
     if (!mounted) return;
-    showIosToast(context, promote ? tr('已晋升为全局记忆') : '已忽略');
+    showIosToast(context, promote ? tr('已晋升为全局记忆') : tr('已忽略'));
   }
 
   // ------------------------------------------------------------ 容量：两组数字
@@ -3661,7 +3661,7 @@ class GeneralSettingsPage extends StatelessWidget {
                     child: _SegControl<BusySendBehavior>(
                       value: s.busySend,
                       options: BusySendBehavior.values,
-                      labelOf: (v) => v == BusySendBehavior.queue ? tr('排队') : '插队',
+                      labelOf: (v) => v == BusySendBehavior.queue ? tr('排队') : tr('插队'),
                       onChanged: controller.setBusySend,
                     ),
                   ),
@@ -4526,7 +4526,7 @@ class _JevCardState extends State<_JevCard> {
           case JevSource.local2b:
             final downloaded = _jev.isDownloaded(config.source);
             ready = downloaded;
-            status = downloaded ? tr('模型已下载 · 引擎未接入') : '模型未下载';
+            status = downloaded ? tr('模型已下载 · 引擎未接入') : tr('模型未下载');
         }
         return Container(
           margin: const EdgeInsets.only(bottom: HSpace.md),
@@ -5763,7 +5763,7 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
     final h = Hue.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isNew ? tr('添加提供商') : '编辑提供商'),
+        title: Text(widget.isNew ? tr('添加提供商') : tr('编辑提供商')),
         leading: _iosBackLeading(context),
         actions: [
           CupertinoButton(
@@ -6286,7 +6286,7 @@ class AppearanceSettingsPage extends StatelessWidget {
                       endIndent: 18,
                       color: Hue.of(context).border,
                     ),
-                    _CardRow(title: tr('图标风格'), value: '填充 · 黑白'),
+                    _CardRow(title: tr('图标风格'), value: tr('填充 · 黑白')),
                     Divider(
                       height: 1,
                       indent: 18,
@@ -6599,7 +6599,7 @@ class _AboutPageState extends State<AboutPage> {
                 value: 'GitHub Issues',
                 onTap: () => _openUrl(_issuesUrl),
               ),
-              _CardRow(title: tr('开源许可证'), value: '完整列表', onTap: _openLicenses),
+              _CardRow(title: tr('开源许可证'), value: tr('完整列表'), onTap: _openLicenses),
             ],
           ),
           const SizedBox(height: 20),
@@ -7180,7 +7180,7 @@ double _nearestFontStop(double v) {
 
 /// 根据字号数值返回对应的档位名称标签。
 String _fontStopLabel(double v) =>
-    v <= 13.0 ? tr('小') : (v >= 18.0 ? tr('大') : '标准');
+    v <= 13.0 ? tr('小') : (v >= 18.0 ? tr('大') : tr('标准'));
 
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.text);
