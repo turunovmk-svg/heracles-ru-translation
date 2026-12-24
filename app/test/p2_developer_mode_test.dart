@@ -43,18 +43,25 @@ void main() {
     expect(find.text('Песочница'), findsNothing);
     expect(find.text('Поисковый сервис'), findsNothing);
 
-    // 滚动右侧通用设置列表并打开「开发者模式」开关
+    // Перейти в «Общие настройки»: переключатель находится на этой странице,
+    // а не в списке разделов настроек.
+    await tester.tap(find.text('Общие настройки').first);
+    await tester.pumpAndSettle();
     final devSwitch = find.byKey(const Key('settings-developer-mode-switch'));
     await tester.scrollUntilVisible(
       devSwitch,
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.byType(Scrollable).last,
     );
     await tester.pumpAndSettle();
     await tester.tap(devSwitch);
     await tester.pumpAndSettle();
 
     expect(settings.value.developerMode, isTrue);
+    // В широком режиме список разделов остаётся слева; вернуться к нему,
+    // чтобы проверить появление расширенных пунктов.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     expect(find.text('Профиль агента'), findsOneWidget);
     expect(find.text('Песочница'), findsOneWidget);
     expect(find.text('Поисковый сервис'), findsOneWidget);
