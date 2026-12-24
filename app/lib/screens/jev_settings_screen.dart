@@ -192,7 +192,7 @@ String jevOutcomeHeadline(JevTestReport r) {
   };
   final reason = r.failureMessage?.trim() ?? '';
   if (status == null) {
-    if (label.isNotEmpty) return '连接失败：$label';
+    if (label.isNotEmpty) return tr('连接失败：{label}', args: {'label': label});
     return reason.isEmpty ? tr('连接失败') : '连接失败：$reason';
   }
   final head = '连接失败（HTTP $status）';
@@ -262,7 +262,7 @@ String jevDiagnosticsText(JevTestReport r) {
   final hint = jevHintCopy(
     r.diagnostics == null ? JevHintKind.none : jevHintKindOf(r.diagnostics!),
   );
-  if (hint.isNotEmpty) b.writeln('排障提示：$hint');
+  if (hint.isNotEmpty) b.writeln(tr('排障提示：{hint}', args: {'hint': hint}));
   return b.toString();
 }
 
@@ -409,7 +409,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
                 '（平台目录只回可用的模型）。';
       });
       if (!mounted) return;
-      showIosToast(context, '找到 ${models.length} 个模型，点一下填入');
+      showIosToast(context, tr('找到 {count} 个模型，点一下填入', args: {'count': models.length}));
     } on JevException catch (e) {
       if (!mounted) return;
       setState(() => _modelsError = e.message);

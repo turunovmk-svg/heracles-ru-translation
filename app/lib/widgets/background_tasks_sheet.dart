@@ -159,7 +159,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
     final visible = sorted.take(12).toList();
 
     return BwSheetShell(
-      title: '后台任务',
+      title: tr('后台任务'),
       onDismissRequest: widget.onClose,
       child: SafeArea(
         top: false,
@@ -172,7 +172,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
               if (_loading)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                  child: Text('读取中…',
+                  child: Text(tr('读取中…'),
                       style: TextStyle(fontSize: kBodySize, color: h.textDim)),
                 )
               else if (_error != null)
@@ -184,7 +184,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
               else if (sorted.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                  child: Text('没有后台任务',
+                  child: Text(tr('没有后台任务'),
                       style: TextStyle(fontSize: kBodySize, color: h.textDim)),
                 )
               else
@@ -217,7 +217,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
     final error = (t['error'] as String?)?.trim() ?? '';
 
     // 标题：任务前 24 个字符（单行，超出省略）
-    final title = instruction.isEmpty ? '（无描述）' : instruction;
+    final title = instruction.isEmpty ? tr('（无描述）') : instruction;
     // 副行：状态 · 第 N 步；有结果/错误时优先显示它们（**一句话**，不加解释）
     final detail = (result.isNotEmpty
             ? result

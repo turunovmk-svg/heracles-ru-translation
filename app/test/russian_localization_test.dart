@@ -42,6 +42,9 @@ void main() {
       expect(tr('待处理 {count} 条', args: {'count': 3}), 'В очереди: 3');
       expect(tr('按推荐切换到「{name}」', args: {'name': 'Локально'}),
           'Переключить на рекомендуемый вариант «Локально»');
+      expect(tr('后台任务'), 'Фоновые задачи');
+      expect(tr('已创建并切到{name}', args: {'name': 'feature'}), 'Создана ветка и выполнено переключение: feature');
+      expect(tr('连接失败：{label}', args: {'label': 'timeout'}), 'Ошибка подключения: timeout');
     });
 
     test('Russian dictionary is loaded and non-empty', () {

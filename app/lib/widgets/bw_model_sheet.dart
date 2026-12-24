@@ -67,7 +67,7 @@ Future<void> showModelSheet(
     sheetAnimationStyle: HSheet.routeAnimationStyle,
     shape: const RoundedRectangleBorder(),
     builder: (sheetCtx) => BwSheetShell(
-      title: '模型',
+      title: tr('模型'),
       onDismissRequest: () => Navigator.of(sheetCtx).pop(),
       child: SafeArea(
         top: false,
@@ -100,9 +100,9 @@ Future<void> showModelSheet(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (visible[i].id == currentId)
-                        _Badge(h: h, label: '当前')
+                        _Badge(h: h, label: tr('当前'))
                       else if (AppSettings.isLocalConfig(visible[i]))
-                        _Badge(h: h, label: '端侧'),
+                        _Badge(h: h, label: tr('端侧')), 
                       if (visible[i].modelCatalog.isNotEmpty) ...[
                         const SizedBox(width: 6),
                         Icon(AppIcons.chevronRight,
@@ -291,7 +291,7 @@ Future<ProviderModelPick?> showProviderModelPickerSheet(
   required List<ModelProviderConfig> providers,
   String? selectedProviderId,
   String? selectedModelId,
-  String title = '模型',
+  String title = 'Модель',
   bool allowFollowMain = false,
 }) async {
   final visible = providers.where((p) => p.isConfigured).toList();
@@ -507,7 +507,7 @@ class _ProviderCatalogSheetBodyState extends State<_ProviderCatalogSheetBody> {
             .where((m) => m.toLowerCase().contains(_query))
             .toList(growable: false);
     return BwSheetShell(
-      title: '${widget.providerName} 的模型',
+      title: tr('{name} 的模型', args: {'name': widget.providerName}),
       onBack: widget.onBack,
       trailing: Text(
         '${filtered.length}',

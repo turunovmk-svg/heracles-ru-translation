@@ -475,7 +475,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (r2 is CapabilityFailure) {
         showIosToast(context, r2.reason);
       } else {
-        showIosToast(context, '已创建并切到 ${name.trim()}');
+        showIosToast(context, tr('已创建并切到{name}', args: {'name': name.trim()}));
       }
       unawaited(_refreshGitBranch());
       return;
@@ -503,7 +503,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted) return;
     if (r is CapabilitySuccess) {
       // 面板已关闭 ⇒ 用轻提示确认（2026-10-28 起 showIosToast 是毛玻璃胶囊）
-      showIosToast(context, '已切换到 $picked');
+      showIosToast(context, tr('已切换到{name}', args: {'name': picked}));
     }
     if (r is CapabilityFailure) {
       // 不弹气泡：打开版本控制面板，把原因内联显示在那里
