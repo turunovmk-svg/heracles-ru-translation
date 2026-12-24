@@ -1,3 +1,4 @@
+# Localization fixes are validated on pull requests targeting main as well as master.
 name: CI
 
 on:
