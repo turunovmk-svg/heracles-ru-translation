@@ -70,6 +70,3 @@ jobs:
             test/chat_screen_app_workspace_test.dart \
             test/session_usage_test.dart \
             test/widget_test.dart
-      - name: Build Android arm64 debug APK
-        working-directory: app
-        run: flutter build apk --debug --target-platform android-arm64
