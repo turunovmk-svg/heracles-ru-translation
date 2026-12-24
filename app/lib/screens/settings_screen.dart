@@ -3581,15 +3581,10 @@ class GeneralSettingsPage extends StatelessWidget {
                 children: [
                   _GroupedItem(
                     title: tr('界面语言'),
-                    child: _SegControl<AppLanguage>(
-                      value: s.language,
-                      options: AppLanguage.values,
-                      labelOf: (v) => v.label,
-                      onChanged: (v) {
-                        setAppLocale(v.name);
-                        unawaited(controller.setLanguage(v));
-                      },
-                    ),
+                    // В этом форке интерфейс намеренно только на русском.
+                    // Не показываем переключатель zh/en, который не может
+                    // изменить локаль и вводит пользователя в заблуждение.
+                    child: const Text('Русский'),
                   ),
                   _GroupedItem(
                     title: tr('模型输出语言'),
