@@ -307,11 +307,11 @@ void main() {
       )));
       await tester.pump();
 
-      expect(find.text('不可用'), findsOneWidget);
+      expect(find.text('Недоступно'), findsOneWidget);
       // ★★ 核心：绝不能出现「0%」—— 那会让用户以为缓存坏了
       expect(find.text('0%'), findsNothing,
           reason: '把 null 显示成 0% 正是契约 §3.4 明令禁止的');
-      expect(find.textContaining('不是 0%'), findsOneWidget);
+      expect(find.textContaining('это не 0%'), findsOneWidget);
     });
 
     testWidgets('★★ 有未上报轮次 → 必须标注分母（共 N 轮 / M 轮未上报）',
@@ -333,8 +333,8 @@ void main() {
       // 命中率按已上报的算：900/1000 = 90%
       expect(find.text('90%'), findsOneWidget);
       // ★★ 必须说明分母，否则用户以为被少算了
-      expect(find.textContaining('共 2 轮'), findsOneWidget);
-      expect(find.textContaining('1 轮未上报'), findsOneWidget);
+      expect(find.textContaining('Всего циклов: 2'), findsOneWidget);
+      expect(find.textContaining('без данных о кэше: 1'), findsOneWidget);
     });
 
     testWidgets('★ 上下文分项标 `~`（估算，不是真实 tokenizer）', (tester) async {
@@ -416,7 +416,7 @@ void main() {
       )));
       await tester.pump();
 
-      expect(find.textContaining('已超出上下文上限'), findsOneWidget);
+      expect(find.textContaining('Превышен лимит контекста'), findsOneWidget);
     });
   });
 
