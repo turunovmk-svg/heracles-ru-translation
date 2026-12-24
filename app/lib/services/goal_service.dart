@@ -32,6 +32,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:heracles/i18n/l10n.dart';
+
 /// 目标状态。
 enum GoalStatus {
   /// 进行中：注入上下文 + 允许自动续轮。
@@ -506,7 +508,7 @@ SessionGoal applyGoalDirective(SessionGoal goal, GoalDirective? directive) {
 /// 面板三处必须**同一个口径**，不允许各拼一份。
 String goalStepProgressLabel(SessionGoal g) {
   if (!g.hasSteps) return '';
-  return '进行中 ${g.activeSteps} · 待处理 ${g.pendingSteps} · 已完成 ${g.doneSteps}';
+  return '${tr('进行中')} ${g.activeSteps} · ${tr('待处理')} ${g.pendingSteps} · ${tr('已完成')} ${g.doneSteps}';
 }
 
 /// **目标上下文注入文本**（发给模型的那份，**不进用户气泡**）。
