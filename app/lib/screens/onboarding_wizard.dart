@@ -1093,7 +1093,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
   Widget _voicePage(Hue h) {
     return ListView(
       children: [
-        _pageTitle(h, '第 6 步 · 语音识别'),
+        _pageTitle(h, tr('第 6 步 · 语音识别')),
         _OnboardingVoiceSection(
           h: h,
           voiceReady: _voiceReady,
@@ -1640,7 +1640,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
       setState(() {
         _asr = next;
         _saving = false;
-        _status = '${next.kind.label}配置已保存';
+        _status = tr('已保存{name}配置', args: {'name': next.kind.label});
       });
     } catch (e) {
       if (!mounted) return;
@@ -1671,7 +1671,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SettingsSectionLabel('识别服务商'),
+        SettingsSectionLabel(tr('识别服务商')),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: HSpace.lg),
           child: Column(
@@ -1708,7 +1708,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
           ),
         ),
         if (_asr.kind == VoiceAsrProviderKind.local) ...[
-          const SettingsSectionLabel('语音模型'),
+          SettingsSectionLabel(tr('语音模型')),
           Padding(
             padding: const EdgeInsets.fromLTRB(HSpace.lg, 0, HSpace.lg, 10),
             child: Container(
@@ -1796,7 +1796,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
             ),
           ),
         ] else ...[
-          const SettingsSectionLabel('凭据'),
+          SettingsSectionLabel(tr('凭据')),
           Padding(
             padding: const EdgeInsets.fromLTRB(HSpace.lg, 0, HSpace.lg, 10),
             child: Container(
@@ -1828,7 +1828,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                     HTextField(
                       key: const Key('onboarding-asr-qwen-endpoint'),
                       controller: _qwenEpCtrl,
-                      label: 'WebSocket 地址',
+                      label: tr('WebSocket 地址'),
                       hint: kDefaultQwenAsrEndpoint,
                     ),
                   ] else ...[
@@ -1836,7 +1836,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                       key: const Key('onboarding-asr-doubao-appid'),
                       controller: _doubaoAppIdCtrl,
                       label: 'App ID',
-                      hint: '火山引擎 App ID',
+                      hint: tr('火山引擎 App ID'),
                     ),
                     const SizedBox(height: HSpace.sm),
                     HTextField(
@@ -1857,7 +1857,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                     HTextField(
                       key: const Key('onboarding-asr-doubao-endpoint'),
                       controller: _doubaoEpCtrl,
-                      label: 'WebSocket 地址',
+                      label: tr('WebSocket 地址'),
                       hint: kDefaultDoubaoAsrEndpoint,
                     ),
                   ],

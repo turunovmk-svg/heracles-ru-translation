@@ -688,25 +688,25 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
       children: [
         _switchTile(
           h,
-          title: '额外记忆提炼',
+          title: tr('额外记忆提炼'),
           value: _store.learning.extraModelExtractEnabled,
           onChanged: _store.setExtraModelExtract,
         ),
         _switchTile(
           h,
-          title: '主动学习建议',
+          title: tr('主动学习建议'),
           value: _store.learning.proactiveSuggestionsEnabled,
           onChanged: _store.setProactiveSuggestions,
         ),
         _switchTile(
           h,
-          title: '网页大图检查（2 MB）',
+          title: tr('网页大图检查（2 MB）'),
           value: _store.imageChecker.enabled,
           onChanged: _store.setImageCheckEnabled,
         ),
         _switchTile(
           h,
-          title: '安全模式（停用全部自定义功能）',
+          title: tr('安全模式（停用全部自定义功能）'),
           value: _store.safeModeSkipExtensions,
           onChanged: _store.setSafeMode,
         ),

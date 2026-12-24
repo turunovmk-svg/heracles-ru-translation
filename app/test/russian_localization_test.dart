@@ -33,6 +33,11 @@ void main() {
         '手动配置',
         '二维码已过期，请刷新',
         '已绑定并保存飞书配置',
+        '额外记忆提炼',
+        '安全模式（停用全部自定义功能）',
+        '第 6 步 · 语音识别',
+        '识别服务商',
+        '务实工程师（推荐）',
       ];
       for (final source in audited) {
         expect(tr(source), isNot(source), reason: 'Untranslated source key: $source');
@@ -48,7 +53,7 @@ void main() {
     });
 
     test('Russian dictionary is loaded and non-empty', () {
-      expect(russianEntryCount, greaterThan(800));
+      expect(russianEntryCount, greaterThan(1100));
       expect(tr('多智能体团队协作'), 'Командная работа нескольких агентов');
       expect(tr('正在激活沙箱 2.0（Alpine + 内嵌 Termux）…'), 'Активируем песочницу 2.0 (Alpine + встроенный Termux)…');
       expect(tr('无线 ADB'), 'Беспроводной ADB');
