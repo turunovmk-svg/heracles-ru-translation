@@ -48,7 +48,7 @@ void main() {
     expect(approvalNotificationTitle(ask), 'Модель ждёт вашего ответа');
     expect(
       approvalNotificationBody(ask),
-      'Какой вариант выбрать?\\nНажмите, чтобы вернуться в Heracles и ответить.',
+      'Какой вариант выбрать?\nНажмите, чтобы вернуться в Heracles и ответить.',
     );
 
     final approval = AgentEvent(
@@ -59,7 +59,7 @@ void main() {
     expect(approvalNotificationTitle(approval), 'Модель ждёт подтверждения');
     expect(
       approvalNotificationBody(approval),
-      'Требуется доступ к файлу\\nНажмите, чтобы вернуться в Heracles и подтвердить или отклонить действие.',
+      'Требуется доступ к файлу\nНажмите, чтобы вернуться в Heracles и подтвердить или отклонить действие.',
     );
   });
 
