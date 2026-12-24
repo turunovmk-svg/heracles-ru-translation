@@ -29,7 +29,7 @@ void main() {
       expect(tr('取消收藏'), 'Убрать из избранного');
       for (final source in ['收藏对话', '没有收藏的对话', '取消收藏']) {
         expect(tr(source), isNot(source), reason: 'Untranslated source key: $source');
-        expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(source)), isFalse,
+        expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(source)), isFalse,
             reason: 'Chinese fallback remains for: $source');
       }
     });
