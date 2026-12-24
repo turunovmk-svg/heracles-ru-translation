@@ -412,6 +412,14 @@ class AppUpdateService {
       }
     }
     if (error is FileSystemException) {
+      // Known download failures originate from Chinese literals above; map them
+      // to dictionary keys instead of leaking the source language into RU UI.
+      if (error.message == '安装包校验失败（可能返回了网页而非 APK）') {
+        return tr('安装包校验失败（可能返回了网页而非 APK）');
+      }
+      if (error.message == '安装包下载失败') {
+        return tr('安装包下载失败');
+      }
       return error.message;
     }
     return tr('下载失败，请改用浏览器下载');
