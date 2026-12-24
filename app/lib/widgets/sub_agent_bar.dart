@@ -202,7 +202,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
               '${a['profile_id']} · ${a['model_id']}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            Text("${tr(a['status']?.toString() ?? '状态未知')} · ${tr('第 {depth} 层', args: {'depth': a['depth']})} · v${a['version'] ?? 1}"),
+            Text("${tr(a['status']?.toString() ?? '状态未知')} · ${tr('第 {depth} 层', args: {'depth': a['depth'] ?? 0})} · v${a['version'] ?? 1}"),
             SelectableText('${a['objective']}\n${a['result_summary'] ?? ''}'),
             if (!status.terminal)
               Wrap(

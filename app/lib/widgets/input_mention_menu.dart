@@ -55,7 +55,7 @@ class InputMenuEntry {
 
 /// 斜杠命令（内置命令与技能共用这一种形状）。
 class InputSlashCommand {
-  InputSlashCommand({
+  const InputSlashCommand({
     required this.id,
     required this.label,
     required this.insert,
