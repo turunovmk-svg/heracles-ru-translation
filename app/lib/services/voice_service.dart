@@ -162,7 +162,7 @@ const kVoiceUninstalledPrefsKey = 'heracles.voice.uninstalled';
 const kVoiceUninstalledError = 'E_VOICE_UNINSTALLED';
 
 /// 内置模型解压的人话错误前缀（测试与界面共用）。
-const kBundledExtractErrorMessage = '内置流式模型解压失败';
+const kBundledExtractErrorMessage = 'Не удалось распаковать встроенную потоковую модель';
 
 /// 目录里是否「`.complete` 在 + 每个文件字节数精确对上」。
 bool voiceModelDirComplete(String? dir, List<VoiceModelFile> files) {
@@ -700,14 +700,14 @@ class VoiceModelController extends ChangeNotifier {
   Future<VoiceEnsureResult> ensureStreamingReady() {
     if (voiceUninstalled || !voiceEnabled) {
       lastEnsureErrorCode = kVoiceUninstalledError;
-      bundledStreamingError = '语音模型已卸载（$kVoiceUninstalledError）';
+      bundledStreamingError = 'Голосовая модель удалена ($kVoiceUninstalledError)';
       bundledStreamingProgress = null;
       notifyListeners();
       return Future.value(
         const VoiceEnsureResult(
           ok: false,
           errorCode: kVoiceUninstalledError,
-          message: '语音模型已卸载，请先在设置里重新安装',
+          message: 'Голосовая модель удалена. Сначала установите её заново в настройках.',
         ),
       );
     }
@@ -732,7 +732,7 @@ class VoiceModelController extends ChangeNotifier {
     final dir = bundledStreamingModelDir;
     if (dir == null) {
       bundledStreamingReady = false;
-      bundledStreamingError = '拿不到本机存储目录（宿主未返回 deviceProfile）';
+      bundledStreamingError = 'Не удалось получить каталог локального хранилища: приложение не вернуло deviceProfile.';
       lastEnsureErrorCode = 'E_NO_FILES_DIR';
       bundledStreamingProgress = null;
       notifyListeners();
@@ -778,7 +778,7 @@ class VoiceModelController extends ChangeNotifier {
             attempts: attempt,
           );
         }
-        lastError = '内置流式模型解压后字节校验不通过';
+        lastError = 'Проверка размера встроенной потоковой модели после распаковки не пройдена';
       } catch (e) {
         lastError = '$e';
       }
@@ -858,12 +858,12 @@ class VoiceModelController extends ChangeNotifier {
     final dir = bundledStreamingModelDir;
     if (dir == null || !Directory(dir).existsSync()) return; // 还没解压过
     if (voiceModelDirComplete(dir, _bundledFiles)) return;
-    bundledStreamingError = '内置流式模型校验不通过，正在自动重试一次…';
+    bundledStreamingError = 'Проверка встроенной потоковой модели не пройдена. Повторная попытка…';
     notifyListeners();
     final result = await ensureStreamingReady();
     if (!result.ok) {
       bundledStreamingError =
-          '内置流式模型启动校验失败：${result.message ?? '未知原因'}';
+          'Не удалось проверить встроенную потоковую модель при запуске: ${result.message ?? 'причина неизвестна'}';
       notifyListeners();
     }
   }
@@ -949,12 +949,12 @@ class VoiceModelController extends ChangeNotifier {
       final rawLen = File('$dir/model_quant.onnx').lengthSync();
       if (tmp.lengthSync() != rawLen + extra.length) {
         await tmp.delete();
-        throw StateError('补元数据后的模型大小对不上，已丢弃，请重试');
+        throw StateError('Размер модели после добавления метаданных не совпал. Файл удалён; попробуйте ещё раз.');
       }
       await tmp.rename('$dir/$kVoiceSherpaModelName');
       engineReady = true;
     } catch (e) {
-      prepareError = '模型准备失败：$e';
+      prepareError = 'Не удалось подготовить голосовую модель: $e';
     } finally {
       preparing = false;
       notifyListeners();
@@ -967,7 +967,7 @@ class VoiceModelController extends ChangeNotifier {
     if (dir == null) {
       download = const VoiceDownloadState(
         phase: VoiceModelPhase.error,
-        error: '拿不到本机存储目录（宿主未返回 deviceProfile）。',
+        error: 'Не удалось получить каталог локального хранилища: приложение не вернуло deviceProfile.',
       );
       notifyListeners();
       return;
@@ -1093,7 +1093,7 @@ class VoiceModelController extends ChangeNotifier {
         if (!got.existsSync() || got.lengthSync() != f.bytes) {
           if (got.existsSync()) await got.delete();
           throw StateError(
-            '${f.name} 下载不完整（大小对不上），已删除，请重试',
+            'Файл ${f.name} загружен не полностью (размер не совпадает). Файл удалён; попробуйте ещё раз.',
           );
         }
         doneBytes += f.bytes;
@@ -1109,14 +1109,14 @@ class VoiceModelController extends ChangeNotifier {
         onState(
           VoiceDownloadState(
             phase: VoiceModelPhase.error,
-            error: '下载失败：${e.message ?? e.type.name}',
+            error: 'Не удалось загрузить модель: ${e.message ?? e.type.name}',
           ),
         );
       }
       return false;
     } catch (e) {
       onState(
-        VoiceDownloadState(phase: VoiceModelPhase.error, error: '下载失败：$e'),
+        VoiceDownloadState(phase: VoiceModelPhase.error, error: 'Не удалось загрузить модель: $e'),
       );
       return false;
     } finally {
@@ -1178,7 +1178,7 @@ class VoiceModelController extends ChangeNotifier {
         await directory.delete(recursive: true);
         removed.add(dir);
       } catch (e) {
-        failures.add('删除 $dir 失败：$e');
+        failures.add('Не удалось удалить $dir: $e');
       }
     }
     // 释放外界缓存的引擎/解码器（voice_asr 的 recognizer、流式 session 等）。
@@ -1186,7 +1186,7 @@ class VoiceModelController extends ChangeNotifier {
       try {
         hook();
       } catch (e) {
-        failures.add('释放识别引擎失败：$e');
+        failures.add('Не удалось освободить ресурсы движка распознавания: $e');
       }
     }
     await _persistVoiceFlags(uninstalled: true);

@@ -454,7 +454,7 @@ $body
 
     expect(r.ok, isFalse);
     expect(r.removed, isFalse);
-    expect(r.error, contains('内置'));
+    expect(r.error, contains('Встроенный'));
     expect(calls, isEmpty, reason: '内置技能不在工作区里，删不着；必须说清楚而不是让宿主报"未找到"');
   });
 

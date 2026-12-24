@@ -210,7 +210,7 @@ class SkillsService {
   static const String errChannelMissing = 'E_SKILLS_CHANNEL_MISSING';
 
   static const String _noWorkspaceMessage =
-      '还没有选择工作区，读不到（也装不了、删不了）工作区里的技能。请先选择工作区。';
+      'Рабочая область не выбрана: навыки недоступны для просмотра, установки и удаления. Сначала выберите рабочую область.';
 
   // ==========================================================================
   // 对外 API
@@ -268,7 +268,7 @@ class SkillsService {
     }
     if (data['ok'] != true) {
       return _failedSnapshot(
-        _errorOf(data, '宿主未能列出工作区里的技能。'),
+        _errorOf(data, 'Приложение не смогло получить список навыков рабочей области.'),
         code: _codeOf(data),
       );
     }
@@ -308,7 +308,7 @@ class SkillsService {
         );
       }
     } else if (entries != null) {
-      errors.add('宿主返回的 entries 不是列表（已按空清单处理）。');
+      errors.add('Приложение вернуло список навыков в неверном формате; обработан как пустой список.');
     }
 
     final snapshot = SkillsSnapshot(
@@ -346,7 +346,7 @@ class SkillsService {
     }
     if (data['ok'] != true) {
       return SkillOpResult.fail(
-        _errorOf(data, '宿主未能保存「$trimmed」的启停状态。'),
+        _errorOf(data, 'Не удалось сохранить состояние навыка «$trimmed».'),
         code: _codeOf(data),
       );
     }
@@ -435,8 +435,8 @@ class SkillsService {
       final rolledBack = await _rollback(ws, bad.path);
       errors.add(
         rolledBack
-            ? '${bad.path}: ${bad.error}（已回滚删除）'
-            : '${bad.path}: ${bad.error}（回滚失败，文件可能仍在磁盘上，请手动删除）',
+            ? '${bad.path}: ${bad.error} (файл с ошибкой удалён при откате)'
+            : '${bad.path}: ${bad.error} (откат не удался; файл может остаться на диске — удалите его вручную)',
       );
     }
 
@@ -493,13 +493,13 @@ class SkillsService {
     }
     if (data['ok'] != true) {
       return RemoveSkillResult.fail(
-        _errorOf(data, '宿主未能卸载「$trimmed」。'),
+        _errorOf(data, 'Не удалось удалить навык «$trimmed».'),
         code: _codeOf(data),
       );
     }
     if (data['removed'] != true) {
       return const RemoveSkillResult.fail(
-        '宿主没有找到要卸载的技能（可能已经被删除或改名）。',
+        'Навык для удаления не найден: возможно, он уже удалён или переименован.',
         code: ContractSkills.errNotFound,
       );
     }
@@ -527,7 +527,7 @@ class SkillsService {
       return _Reply(<String, Object?>{
         'ok': false,
         'error': (e.message ?? '').trim().isEmpty
-            ? '技能通道调用失败（${e.code}）。'
+            ? 'Не удалось вызвать канал навыков (${e.code}).'
             : e.message,
         'code': e.code,
       });

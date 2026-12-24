@@ -29,6 +29,7 @@ void main() {
       bundled: false,
     );
     expect(bundled.label, 'Встроенная потоковая модель китайского языка (14M)');
+    expect(kBundledExtractErrorMessage, 'Не удалось распаковать встроенную потоковую модель');
     expect(optional.label, 'Дополнительная потоковая модель китайского и английского языков');
   });
 }

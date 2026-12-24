@@ -138,7 +138,7 @@ class SandboxChannelInfo {
 
   /// 返回通道名称、可用状态与风险等级的摘要字符串。
   @override
-  String toString() => '$name(${available ? "可用" : "不可用"}/风险$risk)';
+  String toString() => '$name(${available ? "доступно" : "недоступно"}/риск$risk)';
 }
 
 /// 一次沙箱执行的结果。
@@ -241,19 +241,19 @@ class SandboxChannelClient {
     } on MissingPluginException {
       return <String, Object?>{
         'ok': false,
-        'error': '沙箱通道 `$channelName` 不可用（App 没挂上原生实现，'
-            '或当前跑在纯 Dart 环境里）。',
+        'error': 'Канал песочницы `$channelName` недоступен (нативная реализация не подключена к приложению '
+            'или код выполняется в чистой среде Dart).',
       };
     } on PlatformException catch (e) {
       return <String, Object?>{
         'ok': false,
-        'error': '沙箱通道抛出异常（本不该发生）：${e.code}'
+        'error': 'Канал песочницы вернул неожиданное исключение: ${e.code}'
             '${e.message == null ? "" : " ${e.message}"}',
       };
     } catch (e) {
       return <String, Object?>{
         'ok': false,
-        'error': '调用沙箱通道 $method 时出错：$e',
+        'error': 'Ошибка вызова канала песочницы $method: $e',
       };
     }
 
@@ -262,7 +262,7 @@ class SandboxChannelClient {
     }
     return <String, Object?>{
       'ok': false,
-      'error': '沙箱通道 $method 返回了意料之外的形状（${raw.runtimeType}），预期是 Map。',
+      'error': 'Канал песочницы $method вернул неожиданный формат (${raw.runtimeType}); ожидалась Map.',
     };
   }
 }
@@ -405,7 +405,7 @@ class SandboxService {
       return SandboxSnapshotResult(
         name: name,
         count: 0,
-        error: (raw['error'] as String?) ?? '创建快照失败',
+        error: (raw['error'] as String?) ?? 'Не удалось создать снимок состояния',
       );
     }
     return SandboxSnapshotResult(
@@ -441,7 +441,7 @@ class SandboxService {
       'useTermux': useTermux,
     });
     if (raw['ok'] != true) {
-      return SandboxSubmit.failed((raw['error'] as String?) ?? '提交失败');
+      return SandboxSubmit.failed((raw['error'] as String?) ?? 'Не удалось отправить задачу на выполнение');
     }
     return SandboxSubmit.submitted((raw['id'] as String?) ?? '');
   }
@@ -514,7 +514,7 @@ class SandboxService {
         timeoutMs: 120000,
       );
       if (res == null) {
-        return (ok: false, message: '沙箱未就绪或执行超时');
+        return (ok: false, message: 'Песочница не готова или время выполнения истекло');
       }
       if (!res.success) {
         final err = res.stderr.trim().isNotEmpty
@@ -525,7 +525,7 @@ class SandboxService {
       final ver = res.stdout
           .trim()
           .split('\n')
-          .lastWhere((l) => l.trim().isNotEmpty, orElse: () => 'git 已就绪');
+          .lastWhere((l) => l.trim().isNotEmpty, orElse: () => 'Git готов к работе');
       return (ok: true, message: ver.trim());
     } catch (e) {
       return (ok: false, message: '$e');
@@ -548,12 +548,12 @@ class SandboxService {
           publicKey: null,
           error: res?.stderr.trim().isNotEmpty == true
               ? res!.stderr.trim()
-              : '请先安装 git + OpenSSH',
+              : 'Сначала установите Git и OpenSSH',
         );
       }
       final pub = res.stdout.trim();
       if (pub.isEmpty) {
-        return (ok: false, publicKey: null, error: '未生成公钥');
+        return (ok: false, publicKey: null, error: 'Не удалось создать открытый ключ');
       }
       return (ok: true, publicKey: pub, error: null);
     } catch (e) {
@@ -638,7 +638,7 @@ class SandboxService {
       parts: ((raw['parts'] as Map?) ?? const {}).map(
         (k, v) => MapEntry(k.toString(), v == true),
       ),
-      error: raw['ok'] == true ? null : (raw['error'] as String?) ?? '查询失败',
+      error: raw['ok'] == true ? null : (raw['error'] as String?) ?? 'Не удалось получить состояние',
       // T2-6 只增字段：安装目录 / 当前占用 / 缺失项（人话）
       installDir: (raw['installDir'] as String?) ?? '',
       occupiedBytes: (raw['occupiedBytes'] as num?)?.toInt() ?? 0,
@@ -951,7 +951,7 @@ class SandboxEnvProfile {
       allowAllOutbound: (net['allowAllOutbound'] as bool?) ?? false,
       riskLevel: (net['riskLevel'] as String?) ?? 'low',
       riskNote: (net['riskNote'] as String?) ??
-          '强制力为策略级（代理环境变量 + 包管理器配置 + DNS 约束），非硬隔离',
+          'Ограничения применяются на уровне политик (переменные прокси, настройки менеджера пакетов и DNS), а не на уровне жёсткой изоляции',
       hosts: ((net['hosts'] as List?) ?? const [])
           .map((e) => e.toString())
           .toList(growable: false),

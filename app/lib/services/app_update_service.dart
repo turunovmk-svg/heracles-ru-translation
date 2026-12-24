@@ -433,7 +433,7 @@ class AppUpdateService {
           error: raw['error']?.toString(),
         );
       }
-      return (ok: false, needsPermission: false, error: '安装通道无响应');
+      return (ok: false, needsPermission: false, error: 'Системный установщик не ответил');
     } catch (e) {
       return (ok: false, needsPermission: false, error: '$e');
     }
