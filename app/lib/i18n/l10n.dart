@@ -57,7 +57,10 @@ const Map<String, String> kLanguageNames = <String, String>{
   'ru': 'Русский',
 };
 
-/// 当рен язык — русский?
+/// Current language is English?
+bool get isEnglish => appLocale.value.languageCode == 'en';
+
+/// Current language is Russian?
 bool get isRussian => appLocale.value.languageCode == 'ru';
 
 /// 切换 язык. Поддерживает 'zh', 'en', 'ru'.空值/未知值 игнорируются, не бросает исключений.
