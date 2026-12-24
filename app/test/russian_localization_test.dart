@@ -54,6 +54,20 @@ void main() {
         '直接依赖',
         '二层依赖',
         '平台与原生',
+        'SenseVoiceSmall · 已就绪',
+        'SenseVoiceSmall · 准备中',
+        'SenseVoiceSmall · 已下载',
+        'SenseVoiceSmall · 下载中',
+        'SenseVoiceSmall · 未下载',
+        '读取图片、视频与文件（发送附件、处理素材）',
+        '拍照后直接作为附件发送',
+        '语音输入，把说的话转成文字',
+        '任务完成与审批请求提醒',
+        '设为「无限制」，后台任务和审批提醒才不会被系统杀掉',
+        '后续自动化任务可能需要读写日历',
+        '检测中',
+        '未知',
+
       ];
       for (final source in audited) {
         expect(tr(source), isNot(source), reason: 'Untranslated source key: $source');

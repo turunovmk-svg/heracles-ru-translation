@@ -985,11 +985,11 @@ class _VoiceEntryState extends State<_VoiceEntry> {
 
   /// 返回副行展示的语音模型状态摘要。
   String get _badge {
-    if (_voice.engineReady) return 'SenseVoiceSmall · 已就绪';
-    if (_voice.preparing) return 'SenseVoiceSmall · 准备中';
-    if (_voice.installed) return 'SenseVoiceSmall · 已下载';
-    if (_voice.downloading) return 'SenseVoiceSmall · 下载中';
-    return 'SenseVoiceSmall · 未下载';
+    if (_voice.engineReady) return tr('SenseVoiceSmall · 已就绪');
+    if (_voice.preparing) return tr('SenseVoiceSmall · 准备中');
+    if (_voice.installed) return tr('SenseVoiceSmall · 已下载');
+    if (_voice.downloading) return tr('SenseVoiceSmall · 下载中');
+    return tr('SenseVoiceSmall · 未下载');
   }
 
   /// 构建语音识别入口行并在返回后刷新安装状态。
@@ -1123,8 +1123,8 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
     if (_perms[key] == 'granted') {
       showIosToast(
         context,
-        '系统不允许 App 自行关闭权限：「${_pendingCloseLabel ?? key}」'
-        '仍是开启状态，请在应用详情页里关闭。',
+        tr('系统不允许 App 自行关闭权限：「{label}」仍是开启状态，请在应用详情页里关闭。',
+            args: {'label': _pendingCloseLabel ?? key}),
       );
     }
   }
@@ -1150,14 +1150,14 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
   ///   `安装未知应用` 四项**点了也开不了**（前两项按设计不申请，后两项
   ///   是厂商预留 / 安装时才申请）—— 直接从权限列表删掉，不留假开关。
   Widget _permOverview(Hue h) {
-    const rows = [
-      ('media', '文件访问', '读取图片、视频与文件（发送附件、处理素材）'),
-      ('camera', '相机', '拍照后直接作为附件发送'),
-      ('microphone', '麦克风', '语音输入，把说的话转成文字'),
-      ('notifications', '通知', '任务完成与审批请求提醒'),
+    final rows = [
+      ('media', tr('文件访问'), tr('读取图片、视频与文件（发送附件、处理素材）')),
+      ('camera', tr('相机'), tr('拍照后直接作为附件发送')),
+      ('microphone', tr('麦克风'), tr('语音输入，把说的话转成文字')),
+      ('notifications', tr('通知'), tr('任务完成与审批请求提醒')),
       // ★ 2026-11-26（用户裁定）：后台长任务 + 本地审批通知的前提，首次进入就该引导。
-      ('battery', '电池优化', '设为「无限制」，后台任务和审批提醒才不会被系统杀掉'),
-      ('calendar', '日历', '后续自动化任务可能需要读写日历'),
+      ('battery', tr('电池优化'), tr('设为「无限制」，后台任务和审批提醒才不会被系统杀掉')),
+      ('calendar', tr('日历'), tr('后续自动化任务可能需要读写日历')),
     ];
 
     // 右侧控件：**能拨的项一律弹性开关** —— 拨开就走系统授权流程
@@ -1206,7 +1206,7 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
             'accessibility',
             'overlay',
           }.contains(key)) {
-        return pill('检测中', false);
+        return pill(tr('检测中'), false);
       }
 
       // 运行时权限（mic / camera / media / calendar）：拨开走系统授权弹窗；
@@ -1221,13 +1221,13 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
 
       switch ((key, v)) {
         case ('media', _):
-          return runtimePerm('文件访问');
+          return runtimePerm(tr('文件访问'));
         case ('camera', _):
-          return runtimePerm('相机');
+          return runtimePerm(tr('相机'));
         case ('microphone', _):
-          return runtimePerm('麦克风');
+          return runtimePerm(tr('麦克风'));
         case ('calendar', _):
-          return runtimePerm('日历');
+          return runtimePerm(tr('日历'));
         case ('notifications', _):
           return toggle(
             value: v == 'granted',
@@ -1259,7 +1259,7 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
             },
           );
         default:
-          return pill('未知', false);
+          return pill(tr('未知'), false);
       }
     }
 
