@@ -91,7 +91,9 @@ Future<void> main() async {
   // ★ v0.5.1（2026-11-10）：界面语言。
   //   持久化的语言在 `SettingsController.load()` 之后这里同步进 `appLocale`，
   //   切换时 `appLocale` 一变、根件整体重建（文案都走 `tr()` 取值）。
-  setAppLocale(settings.value.language.name);
+  // Этот fork всегда запускается на русском: старое сохранённое zh/en
+  // не должно переопределять локаль и возвращать китайский интерфейс.
+  setAppLocale('ru');
   runApp(
     ValueListenableBuilder<Locale>(
       valueListenable: appLocale,
