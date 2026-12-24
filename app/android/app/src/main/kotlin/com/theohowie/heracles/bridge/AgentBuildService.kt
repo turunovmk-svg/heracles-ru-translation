@@ -113,7 +113,7 @@ class AgentBuildService : Service() {
             // LOW：构建进度不该响铃/震动 —— 它是状态，不是提醒
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "编译 APK / 反编译时的进度提示（关掉它不会中断构建）"
+            description = "Уведомление о ходе сборки APK или декомпиляции (закрытие не прерывает сборку)"
             setShowBadge(false)
         }
         nm.createNotificationChannel(ch)
@@ -128,7 +128,7 @@ class AgentBuildService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("Heracles 正在构建")
+            .setContentTitle("Heracles выполняет сборку")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentIntent(open)
@@ -211,7 +211,7 @@ class AgentBuildService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val n = Notification.Builder(context, CHANNEL_ID)
-                .setContentTitle("Heracles 正在构建")
+                .setContentTitle("Heracles выполняет сборку")
                 .setContentText(text)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
                 .setContentIntent(open)

@@ -134,13 +134,13 @@ class DeviceFs(
         try {
             block()
         } catch (e: IllegalArgumentException) {
-            fail(e.message ?: "参数不合法")
+            fail(e.message ?: "Недопустимый параметр")
         } catch (e: SecurityException) {
-            fail("没有权限访问该位置（${e.message ?: "权限被拒绝"}）")
+            fail("Нет доступа к этому расположению (${e.message ?: "доступ запрещён"})")
         } catch (e: java.io.FileNotFoundException) {
-            fail("找不到文件或目录（${e.message ?: "不存在"}）")
+            fail("Файл или каталог не найден (${e.message ?: "не существует"})")
         } catch (e: Throwable) {
-            fail("文件操作失败：${e.javaClass.simpleName}: ${e.message}")
+            fail("Ошибка файловой операции: ${e.javaClass.simpleName}: ${e.message}")
         }
     }
 
@@ -921,7 +921,7 @@ class DeviceFs(
         val bytes = (readBytes(src)["bytes"] as? ByteArray)
             ?: throw IllegalStateException("读取源文件失败：$src")
         val w = writeBytes(dst, bytes)
-        if (w["ok"] != true) throw IllegalStateException("写入目标失败：${w["error"]}")
+        if (w["ok"] != true) throw IllegalStateException("Не удалось записать в целевой путь: ${w["error"]}")
         val d = delete(src, recursive = false)
         if (d["ok"] != true) throw IllegalStateException("已复制但无法删除源文件：$src")
         // 如实告知：这条路不是原子操作
@@ -952,15 +952,15 @@ class DeviceFs(
             val bytes = (readBytes(src)["bytes"] as? ByteArray)
                 ?: throw IllegalStateException("读取源文件失败：$src")
             val w = writeBytes(dst, bytes)
-            if (w["ok"] != true) throw IllegalStateException("写入目标失败：${w["error"]}")
+            if (w["ok"] != true) throw IllegalStateException("Не удалось записать в целевой путь: ${w["error"]}")
             return@guard ok()
         }
 
         // 目录：递归。先建目标根，再逐个搬。
         val mk = mkdir(dst)
-        if (mk["ok"] != true) throw IllegalStateException("无法创建目标目录：${mk["error"]}")
+        if (mk["ok"] != true) throw IllegalStateException("Не удалось создать целевой каталог: ${mk["error"]}")
         val listed = list(src, recursive = true, maxEntries = HARD_MAX_ENTRIES)
-        if (listed["ok"] != true) throw IllegalStateException("列举源目录失败：${listed["error"]}")
+        if (listed["ok"] != true) throw IllegalStateException("Не удалось получить список исходного каталога: ${listed["error"]}")
         if (listed["truncated"] == true) {
             throw IllegalStateException(
                 "源目录条目超过 $HARD_MAX_ENTRIES 项，已拒绝复制 —— **一个文件都没有复制**。"
@@ -977,12 +977,12 @@ class DeviceFs(
             val target = dst.trimEnd('/') + "/" + rel
             if (e["isDir"] == true) {
                 val r = mkdir(target)
-                if (r["ok"] != true) throw IllegalStateException("无法创建目录：$target（${r["error"]}）")
+                if (r["ok"] != true) throw IllegalStateException("Не удалось создать каталог $target (${r["error"]})")
             } else {
                 val bytes = (readBytes(p)["bytes"] as? ByteArray)
                     ?: throw IllegalStateException("读取失败：$p")
                 val r = writeBytes(target, bytes)
-                if (r["ok"] != true) throw IllegalStateException("写入失败：$target（${r["error"]}）")
+                if (r["ok"] != true) throw IllegalStateException("Не удалось записать $target (${r["error"]})")
             }
         }
         ok()
@@ -1220,7 +1220,7 @@ class DeviceFs(
                 "direction" to direction,
             )
         } catch (e: Exception) {
-            fail("同步失败：${e.message ?: "未知错误"}")
+            fail("Синхронизация не удалась: ${e.message ?: "неизвестная ошибка"}")
         }
     }
 

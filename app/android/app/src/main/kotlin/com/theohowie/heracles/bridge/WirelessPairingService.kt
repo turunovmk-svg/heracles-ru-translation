@@ -153,7 +153,7 @@ class WirelessPairingService : Service() {
                 "无线调试配对",
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "在通知栏输入无线调试的配对码"
+                description = "Введите код сопряжения беспроводной отладки в уведомлении"
                 setShowBadge(false)
                 setAllowBubbles(false)
             },
@@ -208,7 +208,7 @@ class WirelessPairingService : Service() {
     /** 发现配对端口后才有输入动作 —— 与 Shizuku 的交互一致。 */
     private fun inputNotification(port: Int): Notification {
         val remoteInput = RemoteInput.Builder(KEY_CODE)
-            .setLabel("配对码")
+            .setLabel("Код сопряжения")
             .build()
         val reply = PendingIntent.getForegroundService(
             this,
@@ -233,7 +233,7 @@ class WirelessPairingService : Service() {
         stopSearch()
         mainHandler.removeCallbacks(timeout)
         stopForeground(STOP_FOREGROUND_REMOVE)
-        val title = if (success) "配对成功" else "配对失败"
+        val title = if (success) "Сопряжение выполнено" else "Не удалось выполнить сопряжение"
         val notification = baseNotification(title, text)
             .setAutoCancel(true)
             .build()
@@ -250,7 +250,7 @@ class WirelessPairingService : Service() {
             val bridge = WirelessAdbBridge(this)
             val paired = bridge.pair("127.0.0.1", port, code)
             if (paired["ok"] != true) {
-                val err = (paired["error"] as? String) ?: "adb 未返回成功"
+                val err = (paired["error"] as? String) ?: "adb не подтвердил успешное выполнение"
                 mainHandler.post { finish(false, "$err。请重新打开配对弹窗再试。") }
                 return@Thread
             }

@@ -318,7 +318,7 @@ class DeviceShell {
                 return@withContext result(
                     code = EXIT_NO_SHELL,
                     stdout = "",
-                    stderr = "无法启动远程进程（${route.label}）：" +
+                    stderr = "Не удалось запустить удалённый процесс (${route.label}): " +
                         "${e.javaClass.simpleName}: ${e.message}",
                     timedOut = false,
                 )
@@ -418,9 +418,9 @@ class DeviceShell {
             }
 
             if (timedOut) {
-                m["error"] = "命令超时（${budget} ms），已终止该子进程"
+                m["error"] = "Время ожидания команды истекло (${budget} мс); дочерний процесс завершён"
             } else if (m["cancelled"] == true) {
-                m["error"] = "命令已取消，已请求终止该子进程"
+                m["error"] = "Команда отменена; отправлен запрос на завершение дочернего процесса"
             } else if (outTrunc || errTrunc) {
                 m["truncated"] = true
                 m["truncatedNote"] =
@@ -501,8 +501,8 @@ class DeviceShell {
             DeviceShellManager.Route.SHIZUKU -> ShizukuProc(command)
             // 无线 ADB 不在这里创建远程进程：由 `run()` 的同步分支处理。
             DeviceShellManager.Route.WIRELESS_ADB ->
-                error("无线 ADB 路由由 DeviceShell 的同步分支处理")
-            DeviceShellManager.Route.NONE -> error("无可用路由")
+                error("Маршрут беспроводного ADB обрабатывается синхронной веткой DeviceShell")
+            DeviceShellManager.Route.NONE -> error("Нет доступного маршрута")
         }
 
     /** Stellar：流是普通 `InputStream`。 */

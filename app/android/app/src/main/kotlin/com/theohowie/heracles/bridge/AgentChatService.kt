@@ -274,7 +274,7 @@ class AgentChatService : Service() {
                 // LOW：状态提示，不该响铃/震动（完成时才提醒 —— 见 MainActivity 的完成通知）
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "聊天任务在后台执行时的常驻提示（关掉它不会中断任务）"
+                description = "Постоянное уведомление о фоновой задаче чата (закрытие не прерывает задачу)"
                 setShowBadge(false)
             }
         )
@@ -289,7 +289,7 @@ class AgentChatService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("Heracles 正在执行任务")
+            .setContentTitle("Heracles выполняет задачу")
             .setContentText(text.ifBlank { "正在处理…" })
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentIntent(open)
@@ -503,7 +503,7 @@ class AgentChatService : Service() {
             val service = instance
             val engine = service?.backgroundEngine
             if (service == null || engine == null) {
-                reply(mapOf("ok" to false, "offline" to true, "error" to "后台服务未启动"))
+                reply(mapOf("ok" to false, "offline" to true, "error" to "Фоновая служба не запущена"))
                 return
             }
             val finish = work.begin()
@@ -633,19 +633,19 @@ class AgentChatService : Service() {
          */
         fun startBackgroundTask(taskJson: Map<String, Any?>, onResult: ((Map<String, Any?>) -> Unit)? = null): Boolean {
             val svc = instance ?: run {
-                onResult?.invoke(mapOf("ok" to false, "error" to "服务未运行"))
+                onResult?.invoke(mapOf("ok" to false, "error" to "Служба не запущена"))
                 return false
             }
             val engine = svc.backgroundEngine
             if (!running || engine == null || !engine.dartReady) {
-                onResult?.invoke(mapOf("ok" to false, "error" to "后台 Engine 未就绪"))
+                onResult?.invoke(mapOf("ok" to false, "error" to "Фоновый движок не готов"))
                 stopAfterReply(svc)
                 return false
             }
             // ★ 先持久化再执行（方案 §5.2：关键状态先落盘，再执行有副作用的动作）
             val taskId = taskJson["id"]?.toString()?.trim().orEmpty()
             if (taskId.isEmpty()) {
-                onResult?.invoke(mapOf("ok" to false, "error" to "任务缺少 id"))
+                onResult?.invoke(mapOf("ok" to false, "error" to "У задачи отсутствует идентификатор"))
                 stopAfterReply(svc)
                 return false
             }

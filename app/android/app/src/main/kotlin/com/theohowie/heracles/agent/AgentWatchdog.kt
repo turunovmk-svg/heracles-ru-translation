@@ -135,9 +135,9 @@ object AgentWatchdog {
         // ★ 2026-12-02：副作用被拦下的任务（needs_review）文案不同 ——
         //   它不是"还差一步没跑完"，而是"等你确认才能继续"。
         val isReview = task.status == "needs_review"
-        val title = if (isReview) "有操作需要你确认" else "有任务还没跑完"
+        val title = if (isReview) "Требуется подтверждение действия" else "Есть незавершённые задачи"
         val body = if (isReview) {
-            task.error ?: task.message ?: "上次中断前的操作可能已经生效，确认后再继续。"
+            task.error ?: task.message ?: "Действие до прерывания могло выполниться; проверьте результат перед продолжением."
         } else {
             "上次执行被系统中断$stepText，点这里继续"
         }

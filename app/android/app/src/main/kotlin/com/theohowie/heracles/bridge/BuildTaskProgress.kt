@@ -46,7 +46,7 @@ class BuildTaskProgress(private val context: Context) {
         runCatching {
             AgentBuildService.start(
                 context,
-                title.ifBlank { "准备开始…" },
+                title.ifBlank { "Подготовка к запуску…" },
             )
         }
     }

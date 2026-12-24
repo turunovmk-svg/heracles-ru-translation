@@ -121,15 +121,15 @@ class FolderPickerBridge(private val activity: Activity) {
         val p = path.trimEnd('/')
         if (p.isEmpty()) return null
         if (RESTRICTED_EXACT.contains(p)) {
-            return "Android 11 起系统不允许把「${fileNameOf(p)}」整个目录授权给应用（保护隐私）。"
+            return "В Android 11 и новее нельзя предоставить приложению доступ ко всей папке «${fileNameOf(p)}» из соображений конфиденциальности."
         }
         // /storage/emulated/0/Android/... 整棵子树都不行
         if (p.startsWith("/storage/emulated/0/Android/")) {
-            return "Android 11 起系统不允许授权 Android 目录下的任何位置（保护隐私）。"
+            return "В Android 11 и новее нельзя предоставлять приложению доступ к каталогам внутри папки Android из соображений конфиденциальности."
         }
         // 其它存储卷（SD 卡）的根同样被拒
         if (Regex("^/storage/[A-Za-z0-9-]+$").matches(p)) {
-            return "Android 11 起系统不允许把整个存储卷授权给应用（保护隐私）。"
+            return "В Android 11 и новее нельзя предоставить приложению доступ ко всему накопителю из соображений конфиденциальности."
         }
         return null
     }
@@ -250,7 +250,7 @@ class FolderPickerBridge(private val activity: Activity) {
                 mapOf(
                     "ok" to false,
                     "reason" to "no_local_path",
-                    "error" to "这个位置没有本地文件路径（例如网盘 / 云端盘），" +
+                    "error" to "У этого расположения нет локального пути (например, у сетевого или облачного диска), " +
                         "Heracles 只能在工作区的真实文件夹里读写。\n" +
                         "请选择「内部存储」里的一个子文件夹，或使用「默认工作区」。",
                 )
@@ -340,13 +340,13 @@ class FolderPickerBridge(private val activity: Activity) {
     private fun suggestFallback(): List<Map<String, String>> = listOf(
         mapOf(
             "action" to "pick_subfolder",
-            "title" to "改选子文件夹",
+            "title" to "Выбрать другую подпапку",
             "detail" to "点进去选一个具体的项目文件夹（例如 Download 里的某个项目），" +
                 "子文件夹可以正常授权。",
         ),
         mapOf(
             "action" to "use_app_workspace",
-            "title" to "使用「默认工作区」",
+            "title" to "Использовать «Рабочая область по умолчанию»",
             "detail" to "App 自带的目录，不受这个限制，创建后可以直接开始干活。",
         ),
     )

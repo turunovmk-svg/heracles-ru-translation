@@ -321,7 +321,7 @@ object IslandOverlay {
             box.visibility = View.VISIBLE
             box.addView(
                 TextView(ctx).apply {
-                    text = g.title.ifBlank { "需要你确认" }
+                    text = g.title.ifBlank { "Требуется подтверждение" }
                     textSize = 12f
                     setTextColor(IslandSkin.COLOR_UPDATE)
                     setPadding(0, dp(ctx, 6), 0, dp(ctx, 6))

@@ -170,7 +170,7 @@ class DeviceChannel(
             // 但"理论上"不该成为 Dart 侧收到 PlatformException 的理由。
             reply(
                 result,
-                failure("设备通道内部错误：${e.javaClass.simpleName}: ${e.message}"),
+                failure("Внутренняя ошибка канала устройства: ${e.javaClass.simpleName}: ${e.message}"),
             )
         }
     }
@@ -538,7 +538,7 @@ class DeviceChannel(
                         "notified" to ApprovalNotifier.notifyNeeded(
                             context,
                             callId = callId.ifEmpty { "approval" },
-                            title = title.ifEmpty { "需要你的审批" },
+                            title = title.ifEmpty { "Требуется подтверждение" },
                             body = body.ifEmpty { "模型在等你确认一个操作，点这里回到 Heracles。" },
                         ),
                         "notificationsAvailable" to notificationsAvailableForChannel(context),
@@ -559,7 +559,7 @@ class DeviceChannel(
                 val fullPage = call.argument<Boolean>("fullPage") ?: true
                 val delayMs = call.argument<Number>("delayMs")?.toLong() ?: 600L
                 if (htmlPath.isEmpty() || outputPath.isEmpty()) {
-                    reply(result, mapOf("ok" to false, "error" to "缺少 htmlPath 或 outputPath"))
+                    reply(result, mapOf("ok" to false, "error" to "Отсутствует htmlPath или outputPath"))
                 } else {
                     scope.launch {
                         val out = HtmlToImageRenderer.renderToImage(
@@ -722,7 +722,7 @@ class DeviceChannel(
 
             "buildNotify.step" -> {
                 val text = call.argument<String>("text")
-                    ?: return reply(result, failure("buildNotify.step 缺少参数 text"))
+                    ?: return reply(result, failure("Для buildNotify.step не указан параметр text"))
                 build.step(text)
                 reply(result, mapOf("ok" to true))
             }
@@ -909,7 +909,7 @@ class DeviceChannel(
             }
             mapOf("ok" to true)
         } catch (e: Throwable) {
-            failure("这个位置系统文件管理器打不开：${e.message ?: e.javaClass.simpleName}")
+            failure("Системный файловый менеджер не может открыть это расположение: ${e.message ?: e.javaClass.simpleName}")
         }
     }
 
@@ -980,7 +980,7 @@ class DeviceChannel(
                     }
                 }
             } catch (e: Throwable) {
-                reply(result, failure("无法打开文件夹选择器：${e.message}"))
+                reply(result, failure("Не удалось открыть выбор папки: ${e.message}"))
             }
         }
     }
@@ -1021,7 +1021,7 @@ class DeviceChannel(
                     onError = { msg -> reply(result, failure(msg)) },
                 )
             } catch (e: Throwable) {
-                reply(result, failure("无法打开文件选择器：${e.message}"))
+                reply(result, failure("Не удалось открыть выбор файла: ${e.message}"))
             }
         }
     }
@@ -1134,7 +1134,7 @@ class DeviceChannel(
                 }
             }
         } catch (t: Throwable) {
-            failure("PDF 渲染失败：${t.message ?: t.javaClass.simpleName}")
+            failure("Ошибка рендеринга PDF: ${t.message ?: t.javaClass.simpleName}")
         }
     }
 }

@@ -92,7 +92,7 @@ class DeviceHealth(private val context: Context) {
                 "charging" to charging,
             )
         } catch (e: Throwable) {
-            failure("读取设备健康数据失败：${e.javaClass.simpleName}: ${e.message}")
+            failure("Не удалось прочитать данные о состоянии устройства: ${e.javaClass.simpleName}: ${e.message}")
         }
     }
 

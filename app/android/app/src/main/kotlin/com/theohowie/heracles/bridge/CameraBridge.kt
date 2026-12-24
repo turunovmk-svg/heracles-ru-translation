@@ -187,7 +187,7 @@ class CameraBridge(private val activity: Activity) {
             err.contains("SecurityException") &&
             err.contains("CAMERA")
         ) {
-            onError("相机权限未开启：请允许相机权限后再点一次拍照")
+            onError("Разрешение на камеру не выдано. Разрешите доступ и нажмите «Сделать фото» ещё раз.")
         } else {
             onError(
                 "无法打开相机" +
@@ -237,7 +237,7 @@ class CameraBridge(private val activity: Activity) {
         if (bmpAny != null) {
             Log.i("CameraBridge", "回调里带 Bitmap（缩略图模式）: ${bmpAny.width}x${bmpAny.height}")
             val saved = saveThumbnail(bmpAny, name)
-            if (saved == null) error?.invoke("拍到的照片保存失败") else result(saved)
+            if (saved == null) error?.invoke("Не удалось сохранить сделанный снимок") else result(saved)
             return
         }
 
@@ -248,12 +248,12 @@ class CameraBridge(private val activity: Activity) {
                 data?.extras?.get("data") as? Bitmap
             }.getOrNull()
             if (bmp == null) {
-                error?.invoke("相机没有返回照片")
+                error?.invoke("Камера не вернула фотографию")
                 return
             }
             val saved = saveThumbnail(bmp, name)
             if (saved == null) {
-                error?.invoke("拍到的照片保存失败")
+                error?.invoke("Не удалось сохранить сделанный снимок")
             } else {
                 result(saved)
             }

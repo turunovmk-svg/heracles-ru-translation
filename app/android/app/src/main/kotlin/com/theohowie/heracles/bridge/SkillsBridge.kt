@@ -121,7 +121,7 @@ class SkillsBridge(private val context: Context) {
         errors: MutableList<String>,
     ) {
         if (depth > MAX_DEPTH) {
-            errors.add("${dir.absolutePath}: 目录层级超过 $MAX_DEPTH 层，已跳过")
+            errors.add("${dir.absolutePath}: глубина каталога превышает $MAX_DEPTH уровней; пропущено")
             return
         }
         val children = dir.listFiles() ?: return
@@ -133,11 +133,11 @@ class SkillsBridge(private val context: Context) {
             }
             if (f.name != "SKILL.md") continue
             if (f.length() > MAX_FILE_BYTES) {
-                errors.add("${f.absolutePath}: 文件超过 ${MAX_FILE_BYTES / 1024} KB，已跳过")
+                errors.add("${f.absolutePath}: файл превышает ${MAX_FILE_BYTES / 1024} КБ; пропущен")
                 continue
             }
             val raw = runCatching { f.readText() }.getOrElse {
-                errors.add("${f.absolutePath}: 读取失败（${it.javaClass.simpleName}）")
+                errors.add("${f.absolutePath}: не удалось прочитать (${it.javaClass.simpleName})")
                 return@getOrElse null
             } ?: continue
             out.add(mapOf("path" to f.absolutePath, "raw" to raw))
@@ -149,7 +149,7 @@ class SkillsBridge(private val context: Context) {
     /** 写 `name → enabled`（**不校验技能是否存在** —— Dart 侧已确认过）。 */
     fun setEnabled(name: String, enabled: Boolean): Map<String, Any?> {
         if (name.isBlank()) {
-            return mapOf("ok" to false, "error" to "技能名不能为空", "code" to ERR_NOT_FOUND)
+            return mapOf("ok" to false, "error" to "Имя навыка не может быть пустым", "code" to ERR_NOT_FOUND)
         }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val all = runCatching { JSONObject(prefs.getString(KEY_ENABLED, "{}") ?: "{}") }
@@ -206,7 +206,7 @@ class SkillsBridge(private val context: Context) {
                 } else {
                     val path = writeSkill(root, slugFor(urlFileName(src), r.text!!), r.text)
                     if (path == null) {
-                        errors.add("$src: 写入技能目录失败")
+                        errors.add("$src: не удалось записать в каталог навыка")
                     } else {
                         installed.add(mapOf("path" to path, "raw" to r.text))
                     }
@@ -226,7 +226,7 @@ class SkillsBridge(private val context: Context) {
                         }
                         val path = writeSkill(root, slugFor(f.parentFile?.name ?: "skill", text), text)
                         if (path == null) {
-                            errors.add("$src: 写入技能目录失败")
+                            errors.add("$src: не удалось записать в каталог навыка")
                         } else {
                             installed.add(mapOf("path" to path, "raw" to text))
                         }
@@ -236,7 +236,7 @@ class SkillsBridge(private val context: Context) {
                         val found = mutableListOf<Map<String, Any?>>()
                         collect(f, 1, found, errors)
                         if (found.isEmpty() && errors.isEmpty()) {
-                            errors.add("$src: 目录里没有找到 SKILL.md")
+                            errors.add("$src: в каталоге не найден SKILL.md")
                         }
                         for (o in found) {
                             val text = o["raw"] as? String ?: ""
@@ -244,7 +244,7 @@ class SkillsBridge(private val context: Context) {
                             val slug = slugFor(File(srcPath).parentFile?.name ?: "skill", text)
                             val path = writeSkill(root, slug, text)
                             if (path == null) {
-                                errors.add("$srcPath: 写入技能目录失败")
+                                errors.add("$srcPath: не удалось записать в каталог навыка")
                             } else {
                                 installed.add(mapOf("path" to path, "raw" to text))
                             }

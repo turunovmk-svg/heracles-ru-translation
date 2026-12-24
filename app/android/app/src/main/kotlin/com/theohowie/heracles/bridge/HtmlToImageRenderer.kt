@@ -42,10 +42,10 @@ object HtmlToImageRenderer {
     ): Map<String, Any?> {
         val srcFile = File(htmlPath)
         if (!srcFile.exists() || !srcFile.isFile) {
-            return mapOf("ok" to false, "error" to "HTML 文件不存在：$htmlPath")
+            return mapOf("ok" to false, "error" to "HTML-файл не найден: $htmlPath")
         }
         val htmlContent = runCatching { srcFile.readText(Charsets.UTF_8) }.getOrElse {
-            return mapOf("ok" to false, "error" to "读取 HTML 失败：${it.message}")
+            return mapOf("ok" to false, "error" to "Не удалось прочитать HTML: ${it.message}")
         }
         val outFile = File(outputPath)
         outFile.parentFile?.mkdirs()
@@ -78,13 +78,13 @@ object HtmlToImageRenderer {
             }
 
             val timeoutRunnable = Runnable {
-                finish(mapOf("ok" to false, "error" to "HTML 渲染超时（15 秒）"))
+                finish(mapOf("ok" to false, "error" to "Превышено время ожидания рендеринга HTML (15 с)"))
             }
             mainHandler.postDelayed(timeoutRunnable, TIMEOUT_MS)
 
             cont.invokeOnCancellation {
                 mainHandler.removeCallbacks(timeoutRunnable)
-                finish(mapOf("ok" to false, "error" to "渲染已取消"))
+                finish(mapOf("ok" to false, "error" to "Рендеринг отменён"))
             }
 
             mainHandler.post {
@@ -149,7 +149,7 @@ object HtmlToImageRenderer {
                             )
                         } catch (e: Throwable) {
                             mainHandler.removeCallbacks(timeoutRunnable)
-                            finish(mapOf("ok" to false, "error" to "绘制或保存图片失败：${e.message}"))
+                            finish(mapOf("ok" to false, "error" to "Не удалось отрисовать или сохранить изображение: ${e.message}"))
                         }
                     }
 
@@ -193,7 +193,7 @@ object HtmlToImageRenderer {
                     wv.loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "utf-8", null)
                 } catch (e: Throwable) {
                     mainHandler.removeCallbacks(timeoutRunnable)
-                    finish(mapOf("ok" to false, "error" to "初始化离屏渲染器失败：${e.message}"))
+                    finish(mapOf("ok" to false, "error" to "Не удалось инициализировать автономный рендерер: ${e.message}"))
                 }
             }
         }
