@@ -331,7 +331,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       if (stat['exists'] == false) {
         setState(() {
           _loading = false;
-          _error = '文件不存在：${widget.path}';
+          _error = 'Файл не найден: ${widget.path}';
         });
         return;
       }
@@ -387,7 +387,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
               padding: const EdgeInsets.symmetric(horizontal: HSpace.md),
               onPressed: () => setState(() => _showHtmlCode = !_showHtmlCode),
               child: Text(
-                _showHtmlCode ? '预览' : '代码',
+                _showHtmlCode ? 'Предпросмотр' : 'Код',
                 style: TextStyle(fontSize: kBodySize, color: h.text),
               ),
             ),
@@ -404,7 +404,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                           padding: const EdgeInsets.fromLTRB(
                               HSpace.lg, HSpace.md, HSpace.lg, HSpace.xl),
                           child: SelectableText(
-                            _text.isEmpty ? '（空文件）' : _text,
+                            _text.isEmpty ? '(пустой файл)' : _text,
                             style: TextStyle(
                               fontSize: kBodySize,
                               height: 1.55,
@@ -417,8 +417,8 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                       : _CenteredNote(
                       icon: AppIcons.file,
                       text: _size >= 0
-                          ? '这个格式不能在 App 内预览\n${formatPreviewSize(_size)}'
-                          : '这个格式不能在 App 内预览',
+                          ? 'Этот формат нельзя просмотреть в приложении\n${formatPreviewSize(_size)}'
+                          : 'Этот формат нельзя просмотреть в приложении',
                     ),
     );
   }
