@@ -333,10 +333,10 @@ List<Tool> buildImageTools(
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
-          'prompt': {'type': 'string'},
-          'output_path': {'type': 'string'},
-          'duration': {'type': 'integer'},
-          'aspect_ratio': {'type': 'string'},
+          'prompt': {'type': 'string', 'description': '视频生成的自然语言描述，说明主体、场景与期望效果。'},
+          'output_path': {'type': 'string', 'description': '输出文件在工作区中的相对路径。'},
+          'duration': {'type': 'integer', 'description': '生成视频的时长（秒）。'},
+          'aspect_ratio': {'type': 'string', 'description': '视频画面比例，例如 16:9 或 9:16。'},
         },
         'required': ['prompt', 'output_path'],
       },
