@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heracles/i18n/l10n.dart';
+import 'package:heracles/i18n/ru_common.dart';
+import 'package:heracles/i18n/ru_screens.dart';
 
 void main() {
   group('Russian-only localization', () {
@@ -24,6 +26,11 @@ void main() {
     });
 
     test('starred-session labels resolve to Russian', () {
+      // Shared keys must stay consistent because l10n.dart merges common first.
+      for (final key in ['收藏对话', '没有收藏的对话', '取消收藏']) {
+        expect(ruCommon[key], ruScreens[key],
+            reason: 'Conflicting Russian dictionaries for key: $key');
+      }
       expect(tr('收藏对话'), 'Избранные чаты');
       expect(tr('没有收藏的对话'), 'Избранных чатов нет');
       expect(tr('取消收藏'), 'Убрать из избранного');
