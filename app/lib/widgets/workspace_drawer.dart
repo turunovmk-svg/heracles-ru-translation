@@ -1644,7 +1644,7 @@ class _SectionHeaderState extends State<_SectionHeader>
                                   onTap: _cancelSearch,
                                   behavior: HitTestBehavior.opaque,
                                   child: Text(
-                                    '取消',
+                                    'Отмена',
                                     style: TextStyle(
                                       fontSize: kBodySize,
                                       color: h.text,
