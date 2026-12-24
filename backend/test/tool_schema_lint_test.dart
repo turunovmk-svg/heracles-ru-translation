@@ -36,7 +36,7 @@ void main() {
   );
   final tools = agent.toolsForTest();
 
-  test('★★★ 全部工具 schema 结构合法（72 个含别名一起查）', () {
+  test('★★★ 全部工具 schema 结构合法（98 个含别名一起查）', () {
     final problems = <String>[];
     for (final t in tools) {
       final p = t.parameters;
