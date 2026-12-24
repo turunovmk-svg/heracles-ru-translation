@@ -242,7 +242,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(
-          '自定义模式',
+          tr('自定义模式'),
           style: TextStyle(
             fontSize: kTitleSize,
             fontWeight: FontWeight.w600,
@@ -257,13 +257,13 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: Row(
               children: [
-                _tabPill(h, 0, '我的功能'),
+                _tabPill(h, 0, tr('我的功能')),
                 const SizedBox(width: 8),
-                _tabPill(h, 1, '已隐藏'),
+                _tabPill(h, 1, tr('已隐藏')),
                 const SizedBox(width: 8),
-                _tabPill(h, 2, '变更记录'),
+                _tabPill(h, 2, tr('变更记录')),
                 const SizedBox(width: 8),
-                _tabPill(h, 3, '能力开关'),
+                _tabPill(h, 3, tr('能力开关')),
               ],
             ),
           ),
@@ -319,15 +319,15 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
               ),
               onPressed: () => _enterChatCustomMode(),
               icon: const Icon(CupertinoIcons.sparkles, size: 18),
-              label: const Text(
-                '在会话中定制',
+              label: Text(
+                tr('在会话中定制'),
                 style: TextStyle(fontSize: kBodySize),
               ),
             ),
             OutlinedButton(
               onPressed: _openImportJsonSheet,
               child: Text(
-                '导入 JSON',
+                tr('导入 JSON'),
                 style: TextStyle(fontSize: kBodySize, color: h.text),
               ),
             ),
@@ -337,10 +337,10 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
                   Clipboard.setData(
                     ClipboardData(text: _store.exportShareJson()),
                   );
-                  _toast('已复制无凭据分享包');
+                  _toast(tr('已复制无凭据分享包'));
                 },
                 child: Text(
-                  '导出分享包',
+                  tr('导出分享包'),
                   style: TextStyle(fontSize: kBodySize, color: h.text),
                 ),
               ),
@@ -356,7 +356,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
               border: Border.all(color: h.border),
             ),
             child: Text(
-              '暂无已启用功能',
+              tr('暂无已启用功能'),
               style: TextStyle(fontSize: kBodySize, color: h.textDim),
             ),
           )
@@ -417,13 +417,13 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
                         );
                       }
                     : null,
-                child: const Text('打开', style: TextStyle(fontSize: kBodySize)),
+                child: Text(tr('打开'), style: const TextStyle(fontSize: kBodySize)),
               ),
               OutlinedButton(
                 onPressed: () =>
                     _enterChatCustomMode(editingFeatureId: feat.spec.id),
                 child: Text(
-                  '修改',
+                  tr('修改'),
                   style: TextStyle(fontSize: kBodySize, color: h.text),
                 ),
               ),
@@ -431,14 +431,14 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
                 OutlinedButton(
                   onPressed: () => _openPreferencesSheet(feat),
                   child: Text(
-                    '偏好',
+                    tr('偏好'),
                     style: TextStyle(fontSize: kBodySize, color: h.text),
                   ),
                 ),
               TextButton(
                 onPressed: () => _store.hideFeature(feat.spec.id),
                 child: Text(
-                  '隐藏',
+                  tr('隐藏'),
                   style: TextStyle(fontSize: kBodySize, color: h.textDim),
                 ),
               ),
@@ -449,14 +449,14 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
                     if (!r.ok && r.message != null) _toast(r.message!);
                   },
                   child: Text(
-                    '回退',
+                    tr('回退'),
                     style: TextStyle(fontSize: kBodySize, color: h.text),
                   ),
                 ),
               TextButton(
                 onPressed: () => _confirmUninstall(feat),
-                child: const Text(
-                  '卸载',
+                child: Text(
+                  tr('卸载'),
                   style: TextStyle(fontSize: kBodySize, color: Color(0xFFD93025)),
                 ),
               ),
@@ -486,7 +486,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
               border: Border.all(color: h.border),
             ),
             child: Text(
-              '暂无已隐藏入口',
+              tr('暂无已隐藏入口'),
               style: TextStyle(fontSize: kBodySize, color: h.textDim),
             ),
           )
@@ -495,7 +495,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
             _simpleActionCard(
               h,
               title: feat.spec.title,
-              actionLabel: '恢复',
+              actionLabel: tr('恢复'),
               onTap: () => _store.restoreFeature(feat.spec.id),
             ),
           for (final id in hiddenBuiltins)
@@ -509,7 +509,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
         if (visibleBuiltins.isNotEmpty) ...[
           const SizedBox(height: 18),
           Text(
-            '内置入口',
+            tr('内置入口'),
             style: TextStyle(
               fontSize: kBodySize,
               fontWeight: FontWeight.w600,
@@ -521,7 +521,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
             _simpleActionCard(
               h,
               title: e.value,
-              actionLabel: '隐藏',
+              actionLabel: tr('隐藏'),
               onTap: () {
                 final res = _store.hideBuiltinEntry(e.key);
                 if (!res.ok && res.message != null) _toast(res.message!);
@@ -579,10 +579,10 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _filterPill(h, 'all', '全部'),
-            _filterPill(h, 'learned', '记住了'),
-            _filterPill(h, 'repaired', '修复了'),
-            _filterPill(h, 'added', '新增了'),
+            _filterPill(h, 'all', tr('全部')),
+            _filterPill(h, 'learned', tr('记住了')),
+            _filterPill(h, 'repaired', tr('修复了')),
+            _filterPill(h, 'added', tr('新增了')),
           ],
         ),
         const SizedBox(height: 14),
