@@ -131,7 +131,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
       setState(() {
         _installing = false;
         _installOk = false;
-        _installMsg = '安装失败：$e';
+        _installMsg = 'Не удалось установить: $e';
       });
     }
   }
@@ -140,10 +140,10 @@ class _SkillsScreenState extends State<SkillsScreen> {
   String _formatLabel(String format) => switch (format) {
         'skill-md' => 'SKILL.md',
         'yaml+md' => 'skill.yaml + skill.md',
-        'yaml-only' => 'skill.yaml（内嵌正文）',
+        'yaml-only' => 'skill.yaml (встроенный текст)',
         'manifest' => 'manifest.json',
-        'md-plain' => '纯 md 技能',
-        _ => format.isEmpty ? '技能包' : format,
+        'md-plain' => 'Навык в формате Markdown',
+        _ => format.isEmpty ? 'Пакет навыков' : format,
       };
 
   /// 当前会话的工作区绝对路径（只为**兼容**旧工作区技能目录；技能本身是全局的）。
@@ -306,11 +306,11 @@ class _SkillsScreenState extends State<SkillsScreen> {
                   )
                 else if (snap != null) ...[
                   // ---- 内置技能 ----
-                  _groupLabel(h, '内置技能（${snap.builtin.length}）'),
+                  _groupLabel(h, 'Встроенные навыки (${snap.builtin.length})'),
                   for (final s in snap.builtin)
                     _skillRow(h, s, key: Key('skills-row-${s.name}')),
                   // ---- 用户技能 ----
-                  _groupLabel(h, '用户技能（${snap.user.length}）'),
+                  _groupLabel(h, 'Пользовательские навыки (${snap.user.length})'),
                   if (snap.user.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
