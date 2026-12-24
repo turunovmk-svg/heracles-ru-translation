@@ -518,7 +518,8 @@ String buildGoalPrompt(SessionGoal goal, {int round = 0}) {
   final b = StringBuffer()
     ..writeln('## 当前任务目标（Goal Mode，状态：${_statusLabel(goal.status)}）')
     ..writeln('目标：${goal.objective}')
-    ..writeln('轮次：${goal.roundsUsed}/${goal.maxRounds}');
+    ..writeln('轮次：${goal.roundsUsed}/${goal.maxRounds}')
+    ..writeln('面向用户的解释、步骤、判据、证据和阻塞原因必须用俄语；GOAL_* 协议标签及状态值保持原样。');
   if (goal.criteria.isNotEmpty) {
     b.writeln('完成判据（全部满足才算完成）：');
     for (final c in goal.criteria) {
