@@ -277,7 +277,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
         context,
         title: tr('删除这个提供商？'),
         message: tr(
-          '「{name}」的配置与已保存的 API Key 都会被清除，无法恢复。',
+          'Настройки провайдера «{name}» и сохранённый API-ключ будут удалены без возможности восстановления.',
           args: {
             'name': provider.name.isEmpty ? tr('(未命名)') : provider.name,
           },
