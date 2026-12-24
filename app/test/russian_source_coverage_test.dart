@@ -4,15 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:heracles/i18n/l10n.dart';
 
 /// Static regression guard: literal Chinese keys passed to tr() must have
-/// Russian entries. This does not claim coverage of unwrapped UI literals.
+/// Russian entries across all Dart application source, including services and
+/// app bootstrap code. This does not claim coverage of unwrapped UI literals.
 void main() {
   test('literal tr() keys used by screens and widgets resolve to Russian', () {
     setAppLocale('ru');
-    final roots = <Directory>[
-      Directory('lib/screens'),
-      Directory('lib/widgets'),
-      Directory('lib/meeting'),
-    ];
+    // Scan the complete application source tree so new tr() calls in services,
+    // startup code, and future modules cannot bypass the localization guard.
+    final roots = <Directory>[Directory('lib')];
     final files = <File>[];
     for (final root in roots) {
       if (!root.existsSync()) continue;
