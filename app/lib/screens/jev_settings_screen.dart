@@ -145,21 +145,15 @@ JevHintKind jevHintKindOf(JevDiagnostics d) {
 /// 分类文案（每类都写清下一步查什么；失败绝不画成成功）。
 String jevHintCopy(JevHintKind kind) => switch (kind) {
   JevHintKind.paramShape =>
-    '参数形状不对：请求体要按文档用 state + questions 形状（应用已按文档'
-        '发送），题数 1–16 道、请求体 ≤1MiB。仍反复出现时把 traceId 与'
-        '原始响应体一并报给平台。',
+    tr('参数形状不对：请求体要按文档用 state + questions 形状（应用已按文档发送），题数 1–16 道、请求体 ≤1MiB。仍反复出现时把 traceId 与原始响应体一并报给平台。'),
   JevHintKind.upstreamLimit =>
-    '上游限制：平台侧限流、容量或请求体积超限 —— 稍后重试或缩短输入；'
-        '反复出现时带 traceId 找平台。',
+    tr('上游限制：平台侧限流、容量或请求体积超限 —— 稍后重试或缩短输入；反复出现时带 traceId 找平台。'),
   JevHintKind.modelPermission =>
-    '模型权限：账号可能没有 $kJevDefaultModel 的调用权限（「获取可用模型」'
-        '的目录里查不到它时尤其可能）。',
+    tr('模型权限：账号可能没有 {model} 的调用权限（「获取可用模型」的目录里查不到它时尤其可能）。', args: {'model': kJevDefaultModel}),
   JevHintKind.auth =>
-    '鉴权失败：密钥无效、过期或没填 —— 检查 API 密钥（sk_ 开头）。'
-        '平台先验鉴权再验参数，所以密钥不对时看不到 422（无 Key 三发全 401）。',
+    tr('鉴权失败：密钥无效、过期或没填 —— 检查 API 密钥（sk_ 开头）。平台先验鉴权再验参数，所以密钥不对时看不到 422（无 Key 三发全 401）。'),
   JevHintKind.endpoint =>
-    '端点不对（404）：推荐 https://tokenrhythm.studio/v1/decision，'
-        '或填到 https://tokenrhythm.studio/v1 让应用自动补 /decision。',
+    tr('端点不对（404）：推荐 https://tokenrhythm.studio/v1/decision，或填到 https://tokenrhythm.studio/v1 让应用自动补 /decision。'),
   JevHintKind.none => '',
 };
 
@@ -183,19 +177,19 @@ String jevOutcomeHeadline(JevTestReport r) {
   final status = d?.httpStatus;
   final kind = d == null ? JevHintKind.none : jevHintKindOf(d);
   final label = switch (kind) {
-    JevHintKind.paramShape => '参数形状不符合平台要求',
-    JevHintKind.upstreamLimit => '上游限制',
-    JevHintKind.modelPermission => '模型权限不足',
-    JevHintKind.auth => '密钥无效或未授权',
-    JevHintKind.endpoint => '接口地址不对',
+    JevHintKind.paramShape => tr('参数形状不符合平台要求'),
+    JevHintKind.upstreamLimit => tr('上游限制'),
+    JevHintKind.modelPermission => tr('模型权限不足'),
+    JevHintKind.auth => tr('密钥无效或未授权'),
+    JevHintKind.endpoint => tr('接口地址不对'),
     JevHintKind.none => '',
   };
   final reason = r.failureMessage?.trim() ?? '';
   if (status == null) {
     if (label.isNotEmpty) return tr('连接失败：{label}', args: {'label': label});
-    return reason.isEmpty ? tr('连接失败') : '连接失败：$reason';
+    return reason.isEmpty ? tr('连接失败') : tr('连接失败：{reason}', args: {'reason': reason});
   }
-  final head = '连接失败（HTTP $status）';
+  final head = tr('连接失败（HTTP {status}）', args: {'status': status});
   return label.isEmpty ? head : '$head：$label';
 }
 
