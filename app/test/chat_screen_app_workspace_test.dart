@@ -232,9 +232,9 @@ void main() {
     await tester.tap(drawerAddButton()); // ⊕
     await settle(tester);
 
-    expect(find.text('Рабочая область по умолчанию'), findsOneWidget,
+    expect(find.text('Использовать рабочую область по умолчанию'), findsOneWidget,
         reason: '前提：⊕ 菜单里有「默认工作区」这项 —— 否则后面点了个寂寞');
-    await tester.tap(find.text('Рабочая область по умолчанию'));
+    await tester.tap(find.text('Использовать рабочую область по умолчанию'));
     await settle(tester);
   }
 
