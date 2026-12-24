@@ -305,7 +305,7 @@ class _ContextPage extends StatelessWidget {
               ),
               Text(' / ', style: TextStyle(color: h.textDim)),
               Text(
-                limit > 0 ? formatTokensCompact(limit) : '未知',
+                limit > 0 ? formatTokensCompact(limit) : 'Неизвестно',
                 style: HTxt.mono(13).copyWith(color: h.textDim),
               ),
             ],
@@ -381,11 +381,11 @@ class _CachePage extends StatelessWidget {
           _kv(h, '· Из кэша', formatTokensFull(usage.cachedTokens)),
           _kv(h, '· Не найдено в кэше', formatTokensFull(usage.uncachedInputTokens)),
           _kv(h, 'Выход', formatTokensFull(usage.outputTokens)),
-          _kv(h, 'Token 用量',
+          _kv(h, 'Использование токенов',
               formatTokensFull(usage.totalInputTokens + usage.outputTokens)),
           _kv(
             h,
-            '估算费用',
+            'Расчётная стоимость',
             formatEstimatedCostCny(
               estimateSessionCostCny(
                 modelName: modelName,
@@ -395,7 +395,7 @@ class _CachePage extends StatelessWidget {
           ),
           _kv(
             h,
-            '平均速度',
+            'Средняя скорость',
             formatThroughputTokPerSec(usage.outputTokens, usage.wallMs),
           ),
           if (developerMode && LastRequestTraceStore.latest != null) ...[
@@ -403,7 +403,7 @@ class _CachePage extends StatelessWidget {
             Divider(height: 1, color: h.border),
             const SizedBox(height: 10),
             Text(
-              '最近请求观测（已脱敏）',
+              'Последний запрос (данные обезличены)',
               style: TextStyle(
                 fontSize: kBodySize,
                 fontWeight: FontWeight.w600,
@@ -411,18 +411,18 @@ class _CachePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            _kv(h, '模型', LastRequestTraceStore.latest!.model),
-            _kv(h, '协议', LastRequestTraceStore.latest!.protocol),
-            _kv(h, '接口', LastRequestTraceStore.latest!.endpoint),
-            _kv(h, '首字延迟 (TTFT)', LastRequestTraceStore.latest!.ttftLabel),
-            _kv(h, '本次速度', LastRequestTraceStore.latest!.throughputLabel),
+            _kv(h, 'Модель', LastRequestTraceStore.latest!.model),
+            _kv(h, 'Протокол', LastRequestTraceStore.latest!.protocol),
+            _kv(h, 'Endpoint', LastRequestTraceStore.latest!.endpoint),
+            _kv(h, 'Задержка до первого токена (TTFT)', LastRequestTraceStore.latest!.ttftLabel),
+            _kv(h, 'Скорость этого запроса', LastRequestTraceStore.latest!.throughputLabel),
           ],
           if (usage.hasUnreported)
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                '共 ${usage.turns} 轮，其中 ${usage.unreportedTurns} 轮未上报缓存。'
-                '命中率只统计已上报的 ${usage.reportedTurns} 轮 —— 未上报不等于 0。',
+                'Всего циклов: ${usage.turns}, из них без данных о кэше: ${usage.unreportedTurns}. '
+                'Доля попаданий рассчитывается только по ${usage.reportedTurns} циклам с данными — отсутствие отчёта не означает 0.',
                 style: TextStyle(
                   fontSize: kBodySize,
                   height: 1.6,
