@@ -24,6 +24,7 @@ List<Tool> buildGitHubPrTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
+            'description': '要执行的操作名称，必须选择枚举中的值。',
             'enum': [
               'list_prs',
               'create_pr',
@@ -33,13 +34,13 @@ List<Tool> buildGitHubPrTools(ToolFactory f, Capabilities caps) {
               'list_ci_runs',
             ],
           },
-          'owner': {'type': 'string'},
-          'repo': {'type': 'string'},
-          'title': {'type': 'string'},
-          'head': {'type': 'string'},
-          'base': {'type': 'string'},
-          'body': {'type': 'string'},
-          'issue_number': {'type': 'integer'},
+          'owner': {'type': 'string', 'description': 'GitHub 仓库所有者或组织名。'},
+          'repo': {'type': 'string', 'description': 'GitHub 仓库名称，不含所有者部分。'},
+          'title': {'type': 'string', 'description': '新建 Pull Request 的标题。'},
+          'head': {'type': 'string', 'description': '包含待合并改动的源分支。'},
+          'base': {'type': 'string', 'description': 'Pull Request 目标分支。'},
+          'body': {'type': 'string', 'description': 'Pull Request 或 issue 评论的正文。'},
+          'issue_number': {'type': 'integer', 'description': '要评论或查询的 issue 编号。'},
         },
         'required': ['action', 'owner', 'repo'],
       },
