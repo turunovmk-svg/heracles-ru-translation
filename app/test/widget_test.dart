@@ -343,7 +343,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Разрешение по умолчанию для новых сессий'),
       120,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(find.text('Разрешение по умолчанию для новых сессий'), findsOneWidget);
