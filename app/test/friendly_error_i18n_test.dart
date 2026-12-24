@@ -44,6 +44,15 @@ void main() {
       expect(fallback.message, contains('***'));
     });
 
+    test('unknown CJK provider errors use a Russian fallback in RU mode', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format('未知供应商错误：模型暂时不可用');
+      expect(error.action, ErrorRecoveryAction.retry);
+      expect(error.message, isNot(contains('未知')));
+      expect(error.message, isNot('Перевод отсутствует'));
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(error.message), isFalse);
+    });
+
     test('enWidgets dictionary is populated for custom_mode and sub_agent_bar', () {
       setAppLocale('en');
       expect(tr('无法读取任务详情，请重新打开会话。'),
