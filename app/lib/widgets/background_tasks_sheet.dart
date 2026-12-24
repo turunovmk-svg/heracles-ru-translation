@@ -24,6 +24,7 @@ import 'package:heracles/i18n/l10n.dart';
 
 import 'bw_approval.dart';
 
+import '../i18n/l10n.dart';
 import '../services/agent_background_client.dart';
 import '../theme/app_theme.dart';
 
@@ -31,23 +32,23 @@ import '../theme/app_theme.dart';
 String backgroundTaskStatusLabel(String status) {
   switch (status) {
     case 'running':
-      return '执行中';
+      return tr('执行中');
     case 'paused':
-      return '已暂停';
+      return tr('已暂停');
     case 'completed':
-      return '已完成';
+      return tr('已完成');
     case 'failed':
-      return '失败';
+      return tr('失败');
     case 'cancelled':
-      return '已取消';
+      return tr('已取消');
     case 'waiting_for_network':
-      return '等待网络';
+      return tr('等待网络');
     case 'waiting_for_unlock':
-      return '等待解锁';
+      return tr('等待解锁');
     case 'needs_review':
-      return '待确认';
+      return tr('待确认');
     default:
-      return status.isEmpty ? '状态未知' : status;
+      return status.isEmpty ? tr('状态未知') : status;
   }
 }
 
@@ -112,7 +113,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
       if (!mounted) return;
       // 读不到就如实说，不画"空列表"骗人
       setState(() {
-        _error = '读取后台任务失败：$e';
+        _error = tr('读取后台任务失败：{error}', args: {'error': '$e'});
         _loading = false;
       });
     }
@@ -252,7 +253,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
                 Text(
                   [
                     backgroundTaskStatusLabel(status),
-                    if (step > 0) '第 $step 步',
+                    if (step > 0) tr('第 {step} 步', args: {'step': step}),
                     if (detail.isNotEmpty) detail,
                   ].join(' · '),
                   maxLines: 2,
@@ -266,12 +267,12 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
             const SizedBox(width: HSpace.sm),
             if (status == 'needs_review')
               // 用户点一下 = 确认「上次操作我认了，继续」
-              _action(h, '继续', () => _resumeById((t['id'] as String?) ?? ''),
+              _action(h, tr('继续'), () => _resumeById((t['id'] as String?) ?? ''),
                   key: const Key('bg-task-confirm'))
             else if (status == 'paused')
-              _action(h, '继续', _resume, key: const Key('bg-task-resume'))
+              _action(h, tr('继续'), _resume, key: const Key('bg-task-resume'))
             else
-              _action(h, '停止', _cancel, key: const Key('bg-task-stop')),
+              _action(h, tr('停止'), _cancel, key: const Key('bg-task-stop')),
           ],
         ],
       ),
