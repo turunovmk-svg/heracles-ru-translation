@@ -32,7 +32,7 @@ List<Tool> buildSettingsTools(ToolFactory f, Capabilities caps) {
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
-          'key': {'type': 'string'},
+          'key': {'type': 'string', 'description': '要读取或修改的设置项名称。'},
           'value': <String, dynamic>{},
         },
         'required': ['key', 'value'],
