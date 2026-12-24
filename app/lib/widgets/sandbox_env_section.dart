@@ -256,7 +256,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
             children: [
               Icon(AppIcons.terminal, size: 16, color: h.textDim),
               const SizedBox(width: 8),
-              Text('环境',
+              Text(tr('环境'),
                   style: TextStyle(
                       fontSize: kBodySize,
                       fontWeight: FontWeight.w600,
@@ -295,7 +295,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
             // ---- 已安装环境（只有真装了的才在这里） ----
             Row(
               children: [
-                Text('已安装环境',
+                Text(tr('已安装环境'),
                     style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w600,
@@ -312,7 +312,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
             if (_installed.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text('还没有安装环境',
+                child: Text(tr('还没有安装环境'),
                     key: const Key('sandbox-env-empty'),
                     style:
                         TextStyle(fontSize: kBodySize, color: h.textFaint)),
@@ -342,7 +342,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
           children: [
             SizedBox(
               width: 76,
-              child: Text('隔离档位',
+              child: Text(tr('隔离档位'),
                   style: TextStyle(fontSize: kBodySize, color: h.textDim)),
             ),
             Expanded(
@@ -381,7 +381,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
           children: [
             SizedBox(
               width: 76,
-              child: Text('网络策略',
+              child: Text(tr('网络策略'),
                   style: TextStyle(fontSize: kBodySize, color: h.textDim)),
             ),
             Expanded(
@@ -398,7 +398,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
                   color: h.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(HRadius.sm),
                 ),
-                child: Text('高风险',
+                child: Text(tr('高风险'),
                     style: TextStyle(fontSize: kBodySize, color: h.accent)),
               ),
           ],
@@ -415,15 +415,14 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
         if (p.hosts.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2, left: 76),
-            child: Text('白名单：${p.hosts.take(6).join('、')}'
-                '${p.hosts.length > 6 ? ' 等 ${p.hosts.length} 个' : ''}',
+            child: Text(tr('白名单：{hosts}{more}', args: {'hosts': p.hosts.take(6).join(', '), 'more': p.hosts.length > 6 ? ' и ещё ${p.hosts.length}' : ''}),
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.4, color: h.textFaint)),
           ),
         if (p.proxy.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2, left: 76),
-            child: Text('代理：${p.proxy}',
+            child: Text(tr('代理：{proxy}', args: {'proxy': p.proxy}),
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.4, color: h.textFaint)),
           ),
@@ -440,7 +439,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
       children: [
         SizedBox(
           width: 76,
-          child: Text('项目识别',
+          child: Text(tr('项目识别'),
               style: TextStyle(fontSize: kBodySize, color: h.textDim)),
         ),
         Expanded(
@@ -489,7 +488,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
             TextButton(
               key: Key('sandbox-env-$name-remove'),
               onPressed: _canAct ? () => _run(name, install: false) : null,
-              child: Text('移除',
+              child: Text(tr('移除'),
                   style: TextStyle(
                       fontSize: kBodySize,
                       color: _canAct ? h.accent : h.textFaint)),

@@ -239,7 +239,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
         // 用户来这个面板的目的是"选仓库"，克隆是顺手做的事。
         // 行内变「本地已有 ✓」，再给一条轻提示确认（2026-10-28 起是毛玻璃胶囊）
         setState(() => _cloned.add(repo.name));
-        showIosToast(context, '已下载 `${repo.name}');
+        showIosToast(context, tr('已下载「{name}」', args: {'name': repo.name}));
         return;
       }
       if (r is CapabilityFailure) {
@@ -358,7 +358,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
                                 strokeWidth: 2, color: h.accent),
                           ),
                           const SizedBox(width: HSpace.sm),
-                          Text('正在读取你的仓库…',
+                          Text(tr('正在读取你的仓库…'),
                               style:
                                   TextStyle(fontSize: kBodySize, color: h.textDim)),
                         ],
@@ -384,7 +384,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
                               const SizedBox(height: HSpace.sm),
                               TextButton(
                                 onPressed: _load,
-                                child: Text('重试',
+                                child: Text(tr('重试'),
                                     style: TextStyle(
                                         fontSize: kBodySize, color: h.accent)),
                               ),
@@ -491,7 +491,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
                             TextStyle(fontSize: kBodySize, color: h.textFaint)),
                     if (isLocal) ...[
                       const SizedBox(width: HSpace.xs),
-                      Text('本地已有',
+                      Text(tr('本地已有'),
                           style: TextStyle(fontSize: kBodySize, color: h.accent)),
                     ],
                   ]),

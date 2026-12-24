@@ -108,7 +108,7 @@ class MathTexBlock extends StatelessWidget {
       key: const Key('math-tex-block'),
       onTap: () {
         unawaited(Clipboard.setData(ClipboardData(text: tex)));
-        showIosToast(context, '已复制公式');
+        showIosToast(context, tr('已复制公式'));
       },
       child: Container(
         width: double.infinity,

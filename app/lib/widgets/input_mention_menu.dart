@@ -77,19 +77,19 @@ class InputSlashCommand {
 const List<InputSlashCommand> kInputSlashCommands = [
   InputSlashCommand(
     id: 'plan',
-    label: '计划',
+    label: tr('计划'),
     insert: '/plan ',
     detail: '先让模型列出计划再执行',
   ),
   InputSlashCommand(
     id: 'goal',
-    label: '目标',
+    label: tr('目标'),
     insert: '/goal ',
     detail: '设定本次任务目标',
   ),
   InputSlashCommand(
     id: 'compact',
-    label: '压缩',
+    label: tr('压缩'),
     insert: '/compact',
     detail: '压缩当前会话上下文',
   ),

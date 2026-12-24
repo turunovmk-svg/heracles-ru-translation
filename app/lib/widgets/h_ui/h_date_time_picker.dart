@@ -379,7 +379,7 @@ class HDateField extends StatelessWidget {
                   initialDate: value ?? DateTime.now(),
                   firstDate: firstDate,
                   lastDate: lastDate,
-                  title: label ?? '选择日期',
+                  title: label ?? tr('选择日期'),
                 );
                 if (picked != null) onChanged(picked);
               }
@@ -931,7 +931,7 @@ class HTimeField extends StatelessWidget {
                   context,
                   initialTime: value ?? const TimeOfDay(hour: 9, minute: 0),
                   minuteInterval: minuteInterval,
-                  title: label ?? '选择时间',
+                  title: label ?? tr('选择时间'),
                 );
                 if (picked != null) onChanged(picked);
               }

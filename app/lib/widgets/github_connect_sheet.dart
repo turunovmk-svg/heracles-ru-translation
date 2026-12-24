@@ -266,12 +266,12 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
           HButtonRow(
             children: [
               HButton(
-                label: '关闭',
+                label: tr('关闭'),
                 variant: HButtonVariant.secondary,
                 onPressed: () => Navigator.of(context).pop(false),
               ),
               HButton(
-                label: '重试',
+                label: tr('重试'),
                 variant: HButtonVariant.primary,
                 onPressed: () {
                   setState(() {
@@ -295,7 +295,7 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
             Icon(CupertinoIcons.checkmark_circle,
                 size: 19, color: HColors.successOn(h.dark)),
             const SizedBox(width: HSpace.sm),
-            Text('已连接 Github',
+            Text(tr('已连接 Github'),
                 style: TextStyle(fontSize: 15, color: h.text)),
           ]),
         ];
@@ -327,7 +327,7 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
                         ClipboardData(text: info.userCode));
                     if (mounted) {
                       setState(() => _copied = true);
-                      showIosToast(context, '已复制验证码');
+                      showIosToast(context, tr('已复制验证码'));
                     }
                   },
             child: Container(
@@ -380,12 +380,12 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
           HButtonRow(
             children: [
               HButton(
-                label: '取消',
+                label: tr('取消'),
                 variant: HButtonVariant.secondary,
                 onPressed: () => Navigator.of(context).pop(false),
               ),
               HButton(
-                label: '打开 GitHub 授权页',
+                label: tr('打开 GitHub 授权页'),
                 variant: HButtonVariant.primary,
                 onPressed: info == null ? null : () => unawaited(_openBrowser()),
               ),

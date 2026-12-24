@@ -416,13 +416,13 @@ Future<bool?> showAutoContinueConfirm(
           : null;
       return AlertDialog(
         backgroundColor: h.surface,
-        title: Text('继续会额外消耗 token',
+        title: Text(tr('继续会额外消耗 token'),
             style: TextStyle(fontSize: 16, color: h.text)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('自动续跑已满 3 轮，任务仍未完成。',
+            Text(tr('自动续跑已满 3 轮，任务仍未完成。'),
                 style: TextStyle(fontSize: kBodySize, color: h.textDim)),
             if (tokens != null)
               Padding(
@@ -433,7 +433,7 @@ Future<bool?> showAutoContinueConfirm(
             if (nextEstimate != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text('预计下一轮约 $nextEstimate tokens',
+                child: Text(tr('预计下一轮约 {count} tokens', args: {'count': nextEstimate}),
                     style: TextStyle(fontSize: kBodySize, color: h.textFaint)),
               ),
           ],
@@ -441,11 +441,11 @@ Future<bool?> showAutoContinueConfirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('停止', style: TextStyle(color: h.textDim)),
+            child: Text(tr('停止'), style: TextStyle(color: h.textDim)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('继续一轮',
+            child: Text(tr('继续一轮'),
                 style: TextStyle(
                     color: h.accent, fontWeight: FontWeight.w600)),
           ),

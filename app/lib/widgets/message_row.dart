@@ -662,7 +662,7 @@ class MessageRow extends StatelessWidget {
                 BwActionCard(
                   h: h,
                   icon: AppIcons.copy,
-                  label: '复制',
+                  label: tr('复制'),
                   onTap: () => Navigator.of(sheetCtx).pop('copy'),
                 ),
                 if (onEdit != null) ...[
@@ -670,7 +670,7 @@ class MessageRow extends StatelessWidget {
                   BwActionCard(
                     h: h,
                     icon: AppIcons.edit,
-                    label: '编辑重发',
+                    label: tr('编辑重发'),
                     onTap: () => Navigator.of(sheetCtx).pop('edit'),
                   ),
                 ],
@@ -680,7 +680,7 @@ class MessageRow extends StatelessWidget {
                     key: const Key('msg-menu-revert'),
                     h: h,
                     icon: Icons.undo_rounded,
-                    label: '撤销到此消息',
+                    label: tr('撤销到此消息'),
                     onTap: () => Navigator.of(sheetCtx).pop('revert'),
                   ),
                 ],
@@ -697,7 +697,7 @@ class MessageRow extends StatelessWidget {
       //   回执一起吞掉。复制是本地操作，发后不管即可。
       unawaited(Clipboard.setData(ClipboardData(text: text)));
       if (!context.mounted) return;
-      showIosToast(context, '已复制');
+      showIosToast(context, tr('已复制'));
     } else if (action == 'edit') {
       onEdit?.call(text);
     } else if (action == 'revert') {
@@ -1065,7 +1065,7 @@ class _AnswerActionsState extends State<_AnswerActions> {
       if (mounted) setState(() => _copied = false);
     });
     unawaited(Clipboard.setData(ClipboardData(text: widget.text)));
-    showIosToast(context, '已复制');
+    showIosToast(context, tr('已复制'));
   }
 
   /// P12：去除常见 Markdown 标记，便于直接粘贴进 Word / 飞书 / 微信。
@@ -1098,7 +1098,7 @@ class _AnswerActionsState extends State<_AnswerActions> {
       enableDrag: false,
       shape: const RoundedRectangleBorder(),
       builder: (sheetCtx) => BwSheetShell(
-        title: '导出与分享',
+        title: tr('导出与分享'),
         onDismissRequest: () => Navigator.of(sheetCtx).pop(),
         child: SafeArea(
           top: false,
@@ -1111,21 +1111,21 @@ class _AnswerActionsState extends State<_AnswerActions> {
                 BwActionCard(
                   h: widget.h,
                   icon: AppIcons.copy,
-                  label: '复制纯文本',
+                  label: tr('复制纯文本'),
                   onTap: () => Navigator.of(sheetCtx).pop('plain'),
                 ),
                 const SizedBox(height: 10),
                 BwActionCard(
                   h: widget.h,
                   icon: AppIcons.file,
-                  label: '导出为 Markdown 文件并分享',
+                  label: tr('导出为 Markdown 文件并分享'),
                   onTap: () => Navigator.of(sheetCtx).pop('md'),
                 ),
                 const SizedBox(height: 10),
                 BwActionCard(
                   h: widget.h,
                   icon: Icons.ios_share_rounded,
-                  label: '系统分享正文',
+                  label: tr('系统分享正文'),
                   onTap: () => Navigator.of(sheetCtx).pop('share'),
                 ),
               ],
@@ -1138,7 +1138,7 @@ class _AnswerActionsState extends State<_AnswerActions> {
     if (action == 'plain') {
       final plain = stripMarkdownToPlainText(widget.text);
       unawaited(Clipboard.setData(ClipboardData(text: plain)));
-      showIosToast(context, '已复制纯文本');
+      showIosToast(context, tr('已复制纯文本'));
     } else if (action == 'md') {
       try {
         final dir = Directory('${Directory.systemTemp.path}/heracles_exports');
@@ -1149,15 +1149,15 @@ class _AnswerActionsState extends State<_AnswerActions> {
         await file.writeAsString(widget.text);
         final res = await AgentBridge.shareFile(file.path);
         if (!res.ok && mounted) {
-          showIosToast(context, res.error ?? '导出分享失败');
+          showIosToast(context, res.error ?? tr('导出分享失败'));
         }
       } catch (e) {
-        if (mounted) showIosToast(context, '导出失败：$e');
+        if (mounted) showIosToast(context, tr('导出失败：{error}', args: {'error': e}));
       }
     } else if (action == 'share') {
       final res = await AgentBridge.shareText(widget.text);
       if (!res.ok && mounted) {
-        showIosToast(context, res.error ?? '分享失败');
+        showIosToast(context, res.error ?? tr('分享失败'));
       }
     }
   }

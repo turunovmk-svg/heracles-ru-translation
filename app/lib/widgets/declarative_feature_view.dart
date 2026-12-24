@@ -745,7 +745,7 @@ class _DeclarativeFeatureScreenState extends State<DeclarativeFeatureScreen> {
           if (feat?.preferencesView != null)
             IconButton(
               icon: Icon(CupertinoIcons.slider_horizontal_3, color: h.text),
-              tooltip: '偏好设置',
+              tooltip: tr('偏好设置'),
               onPressed: () => _openPreferences(feat!),
             ),
         ],
