@@ -148,8 +148,10 @@ GOAL_EVIDENCE: 还没开始正文
       expect(p, contains('[ ] 写正文'));
       expect(p, contains('GOAL_STATUS:'));
       expect(p, contains('GOAL_EVIDENCE:'));
-      expect(p, contains('должны用俄语'), isFalse,
-          reason: 'не допускаем повреждённую смешанную формулировку');
+      expect(p, contains('必须用俄语'),
+          reason: 'пользовательские объяснения должны быть на русском');
+      expect(p, contains('GOAL_* 协议标签及状态值保持原样'),
+          reason: 'служебные маркеры протокола нельзя переводить');
     });
 
     test('未定义判据/步骤时会**要求本轮先定义**', () {
