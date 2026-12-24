@@ -33,7 +33,18 @@ List<Tool> buildSettingsTools(ToolFactory f, Capabilities caps) {
         'type': 'object',
         'properties': <String, dynamic>{
           'key': {'type': 'string', 'description': '要读取或修改的设置项名称。'},
-          'value': <String, dynamic>{},
+          'value': <String, dynamic>{
+            'description': 'Новое значение настройки; допустимы строка, число, логическое значение, массив, объект или null.',
+            'anyOf': [
+              {'type': 'string'},
+              {'type': 'number'},
+              {'type': 'integer'},
+              {'type': 'boolean'},
+              {'type': 'array'},
+              {'type': 'object'},
+              {'type': 'null'},
+            ],
+          },
         },
         'required': ['key', 'value'],
       },
