@@ -64,7 +64,7 @@ void main() {
     expect(text, '处理中… 进入作业页');
   });
 
-  test('★ 小岛进度：发 QQ 消息时应显示 已完成 / 现在 / 下一步（含点哪里）', () async {
+  test('★ Прогресс острова: при отправке сообщения в QQ показываются выполненные действия, текущий и следующий шаг', () async {
     // 用户原话：「小岛的信息要完整，比如发送QQ消息，小岛上会显示已完成什么什么，
     // 接下来要干什么什么，要点击哪里等等。」
     final n = IslandNarrator();
@@ -94,9 +94,9 @@ void main() {
     );
     final text = n.render();
 
-    expect(text, contains('正在执行：点击「发送」'), reason: '必须说清"正在做什么"');
-    expect(text, contains('已完成：打开「QQ」'), reason: '必须说清"已完成什么"');
-    expect(text, contains('下一步：点击「发送」'), reason: '必须说清"要点击哪里"');
+    expect(text, contains('Выполняется: Нажать «发送»'), reason: '必须说清"正在做什么"');
+    expect(text, contains('Готово: Открыть «QQ»'), reason: '必须说清"已完成什么"');
+    expect(text, contains('Далее: Нажать «发送»'), reason: '必须说清"要点击哪里"');
     expect(text.split('\n'), hasLength(3), reason: '三行结构：现在 / 已完成 / 下一步');
   });
 
@@ -146,9 +146,9 @@ void main() {
     n.feed(AgentEvent(type: AgentEvent.kToolFinished, ts: 0, tool: 'phone_ui', ok: true));
 
     final text = n.render();
-    expect(text, contains('已完成：打开「计算器」 → 点击 digit_7'));
-    expect(text, isNot(contains('查看当前界面')), reason: '观察不是成果，别占历史');
-    expect(text, isNot(contains('下一步：点击 digit_7')), reason: '做完了还挂着"下一步"是误导');
+    expect(text, contains('Готово: Открыть «计算器» → Нажать digit_7'));
+    expect(text, isNot(contains('Просмотр текущего экрана')), reason: '观察不是成果，别占历史');
+    expect(text, isNot(contains('Далее: Нажать digit_7')), reason: '做完了还挂着"下一步"是误导');
   });
 
   test('★ 按节点 id 点击时也要说出点哪里（真机账本实证的调用形状）', () async {
@@ -174,10 +174,10 @@ void main() {
         args: const {'action': 'tap', 'id': 'btn_send'}));
     n.feed(AgentEvent(type: AgentEvent.kToolFinished, ts: 0, tool: 'phone_ui', ok: false));
     final text = n.render();
-    expect(text, startsWith('执行失败：'), reason: '失败要用红字状态词（原生侧按词着色）');
-    expect(text, contains('点击 btn_send'), reason: '失败也要说清是哪一步失败了');
-    expect(text, contains('下一步：'), reason: '失败后必须给调整方向，不能只报错');
-    expect(text, isNot(contains('已完成：点击 btn_send')), reason: '失败的动作不能进"已完成"');
+    expect(text, startsWith('Ошибка: '), reason: '失败要用红字状态词（原生侧按词着色）');
+    expect(text, contains('Нажать btn_send'), reason: '失败也要说清是哪一步失败了');
+    expect(text, contains('Далее: '), reason: '失败后必须给调整方向，不能只报错');
+    expect(text, isNot(contains('Готово: Нажать btn_send')), reason: '失败的动作不能进"已完成"');
   });
 
   test('★ 计划变更时报「更新任务」，且带新目标', () async {
@@ -190,7 +190,7 @@ void main() {
       ],
     ));
     final text = n.render();
-    expect(text, startsWith('更新任务：'), reason: '用户要求"更新任务"这一状态也上岛');
+    expect(text, startsWith('План обновлён: '), reason: '用户要求"更新任务"这一状态也上岛');
     expect(text, contains('搜索「后来你」'));
   });
 
@@ -200,7 +200,7 @@ void main() {
     n.feed(AgentEvent(type: AgentEvent.kStepStarted, ts: 0, title: '本轮输出'));
     final text = n.render();
     expect(text, isNot(contains('本轮输出')));
-    expect(text, contains('下一步：等模型决定'));
+    expect(text, contains('Далее: ожидание решения модели'));
   });
 
   test('Native 的 islandAction 会进入 Dart 广播流', () async {

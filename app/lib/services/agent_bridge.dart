@@ -221,7 +221,7 @@ bool shouldNotifyApproval({
 
 /// 通知里的标题/正文（**不复述敏感原文**，与小岛同一纪律）。
 String approvalNotificationTitle(AgentEvent event) =>
-    event.type == AgentEvent.kAskUser ? '模型在等你回答' : '模型在等你审批';
+    event.type == AgentEvent.kAskUser ? 'Модель ждёт вашего ответа' : 'Модель ждёт подтверждения';
 
 /// 生成非手机任务等待审批或提问时的本地通知正文。
 String approvalNotificationBody(AgentEvent event) {
@@ -235,14 +235,14 @@ String approvalNotificationBody(AgentEvent event) {
         return '$clipped\n点这里回到 Heracles 回答。';
       }
     }
-    return '模型有个问题需要你回答，点这里回到 Heracles。';
+    return 'Модели нужен ваш ответ. Нажмите, чтобы вернуться в Heracles.';
   }
   final reason = (event.reason ?? event.message ?? '').trim();
   if (reason.isNotEmpty) {
     final clipped = reason.length <= 60 ? reason : '${reason.substring(0, 59)}…';
     return '$clipped\n点这里回到 Heracles 批准或拒绝。';
   }
-  return '模型在等你确认一个操作，点这里回到 Heracles。';
+  return 'Модель ждёт подтверждения действия. Нажмите, чтобы вернуться в Heracles.';
 }
 
 /// **小岛上的进度叙述**（2026-11-25，用户要求「信息要完整」）。
@@ -307,7 +307,7 @@ class IslandNarrator {
           _failed = true;
           if (_lastAction.isEmpty) _lastAction = _doing;
           _doing = '';
-          if (_next.isEmpty) _next = '换一种做法再试';
+          if (_next.isEmpty) _next = 'Попробовать другой способ';
           return render();
         }
         _failed = false;
@@ -316,8 +316,8 @@ class IslandNarrator {
           // ★ 2026-11-26：观察/等待不是"已完成的事"，不该占历史条数
           //   （真机日志里出现过「已完成：查看当前界面 → 点击 btn_equal_s →
           //   查看当前界面」，读起来像没干活）。
-          final meaningful = !finished.startsWith('查看当前界面') &&
-              !finished.startsWith('等界面变化');
+          final meaningful = !finished.startsWith('Просмотр текущего экрана') &&
+              !finished.startsWith('Ожидание изменения экрана');
           if (meaningful) {
             _done.add(finished);
             if (_done.length > maxDoneItems) _done.removeAt(0);
@@ -358,7 +358,7 @@ class IslandNarrator {
       case AgentEvent.kApprovalRequest:
       case AgentEvent.kApprovalRequired:
         _waiting = true;
-        _doing = '等你确认';
+        _doing = 'Ожидание подтверждения';
         return render();
       case AgentEvent.kFinished:
         _terminal = true;
@@ -369,12 +369,12 @@ class IslandNarrator {
       case AgentEvent.kFailed:
         _terminal = true;
         _waiting = false;
-        _doing = '任务失败';
+        _doing = 'Задача не выполнена';
         return render();
       case AgentEvent.kRunStopped:
         _terminal = true;
         _waiting = false;
-        _doing = '任务已暂停';
+        _doing = 'Задача приостановлена';
         return render();
       default:
         return null;
@@ -391,22 +391,22 @@ class IslandNarrator {
   String render() {
     final now = _terminal
         ? (_doing.isEmpty
-            ? '已完成：任务结束'
-            : '已完成：${_lastAction.isEmpty ? '任务结束' : _lastAction}')
+            ? 'Готово: задача завершена'
+            : 'Готово: ${_lastAction.isEmpty ? 'задача завершена' : _lastAction}')
         : _waiting
-        ? '等待中：${_doing.isEmpty ? '需要你确认' : _doing}'
+        ? 'Ожидание: ${_doing.isEmpty ? 'требуется подтверждение' : _doing}'
         : _failed
-        ? '执行失败：${_lastAction.isEmpty ? '这一步没成功' : _lastAction}'
+        ? 'Ошибка: ${_lastAction.isEmpty ? 'не удалось выполнить шаг' : _lastAction}'
         : _updated
-        ? '更新任务：${_doing.isEmpty ? '调整计划' : _doing}'
+        ? 'План обновлён: ${_doing.isEmpty ? 'корректировка плана' : _doing}'
         : (_doing.isEmpty
-            ? '正在执行：等待模型决定下一步'
-            : '正在执行：$_doing');
-    final doneLine = _done.isEmpty ? '已完成：任务刚启动' : '已完成：${_done.join(' → ')}';
+            ? 'Выполняется: ожидание следующего шага от модели'
+            : 'Выполняется: $_doing');
+    final doneLine = _done.isEmpty ? 'Готово: задача только запущена' : 'Готово: ${_done.join(' → ')}';
     // 失败时"下一步"必须是调整方向（更新任务 / 再试一次），不允许留空。
     final nextLine = _failed
-        ? '下一步：${_next.isEmpty ? '调整做法（换个元素或重试）' : '调整 → $_next'}'
-        : (_next.isEmpty ? '下一步：等模型决定' : '下一步：$_next');
+        ? 'Далее: ${_next.isEmpty ? 'изменить подход или повторить' : 'изменить подход → $_next'}'
+        : (_next.isEmpty ? 'Далее: ожидание решения модели' : 'Далее: $_next');
     // ★ 2026-11-26（用户第一条反馈「收缩状态下显示的信息很不行」）：
     //   首行是**收起态胶囊唯一显示的内容**，所以放宽到 34 字（配合胶囊加宽到 268dp），
     //   让「正在执行：点击 profile_avatar」这类具体目标完整可读，不再被截成
@@ -418,46 +418,46 @@ class IslandNarrator {
   String _describe(AgentEvent event) {
     final args = event.args ?? const <String, dynamic>{};
     final action = (args['action'] ?? '').toString().trim().toLowerCase();
-    if (event.tool != 'phone_ui') return '执行 ${event.tool ?? '工具'}';
+    if (event.tool != 'phone_ui') return 'Запуск: ${event.tool ?? 'инструмент'}';
     switch (action) {
       case 'launch_app':
         final target = (args['target'] ?? '').toString().trim();
-        return target.isEmpty ? '打开 App' : '打开「${_clip(target, 14)}」';
+        return target.isEmpty ? 'Открыть приложение' : 'Открыть «${_clip(target, 14)}»';
       case 'observe':
-        return '查看当前界面';
+        return 'Просмотр текущего экрана';
       case 'tap':
         // ★ 2026-11-26：模型实际最常用的是 **`id`（resource-id）** 定位
         //   （真机账本实证：`{"action":"tap","id":"btn_equal_s"}`），
         //   其次是 text / contains / index。旧实现只认 text，于是岛上只能
         //   显示"点击目标"——用户要的"要点击哪里"就落空了。
         final label = (args['text'] ?? '').toString().trim();
-        if (label.isNotEmpty) return '点击「${_clip(label, 14)}」';
+        if (label.isNotEmpty) return 'Нажать «${_clip(label, 14)}»';
         final contains = (args['contains'] ?? '').toString().trim();
-        if (contains.isNotEmpty) return '点击含「${_clip(contains, 12)}」';
+        if (contains.isNotEmpty) return 'Нажать элемент с «${_clip(contains, 12)}»';
         final id = (args['id'] ?? '').toString().trim();
-        if (id.isNotEmpty) return '点击 ${_clip(_shortId(id), 16)}';
+        if (id.isNotEmpty) return 'Нажать ${_clip(_shortId(id), 16)}';
         final index = args['index'];
-        if (index != null) return '点击节点 #$index';
+        if (index != null) return 'Нажать элемент №$index';
         final target = (args['target'] ?? '').toString().trim();
-        if (target.isNotEmpty) return '点击「${_clip(target, 14)}」';
+        if (target.isNotEmpty) return 'Нажать «${_clip(target, 14)}»';
         final x = args['x'];
         final y = args['y'];
-        if (x != null && y != null) return '点击 ($x, $y)';
-        return '点击目标';
+        if (x != null && y != null) return 'Нажать ($x, $y)';
+        return 'Нажать целевой элемент';
       case 'type':
         // ⚠️ 绝不回显正文（隐私）：只说在填内容。
-        return '填写内容';
+        return 'Ввести текст';
       case 'swipe':
-        return '滑动界面';
+        return 'Прокрутить экран';
       case 'key':
         final key = (args['key'] ?? '').toString().trim();
-        return key.isEmpty ? '按系统键' : '按键 $key';
+        return key.isEmpty ? 'Нажать системную клавишу' : 'Нажать клавишу $key';
       case 'back':
-        return '返回上一页';
+        return 'Вернуться назад';
       case 'wait':
-        return '等界面变化';
+        return 'Ожидание изменения экрана';
       default:
-        return '操作手机界面';
+        return 'Управление экраном телефона';
     }
   }
 
@@ -540,7 +540,7 @@ String? phoneIslandTextForEvent(AgentEvent event) {  String clip(String value) {
     case AgentEvent.kFailed:
       return '执行失败… 任务结束';
     case AgentEvent.kRunStopped:
-      return '已停止… ${clip(event.runStopErrorSummary ?? '任务已暂停')}';
+      return '已停止… ${clip(event.runStopErrorSummary ?? 'Задача приостановлена')}';
     default:
       return null;
   }
