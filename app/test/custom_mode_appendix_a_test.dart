@@ -162,18 +162,18 @@ void main() {
         ),
       ),
     );
-    expect(find.byTooltip('语音输入'), findsOneWidget);
+    expect(find.byTooltip('Голосовой ввод'), findsOneWidget);
 
     // 隐藏语音输入
     final hideRes = store.hideBuiltinEntry('builtin.voice_input');
     expect(hideRes.ok, isTrue);
     await tester.pump();
-    expect(find.byTooltip('语音输入'), findsNothing);
+    expect(find.byTooltip('Голосовой ввод'), findsNothing);
 
     // 恢复语音输入
     store.restoreBuiltinEntry('builtin.voice_input');
     await tester.pump();
-    expect(find.byTooltip('语音输入'), findsOneWidget);
+    expect(find.byTooltip('Голосовой ввод'), findsOneWidget);
   });
 
   test('变更记录撤销、版本回退保留数据与安全模式生效', () {

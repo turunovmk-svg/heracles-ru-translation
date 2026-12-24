@@ -71,7 +71,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(ensureCalls, 1);
-    expect(find.text('先选一个工作区'), findsNothing);
+    expect(find.text('Сначала выберите рабочую область'), findsNothing);
 
     // 模拟用户删空工作区后再次冷启动：不应再次强行自动重建
     workspaces.clear();
@@ -82,6 +82,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(ensureCalls, 1);
-    expect(find.text('先选一个工作区'), findsOneWidget);
+    expect(find.text('Сначала выберите рабочую область'), findsOneWidget);
   });
 }
