@@ -118,8 +118,8 @@ const _expected = <String>[
   'write_global_doc',
   'write_pptx',
   'write_research_report',
-  'write_table'
-]
+  'write_table',
+];
 
 void main() {
   test('★★★ 工具名集合与登记快照一致（98 个，含别名）', () {
