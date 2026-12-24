@@ -22,7 +22,10 @@ void main() {
     });
 
     test('Russian dictionary is loaded and non-empty', () {
-      expect(russianEntryCount, greaterThan(100));
+      expect(russianEntryCount, greaterThan(800));
+      expect(tr('多智能体团队协作'), 'Командная работа нескольких агентов');
+      expect(tr('正在激活沙箱 2.0（Alpine + 内嵌 Termux）…'), 'Активируем песочницу 2.0 (Alpine + встроенный Termux)…');
+      expect(tr('无线 ADB'), 'Беспроводной ADB');
     });
   });
 }
