@@ -192,7 +192,7 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
     if (!mounted) return;
     if (!ok) {
       // 不弹气泡：在按钮下方内联显示（面板其他信息同一套排版）
-      setState(() => _hint = '打不开浏览器，请手动访问 ${info.verificationUri}');
+      setState(() => _hint = 'Не удалось открыть браузер. Откройте вручную: ${info.verificationUri}');
     }
   }
 
@@ -212,7 +212,7 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
             children: [
               // 抓手
               Text(
-                '连接 Github',
+                'Подключить GitHub',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -258,7 +258,7 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
             const SizedBox(width: HSpace.sm),
             Expanded(
               child: Text(
-                _error ?? '连接失败',
+                _error ?? 'Не удалось подключиться',
                 style: TextStyle(fontSize: kBodySize, color: h.text, height: 1.45),
               ),
             ),
@@ -313,8 +313,8 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
         return [
           Text(
             waiting
-                ? '先在浏览器输入这个码，再回来这里（会自动连上）：'
-                : '正在向 GitHub 申请验证码…',
+                ? 'Введите этот код в браузере и вернитесь сюда — подключение завершится автоматически:'
+                : 'Запрашиваем код подтверждения у GitHub…',
             style: TextStyle(fontSize: kBodySize, color: h.textDim, height: 1.4),
           ),
           const SizedBox(height: HSpace.sm),
@@ -367,8 +367,8 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
                   const SizedBox(height: 4),
                   Text(
                     info == null
-                        ? '稍等…'
-                        : (_copied ? '已自动复制 · 点码可再复制' : '点码可复制'),
+                        ? 'Подождите…'
+                        : (_copied ? 'Скопировано · нажмите на код, чтобы скопировать ещё раз' : 'Нажмите на код, чтобы скопировать'),
                     style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                   ),
                 ],
@@ -418,7 +418,7 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
                 const SizedBox(width: HSpace.xs),
               ],
               Text(
-                waiting ? '等待授权 · 剩余 $mm:$ss' : '准备中…',
+                waiting ? 'Ожидание авторизации · осталось $mm:$ss' : 'Подготовка…',
                 style: TextStyle(fontSize: kBodySize, color: h.textDim),
               ),
             ],
@@ -427,9 +427,9 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
 
           // ---- 授权范围 + 数据用途 + 撤销入口（用户要求必须写明）----
           Text(
-            '授权范围：读写你的仓库 + 读用户名。'
-            '从 GitHub 获取的数据只用来帮你完成当前工作，'
-            '可以随时在 GitHub 设置里撤销访问权限。',
+            'Разрешения: чтение и запись ваших репозиториев, чтение имени пользователя.'
+            'Данные, полученные от GitHub, используются только для выполнения текущей задачи; '
+            'доступ можно в любой момент отозвать в настройках GitHub.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: kBodySize, color: h.textFaint, height: 1.45),
           ),
@@ -444,7 +444,7 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
               }
             },
             child: Text(
-              '去 GitHub 管理授权',
+              'Управлять доступом в GitHub',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: kBodySize,
