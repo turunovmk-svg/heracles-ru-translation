@@ -79,19 +79,19 @@ final List<InputSlashCommand> kInputSlashCommands = [
     id: 'plan',
     label: tr('计划'),
     insert: '/plan ',
-    detail: '先让模型列出计划再执行',
+    detail: 'Сначала попросить модель составить план, затем выполнить его',
   ),
   InputSlashCommand(
     id: 'goal',
     label: tr('目标'),
     insert: '/goal ',
-    detail: '设定本次任务目标',
+    detail: 'Задать цель текущей задачи',
   ),
   InputSlashCommand(
     id: 'compact',
     label: tr('压缩'),
     insert: '/compact',
-    detail: '压缩当前会话上下文',
+    detail: 'Сжать контекст текущего диалога',
   ),
 ];
 
