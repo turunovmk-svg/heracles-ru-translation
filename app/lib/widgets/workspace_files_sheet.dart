@@ -181,7 +181,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '读取目录失败：$e';
+        _error = 'Не удалось прочитать каталог: $e';
       });
     }
   }
@@ -325,7 +325,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
                   if (preview == null) ...[
                     HSheetSearchField(
                       controller: _searchCtrl,
-                      hint: '搜索文件',
+                      hint: 'Поиск файлов',
                       onChanged: (v) =>
                           setState(() => _query = v.trim().toLowerCase()),
                     ),
@@ -429,7 +429,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
               if (preview == null) ...[
                 HSheetSearchField(
                   controller: _searchCtrl,
-                  hint: '搜索文件',
+                  hint: 'Поиск файлов',
                   onChanged: (v) =>
                       setState(() => _query = v.trim().toLowerCase()),
                 ),
