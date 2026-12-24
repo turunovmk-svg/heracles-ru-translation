@@ -370,7 +370,7 @@ class RunStopBanner extends StatelessWidget {
                     borderRadius: BorderRadius.circular(HRadius.sm),
                     onPressed: onRetry,
                     child: Text(
-                      '重试',
+                      'Повторить',
                       style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w600,
@@ -413,7 +413,7 @@ Future<bool?> showAutoContinueConfirm(
     builder: (ctx) {
       final h = Hue.of(ctx);
       final tokens = (tokensSpent != null && tokensLimit != null)
-          ? '已用 $tokensSpent / 上限 $tokensLimit tokens'
+          ? 'Использовано $tokensSpent / лимит $tokensLimit токенов'
           : null;
       return AlertDialog(
         backgroundColor: h.surface,
