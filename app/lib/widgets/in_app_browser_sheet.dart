@@ -173,9 +173,9 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
 
   @override
   Future<CapabilityResult> navigate(String url) async {
-    if (!mounted) return const CapabilityFailure('内置浏览器已关闭');
+    if (!mounted) return const CapabilityFailure('Встроенный браузер закрыт');
     _navigate(url);
-    return CapabilitySuccess('已加载 $url');
+    return CapabilitySuccess('Загружено: $url');
   }
 
   @override
@@ -185,9 +185,9 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
       '(function(){var el=document.querySelector($sel);if(!el)return "NOT_FOUND";el.click();return "OK";})()',
     );
     if (res.contains('NOT_FOUND')) {
-      return CapabilityFailure('未找到元素：$selector');
+      return CapabilityFailure('Элемент не найден: $selector');
     }
-    return CapabilitySuccess('已点击 $selector');
+    return CapabilitySuccess('Нажат элемент: $selector');
   }
 
   @override
@@ -198,27 +198,27 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
       '(function(){var el=document.querySelector($sel);if(!el)return "NOT_FOUND";el.focus();el.value=$val;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));return "OK";})()',
     );
     if (res.contains('NOT_FOUND')) {
-      return CapabilityFailure('未找到输入框：$selector');
+      return CapabilityFailure('Поле ввода не найдено: $selector');
     }
-    return CapabilitySuccess('已输入到 $selector');
+    return CapabilitySuccess('Текст введён в $selector');
   }
 
   @override
   Future<CapabilityResult> scroll(String direction) async {
     final dy = direction.toLowerCase() == 'up' ? -600 : 600;
     await _evalJs('window.scrollBy(0, $dy); "OK";');
-    return CapabilitySuccess('已向$direction滚动');
+    return CapabilitySuccess('Прокрутка: $direction');
   }
 
   @override
   Future<CapabilityResult> readDom() async {
     final html = await _evalJs('(document.body&&document.body.innerText||"").slice(0,4000)');
-    return CapabilitySuccess(html.isEmpty ? '（页面无可见文本）' : html);
+    return CapabilitySuccess(html.isEmpty ? '(На странице нет видимого текста)' : html);
   }
 
   @override
   Future<CapabilityResult> screenshot() async =>
-      const CapabilityFailure('当前内置浏览器暂不支持直接截图，可改用 read_dom 或 render_html_to_image');
+      const CapabilityFailure('Встроенный браузер пока не поддерживает снимки экрана. Используйте read_dom или render_html_to_image.');
 
   /// 处理原生 WebView 推送的页面状态更新与控制台错误日志。
   Future<dynamic> _onNativeCall(MethodCall call) async {
