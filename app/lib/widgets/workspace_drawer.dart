@@ -1591,13 +1591,17 @@ class _SectionHeaderState extends State<_SectionHeader>
                     ignoring: t > 0.05,
                     child: Row(
                       children: [
-                        Text(
-                          'Рабочая область',
-                          style: TextStyle(
-                            fontSize: kBodySize,
-                            fontWeight: FontWeight.w500,
-                            color: h.textFaint,
-                            letterSpacing: 0.6,
+                        Expanded(
+                          child: Text(
+                            'Рабочая область',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: kBodySize,
+                              fontWeight: FontWeight.w500,
+                              color: h.textFaint,
+                              letterSpacing: 0.6,
+                            ),
                           ),
                         ),
                         const Spacer(),
@@ -1836,7 +1840,7 @@ class _AddWorkspaceMenu extends StatelessWidget {
                 _bwMenuRow(
                   h,
                   icon: CupertinoIcons.house,
-                  label: tr('默认工作区'),
+                  label: tr('使用默认工作区'),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     onAddApp?.call();
