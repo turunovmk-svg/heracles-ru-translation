@@ -22,6 +22,7 @@ const _validTypes = {
   'boolean',
   'array',
   'object',
+  'null',
 };
 
 void main() {
