@@ -124,6 +124,10 @@ void main() {
 
     test('tool call card labels resolve to Russian, including placeholders', () {
       expect(tr('复制'), 'Копировать');
+      expect(tr('未激活'), 'Не активировано');
+      expect(tr('读写'), 'Чтение и запись');
+      expect(tr('编译环境已装好'), 'Среда сборки установлена');
+      expect(tr('失败：{error}', args: {'error': 'нет сети'}), 'Ошибка: нет сети');
       expect(tr('结果'), 'Результат');
       expect(
         tr('（已截断，共 {count} 字符）', args: {'count': 120}),
