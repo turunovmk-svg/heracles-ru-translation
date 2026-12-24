@@ -41,7 +41,7 @@ void main() {
         // Interpolated keys need runtime-specific values and are covered by
         // focused placeholder tests instead of this literal-only scanner.
         if (key.contains(r'$') || !cjk.hasMatch(key)) continue;
-        if (cjk.hasMatch(tr(key))) missing.add(key);
+        if (!hasRussianTranslation(key)) missing.add(key);
       }
     }
 

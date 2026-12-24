@@ -92,6 +92,13 @@ void main() {
       expect(tr('连接失败：{label}', args: {'label': 'timeout'}), 'Ошибка подключения: timeout');
     });
 
+    test('missing Russian dictionary entries never fall back to Chinese', () {
+      const missingKey = '未登记的测试词条';
+      expect(hasRussianTranslation(missingKey), isFalse);
+      expect(tr(missingKey), 'Перевод отсутствует');
+      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(missingKey)), isFalse);
+    });
+
     test('Russian dictionary is loaded and non-empty', () {
       expect(russianEntryCount, greaterThan(1100));
       expect(tr('多智能体团队协作'), 'Командная работа нескольких агентов');
