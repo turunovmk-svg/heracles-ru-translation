@@ -44,7 +44,7 @@ import 'ru_screens.dart';
 import 'ru_widgets.dart';
 import 'ru_meeting.dart';
 
-/// 当前语言（默认中文）。改动后 App 根会整体重建。
+/// Русская локаль этого форка. Значение должно оставаться ru при каждом запуске.
 final ValueNotifier<Locale> appLocale = ValueNotifier(const Locale('ru'));
 
 /// 支持的语言；顺序即设置页展示顺序。
@@ -61,13 +61,13 @@ bool get isEnglish => appLocale.value.languageCode == 'en';
 /// Current language is Russian?
 bool get isRussian => appLocale.value.languageCode == 'ru';
 
-/// 切换 язык. Поддерживает 'zh', 'en', 'ru'.空值/未知值 игнорируются, не бросает исключений.
+/// Этот вариант приложения предназначен только для русского языка.
+/// Игнорируем старую сохранённую настройку zh/en, чтобы она не сбрасывала
+/// локаль на китайскую после установки обновлённого APK.
 void setAppLocale(String? languageCode) {
-  final code = (languageCode ?? '').trim().toLowerCase();
-  if (code.isEmpty) return;
-  if (code != 'zh' && code != 'en' && code != 'ru') return;
-  if (appLocale.value.languageCode == code) return;
-  appLocale.value = Locale(code);
+  if (appLocale.value.languageCode != 'ru') {
+    appLocale.value = const Locale('ru');
+  }
 }
 
 Map<String, String>? _mergedEn;
