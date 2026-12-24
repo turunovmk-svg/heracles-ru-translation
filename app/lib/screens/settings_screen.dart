@@ -2305,7 +2305,7 @@ class _GlobalMemoryEntryState extends State<_GlobalMemoryEntry> {
         _badge = gn == 0 && wn == 0 ? tr('暂无记忆') : '全局 $gn · 本工作区 $wn';
       } else {
         // 工作区还没接入（B1 未交付）⇒ 只报全局，不画一个假的本工作区数
-        _badge = gn == 0 ? tr('暂无记忆') : '全局 $gn';
+        _badge = gn == 0 ? tr('暂无记忆') : 'Глобальная память: $gn';
       }
     });
   }
@@ -2315,7 +2315,7 @@ class _GlobalMemoryEntryState extends State<_GlobalMemoryEntry> {
   Widget build(BuildContext context) {
     return _HomeRow(
       key: const ValueKey('memory_home_row'),
-      title: tr('Глобальная память'),
+      title: 'Глобальная память',
       // 规模作卡片副行 —— 不进二级页也知道记了多少
       subtitle: _badge ?? '…',
       selected: widget.selected,
@@ -2715,7 +2715,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
-      showIosToast(context, r.error ?? tr('Не удалось очистить'));
+      showIosToast(context, r.error ?? 'Не удалось очистить');
       return;
     }
     await _load();
@@ -2856,7 +2856,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     } else {
       injection.add(
         Text(
-          budget?.message ?? tr('Ожидает подключения серверной части B1'),
+          budget?.message ?? 'Ожидает подключения серверной части B1',
           style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
         ),
       );
@@ -2998,7 +2998,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
         // ★ 读失败 ≠ 暂无记忆：显式说"读取失败"并给重试，绝不画成空
         return [
           Text(
-            tr('Ошибка чтения'),
+            'Ошибка чтения',
             style: TextStyle(
               fontSize: kBodySize,
               fontWeight: FontWeight.w600,
