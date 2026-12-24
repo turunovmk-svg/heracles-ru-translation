@@ -306,9 +306,9 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
     // 已开启 ⇒ 状态胶囊；通道不可用 ⇒ 「当前版本不支持」；否则 ⇒ 去授权按钮。
     Widget? batteryTrailing;
     if (batteryReady) {
-      batteryTrailing = _pill(h, '已开启');
+      batteryTrailing = _pill(h, 'Включено');
     } else if (channelDown) {
-      batteryTrailing = _pill(h, '当前版本不支持',
+      batteryTrailing = _pill(h, 'Не поддерживается этой версией',
           pillKey: const Key('keepalive-battery-unsupported'));
     } else {
       batteryTrailing = TextButton(
@@ -321,7 +321,7 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(
-          _openingBattery ? '打开中…' : '去授权',
+          _openingBattery ? 'Открываем…' : 'Предоставить доступ',
           style: TextStyle(fontSize: kBodySize, color: h.accent),
         ),
       );
