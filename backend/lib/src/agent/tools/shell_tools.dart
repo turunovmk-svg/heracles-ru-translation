@@ -110,7 +110,7 @@ List<Tool> buildShellTools(
           },
           'timeout_seconds': {
             'type': 'integer',
-            'description': '超时秒数，默认 300。构建类命令建议给 600 以上。',
+            'description': '超时秒数，默认 300；构建建议设为 600 以上。',
             'default': 300,
             'minimum': 1,
             'maximum': 7200,
