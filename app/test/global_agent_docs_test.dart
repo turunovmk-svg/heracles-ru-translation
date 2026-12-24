@@ -127,19 +127,19 @@ void main() {
 
   test('全局注入段：内容 + 截断 + 空文件不注入', () {
     final note = buildGlobalAgentsNote('# 全局约定\n- flutter test');
-    expect(note, contains('全局约定'));
-    expect(note, contains('所有工作区共用'));
+    expect(note, contains('Глобальные правила'));
+    expect(note, contains('общие для всех рабочих пространств'));
     expect(note, contains('flutter test'));
     expect(buildGlobalAgentsNote('   '), isEmpty);
 
     final soul = buildGlobalSoulNote('# SOUL\n回复简短');
-    expect(soul, contains('全局自我档案'));
-    expect(soul, contains('所有工作区共用'));
+    expect(soul, contains('Глобальный профиль'));
+    expect(soul, contains('общий `SOUL.md` для всех рабочих пространств'));
     expect(soul, contains('回复简短'));
     expect(buildGlobalSoulNote(''), isEmpty);
 
     final long = 'x' * 30000;
-    expect(buildGlobalAgentsNote(long), contains('已截断'));
+    expect(buildGlobalAgentsNote(long), contains('показаны первые'));
     expect(buildGlobalAgentsNote(long).length, lessThan(long.length));
   });
 
