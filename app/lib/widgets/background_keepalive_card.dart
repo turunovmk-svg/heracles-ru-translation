@@ -229,18 +229,18 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
     if (where == null) {
       await _copyAutostartPath();
       if (!mounted) return;
-      showIosToast(context, '本机没有可用的自启动设置入口，路径已复制');
+      showIosToast(context, tr('本机没有可用的自启动设置入口，路径已复制'));
     }
   }
 
   /// 退路：把自启动路径复制到剪贴板（系统页真的打不开时用）。
   Future<void> _copyAutostartPath() async {
     final text = _autostartText ??
-        'MIUI：设置→应用设置→应用管理→本应用→自启动；'
-            'EMUI：手机管家→应用启动管理；ColorOS：设置→应用→自启动';
+        'MIUI: Настройки → Приложения → Управление приложениями → это приложение → Автозапуск; '
+            'EMUI: Диспетчер телефона → Управление запуском приложений; ColorOS: Настройки → Приложения → Автозапуск';
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-    showIosToast(context, '已复制自启动路径');
+    showIosToast(context, tr('已复制自启动路径'));
   }
 
   /// 前台服务说明层：解释它是什么、为什么需要（没有任何操作，纯科普）。
@@ -264,18 +264,18 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('什么是前台服务？',
+              Text(tr('什么是前台服务？'),
                   style: TextStyle(
                       fontSize: kTitleSize,
                       fontWeight: FontWeight.w600,
                       color: h.text)),
               const SizedBox(height: 10),
               Text(
-                '前台服务 = 在通知栏挂着一条常驻通知的后台进程。'
-                '它是 Android 里唯一被系统"承认"的长期运行方式：'
-                '没有它，长时间任务在锁屏/切走后很快会被系统冻结或杀掉。\n\n'
-                '为什么需要：构建、长对话这类任务一跑几分钟，'
-                '必须靠前台服务保住进程，同时让你随时能看到它还活着。',
+                'Служба переднего плана — фоновый процесс с постоянным уведомлением в панели уведомлений. '
+                'Это единственный поддерживаемый Android способ длительной работы: '
+                'без неё система быстро заморозит или завершит долгую задачу после блокировки экрана или переключения приложения.\n\n'
+                'Зачем она нужна: сборка и длинные диалоги могут длиться несколько минут; '
+                'служба удерживает процесс и показывает, что задача всё ещё выполняется.',
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.65, color: h.textDim),
               ),
@@ -284,7 +284,7 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text('知道了',
+                  child: Text(tr('知道了'),
                       style: TextStyle(fontSize: kBodySize, color: h.accent)),
                 ),
               ),
@@ -342,8 +342,8 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
           // ---- 1) 前台服务：等后端读数，但有「查看说明」的出路 ----
           KeepaliveRow(
             icon: AppIcons.bolt,
-            title: '前台服务',
-            subtitle: '未检测到',
+            title: tr('前台服务'),
+            subtitle: tr('未检测到'),
             trailing: TextButton(
               key: const Key('keepalive-fg-explain'),
               onPressed: () => _showForegroundExplain(context),
@@ -353,7 +353,7 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
                 minimumSize: const Size(0, 28),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text('查看说明',
+              child: Text(tr('查看说明'),
                   style: TextStyle(fontSize: kBodySize, color: h.accent)),
             ),
           ),
@@ -361,10 +361,10 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
           // ---- 2) 忽略电池优化：去授权 / 已开启 / 当前版本不支持 ----
           KeepaliveRow(
             icon: AppIcons.bolt,
-            title: '忽略电池优化',
+            title: tr('忽略电池优化'),
             subtitle: _batteryIgnored == null
-                ? '未检测到'
-                : (batteryReady ? '已开启' : '未开启'),
+                ? tr('未检测到')
+                : (batteryReady ? tr('已开启') : tr('未开启')),
             trailing: batteryTrailing,
           ),
           if (_batteryAttempted && !batteryReady)
@@ -373,9 +373,9 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
               child: Text(
                 // ★ 三态话术：环境不支持 ≠ 这次没成功 —— 两种失败两种话
                 channelDown
-                    ? '当前版本不支持「忽略电池优化」授权入口；'
-                        '后台保活仍可用，可在系统设置里手动配置。'
-                    : '没有生效：已在授权页取消或被系统拒绝。可再试一次。',
+                    ? 'Эта версия не поддерживает экран разрешения на игнорирование оптимизации батареи; '
+                        'фоновое выполнение по-прежнему доступно — настройте его вручную в параметрах системы.'
+                    : 'Не сработало: вы отменили разрешение или система отказала. Попробуйте ещё раз.',
                 key: const Key('background-battery-note'),
                 style: TextStyle(fontSize: kBodySize, height: 1.4, color: h.textDim),
               ),
@@ -386,7 +386,7 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
           //   自启动状态查不到，路径说明也啰嗦 ⇒ 只留标题 + 「去开启」按钮。
           KeepaliveRow(
             icon: AppIcons.settings,
-            title: '自启动',
+            title: tr('自启动'),
             subtitle: '',
             trailing: TextButton(
               key: const Key('keepalive-autostart-copy'),
@@ -397,7 +397,7 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
                 minimumSize: const Size(0, 28),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text('去开启',
+              child: Text(tr('去开启'),
                   style: TextStyle(fontSize: kBodySize, color: h.accent)),
             ),
           ),
@@ -419,7 +419,7 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
                   border: Border.all(color: h.border),
                 ),
                 child: Text(
-                  '上次任务在后台被系统停止（$_lastKilled）',
+                  'Последняя задача была остановлена системой в фоне ($_lastKilled)',
                   style: TextStyle(
                       fontSize: kBodySize, height: 1.45, color: h.textDim),
                 ),
@@ -428,7 +428,7 @@ class _BackgroundKeepaliveCardState extends State<BackgroundKeepaliveCard>
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 4, 18, 10),
             child: Text(
-              'Android 不保证永不被杀',
+              'Android не гарантирует, что приложение никогда не будет завершено',
               style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
             ),
           ),

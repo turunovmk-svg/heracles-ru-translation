@@ -2080,7 +2080,7 @@ class _ChatScreenState extends State<ChatScreen> {
       //   否则上一个工作区某会话的结果会串进新工作区的列表（同 [_pickWorkspace]）。
       _switchContext();
 
-      final id = await _bridge.createSession(path, '新会话', treeUri: treeUri);
+      final id = await _bridge.createSession(path, tr('新会话'), treeUri: treeUri);
       if (!mounted) return;
       setState(() {
         _activeSessionId = id;
@@ -2305,7 +2305,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _closeDrawerIfOpen();
     // 新建会话 = 换上下文：让在途运行失效，并停掉实时流
     _switchContext();
-    final id = await _bridge.createSession(workspaceId, '新会话', treeUri: ws.treeUri);
+    final id = await _bridge.createSession(workspaceId, tr('新会话'), treeUri: ws.treeUri);
     if (!mounted) return;
     setState(() {
       _activeSessionId = id;
@@ -5510,7 +5510,7 @@ class _ChatScreenState extends State<ChatScreen> {
       return t.length <= 24 ? t : '${t.substring(0, 24)}…';
     }
     final f = attachments.isNotEmpty ? attachments.first.name : '';
-    return f.isNotEmpty ? '关于 $f' : '新会话';
+    return f.isNotEmpty ? tr('关于 {name}', args: {'name': f}) : tr('新会话');
   }
 
   /// 取一条回答的时间（没有就返回 null —— 操作行会省略时间）。
@@ -6387,7 +6387,9 @@ class _ChatScreenState extends State<ChatScreen> {
         _error = tr('请先选择一个工作区');
         _messages.add(HAssistantMessage(
           id: _nextId(),
-          text: tr('还没有工作区。\n\n工作区就是你让智能体操作的那个项目文件夹。点左上角菜单 → ⊕ 选择工作区。'),
+          text: '还没有工作区。\n\n'
+              '工作区就是你让智能体操作的那个项目文件夹。'
+              '点左上角菜单 → ⊕ 选择工作区。',
         ));
       });
       _followBottomIfNeeded();

@@ -5,8 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
-import '../i18n/l10n.dart';
-
 import '../models/view_options.dart';
 import '../models/workspace.dart';
 import '../services/custom_mode_store.dart';
@@ -542,7 +540,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             right: 16,
             bottom: 16,
             child: Tooltip(
-              message: '设置',
+              message: tr('设置'),
               child: GestureDetector(
                 key: const Key('drawer-settings-fab'),
                 onTap: onOpenSettings,
@@ -792,7 +790,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
               Text(
                 visible.isEmpty
                     ? '还没有工作区'
-                    : tr('工作区还在，但「单列表」只按会话铺行，\n现在一个会话都没有。'),
+                    : '工作区还在，但「单列表」只按会话铺行，\n现在一个会话都没有。',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.5, color: h.textFaint),
@@ -884,7 +882,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
       sheetAnimationStyle: HSheet.routeAnimationStyle,
       shape: const RoundedRectangleBorder(),
       builder: (ctx) => BwSheetShell(
-        title: tr('已选 {count} 个会话', args: {'count': n}),
+        title: tr('已选 {n} 个会话', args: {'n': n}),
         onDismissRequest: () => Navigator.of(ctx).pop(),
         child: SafeArea(
         top: false,
@@ -1214,12 +1212,12 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     // 选中 = 主文本色边框（浅色下黑边框）；旧版
                     // 「纯文字行 + 右侧对勾」与抓手一起补齐。
                     _sheetGroupLabel(h, '分组方式'),
-                    _optionCard(h, tr('按工作区'),
+                    _optionCard(h, '按工作区',
                         draft.grouping == SessionGrouping.byWorkspace, () {
                       setSheet(() => draft = draft.copyWith(
                           grouping: SessionGrouping.byWorkspace));
                     }),
-                    _optionCard(h, tr('单列表'),
+                    _optionCard(h, '单列表',
                         draft.grouping == SessionGrouping.flatList, () {
                       setSheet(() => draft = draft.copyWith(
                           grouping: SessionGrouping.flatList));
@@ -1228,28 +1226,28 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     // 的假选项）；2026-10-29 用户点名要回，连拖拽
                     // 实现一起补上（行尾手柄 + manualOrder 持久化）。
                     _sheetGroupLabel(h, '排序方式'),
-                    _optionCard(h, tr('最近更新'),
+                    _optionCard(h, '最近更新',
                         draft.sorting == SessionSorting.recent, () {
                       setSheet(() => draft =
                           draft.copyWith(sorting: SessionSorting.recent));
                     }),
-                    _optionCard(h, tr('手动排序'),
+                    _optionCard(h, '手动排序',
                         draft.sorting == SessionSorting.manual, () {
                       setSheet(() => draft =
                           draft.copyWith(sorting: SessionSorting.manual));
                     }),
                     _sheetGroupLabel(h, '筛选会话'),
-                    _optionCard(h, tr('隐藏已归档'),
+                    _optionCard(h, '隐藏已归档',
                         draft.filter == SessionFilter.hideArchived, () {
                       setSheet(() => draft = draft.copyWith(
                           filter: SessionFilter.hideArchived));
                     }),
-                    _optionCard(h, tr('全部对话（显示已归档）'),
+                    _optionCard(h, '全部对话（显示已归档）',
                         draft.filter == SessionFilter.all, () {
                       setSheet(() => draft =
                           draft.copyWith(filter: SessionFilter.all));
                     }),
-                    _optionCard(h, tr('仅显示已归档'),
+                    _optionCard(h, '仅显示已归档',
                         draft.filter == SessionFilter.onlyArchived, () {
                       setSheet(() => draft = draft.copyWith(
                           filter: SessionFilter.onlyArchived));
@@ -1337,7 +1335,7 @@ void _sessionMenu(
     sheetAnimationStyle: HSheet.routeAnimationStyle,
     shape: const RoundedRectangleBorder(),
     builder: (ctx) => BwSheetShell(
-      title: s.title.trim().isNotEmpty ? s.title.trim() : '会话操作',
+      title: s.title.trim().isNotEmpty ? s.title.trim() : tr('会话操作'),
       onDismissRequest: () => Navigator.of(ctx).pop(),
       child: SafeArea(
       top: false,
@@ -1349,7 +1347,7 @@ void _sessionMenu(
             _bwMenuRow(
               h,
               icon: AppIcons.star,
-              label: s.starred ? '取消收藏' : '收藏',
+              label: s.starred ? tr('取消收藏') : tr('收藏'),
               iconColor: s.starred ? HColors.warnOn(h.dark) : null,
               onTap: () {
                 Navigator.of(ctx).pop();
@@ -1368,7 +1366,7 @@ void _sessionMenu(
             _bwMenuRow(
               h,
               icon: CupertinoIcons.archivebox,
-              label: s.archived ? '取消归档' : '归档',
+              label: s.archived ? tr('取消归档') : tr('归档'),
               onTap: () {
                 Navigator.of(ctx).pop();
                 onArchive(w.id, s.id);
@@ -1706,7 +1704,7 @@ class _SectionHeaderState extends State<_SectionHeader>
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _submitSearch(),
               decoration: InputDecoration(
-                hintText: '搜索会话',
+                hintText: tr('搜索会话'),
                 hintStyle: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 border: InputBorder.none,
                 isDense: true,

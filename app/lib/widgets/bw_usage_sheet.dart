@@ -102,7 +102,7 @@ class _UsageSheetState extends State<_UsageSheet> {
     );
 
     return BwSheetShell(
-      title: _index == 0 ? '上下文占用' : '缓存命中',
+      title: _index == 0 ? tr('上下文占用') : tr('缓存命中'),
       trailing: dots,
       onDismissRequest: widget.onClose,
       child: SafeArea(
@@ -210,7 +210,7 @@ class _ContextPage extends StatelessWidget {
       }
       if (other > 0) {
         segments.add((
-          label: '其他',
+          label: tr('其他'),
           value: other.toDouble(),
           color: ramp[ci % ramp.length],
         ));
