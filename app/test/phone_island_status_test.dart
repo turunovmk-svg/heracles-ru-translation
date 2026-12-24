@@ -94,10 +94,10 @@ void main() {
     );
     final text = n.render();
 
-    expect(text, contains('Выполняется: Нажать «发送»'), reason: '必须说清"正在做什么"');
-    expect(text, contains('Готово: Открыть «QQ»'), reason: '必须说清"已完成什么"');
-    expect(text, contains('Далее: Нажать «发送»'), reason: '必须说清"要点击哪里"');
-    expect(text.split('\n'), hasLength(3), reason: '三行结构：现在 / 已完成 / 下一步');
+    expect(text, contains('Выполняется: Нажать «发送»'), reason: 'Нужно указать текущий шаг');
+    expect(text, contains('Готово: Открыть «QQ»'), reason: 'Нужно указать выполненные действия');
+    expect(text, contains('Далее: Нажать «发送»'), reason: 'Нужно указать, куда нажать');
+    expect(text.split('\n'), hasLength(3), reason: 'Три строки: текущий шаг / выполнено / далее');
   });
 
   test('★ 小岛进度不回显输入正文（隐私红线）', () async {
@@ -111,7 +111,7 @@ void main() {
       ),
     );
     final text = n.render();
-    expect(text, contains('填写内容'));
+    expect(text, contains('Ввести текст'));
     expect(text, isNot(contains('123456')), reason: '输入内容绝不上岛');
     expect(text, isNot(contains('密码')));
   });
@@ -127,7 +127,7 @@ void main() {
         reason: '操作你手机的真实界面',
       ),
     );
-    expect(n.render().split('\n').first, startsWith('等待中：'));
+    expect(n.render().split('\n').first, startsWith('Ожидание: '));
   });
 
   test('★ 观察/等待不占「已完成」历史，动作做完后「下一步」不残留', () async {
@@ -165,7 +165,7 @@ void main() {
     );
     final text = n.render();
     expect(text, contains('btn_equal_s'), reason: '要说清点的是哪个节点');
-    expect(text, isNot(contains('点击目标')), reason: '不能退化成模糊文案');
+    expect(text, isNot(contains('Нажать целевой элемент')), reason: '不能退化成模糊文案');
   });
 
   test('★ 失败时必须保留具体动作，并给出调整方向（不许直接停）', () async {
