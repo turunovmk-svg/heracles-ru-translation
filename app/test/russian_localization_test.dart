@@ -213,6 +213,15 @@ void main() {
       expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(source)), isFalse);
     });
 
+    test('task progress counters resolve to Russian and preserve counts', () {
+      expect(
+        tr('进行中 {active} · 待处理 {pending} · 已完成 {done}',
+            args: {'active': 1, 'pending': 2, 'done': 3}),
+        'Выполняется: 1 · В очереди: 2 · Завершено: 3',
+      );
+      expect(tr('已取消 {count}', args: {'count': 4}), 'Отменено: 4');
+    });
+
     test('run-tier notice explicitly says the new mode applies next run', () {
       const source = '本轮已开始，新档位从下次运行生效';
       expect(hasRussianTranslation(source), isTrue);
