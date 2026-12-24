@@ -296,7 +296,7 @@ class _AgentFilesScreenState extends State<AgentFilesScreen> {
         setState(() {
           _missing[doc.name] = false;
           _errors[doc.name] =
-              doc.global ? '全局档案不可用（设备通道没有挂上）' : null;
+              doc.global ? 'Глобальный профиль недоступен: канал устройства не подключён' : null;
           _sizes[doc.name] = -1;
         });
         continue;
@@ -454,10 +454,10 @@ class _DocRow extends StatelessWidget {
                     error != null
                         ? tr('读取失败：{error}', args: {'error': error!})
                         : pathMissing
-                        ? '${doc.subtitle} · 先选一个工作区'
+                        ? '${doc.subtitle} · выберите рабочую область'
                         : missing
-                        ? '${doc.subtitle} · 未创建'
-                        : '${doc.subtitle} · $chars 字符',
+                        ? '${doc.subtitle} · ещё не создан'
+                        : '${doc.subtitle} · $chars симв.',
                     style: TextStyle(
                       fontSize: kBodySize,
                       height: 1.5,
