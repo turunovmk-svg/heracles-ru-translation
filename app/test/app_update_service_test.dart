@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/models/settings.dart';
 import 'package:heracles/screens/settings_screen.dart';
 import 'package:heracles/services/app_update_service.dart';
@@ -10,6 +11,21 @@ import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   group('AppUpdateService', () {
+    test('known APK download failures are localized in Russian', () {
+      setAppLocale('ru');
+      expect(
+        AppUpdateService.describeDownloadError(
+          const FileSystemException('安装包校验失败（可能返回了网页而非 APK）'),
+        ),
+        'Не удалось проверить установочный файл: вместо APK, возможно, получена веб-страница.',
+      );
+      expect(
+        AppUpdateService.describeDownloadError(
+          const FileSystemException('安装包下载失败'),
+        ),
+        'Не удалось скачать установочный файл.',
+      );
+    });
     test('isNewerVersion compares semver numerically', () {
       expect(AppUpdateService.isNewerVersion('v1.0.10', '1.0.9'), isTrue);
       expect(AppUpdateService.isNewerVersion('1.0.11', '1.0.10+50'), isTrue);
