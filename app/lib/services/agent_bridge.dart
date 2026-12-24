@@ -487,7 +487,8 @@ class IslandNarrator {
 /// 这里刻意不复述 `type` 的输入正文、点击目标或工具结果：小岛会显示在锁屏外的
 /// 其它 App 上方，不能成为敏感内容的旁路。`waiting / processing / completed /
 /// failed / stopped` 是状态前缀，后半句只说当前在做什么。
-String? phoneIslandTextForEvent(AgentEvent event) {  String clip(String value) {
+String? phoneIslandTextForEvent(AgentEvent event) {
+  String clip(String value) {
     final text = value.trim();
     if (text.length <= 42) return text;
     return '${text.substring(0, 41)}…';
@@ -496,7 +497,7 @@ String? phoneIslandTextForEvent(AgentEvent event) {  String clip(String value) {
   switch (event.type) {
     case AgentEvent.kStepStarted:
       final title = event.title?.trim() ?? '';
-      return clip(title.isEmpty ? '处理中… 正在推进任务' : '处理中… $title');
+      return clip(title.isEmpty ? 'Выполняется: подготовка задачи' : 'Выполняется: $title');
     case AgentEvent.kPlanUpdated:
       final active = event.planStepsDetailed
           ?.where((step) => step['status'] == 'active')
@@ -504,43 +505,45 @@ String? phoneIslandTextForEvent(AgentEvent event) {  String clip(String value) {
       final title = active == null || active.isEmpty
           ? ''
           : (active.first['title'] ?? '').trim();
-      return clip(title.isEmpty ? '处理中… 正在推进计划' : '处理中… $title');
+      return clip(title.isEmpty ? 'Выполняется: обновление плана' : 'Выполняется: $title');
     case AgentEvent.kToolStarted:
-      final tool = event.tool ?? '任务工具';
+      final tool = event.tool ?? 'инструмент задачи';
       final action = (event.args?['action'] ?? '').trim().toLowerCase();
       if (tool == 'phone_ui') {
         return clip(switch (action) {
-          'launch_app' => '处理中… 正在打开 App',
-          'observe' => '处理中… 正在查看手机界面',
-          'tap' => '处理中… 正在点击目标',
-          'type' => '处理中… 正在填写内容',
-          'swipe' => '处理中… 正在滑动界面',
-          'wait' => '等待中… 界面正在变化',
-          'back' || 'key' => '处理中… 正在切换页面',
-          _ => '处理中… 正在操作手机',
+          'launch_app' => 'Выполняется: открытие приложения',
+          'observe' => 'Выполняется: просмотр экрана телефона',
+          'tap' => 'Выполняется: нажатие элемента',
+          'type' => 'Выполняется: ввод текста',
+          'swipe' => 'Выполняется: прокрутка экрана',
+          'wait' => 'Ожидание: изменение экрана',
+          'back' || 'key' => 'Выполняется: переход между экранами',
+          _ => 'Выполняется: управление телефоном',
         });
       }
-      if (tool == 'ask_user') return '等待中… 需要你确认';
-      if (tool == 'write_todos') return '处理中… 正在整理步骤';
-      if (tool == 'run_shell_command') return '处理中… 正在执行命令';
-      return clip('处理中… $tool');
+      if (tool == 'ask_user') return 'Ожидание: требуется ваше подтверждение';
+      if (tool == 'write_todos') return 'Выполняется: подготовка шагов';
+      if (tool == 'run_shell_command') return 'Выполняется: запуск команды';
+      return clip('Выполняется: $tool');
     case AgentEvent.kToolFinished:
-      if (event.ok == false) return '执行失败… 正在调整';
-      return event.tool == 'phone_ui' ? '已完成… 本步手机操作' : '已完成… 本步处理';
+      if (event.ok == false) return 'Ошибка: выполняется корректировка';
+      return event.tool == 'phone_ui'
+          ? 'Готово: действие на телефоне выполнено'
+          : 'Готово: обработка завершена';
     case AgentEvent.kAskUser:
     case AgentEvent.kApprovalRequest:
     case AgentEvent.kApprovalRequired:
-      return '等待中… 需要你确认';
+      return 'Ожидание: требуется ваше подтверждение';
     case AgentEvent.kBlocked:
-      return '等待中… 正在检查下一步';
+      return 'Ожидание: проверка следующего шага';
     case AgentEvent.kContextCompressed:
-      return '处理中… 正在整理上下文';
+      return 'Выполняется: подготовка контекста';
     case AgentEvent.kFinished:
-      return '已完成… 任务结束';
+      return 'Готово: задача завершена';
     case AgentEvent.kFailed:
-      return '执行失败… 任务结束';
+      return 'Ошибка: выполнение задачи завершилось с ошибкой';
     case AgentEvent.kRunStopped:
-      return '已停止… ${clip(event.runStopErrorSummary ?? 'Задача приостановлена')}';
+      return 'Остановлено: ${clip(event.runStopErrorSummary ?? 'задача приостановлена')}';
     default:
       return null;
   }

@@ -11,7 +11,7 @@ void main() {
       phoneIslandTextForEvent(
         AgentEvent(type: AgentEvent.kToolStarted, ts: 0, tool: 'ask_user'),
       ),
-      '等待中… 需要你确认',
+      'Ожидание: требуется ваше подтверждение',
     );
     expect(
       phoneIslandTextForEvent(
@@ -22,7 +22,7 @@ void main() {
           args: const {'action': 'observe'},
         ),
       ),
-      '处理中… 正在查看手机界面',
+      'Выполняется: просмотр экрана телефона',
     );
     expect(
       phoneIslandTextForEvent(
@@ -33,7 +33,7 @@ void main() {
           ok: true,
         ),
       ),
-      '已完成… 本步手机操作',
+      'Готово: действие на телефоне выполнено',
     );
   });
 
@@ -46,7 +46,7 @@ void main() {
         args: const {'action': 'type', 'text': '我的密码是 123456'},
       ),
     );
-    expect(text, '处理中… 正在填写内容');
+    expect(text, 'Выполняется: ввод текста');
     expect(text, isNot(contains('123456')));
   });
 
@@ -61,7 +61,7 @@ void main() {
         ],
       ),
     );
-    expect(text, '处理中… 进入作业页');
+    expect(text, 'Выполняется: 进入作业页');
   });
 
   test('★ Прогресс острова: при отправке сообщения в QQ показываются выполненные действия, текущий и следующий шаг', () async {
