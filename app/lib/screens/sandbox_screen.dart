@@ -562,7 +562,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                 Expanded(
                   child: Text(
                     st.termuxInstalled
-                        ? (st.termuxSummary.isEmpty ? tr('内嵌 Termux 已就绪') : '${tr('内嵌 Termux')}: ${st.termuxSummary}')'
+                        ? (st.termuxSummary.isEmpty ? tr('内嵌 Termux 已就绪') : '${tr('内嵌 Termux')}: ${st.termuxSummary}')
                         : tr('内嵌 Termux 未激活（需联网下载 bootstrap）'),
                     style: TextStyle(
                       fontSize: kBodySize,
