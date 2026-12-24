@@ -101,7 +101,7 @@ void main() {
     // 预览态输入负价格 → 拒绝
     await tester.enterText(find.byType(TextField).at(0), '坏商家');
     await tester.enterText(find.byType(TextField).at(1), '-5');
-    await tester.tap(find.text('添加'));
+    await tester.tap(find.text('Добавить'));
     await tester.pump();
     expect(find.textContaining('不能小于 0'), findsOneWidget);
 
@@ -109,7 +109,7 @@ void main() {
     for (final item in [('A', '10'), ('B', '2'), ('C', '2')]) {
       await tester.enterText(find.byType(TextField).at(0), item.$1);
       await tester.enterText(find.byType(TextField).at(1), item.$2);
-      await tester.tap(find.text('添加'));
+      await tester.tap(find.text('Добавить'));
       await tester.pump();
     }
     expect(find.text('最低'), findsNWidgets(2));
