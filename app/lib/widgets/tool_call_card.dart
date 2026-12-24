@@ -96,75 +96,75 @@ const double kStepRowVPad = 2.0;
 /// 就是半句话。**抽表时差点把已验收的单行措辞改坏**，所以这里显式分开。
 ({String run, String done, String summary}) toolVerbs(String tool) =>
     switch (tool) {
-      'read_file' => (run: '正在读取', done: '读取了', summary: '读取了文件'),
+      'read_file' => (run: 'Читаем', done: 'Прочитано', summary: 'Файл прочитан'),
       'list_files' => (
-          run: '正在查看目录',
-          done: '查看了目录',
-          summary: '查看了目录'
+          run: 'Просматриваем каталог',
+          done: 'Каталог просмотрен',
+          summary: 'Каталог просмотрен'
         ),
-      'find_files' => (run: '正在查找', done: '查找了', summary: '查找了文件'),
-      'grep_files' => (run: '正在搜索', done: '搜索了', summary: '搜索了内容'),
-      'write_file' => (run: '正在写入', done: '写入了', summary: '写入了文件'),
-      'edit' => (run: '正在编辑', done: '编辑了', summary: '编辑了文件'),
+      'find_files' => (run: 'Ищем', done: 'Найдено', summary: 'Файлы найдены'),
+      'grep_files' => (run: 'Ищем', done: 'Найдено', summary: 'Содержимое найдено'),
+      'write_file' => (run: 'Записываем', done: 'Записано', summary: 'Файл записан'),
+      'edit' => (run: 'Редактируем', done: 'Отредактировано', summary: 'Файл отредактирован'),
       'apply_patch' => (
-          run: '正在按补丁修改',
-          done: '按补丁修改了',
-          summary: '按补丁修改了文件'
+          run: 'Вносим изменения по патчу',
+          done: 'Изменено по патчу',
+          summary: 'Файл изменён по патчу'
         ),
-      'mkdir' => (run: '正在创建目录', done: '创建了目录', summary: '创建了目录'),
-      'delete_path' => (run: '正在删除', done: '删除了', summary: '删除了文件'),
-      'move_path' => (run: '正在移动', done: '移动了', summary: '移动了文件'),
-      'copy_path' => (run: '正在复制', done: '复制了', summary: '复制了文件'),
+      'mkdir' => (run: 'Создаём каталог', done: 'Каталог создан', summary: 'Каталог создан'),
+      'delete_path' => (run: 'Удаляем', done: 'Удалено', summary: 'Файл удалён'),
+      'move_path' => (run: 'Перемещаем', done: 'Перемещено', summary: 'Файл перемещён'),
+      'copy_path' => (run: 'Копируем', done: 'Скопировано', summary: 'Файл скопирован'),
       'run_shell_command' => (
-          run: '正在执行命令',
-          done: '执行了命令',
-          summary: '执行了命令'
+          run: 'Выполняем команду',
+          done: 'Команда выполнена',
+          summary: 'Команда выполнена'
         ),
-      'web_fetch' => (run: '正在抓取网页', done: '抓取了网页', summary: '抓取了网页'),
+      'web_fetch' => (run: 'Загружаем страницу', done: 'Страница загружена', summary: 'Страница загружена'),
       'web_search' => (
-          run: '正在联网搜索',
-          done: '联网搜索了',
-          summary: '联网搜索了'
+          run: 'Ищем в интернете',
+          done: 'Найдено в интернете',
+          summary: 'Найдено в интернете'
         ),
       'read_document' => (
-          run: '正在读取文档',
-          done: '读取了文档',
-          summary: '读取了文档'
+          run: 'Читаем документ',
+          done: 'Документ прочитан',
+          summary: 'Документ прочитан'
         ),
       'notify_user' => (
-          run: '正在发送通知',
-          done: '发送了通知',
-          summary: '发送了通知'
+          run: 'Отправляем уведомление',
+          done: 'Уведомление отправлено',
+          summary: 'Уведомление отправлено'
         ),
       'check_device_state' => (
-          run: '正在读取设备状态',
-          done: '读取了设备状态',
-          summary: '读取了设备状态'
+          run: 'Читаем состояние устройства',
+          done: 'Состояние устройства прочитано',
+          summary: 'Состояние устройства прочитано'
         ),
-      'write_todos' => (run: '正在更新待办', done: '更新了待办', summary: '更新了待办'),
-      'ask_user' => (run: '正在向你提问', done: '向你提了问', summary: '向你提了问'),
-      'save_memory' => (run: '正在记录', done: '记录了', summary: '记录了要点'),
-      'create_pet_sprite' => (run: '正在绘制像素宠物', done: '创建了像素宠物', summary: '创建了像素宠物'),
-      'build_apk' => (run: '正在构建 APK', done: '构建了 APK', summary: '构建了 APK'),
+      'write_todos' => (run: 'Обновляем список задач', done: 'Список задач обновлён', summary: 'Список задач обновлён'),
+      'ask_user' => (run: 'Задаём вам вопрос', done: 'Задан вопрос', summary: 'Задан вопрос'),
+      'save_memory' => (run: 'Записываем', done: 'Записано', summary: 'Основные моменты сохранены'),
+      'create_pet_sprite' => (run: 'Рисуем пиксельного питомца', done: 'Пиксельный питомец создан', summary: 'Пиксельный питомец создан'),
+      'build_apk' => (run: 'Собираем APK', done: 'APK собран', summary: 'APK собран'),
       'apk_decompile' => (
-          run: '正在反编译',
-          done: '反编译了',
-          summary: '反编译了 APK'
+          run: 'Декомпилируем',
+          done: 'Декомпилировано',
+          summary: 'APK декомпилирован'
         ),
-      'apk_recompile' => (run: '正在重打包', done: '重打包了', summary: '重打包了 APK'),
-      'apk_sign' => (run: '正在签名', done: '签名了', summary: '签名了 APK'),
-      'install_apk' => (run: '正在安装', done: '安装了', summary: '安装了 APK'),
+      'apk_recompile' => (run: 'Перепаковываем', done: 'Перепаковано', summary: 'APK перепакован'),
+      'apk_sign' => (run: 'Подписываем', done: 'Подписано', summary: 'APK подписан'),
+      'install_apk' => (run: 'Устанавливаем', done: 'Установлено', summary: 'APK установлен'),
       'view_image' => (
-          run: '正在查看一张图像',
-          done: '查看了一张图像',
-          summary: '查看了一张图像'
+          run: 'Просматриваем изображение',
+          done: 'Изображение просмотрено',
+          summary: 'Изображение просмотрено'
         ),
       'render_html_to_image' => (
-          run: '正在渲染网页图片',
-          done: '渲染了网页图片',
-          summary: '渲染了网页图片'
+          run: 'Создаём изображение страницы',
+          done: 'Изображение страницы создано',
+          summary: 'Изображение страницы создано'
         ),
-      _ => (run: '正在调用 $tool', done: '调用了 $tool', summary: '调用了 $tool'),
+      _ => (run: 'Вызываем $tool', done: 'Вызван $tool', summary: 'Вызван $tool'),
     };
 
 /// 一组**连续**工具调用压成一句话（折叠行的标题）。
@@ -184,7 +184,7 @@ const double kStepRowVPad = 2.0;
 /// · 2 类 ⇒ `执行了命令并读取了图片`
 /// · ≥3 类 ⇒ `执行了命令、查看了目录 等 5 项`（用**调用次数**收尾，不是类别数）
 String toolGroupSummary(List<String> tools) {
-  if (tools.isEmpty) return '没有工具调用';
+  if (tools.isEmpty) return 'Вызовов инструментов нет';
   final phrases = <String>[];
   for (final t in tools) {
     final s = toolVerbs(t).summary;
@@ -403,27 +403,27 @@ String runningToolName(String tool) => switch (tool) {
       'restore_path' => '正在恢复文件',
       'find_files' => '正在查找文件',
       'grep_files' => '正在搜索代码',
-      'run_shell_command' => '正在执行命令',
-      'mkdir' => '正在创建目录',
+      'run_shell_command' => 'Выполняем команду',
+      'mkdir' => 'Создаём каталог',
       'save_memory' => '正在记录项目信息',
-      'create_pet_sprite' => '正在绘制像素宠物',
-      'ask_user' => '正在向你提问',
+      'create_pet_sprite' => 'Рисуем пиксельного питомца',
+      'ask_user' => 'Задаём вам вопрос',
       'delete_path' => '正在删除文件',
       'move_path' => '正在移动文件',
       'copy_path' => '正在复制文件',
       'search_tools' => '正在查找可用工具',
-      'web_search' => '正在联网搜索',
-      'read_document' => '正在读取文档',
-      'notify_user' => '正在发送通知',
+      'web_search' => 'Ищем в интернете',
+      'read_document' => 'Читаем документ',
+      'notify_user' => 'Отправляем уведомление',
       'scaffold_android' => '正在生成 Android 工程',
-      'build_apk' => '正在构建 APK',
+      'build_apk' => 'Собираем APK',
       'apk_decompile' => '正在反编译 APK',
       'apk_recompile' => '正在重打包 APK',
       'apk_sign' => '正在签名 APK',
       'd8_convert' => '正在转换 DEX',
       'unzip_file' => '正在解压',
       'zip_file' => '正在压缩',
-      'run_command' => '正在执行命令',
+      'run_command' => 'Выполняем команду',
       'delete_file' => '正在删除文件',
       'search' => '正在搜索内容',
       _ => '正在执行 $tool',
