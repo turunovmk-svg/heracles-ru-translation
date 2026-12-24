@@ -21,7 +21,7 @@ List<Tool> buildBrowserTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
-            'description': '动作枚举。',
+            'description': '动作。',
             'enum': [
               'navigate',
               'click',
@@ -32,9 +32,9 @@ List<Tool> buildBrowserTools(ToolFactory f, Capabilities caps) {
               'console_logs',
             ],
           },
-          'url': {'type': 'string', 'description': 'HTTP(S) URL。'},
-          'selector': {'type': 'string', 'description': 'CSS 元素选择器。'},
-          'text': {'type': 'string', 'description': '输入文本。'},
+          'url': {'type': 'string', 'description': 'URL。'},
+          'selector': {'type': 'string', 'description': 'CSS 选择器。'},
+          'text': {'type': 'string', 'description': '文本。'},
           'direction': {'type': 'string', 'description': '滚动方向。'},
         },
         'required': ['action'],
