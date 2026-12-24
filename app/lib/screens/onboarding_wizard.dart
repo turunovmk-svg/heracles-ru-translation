@@ -276,12 +276,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
       final ok = await showBwConfirmSheet(
         context,
         title: tr('删除这个提供商？'),
-        message: tr(
-          'Настройки провайдера «{name}» и сохранённый API-ключ будут удалены без возможности восстановления.',
-          args: {
-            'name': provider.name.isEmpty ? tr('(未命名)') : provider.name,
-          },
-        ),
+        message: 'Настройки провайдера «${provider.name.isEmpty ? tr('(未命名)') : provider.name}» и сохранённый API-ключ будут удалены без возможности восстановления.',
         confirmLabel: tr('删除'),
         destructive: true,
       );
