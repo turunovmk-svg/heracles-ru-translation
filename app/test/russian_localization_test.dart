@@ -122,6 +122,23 @@ void main() {
       expect(tr('连接失败：{label}', args: {'label': 'timeout'}), 'Ошибка подключения: timeout');
     });
 
+    test('tool call card labels resolve to Russian, including placeholders', () {
+      expect(tr('结果'), 'Результат');
+      expect(
+        tr('（已截断，共 {count} 字符）', args: {'count': 120}),
+        '（обрезано, всего символов: 120）',
+      );
+      expect(
+        tr('执行中… 结果将在完成后出现'),
+        'Выполняется… результат появится после завершения',
+      );
+      expect(tr('退出码 {code}', args: {'code': 127}), 'Код завершения: 127');
+      expect(tr('退出码 未知'), 'Код завершения: неизвестен');
+      expect(tr('文件改动'), 'Изменения файлов');
+      expect(tr('点击查看改动'), 'Нажмите, чтобы посмотреть изменения');
+      expect(tr('模型原始输出'), 'Исходный вывод модели');
+    });
+
     test('missing Russian dictionary entries never fall back to Chinese', () {
       const missingKey = '未登记的测试词条';
       expect(hasRussianTranslation(missingKey), isFalse);
