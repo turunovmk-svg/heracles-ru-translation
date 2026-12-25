@@ -57,6 +57,17 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+
+bool _isMissingPathError(String? error) => error != null &&
+    (error.contains('不存在') || error.contains('не найден') || error.contains('не существует') || error.contains('not found'));
+
+bool _isUnknownMethodError(String error) =>
+    error.contains('未知方法') || error.contains('MethodNotFound') ||
+    error.contains('method not found') || error.contains('не поддерживается');
+
+bool _isAppendUnsupportedError(String error) =>
+    error.contains('不支持追加') || error.contains('не поддерживает добавление данных');
+
 import 'package:heracles_backend/heracles_backend.dart';
 
 import 'device_capabilities.dart';
@@ -527,7 +538,7 @@ class SessionStore {
         'recursive': false,
       });
       final delErr = errorOf(del);
-      if (delErr != null && !delErr.contains('不存在')) {
+      if (delErr != null && !_isMissingPathError(delErr)) {
         lastError = 'Индекс сессий обновлён, но не удалось удалить файл сообщений: ${trUserMessage(delErr)} '
             '(остаточный файл: $messagesFile)';
       }
@@ -553,7 +564,7 @@ class SessionStore {
         'recursive': false,
       });
       final err = errorOf(del);
-      if (err != null && !err.contains('不存在')) {
+      if (err != null && !_isMissingPathError(err)) {
         lastError = '${lastError == null ? "" : "$lastError；"}'
             'Не удалось удалить файл памяти сессии: ${trUserMessage(err)} (остаточный файл: $path)';
       }
@@ -679,7 +690,7 @@ class SessionStore {
     final err = errorOf(raw);
     if (err != null) {
       // 索引还不存在 = 这个工作区还没有会话。**这是正常状态，不是错误。**
-      if (err.contains('不存在')) return const _IndexRead(<Object?>[]);
+      if (_isMissingPathError(err)) return const _IndexRead(<Object?>[]);
       lastError = 'Не удалось прочитать индекс сессий: ${trUserMessage(err)}';
       return _IndexRead(const <Object?>[], error: lastError);
     }
@@ -840,7 +851,7 @@ class SessionStore {
       // ⚠️ 这里**不能**再调 `loadMessages(sessionId)`（不传 limit）——
       //    那会把整个文件原样返回、把分页彻底丢掉（曾经踩过）。
       //    所以这条回落路径自己读全文，然后走**同一套**窗口逻辑。
-      if (err.contains('未知方法')) {
+      if (_isUnknownMethodError(err)) {
         final full = await _ch.call('fs.readText', <String, Object?>{
           'path': path,
           'offsetLine': 1,
@@ -848,14 +859,14 @@ class SessionStore {
         });
         final ferr = errorOf(full);
         if (ferr != null) {
-          if (ferr.contains('不存在')) return <Map<String, dynamic>>[];
+          if (_isMissingPathError(ferr)) return <Map<String, dynamic>>[];
           lastError = trUserMessage(ferr);
           return _systemErrorRow(lastError!);
         }
         // 向下统一解析 + 窗口逻辑（want > 0 会自己截）
         return _parseAndWindow(full, want: want, skip: skip);
       }
-      if (err.contains('不存在')) return <Map<String, dynamic>>[];
+      if (_isMissingPathError(err)) return <Map<String, dynamic>>[];
       lastError = trUserMessage(err);
       return _systemErrorRow(lastError!);
     }
@@ -893,7 +904,7 @@ class SessionStore {
     });
     final ferr = errorOf(full);
     if (ferr != null) {
-      if (ferr.contains('不存在')) return <Map<String, dynamic>>[];
+      if (_isMissingPathError(ferr)) return <Map<String, dynamic>>[];
       lastError = trUserMessage(ferr);
       return _systemErrorRow(lastError!);
     }
@@ -933,13 +944,13 @@ class SessionStore {
         hasEarlier: hasEarlier,
         truncatedAtHead: hasEarlier,
         pagingText: tr(
-          '（会话记录超过通道 1MB 上限：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上，可继续加载。）',
+          '(История сеанса превышает лимит канала в 1 МБ: для экономии памяти загружены последние {count} сообщений; более ранние сообщения остаются на диске и могут быть загружены отдельно.)',
           args: {'count': ContractSession.tailLoadLines},
         ),
       );
     }
-    if (err.contains('不存在')) return <Map<String, dynamic>>[];
-    if (!err.contains('未知方法')) {
+    if (_isMissingPathError(err)) return <Map<String, dynamic>>[];
+    if (!_isUnknownMethodError(err)) {
       lastError = trUserMessage(err);
       return _systemErrorRow(lastError!);
     }
@@ -956,7 +967,7 @@ class SessionStore {
     });
     final ferr = errorOf(full);
     if (ferr != null) {
-      if (ferr.contains('不存在')) return <Map<String, dynamic>>[];
+      if (_isMissingPathError(ferr)) return <Map<String, dynamic>>[];
       lastError = trUserMessage(ferr);
       return _systemErrorRow(lastError!);
     }
@@ -966,7 +977,7 @@ class SessionStore {
     lastError = truncated
         ? tr('通道不支持尾部读取（旧宿主），且会话超过通道 1MB 上限：当前只拿到前 1MB，**最新消息可能未显示**。请升级 App 后重新打开会话。')
         : tr(
-            '通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上。',
+            'Канал не поддерживает чтение с конца (старый хост): для экономии памяти загружены последние {count} сообщений; более ранние сообщения остаются на диске.',
             args: {'count': ContractSession.tailLoadLines},
           );
     return _parseAndWindow(
@@ -978,7 +989,7 @@ class SessionStore {
       pagingText: truncated
           ? tr('（通道不支持尾部读取且记录超过 1MB：当前显示的是前 1MB 的末尾，**最新消息可能未显示**；请升级 App。）')
           : tr(
-              '（通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上。）',
+              '(Канал не поддерживает чтение с конца (старый хост): для экономии памяти загружены последние {count} сообщений; более ранние сообщения остаются на диске.)',
               args: {'count': ContractSession.tailLoadLines},
             ),
       appendNoShowSuffix: false,
@@ -1062,8 +1073,8 @@ class SessionStore {
       out.insert(0, <String, dynamic>{
         'role': 'system',
         'text': pagingText ??
-            '（更早的消息未加载：只为省内存加载了最近 $want 条。'
-                '完整记录仍在磁盘上。）',
+            '(Более ранние сообщения не загружены: для экономии памяти загружены только последние $want сообщений. '
+                'Полная история остаётся на диске.)',
         'ts': 0,
         '_synthetic': 'paging',
         'hasEarlier': true,
@@ -1223,11 +1234,11 @@ class SessionStore {
     if (err == null) return (ok: true, supported: true, error: null);
 
     // 旧 APK：通道回"未知方法：fs.appendText"
-    if (err.contains('未知方法')) {
+    if (_isUnknownMethodError(err)) {
       return (ok: false, supported: false, error: null);
     }
     // SAF provider 不支持 "wa" 追加模式 ⇒ 也回落（那条路仍正确）
-    if (err.contains('不支持追加') || err.contains('文件不存在')) {
+    if (_isAppendUnsupportedError(err) || _isMissingPathError(err)) {
       return (ok: false, supported: false, error: null);
     }
     return (ok: false, supported: true, error: err);
