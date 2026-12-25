@@ -296,7 +296,7 @@ String? buildResumeNote({
 String _executionIdOf(List<CompletedStep> steps, String tool) {
   for (var i = steps.length - 1; i >= 0; i--) {
     if (steps[i].tool == tool && steps[i].executionId.isNotEmpty) {
-      return '，执行号 ${steps[i].executionId}';
+      return ', ID выполнения ${steps[i].executionId}';
     }
   }
   return '';
@@ -320,21 +320,22 @@ bool backgroundErrorIsRetryable(String? error) {
   final e = (error ?? '').toLowerCase();
   if (e.isEmpty) return false;
   const markers = <String>[
-    '连接被对端提前中断',
-    '连接被',
-    '网络',
+    'соединение было неожиданно разорвано удалённой стороной',
+    'соединение разорвано',
+    'соединение',
+    'сеть',
     'network',
     'connection',
     'socket',
-    '握手',
+    'рукопожатие',
     'ssl',
     'tls',
     'econnreset',
     'timeout',
-    '超时',
+    'тайм-аут',
     'timed out',
     'temporarily unavailable',
-    '服务暂时不可用',
+    'служба временно недоступна',
   ];
   return markers.any(e.contains);
 }
