@@ -37,46 +37,7 @@ String _withoutDartInterpolations(String value) {
   }
   return result.toString();
 
-  test('terminal and file-preview user-facing messages are Russian', () {
-    setAppLocale('ru');
-    final terminal = File('lib/widgets/terminal_sheet.dart').readAsStringSync();
-    final htmlPreview = File('lib/widgets/html_preview_view.dart').readAsStringSync();
-    final filePreview = File('lib/widgets/file_preview_body.dart').readAsStringSync();
 
-    for (final phrase in <String>[
-      '内置终端命令：',
-      '清屏',
-      '恢复默认配色',
-      '已切换配色：',
-      '无效色号：',
-      "name: '默认'",
-      "name: '琥珀'",
-      "name: '极简白'",
-    ]) {
-      expect(terminal.contains(phrase), isFalse, reason: phrase);
-    }
-    expect(terminal, contains('Встроенные команды терминала:'));
-    expect(terminal, contains('Палитра изменена:'));
-    expect(htmlPreview, contains("stripped.isEmpty ? tr('（空 HTML 页面）')"));
-    expect(
-      tr('已显示前 {shown} 页（共 {total} 页）', args: {'shown': 2, 'total': 8}),
-      'Показаны первые 2 стр. из 8',
-    );
-    expect(tr('已保存：{name}', args: {'name': 'report.pdf'}), 'Сохранено: report.pdf');
-    expect(trUserMessage('文件路径为空'), 'Путь к файлу не указан');
-    expect(
-      trUserMessage('复杂版式文件暂不支持原排版导出 PDF，可直接分享原文件'),
-      'Экспорт PDF с сохранением сложной вёрстки пока не поддерживается. Можно поделиться исходным файлом.',
-    );
-    expect(trUserMessage('当前文件类型不支持按文本导出 PDF，可直接分享原文件'),
-        'Этот тип файла нельзя экспортировать в PDF как текст. Можно поделиться исходным файлом.');
-    expect(trUserMessage('分享失败'), 'Не удалось поделиться файлом');
-    expect(trUserMessage('当前文件不支持导出 PDF'), 'Экспорт PDF для этого файла не поддерживается');
-    expect(trUserMessage('生成 PDF 失败'), 'Не удалось создать PDF');
-    expect(trUserMessage('保存 PDF 失败'), 'Не удалось сохранить PDF');
-    expect(filePreview, contains("tr('已显示前 {shown} 页（共 {total} 页）'"));
-    expect(filePreview, contains("tr('已保存：{name}'"));
-  });
 
 }
 
@@ -514,6 +475,47 @@ void main() {
         .join('\n');
     expect(voice, contains(r"note: '${tr('正在下载')} ${f.name}',"));
     expect(voice, isNot(contains(r"note: '正在下载 ${f.name}',")));
+  });
+
+  test('terminal and file-preview user-facing messages are Russian', () {
+    setAppLocale('ru');
+    final terminal = File('lib/widgets/terminal_sheet.dart').readAsStringSync();
+    final htmlPreview = File('lib/widgets/html_preview_view.dart').readAsStringSync();
+    final filePreview = File('lib/widgets/file_preview_body.dart').readAsStringSync();
+
+    for (final phrase in <String>[
+      '内置终端命令：',
+      '清屏',
+      '恢复默认配色',
+      '已切换配色：',
+      '无效色号：',
+      "name: '默认'",
+      "name: '琥珀'",
+      "name: '极简白'",
+    ]) {
+      expect(terminal.contains(phrase), isFalse, reason: phrase);
+    }
+    expect(terminal, contains('Встроенные команды терминала:'));
+    expect(terminal, contains('Палитра изменена:'));
+    expect(htmlPreview, contains("stripped.isEmpty ? tr('（空 HTML 页面）')"));
+    expect(
+      tr('已显示前 {shown} 页（共 {total} 页）', args: {'shown': 2, 'total': 8}),
+      'Показаны первые 2 стр. из 8',
+    );
+    expect(tr('已保存：{name}', args: {'name': 'report.pdf'}), 'Сохранено: report.pdf');
+    expect(trUserMessage('文件路径为空'), 'Путь к файлу не указан');
+    expect(
+      trUserMessage('复杂版式文件暂不支持原排版导出 PDF，可直接分享原文件'),
+      'Экспорт PDF с сохранением сложной вёрстки пока не поддерживается. Можно поделиться исходным файлом.',
+    );
+    expect(trUserMessage('当前文件类型不支持按文本导出 PDF，可直接分享原文件'),
+        'Этот тип файла нельзя экспортировать в PDF как текст. Можно поделиться исходным файлом.');
+    expect(trUserMessage('分享失败'), 'Не удалось поделиться файлом');
+    expect(trUserMessage('当前文件不支持导出 PDF'), 'Экспорт PDF для этого файла не поддерживается');
+    expect(trUserMessage('生成 PDF 失败'), 'Не удалось создать PDF');
+    expect(trUserMessage('保存 PDF 失败'), 'Не удалось сохранить PDF');
+    expect(filePreview, contains("tr('已显示前 {shown} 页（共 {total} 页）'"));
+    expect(filePreview, contains("tr('已保存：{name}'"));
   });
 
 }
