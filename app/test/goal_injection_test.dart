@@ -13,7 +13,7 @@
 //    模型两边都看得到，且不会把原话误当成目标。
 
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/services/goal_service.dart';
+import 'package:heracles/services/goal_service.dart';
 
 /// 与 `_runAgentInner` 里**同一口径**的注入函数。
 ///
