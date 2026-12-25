@@ -1112,4 +1112,34 @@ void main() {
     expect(sandbox, isNot(contains('${e.javaClass.simpleName}: ${e.message}')));
   });
 
+
+  test('native filesystem, shell, Shizuku, and renderer errors are sanitized', () {
+    final fs = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceFs.kt',
+    ).readAsStringSync();
+    final shell = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShellManager.kt',
+    ).readAsStringSync();
+    final shizuku = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/ShizukuManager.kt',
+    ).readAsStringSync();
+    final renderer = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/HtmlToImageRenderer.kt',
+    ).readAsStringSync();
+    final sandbox = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/SandboxBridge.kt',
+    ).readAsStringSync();
+    expect(fs, contains('fail("Недопустимый параметр")'));
+    expect(fs, isNot(contains('Ошибка файловой операции:')));
+    expect(fs, isNot(contains('Синхронизация не удалась:')));
+    expect(shell, contains('onResult(false, "Не удалось запросить разрешение Stellar")'));
+    expect(shell, isNot(contains('Не удалось запросить разрешение Stellar:')));
+    expect(shizuku, contains('onResult(false, "Не удалось запросить разрешение Shizuku")'));
+    expect(shizuku, isNot(contains('Не удалось запросить разрешение Shizuku:')));
+    expect(renderer, contains('Не удалось отрисовать или сохранить изображение'));
+    expect(renderer, isNot(contains('Не удалось отрисовать или сохранить изображение:')));
+    expect(sandbox, isNot(contains('failure(e.message ?: e.javaClass.simpleName)')));
+    expect(sandbox, contains('safeSandboxError(e, "Не удалось выполнить операцию песочницы")'));
+  });
+
 }
