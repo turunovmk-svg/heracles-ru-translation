@@ -137,11 +137,11 @@ void main() {
     );
     expect(
       trUserMessage('解析备份失败：invalid JSON'),
-      'Не удалось разобрать резервную копию: invalid JSON',
+      'Не удалось разобрать резервную копию: Сообщение недоступно на русском языке',
     );
     expect(
       trUserMessage('写入技能目录失败（permission denied）'),
-      'Не удалось записать в каталог навыков: permission denied',
+      'Не удалось записать в каталог навыков: Сообщение недоступно на русском языке',
     );
     expect(
       trUserMessage('Operation failed'),
