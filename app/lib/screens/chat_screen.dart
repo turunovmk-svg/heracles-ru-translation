@@ -2478,6 +2478,10 @@ class _ChatScreenState extends State<ChatScreen> {
   /// 读回时不能显示成用户气泡，而要**还原成 `/goal <目标>`**
   /// （2026-12-01 用户报「目标完成后用户气泡没了」的根因就在这）。
   static const Set<String> _internalRunTexts = {
+    'Начните выполнение цели.',
+    'Продолжите выполнение цели.',
+    'Продолжите выполнение цели (автоматический следующий раунд).',
+    // Legacy persisted rows from pre-Russian builds must still be hidden as internal driver messages.
     '开始执行目标。',
     '继续执行目标。',
     '继续执行目标（自动续轮）。',
@@ -5731,11 +5735,11 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     if (!mounted) return false;
     final ask = rest.trim().isEmpty
-        ? '按这个技能执行（先把它的流程用 write_todos 落成步骤，再逐步做）。'
+        ? 'Выполните этот навык: сначала запишите его процесс в виде шагов через write_todos, затем выполняйте их по порядку.'
         : rest.trim();
     final prompt = StringBuffer()
-      ..writeln('## 本轮使用技能：${skill.name}')
-      ..writeln(skill.description.isNotEmpty ? '（${skill.description}）' : '')
+      ..writeln('## Навык для этого раунда: ${skill.name}')
+      ..writeln(skill.description.isNotEmpty ? '(${skill.description})' : '')
       ..writeln();
     if (body.isNotEmpty) {
       prompt
@@ -5827,8 +5831,8 @@ class _ChatScreenState extends State<ChatScreen> {
   String _planAsk(String body) {
     final rest = body.trim();
     return rest.isEmpty
-        ? '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。'
-        : '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。要求：$rest';
+        ? 'Сначала составьте план выполнения задачи и запишите его через write_todos, затем приступайте к работе.'
+        : 'Сначала составьте план выполнения задачи и запишите его через write_todos, затем приступайте к работе. Требования: $rest';
   }
 
   // ---- 目标模式命令（2026-12-01，用户七问对应的操作面）----
@@ -5889,7 +5893,7 @@ class _ChatScreenState extends State<ChatScreen> {
       }
       _setGoal(cur.copyWith(status: GoalStatus.active, blockedReason: ''));
       echo('/goal resume', 'Цель возобновлена (раунд ${cur.roundsUsed + 1})');
-      unawaited(_runAgentInner('继续执行目标。', showUserBubble: false));
+      unawaited(_runAgentInner('Продолжите выполнение цели.', showUserBubble: false));
       return;
     }
     if (lower.startsWith('edit ')) {
@@ -5912,7 +5916,7 @@ class _ChatScreenState extends State<ChatScreen> {
         'Цель выполняется: $a (раунд 1, максимум ${SessionGoal.defaultMaxRounds} раундов автопродолжения)');
     // ★ 2026-12-01（用户实测「就只有一个目标，也不会自己干活」）：
     //   设目标**立即开跑一轮** —— 目标模式的核心是自主激活。
-    unawaited(_runAgentInner('开始执行目标。', showUserBubble: false));
+    unawaited(_runAgentInner('Начните выполнение цели.', showUserBubble: false));
   }
 
   /// 目标状态摘要（`/goal` 无参时的输出）。
@@ -6027,7 +6031,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       final cur = _goal;
       if (cur == null || !cur.isActive || !cur.canAutoContinue) return;
-      unawaited(_runAgentInner('继续执行目标（自动续轮）。', showUserBubble: false));
+      unawaited(_runAgentInner('Продолжите выполнение цели (автоматический следующий раунд).', showUserBubble: false));
     });
   }
 
@@ -6096,7 +6100,7 @@ class _ChatScreenState extends State<ChatScreen> {
         _setGoal(cur.copyWith(status: GoalStatus.paused));
       case 'resume':
         _setGoal(cur.copyWith(status: GoalStatus.active, blockedReason: ''));
-        unawaited(_runAgentInner('继续执行目标。', showUserBubble: false));
+        unawaited(_runAgentInner('Продолжите выполнение цели.', showUserBubble: false));
       case 'edit':
         await _editGoalInline(cur);
       case 'delete':
