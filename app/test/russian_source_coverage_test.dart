@@ -124,6 +124,16 @@ void main() {
     ]) {
       expect(voiceSettings, contains(sink), reason: sink);
     }
+    final skillsScreen = File('lib/screens/skills_screen.dart')
+        .readAsStringSync();
+    for (final sink in <String>[
+      'trUserMessage(e.toString())',
+      'trUserMessage(r.error ?? tr(\'未知原因\'))',
+      'trUserMessage(snap.error ?? tr(\'未知原因\'))',
+      'trUserMessage(e)',
+    ]) {
+      expect(skillsScreen, contains(sink), reason: sink);
+    }
   });
 
   test('visible UI sinks do not contain raw Chinese literals', () {
