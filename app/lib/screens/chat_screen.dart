@@ -473,7 +473,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final r2 = await git.checkout(target, branch: name.trim(), create: true);
       if (!mounted) return;
       if (r2 is CapabilityFailure) {
-        showIosToast(context, r2.reason);
+        showIosToast(context, trUserMessage(r2.reason));
       } else {
         showIosToast(context, tr('已创建并切到{name}', args: {'name': name.trim()}));
       }
@@ -2252,7 +2252,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final err = await const FolderOpener()
         .open(ws.path, treeUri: ws.treeUri, mode: 'fileManager');
     if (err != null && mounted) {
-      showIosToast(context, err);
+      showIosToast(context, trUserMessage(err));
     }
   }
   /// **在资源管理器中打开**（外部）：交给系统文件管理器，像电脑那样浏览。
@@ -2266,7 +2266,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (ws == null) return;
     final err = await const FolderOpener().open(ws.path, treeUri: ws.treeUri);
     if (err != null && mounted) {
-      showIosToast(context, err);
+      showIosToast(context, trUserMessage(err));
     }
   }
 
