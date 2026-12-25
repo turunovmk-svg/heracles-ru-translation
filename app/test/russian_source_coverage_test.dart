@@ -165,6 +165,7 @@ void main() {
       ],
       'lib/screens/chat_screen.dart': [
         r"trUserMessage(res.error ?? tr('同步失败'))",
+        r"showIosToast(context, trUserMessage(notice));",
       ],
       'lib/screens/onboarding_wizard.dart': [
         r"_voiceMsg = r.ok ? tr('语音模型已就绪') : trUserMessage(r.message)",
