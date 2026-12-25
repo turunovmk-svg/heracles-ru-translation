@@ -638,4 +638,48 @@ void main() {
     ), isFalse);
   });
 
+
+  test('screens sanitize raw exceptions before displaying dynamic errors', () {
+    final expected = <String, List<String>>{
+      'lib/screens/mcp_screen.dart': [
+        'FriendlyError.format(trUserMessage(e.toString())).message',
+      ],
+      'lib/screens/onboarding_wizard.dart': [
+        "FriendlyError.format(trUserMessage('$e')).message",
+      ],
+      'lib/screens/robot_access_screen.dart': [
+        "FriendlyError.format(trUserMessage('$e')).message",
+      ],
+      'lib/screens/search_settings_screen.dart': [
+        'FriendlyError.format(trUserMessage(e.toString())).message',
+      ],
+      'lib/screens/settings_screen.dart': [
+        "FriendlyError.format(trUserMessage('$e')).message",
+      ],
+      'lib/screens/jev_settings_screen.dart': [
+        "failureMessage: FriendlyError.format(trUserMessage('$e')).message",
+      ],
+    };
+    for (final entry in expected.entries) {
+      final source = File(entry.key).readAsStringSync();
+      for (final expression in entry.value) {
+        expect(source, contains(expression),
+            reason: '${entry.key} must sanitize dynamic exception output');
+      }
+    }
+    final mcp = File('lib/screens/mcp_screen.dart').readAsStringSync();
+    final onboarding = File('lib/screens/onboarding_wizard.dart').readAsStringSync();
+    final robot = File('lib/screens/robot_access_screen.dart').readAsStringSync();
+    final search = File('lib/screens/search_settings_screen.dart').readAsStringSync();
+    final settings = File('lib/screens/settings_screen.dart').readAsStringSync();
+    final jev = File('lib/screens/jev_settings_screen.dart').readAsStringSync();
+    expect(mcp, isNot(contains('_error = e.toString();')));
+    expect(onboarding, isNot(contains("_sandboxError = '$e';")));
+    expect(robot, isNot(contains("_qrStatus = '$e';")));
+    expect(search, isNot(contains('_readError = e.toString();')));
+    expect(settings, isNot(contains("_memoryFileError = '$e';")));
+    expect(settings, isNot(contains("MemoryScopeSnapshot.error('$e')")));
+    expect(jev, isNot(contains("failureMessage: '$e'")));
+  });
+
 }
