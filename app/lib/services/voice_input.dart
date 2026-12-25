@@ -100,7 +100,7 @@ class VoiceInputController extends ChangeNotifier {
         final ensured = await voice.ensureStreamingReady();
         // 双保险：解压期间用户可能刚好点了卸载。
         if (ensured.uninstalled) {
-          toast('语音模型已卸载：设置 → 语音识别 里可重新安装');
+          toast('Голосовая модель удалена. Её можно установить снова в «Настройки → Распознавание речи»');
           return;
         }
       }
@@ -219,7 +219,7 @@ class VoiceInputController extends ChangeNotifier {
       await runner.start();
     } catch (_) {
       await runner.dispose();
-      toast('流式不可用，用整段识别');
+      toast('Потоковый режим недоступен; используется распознавание всей записи');
       return false;
     }
     // 加载期间已经判不可用（事件通道立刻报错）⇒ 也不接管本次录音。
@@ -248,7 +248,7 @@ class VoiceInputController extends ChangeNotifier {
     try {
       final stopped = await AgentBridge().stopVoiceRecord();
       if (stopped == null) {
-        toast('录音不可用：宿主未实现录音桥');
+        toast('Запись звука недоступна: хост не реализовал аудиомост');
         return;
       }
       if (stopped['ok'] == false) {
@@ -273,7 +273,7 @@ class VoiceInputController extends ChangeNotifier {
         final voice = VoiceModelController.shared();
         // T0-2：卸载后即使残留 WAV 也绝不转写（VoiceAsr 里还有一道硬闸）。
         if (voice.voiceUninstalled || !voice.voiceEnabled) {
-          toast('语音模型已卸载：设置 → 语音识别 里可重新安装');
+          toast('Голосовая модель удалена. Её можно установить снова в «Настройки → Распознавание речи»');
           return;
         }
         if (!voice.installed || !voice.engineReady) {
@@ -286,7 +286,7 @@ class VoiceInputController extends ChangeNotifier {
         }
         final text = await VoiceAsr.transcribeWav(wavPath);
         if (text.isEmpty) {
-          toast('没听清，请再试一次');
+          toast('Не удалось разобрать речь. Попробуйте ещё раз.');
         } else {
           insertTextAtCursor(target, text);
         }
