@@ -174,11 +174,11 @@ void main() {
         r"tr('出错了：{error}', args: {'error': trUserMessage(_error!)})",
       ],
       'lib/screens/automation_screen.dart': [
-        r"args: {'error': trUserMessage(e.toString())}",
+        r"args: {'error': FriendlyError.format(e.toString()).message}",
         r"tr('失败：{error}', args: {'error': trUserMessage(err)})",
       ],
       'lib/screens/chat_screen.dart': [
-        r"trUserMessage(res.error ?? tr('同步失败'))",
+        r"FriendlyError.format(res.error ?? tr('同步失败')).message",
         r"showIosToast(context, trUserMessage(notice));",
       ],
       'lib/screens/onboarding_wizard.dart': [
@@ -205,16 +205,16 @@ void main() {
         r"r.ok ? tr('连接成功') : FriendlyError.format(trUserMessage(r.message)).message",
       ],
       'lib/screens/wireless_adb_screen.dart': [
-        r"trUserMessage(r.error.isEmpty ? tr('打不开系统设置页') : r.error)",
-        r"trUserMessage(r.error.isEmpty ? tr('没能发出配对通知') : r.error)",
+        r"FriendlyError.format(r.error.isEmpty ? tr('打不开系统设置页') : r.error).message",
+        r"FriendlyError.format(r.error.isEmpty ? tr('没能发出配对通知') : r.error).message",
       ],
       'lib/screens/search_settings_screen.dart': [
         r"_saveMessage = r.ok ? tr('已保存') : trUserMessage(r.message)",
         r"trUserMessage('$e')",
       ],
       'lib/screens/mcp_screen.dart': [
-        r"trUserMessage(r.error ?? tr('保存失败'))",
-        r"trUserMessage(r.error ?? tr('删除失败'))",
+        r"FriendlyError.format(r.error ?? tr('保存失败')).message",
+        r"FriendlyError.format(r.error ?? tr('删除失败')).message",
       ],
     };
     for (final entry in expectedSinks.entries) {
@@ -298,7 +298,7 @@ void main() {
       "tr('✅ 连接成功，模型回：{echo}', args: {",
       "tr('❌ API Key 不对或无权限（{status}）', args: {'status': res.statusCode})",
       "tr('❌ 路径不对（404）—— 请检查 Base URL 与协议类型')",
-      "tr('❌ HTTP {status}：{snippet}', args: {'status': res.statusCode, 'snippet': trUserMessage(snippet)})",
+      "tr('❌ HTTP {status}：{snippet}', args: {'status': res.statusCode, 'snippet': FriendlyError.format(snippet).message})",
       "tr('TLS 握手被中断（若开着 VPN/代理，建议切节点或给该域名直连后重试）')",
       "tr('❌ 连不上：{hint}', args: {'hint': hint})",
     ]) {
@@ -770,7 +770,7 @@ void main() {
     final source = File('lib/screens/chat_screen.dart').readAsStringSync();
     expect(source, isNot(contains("args: {'error': e}")));
     expect(
-      source.split("args: {'error': trUserMessage(e.toString())}").length - 1,
+      source.split("args: {'error': FriendlyError.format(e.toString()).message}").length - 1,
       6,
       reason: 'All six error interpolations across five catch blocks must translate dynamic exception text.',
     );
@@ -831,7 +831,7 @@ void main() {
         r"FriendlyError.format(trUserMessage('$e')).message",
       ],
       'lib/screens/jev_settings_screen.dart': [
-        r"failureMessage: FriendlyError.format(trUserMessage('$e')).message",
+        r"failureMessage: FriendlyError.format(e.toString()).message",
       ],
     };
     for (final entry in expected.entries) {
