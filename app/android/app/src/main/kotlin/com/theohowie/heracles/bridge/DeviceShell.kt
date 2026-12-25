@@ -425,7 +425,7 @@ class DeviceShell {
                 m["truncated"] = true
                 m["truncatedNote"] =
                     "Вывод превысил лимит ${MAX_CAPTURED_BYTES} байт и был обрезан (stdout=${outTrunc}, " +
-                        "stderr=${errTrunc}）"
+                        "stderr=${errTrunc})"
             }
             m
             } finally {
