@@ -176,6 +176,16 @@ void main() {
         r"trUserMessage(f.reason)",
         r"trUserMessage(r.message)",
       ],
+      'lib/screens/jev_settings_screen.dart': [
+        r"trUserMessage(reason)",
+        r"trUserMessage(r.failureMessage ?? tr('本地前置检查未通过'))",
+        r"trUserMessage(transport)",
+        r"_modelsError = trUserMessage(e.message)",
+      ],
+      'lib/screens/robot_access_screen.dart': [
+        r"r.ok ? tr('已发送') : trUserMessage(r.message)",
+        r"r.ok ? tr('连接成功') : trUserMessage(r.message)",
+      ],
       'lib/screens/wireless_adb_screen.dart': [
         r"trUserMessage(r.error.isEmpty ? tr('打不开系统设置页') : r.error)",
         r"trUserMessage(r.error.isEmpty ? tr('没能发出配对通知') : r.error)",
