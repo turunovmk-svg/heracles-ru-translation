@@ -629,6 +629,15 @@ void main() {
     expect(subAgent, contains('_safeSubAgentSummary(item.summary)'));
   });
 
+  test('default workspace label is Russian and legacy display names migrate', () {
+    final registry = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/WorkspaceRegistry.kt',
+    ).readAsStringSync();
+    expect(registry, contains('APP_WORKSPACE_NAME = "Рабочая область по умолчанию"'));
+    expect(registry, contains('storedName == LEGACY_APP_WORKSPACE_NAME'));
+    expect(registry, contains('LEGACY_APP_WORKSPACE_NAME = "默认工作区"'));
+  });
+
   test('native workspace, shell and skill bridge messages are Russian', () {
     final paths = <String>[
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceFs.kt',
