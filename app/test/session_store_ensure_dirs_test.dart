@@ -133,4 +133,37 @@ void main() {
     expect(rows[0]['text'], '你好');
     expect(rows[1]['text'], '你好，有什么可以帮你');
   });
+
+  test('ошибки путей и результат списка сессий отображаются по-русски', () async {
+    expect(
+      () => SessionStore(workspaceRoot: '   ', channel: DeviceChannelClient(channel: channel)),
+      throwsA(
+        isA<ArgumentError>().having(
+          (error) => error.toString(),
+          'message',
+          contains('Путь к рабочей области не может быть пустым'),
+        ),
+      ),
+    );
+
+    final store = SessionStore(
+      workspaceRoot: '/ws',
+      channel: DeviceChannelClient(channel: channel),
+    );
+    expect(
+      () => store.messagesPath('../outside'),
+      throwsA(
+        isA<ArgumentError>().having(
+          (error) => error.toString(),
+          'message',
+          contains('Недопустимый идентификатор сессии'),
+        ),
+      ),
+    );
+
+    final result = await store.listSessionsResult();
+    expect(result, isA<CapabilitySuccess>());
+    expect(result.message, contains('Сессий: 0.'));
+    expect(result.message, contains('Пока нет ни одной сессии.'));
+  });
 }
