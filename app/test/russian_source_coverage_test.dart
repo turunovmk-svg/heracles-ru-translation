@@ -572,6 +572,12 @@ void main() {
   });
 
 
+  test('meeting participant failures use friendly Russian formatting', () {
+    final source = File('lib/meeting/workspace.dart').readAsStringSync();
+    expect(source, contains('FriendlyError.format(s["failed"][m.id].toString()).message'));
+    expect(source, isNot(contains(': s["failed"][m.id] ??')));
+  });
+
   test('meeting organization validation errors use friendly Russian formatting', () {
     final source = File('lib/meeting/organization.dart').readAsStringSync();
     expect(source, contains('FriendlyError.format(error.message.toString()).message'));

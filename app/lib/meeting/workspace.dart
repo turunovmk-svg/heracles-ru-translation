@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import '../services/group_chat_store.dart';
 import '../services/settings_controller.dart';
 import '../theme/app_theme.dart';
@@ -1653,7 +1654,9 @@ class _Room extends State<MeetingRoom> {
                                           ? tr("思考中")
                                           : e.speaker == m.id
                                           ? tr("发言中")
-                                          : s["failed"][m.id] ?? "${tr("剩余发言")} ${e.quotas[m.id]}"} · ${s["costs"][m.id] ?? 0} токенов',
+                                          : s["failed"][m.id] != null
+                                           ? FriendlyError.format(s["failed"][m.id].toString()).message
+                                           : "${tr("剩余发言")} ${e.quotas[m.id]}"} · ${s["costs"][m.id] ?? 0} токенов',
                                       style: TextStyle(
                                         fontSize: kBodySize,
                                         color: h.textFaint,
