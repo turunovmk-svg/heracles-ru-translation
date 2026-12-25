@@ -78,3 +78,11 @@
 
 - Added a dedicated FriendlyError regression for unknown mixed-language text, separate from the SocketException case that should map to a specific Russian network message.
 - Code/test SHA: a20534a2783ff88e055361980ce2f3775eaf2b60. CI #396 was in progress on that SHA at last poll; this documentation commit changes HEAD, so final exact-head CI must be checked after it starts.
+
+
+## Актуальный остаток локализации — 2026-12-25
+
+- LOC-04 / динамические сообщения остаются частично закрытыми. Исправлен новый подтверждённый случай: неизвестные английские-only service/error strings больше не возвращаются из `trUserMessage()` без изменений; добавлены regression assertions. Code/test SHA: `e84ac693caa4680eb5ce3e2fd0745bd432d65448`; CI #400 на этом SHA ещё должен быть подтверждён.
+- При повторном аудите `app/lib/services/device_capabilities.dart` обнаружено много пользовательских сообщений на китайском языке в файловых операциях, ошибках канала, shell, web_fetch, уведомлениях и памяти. Следующий крупный пакет должен перевести их в источник и дополнить regression tests, сохранив машинные ключи/команды/пути/URL.
+- Далее: (1) закрыть CI #400; (2) перевести оставшиеся строки device capabilities; (3) провести полный поиск прямых CJK UI/tool-result строк и динамических sinks по всему `app/lib`; (4) проверить нативные Android strings/notifications; (5) сверить ключи/дубликаты/placeholders; (6) получить exact-head CI + APK checksum; (7) актуализировать readiness. Никаких merge/release/deploy или физических тестов без разрешения.
+- Readiness: **72% provisional** — не менять до объективного закрытия перечисленных пунктов.
