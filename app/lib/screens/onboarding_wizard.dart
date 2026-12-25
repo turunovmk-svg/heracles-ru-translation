@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 
 import '../models/settings.dart';
 import '../services/agent_bridge.dart';
+import '../services/friendly_error.dart';
 import '../services/device_capabilities.dart';
 import '../services/sandbox_service.dart';
 import '../services/settings_controller.dart';
@@ -163,7 +164,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
         _sandboxChecking = false;
         _sandboxReady = false;
         _termuxReady = false;
-        _sandboxError = '$e';
+        _sandboxError = FriendlyError.format(trUserMessage('$e')).message;
       });
     }
   }
@@ -188,7 +189,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
       });
       await _loadSandbox();
     } catch (e) {
-      if (mounted) setState(() => _sandboxError = '$e');
+      if (mounted) setState(() => _sandboxError = FriendlyError.format(trUserMessage('$e')).message);
     } finally {
       if (mounted) {
         setState(() {
@@ -1641,7 +1642,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _status = '$e';
+        _status = FriendlyError.format(trUserMessage('$e')).message;
       });
     }
   }
