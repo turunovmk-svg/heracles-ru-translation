@@ -54,11 +54,20 @@ jobs:
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos
+      - name: Generate open-source license data
+        working-directory: app
+        run: python3 tool/generate_oss_licenses.py
+      - name: Upload generated license candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-oss-licenses-candidate
+          path: app/lib/data/open_source_licenses.dart
+          if-no-files-found: ignore
+          retention-days: 1
       - name: Verify open-source license data is reproducible
         working-directory: app
-        run: |
-          python3 tool/generate_oss_licenses.py
-          git diff --exit-code -- lib/data/open_source_licenses.dart
+        run: git diff --exit-code -- lib/data/open_source_licenses.dart
       - name: Verify Russian localization and forced locale
         working-directory: app
         run: flutter test test/russian_localization_test.dart test/russian_source_coverage_test.dart test/russian_voice_help_test.dart

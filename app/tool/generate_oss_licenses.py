@@ -284,7 +284,7 @@ def main():
              text='Shizuku API (dev.rikka.shizuku:api / provider 13.1.5)\n'
                   'License: Apache License 2.0\n\n' + apache_text),
         dict(name='Stellar-API', version='1.0.3', group='platform',
-             origin='原生', kind='MPL-2.0 / Apache-2.0', note='Канал расширенных прав устройства (Stellar)',
+             origin='Нативный компонент', kind='MPL-2.0 / Apache-2.0', note='Канал расширенных прав устройства (Stellar)',
              text='Stellar-API (com.github.roro2239.Stellar-API 1.0.3)\n'
                   'Указание в README о лицензии: изменённая часть проекта распространяется по Mozilla Public License 2.0 (MPL-2.0); '
                   'исходный код Shizuku сохраняет лицензию Apache License 2.0.\n'
@@ -292,10 +292,10 @@ def main():
                   'Примечание: файл LICENSE, на который ссылается README исходного репозитория, недоступен по ссылке; сведения приведены согласно README.\n\n'
                   + apache_text),
         dict(name='kotlinx-coroutines', version='1.9.0', group='platform',
-             origin='原生', kind='Apache-2.0', note='Среда корутин нативной части',
+             origin='Нативный компонент', kind='Apache-2.0', note='Среда корутин нативной части',
              text=manual_text('kotlinx-coroutines', 'coroutines.txt', existing_manual, apache_text)),
         dict(name='AndroidX DocumentFile', version='1.0.1', group='platform',
-             origin='原生', kind='Apache-2.0', note='Доступ к каталогам через SAF',
+             origin='Нативный компонент', kind='Apache-2.0', note='Доступ к каталогам через SAF',
              text=apache_text),
         dict(name='Heracles-taixu-sandbox', version='1.0', group='platform',
              origin='Песочница', kind='GPL-3.0', note='Локальная среда Linux-песочницы (taixu / baicodex / tianxuan)',
@@ -313,7 +313,7 @@ def main():
                   'Contains musl libc (MIT), BusyBox (GPL-2.0), apk-tools (GPL-2.0), and standard Alpine base packages.\n'
                   'See https://alpinelinux.org/ for upstream sources and individual package licenses.'),
         dict(name='Android Platform Tools (libadb.so)', version='35.0.2', group='platform',
-             origin='原生', kind='Apache-2.0', note='Сопряжение через беспроводную отладку и локальный клиент ADB',
+             origin='Нативный компонент', kind='Apache-2.0', note='Сопряжение через беспроводную отладку и локальный клиент ADB',
              text='Android SDK Platform-Tools (adb 1.0.41 / 35.0.2), licensed under Apache License 2.0.\n\n' + apache_text),
         dict(name='sherpa-onnx-streaming-zipformer-zh-14M', version='2023-02-23', group='platform',
              origin='Офлайн-модель распознавания речи', kind='Apache-2.0', note='Потоковая офлайн-модель распознавания китайской речи ONNX (k2-fsa / csukuangfj)',
@@ -323,7 +323,7 @@ def main():
         dict(name='Lucide', version='', group='platform', origin='Графические ресурсы',
              kind='ISC', note='Геометрическая основа значков веток и других элементов',
              text=manual_text('Lucide', 'lucide.txt', existing_manual)),
-        dict(name='Simple Icons', version='', group='platform', origin='设计资产',
+        dict(name='Simple Icons', version='', group='platform', origin='Графические ресурсы',
              kind='CC0-1.0', note='Значок GitHub',
              text=manual_text('Simple Icons', 'simple-icons.txt', existing_manual)),
     ]
