@@ -4107,10 +4107,10 @@ bool _isTurnsExhausted(String message) {
   return m.contains('maximum turns') || message.contains('轮次');
 }
 
-/// 将底层错误或网络异常原始消息分类翻译为用户可读的中文失败说明。
+/// Преобразует исходные ошибки и сетевые исключения в понятные пользователю сообщения на русском языке.
 String describeFailureMessage(String raw) {
   final s = raw.trim();
-  if (s.isEmpty) return '后端没有给出失败原因（空消息）';
+  if (s.isEmpty) return 'Сервер не указал причину ошибки (пустое сообщение)';
   final lower = s.toLowerCase();
 
   // ---- 0) 余额不足（402）—— 必须说人话并给出充值入口、且**绝不重试** ----
@@ -4122,13 +4122,13 @@ String describeFailureMessage(String raw) {
   if (lower.contains('insufficient_balance') ||
       lower.contains('insufficient balance') ||
       lower.contains('payment required') ||
-      s.contains('余额不足')) {
+      s.contains('余额不足') || lower.contains('недостаточно средств') || lower.contains('баланс недостаточен')) {
     final url = RegExp(r'https?://[^"\s)]+').firstMatch(s)?.group(0);
-    return '账户余额不足：模型服务拒绝了这次请求（HTTP 402）。'
-        '${url == null ? '' : '充值地址：$url ；'}'
+    return 'Недостаточно средств на счёте: сервис модели отклонил запрос (HTTP 402). '
+        '${url == null ? '' : 'Пополнение счёта: $url; '}'
         // ⚠️ 文案里刻意**不出现「网络」二字**：前端 humanize 会据此把原因改写成
         //    「网络连接失败」（真踩过：402 被说成没网）。
-        '充值后重发即可 —— 与断网无关，充值到账后重发这条消息就行。';
+        'Пополните счёт и отправьте сообщение повторно. Это не связано с подключением к интернету.';
   }
 
   // ---- 1) 超时（最常见：推理模型在大上下文上想太久）----
@@ -4136,12 +4136,12 @@ String describeFailureMessage(String raw) {
       lower.contains('timeout') ||
       lower.contains('timed out') ||
       lower.contains('timedout') ||
-      s.contains('超时')) {
+      s.contains('超时') || lower.contains('тайм-аут') || lower.contains('превышено время ожидания')) {
     final m = RegExp(r'longer than (\d+:\d+:\d+(?:\.\d+)?)').firstMatch(lower);
-    final limit = m == null ? '请求时限' : '${m.group(1)} 上限';
-    return '模型响应超时：$limit 内没有收到任何数据（本地已按配置自动重试）。'
-        '常见原因是上下文太大、模型思考太久，或中转站排队；'
-        '可精简上下文或把任务拆小后重试。';
+    final limit = m == null ? 'лимит времени запроса' : '${m.group(1)} (лимит)';
+    return 'Истекло время ожидания ответа модели: данные не поступили в течение $limit (локальный повторный запрос уже выполнен согласно настройкам). '
+        'Частые причины: слишком большой контекст, длительное рассуждение модели или очередь на прокси-сервисе; '
+        'сократите контекст или разбейте задачу на меньшие шаги и повторите попытку.';
   }
 
   // ---- 2) 对端提前中断（不是"你没网"，而是这次请求被对面掐了）----
@@ -4152,9 +4152,9 @@ String describeFailureMessage(String raw) {
       lower.contains('stream was reset') ||
       lower.contains('unexpected end of stream') ||
       lower.contains('premature')) {
-    return '连接被对端提前中断：服务端或代理在这次请求返回完整响应前就关闭了连接'
-        '（常见于请求体过大、被网关拦截或长连接被中间设备剪断）。'
-        '可减少一次塞入的上下文后重试。';
+    return 'Соединение неожиданно закрыто удалённой стороной: сервер или прокси завершил его до получения полного ответа'
+        '(обычно из-за слишком большого запроса, блокировки шлюзом или разрыва длительного соединения промежуточным устройством). '
+        'уменьшите объём контекста в одном запросе и повторите попытку.';
   }
 
   // ---- 3) DNS：这才是真正的网络问题 ----
@@ -4162,8 +4162,8 @@ String describeFailureMessage(String raw) {
       lower.contains('no address associated') ||
       lower.contains('nodename nor servname') ||
       lower.contains('name or service not known') ||
-      lower.contains('dns')) {
-    return '网络域名解析失败（DNS）：请检查网络、代理或 Base URL 是否拼写正确。';
+      lower.contains('dns') || lower.contains('не удалось разрешить имя') || lower.contains('ошибка dns')) {
+    return 'Не удалось разрешить доменное имя (DNS). Проверьте подключение, прокси и правильность Base URL.';
   }
 
   // ---- 4) TLS / 证书 ----
@@ -4171,7 +4171,7 @@ String describeFailureMessage(String raw) {
       lower.contains('handshake') ||
       lower.contains('tls') ||
       lower.contains('ssl')) {
-    return 'TLS 握手/证书校验失败：常见于自签证书、企业代理或系统时间不正确。';
+    return 'Не удалось выполнить TLS-рукопожатие или проверить сертификат. Возможные причины: самоподписанный сертификат, корпоративный прокси или неверное системное время.';
   }
 
   // ---- 5) HTTP 状态码（有码就先给码）----
@@ -4180,7 +4180,7 @@ String describeFailureMessage(String raw) {
   //   以前这里按 160 字符截 ⇒ 真机上是 `"type":"ne…` 这样的半截 JSON。
   final codeMatch = RegExp(r'\b(4\d{2}|5\d{2})\b').firstMatch(s);
   if (codeMatch != null && lower.contains('openai')) {
-    return '模型服务返回 HTTP ${codeMatch.group(1)}：'
+    return 'Сервис модели вернул HTTP ${codeMatch.group(1)}: '
         '${_clipForFailureLines(s)}';
   }
 
@@ -4201,7 +4201,7 @@ String _clipForFailureLines(String s, {int maxLines = 10}) {
   final lines = text.split('\n');
   if (lines.length <= maxLines) return text;
   return '${lines.take(maxLines).join('\n')}\n'
-      '…（共 ${lines.length} 行，已截断）';
+      '… (всего строк: ${lines.length}; текст обрезан)';
 }
 /// 失败文案里的原文截断（不引入省略号歧义：有截断才加 `…`）。
 String _clipForFailure(String s, int max) {
