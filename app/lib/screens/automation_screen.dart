@@ -83,7 +83,7 @@ class _AutomationScreenState extends State<AutomationScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = tr('读取自动化任务失败：{error}', args: {'error': e});
+        _error = tr('读取自动化任务失败：{error}', args: {'error': trUserMessage(e.toString())});
       });
     }
   }
@@ -336,7 +336,7 @@ class _AutomationScreenState extends State<AutomationScreen> {
         parts.add(tr('上次 {time} 成功', args: {'time': hhmm}));
       } else {
         final err = (t['lastError'] as String?)?.trim() ?? '';
-        parts.add(err.isEmpty ? tr('上次 {time} 失败', args: {'time': hhmm}) : tr('失败：{error}', args: {'error': err}));
+        parts.add(err.isEmpty ? tr('上次 {time} 失败', args: {'time': hhmm}) : tr('失败：{error}', args: {'error': trUserMessage(err)}));
       }
     }
     return parts.join(' · ');
