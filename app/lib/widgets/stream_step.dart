@@ -303,7 +303,7 @@ class _StreamStepViewState extends State<StreamStepView> {
     // 纯正文轮（这一轮**没有思考通道**，先出正文）：叫「分析」或「思考」
     // 都是假话，保留「输出」语义。判据用 title 只做这一种兜底 ——
     // `local_agent` 在"正文先到"时标的标题正是「本轮输出」。
-    if (step.reasoning.isEmpty && step.title == '本轮输出') {
+    if (step.reasoning.isEmpty && (step.title == '本轮输出' || step.title == 'Вывод текущего раунда')) {
       return step.finished ? 'Вывод готов' : 'Выводим результат';
     }
     if (_stepOrdinal(step) == 1) {
@@ -409,7 +409,7 @@ class _StreamStepViewState extends State<StreamStepView> {
     final step = widget.step;
     // 纯正文轮（无思考通道）用文件图标，其余（分析 / 思考）用灯泡 ——
     // 与 _label 的「本轮输出」兜底判据一致
-    final isOutput = step.reasoning.isEmpty && step.title == '本轮输出';
+    final isOutput = step.reasoning.isEmpty && (step.title == '本轮输出' || step.title == 'Вывод текущего раунда');
     return ConstrainedBox(
       // 热区与工具行同高（≥ kMinTapTarget，`docs/25` §7）：
       // 一整行都可点，展开/收起不用瞄准小箭头。
