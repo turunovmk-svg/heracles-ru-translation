@@ -95,7 +95,7 @@ class MeetingStore {
       whereArgs: [id],
     );
     if (rows.isEmpty || text.trim().isEmpty) {
-      throw StateError('只能从已确认的决议生成任务草稿');
+      throw StateError('Черновик задачи можно создать только из подтверждённого решения');
     }
     final now = DateTime.now().millisecondsSinceEpoch;
     final values = {'description': text.trim(), 'updated_at': now};
@@ -153,7 +153,7 @@ class MeetingStore {
     final seen = <Object>{id};
     for (Object? p = parent; p != null; p = parents[p]) {
       if (!parents.containsKey(p) || !seen.add(p)) {
-        throw ArgumentError('上级部门无效或形成循环');
+        throw ArgumentError('Недопустимый родительский отдел или циклическая иерархия');
       }
     }
     final values = {
@@ -192,7 +192,7 @@ class MeetingStore {
               whereArgs: args,
               limit: 1,
             )).isNotEmpty) {
-          throw ArgumentError('请先调离直属部门的成员');
+          throw ArgumentError('Сначала переведите сотрудников из подчинённого отдела');
         }
         await tx.update(
           'organization_members',
@@ -251,7 +251,7 @@ class MeetingStore {
     final seen = <Object>{agent};
     for (Object? p = manager; p != null; p = parents[p]) {
       if (!parents.containsKey(p) || !seen.add(p)) {
-        throw ArgumentError('上级不存在或汇报关系形成循环');
+        throw ArgumentError('Родительский элемент не найден или иерархия отчётности содержит цикл');
       }
     }
     if (![1, 2].contains(level) ||
@@ -260,7 +260,7 @@ class MeetingStore {
           where: 'id=? AND organization_id=?',
           whereArgs: [department, org],
         )).isEmpty) {
-      throw ArgumentError('职位或部门无效');
+      throw ArgumentError('Недопустимая должность или отдел');
     }
     final existing = rows.where((r) => r['agent_id'] == agent).firstOrNull;
     await tx.insert('organization_members', {
