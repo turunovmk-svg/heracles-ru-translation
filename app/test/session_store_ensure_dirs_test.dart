@@ -173,7 +173,8 @@ void main() {
 
     final result = await store.listSessionsResult();
     expect(result, isA<CapabilitySuccess>());
-    expect(result.text, contains('Сессий: 0.'));
-    expect(result.text, contains('Пока нет ни одной сессии.'));
+    final success = result as CapabilitySuccess;
+    expect(success.data, contains('Сессий: 0.'));
+    expect(success.data, contains('Пока нет ни одной сессии.'));
   });
 }
