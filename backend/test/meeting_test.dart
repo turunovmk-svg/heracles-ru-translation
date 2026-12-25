@@ -272,7 +272,7 @@ void main() {
     await e.resume();
     final text = e.messages.last['text'] as String;
     expect(text, contains('Консенсус не подтверждён'));
-    expect(text, contains('尚无明确建议'));
+    expect(text, contains('Чёткая рекомендация пока отсутствует'));
     expect(text, contains('同事0'));
   });
   test('translated JSON keys and percentage confidence are accepted', () {
@@ -296,7 +296,7 @@ void main() {
     final e = MeetingOrchestrator(config(3), plain, sink);
     await e.resume();
     final minutes = e.messages.last['text'] as String;
-    expect(minutes, contains('主持人归纳（待核实）：需回归'));
+    expect(minutes, contains('Вывод ведущего (требует проверки): 需回归'));
     expect(minutes, contains('【Рекомендация по решению】延期'));
     expect(minutes, contains('Консенсус не подтверждён'));
   });
@@ -518,7 +518,7 @@ void main() {
     await Future.wait([first, second]);
     expect(prompt, contains('需要人工复核'));
     expect(e.messages.last['text'], contains('Консенсус не подтверждён'));
-    expect(e.messages.last['text'], contains('分歧与少数意见'));
+    expect(e.messages.last['text'], contains('Разногласия и особые мнения'));
     expect(jsonEncode(e.messages), isNot(contains('废弃')));
   });
 }
