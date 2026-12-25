@@ -1,6 +1,37 @@
-# Актуальный статус требований — 2026-12-25
+# Актуальный статус требований — 2026-12-25, CI #625 и аудит ресурсов
 
-Этот блок имеет приоритет над историческими дополнениями ниже. Исторические SHA/CI не являются подтверждением текущего состояния.
+Этот блок имеет приоритет над историческими дополнениями ниже. Исторические SHA/CI не подтверждают текущий HEAD.
+
+- PR #1 открыт/draft/unmerged; `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, проверен напрямую и не изменён.
+- Текущий PR HEAD: `adb98af777670a3523f60558f81dd8d4fe366636`.
+- CI [#625 / 51832231319](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51832231319) привязан к этому SHA. Dart Core & Backend Tests, Flutter Analyze, localization/source-coverage checks и core widget/regression tests прошли; debug APK build ещё выполнялся при последнем опросе. Артефакт APK и checksum пока не подтверждены.
+- Исправлено: удалён неиспользуемый импорт локализации в `app/lib/services/agent_bridge.dart`, который ломал Analyze в CI #624 на предыдущем SHA.
+- Аудит словарей: 1 623 простых литеральных записи / 1 559 уникальных ключей; конфликтующих дублей с разными значениями — 0; mismatch именованных placeholders в распознанных парах — 0. Ограничение: regex-извлечение не разбирает все варианты Dart-синтаксиса.
+- Native resources: проверено 11 XML; русские Android string resources не содержат найденных CJK значений; попадания в XML относятся к комментариям. Выборочный аудит Kotlin показывает китайские комментарии/логи, но не закрывает все runtime sinks.
+- LOC-01: механизм принудительной русской локали реализован; exact-head localization tests прошли в CI #625, итоговый CI всё ещё ожидается из-за сборки APK.
+- LOC-02: **частично** — простые дубли/placeholders проверены, но полная проверка словарей и терминологии не завершена.
+- LOC-03: **частично** — полный аудит всех прямых Flutter/native UI-строк не закрыт.
+- LOC-04: **частично** — известные динамические sinks уже закрывались предыдущими пакетами; все ошибки, agent/tool results и фоновые/native сообщения ещё нужно проследить до границы отображения.
+- TEST-01: source-coverage regression tests прошли в текущем CI до этапа APK; тест остаётся targeted guard, не полным AST/source audit.
+- TEST-02: core/backend, analyze, localization и widget/regression этапы прошли на текущем SHA; окончательное завершение workflow ещё не подтверждено.
+- CI-01: APK artifact/checksum для текущего SHA ожидаются. Старые ZIP/APK артефакты не переносить на новый HEAD.
+- Readiness: **72% provisional**, не повышать до закрытия оставшегося аудита и exact-head CI.
+- SAFE-01: PR остаётся открытым/draft; `main` не менялся; APK не устанавливался; физических тестов не было.
+
+## Приоритетный остаток работ
+1. Дождаться финала CI #625 и зафиксировать APK artifact ID, archive digest и SHA-256 APK, если опубликованы.
+2. Обновить журнал и ledger по реальному результату CI, затем получить exact-head CI для документационного commit.
+3. Продолжить полный аудит прямых UI literals в Flutter, включая browser/history/session/integrations/accessibility/help/onboarding.
+4. Проследить динамические errors/messages/results/failureReason/tool outputs, native bridge/camera/file picker, notifications и background tasks до user-visible sink.
+5. Проверить Android native strings/resources и отличать UI от comments/logs/protocol identifiers/user data.
+6. Усилить проверку словарей, дубликатов, placeholders, CJK values, missing literal `tr()` keys и fallback.
+7. Исправлять найденные дефекты пакетами code + regression tests, затем повторять скан.
+8. Получить зелёный полный CI и debug APK/checksum на окончательном HEAD.
+9. Пересчитать readiness по закрытым критериям. Не merge/release/deploy, не устанавливать APK и не проводить физические тесты без разрешения.
+
+---
+
+# Requirements Ledger — Heracles RU Translationк имеет приоритет над историческими дополнениями ниже. Исторические SHA/CI не являются подтверждением текущего состояния.
 
 - Последний PR code/test SHA до документального обновления: `88f8ff761e2632aa7efe5010c92e908a1cabd141`; PR #1 открыт/draft/unmerged, base `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`.
 - Текущий CI: [#580 / 51822393206](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51822393206) — выполняется на SHA `88f8ff761e2632aa7efe5010c92e908a1cabd141`; результат и APK/checksum пока не подтверждены.
