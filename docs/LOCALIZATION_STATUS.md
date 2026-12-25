@@ -171,3 +171,5 @@
 - The new code/test HEAD has not yet received an Actions run; no green status is claimed. The last successful full exact-head CI remains #359 on older SHA `68618adbb9fe03c958906993d798861b664b5753`, so it does not validate these recent changes.
 - PR #1 remains open/draft/unmerged. `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. No merge, release, deployment, APK installation, or physical-device test.
 - Next: inspect the full #366 log for all three failures; obtain exact-head CI for the current commit; continue the user-visible dynamic-error audit across remaining settings, browser, history, integration, and accessibility surfaces; fix confirmed leaks with regression tests. Readiness remains **72% provisional** until the audit and exact-head CI are complete.
+
+- Follow-up to the #366 log review: the third failure was the newly added test's CJK regex, which accidentally escaped the Unicode range twice. Corrected the assertion in `5ecd7dda767005d1c8b87d094d99f0efa749a43b`; the two workspace bubble failures share the now-fixed `FriendlyError.format()` behavior. The corrected test and code have not yet been validated by a new run.
