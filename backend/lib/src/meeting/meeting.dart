@@ -1359,8 +1359,8 @@ class MeetingOrchestrator {
       if (risks.isNotEmpty) 'Риски': risks.join('\n'),
       if (trace.isNotEmpty) 'Записи повторной оценки': trace,
       'Нерешённые вопросы': [
-        if (fields['共识'] != null &&
-            !consensus.any((v) => v.endsWith(' · ${fields["共识"]}')))
+        if ((fields['Консенсус'] ?? fields['共识']) != null &&
+            !consensus.any((v) => v.endsWith(' · ${fields["Консенсус"] ?? fields["共识"]}')))
           'Вывод ведущего (требует проверки): ${fields["Консенсус"] ?? fields["共识"]}',
         fields['Нерешённые вопросы'] ?? fields['待决事项'] ?? 'Владелец должен проверить оставшиеся замечания по каждому пункту повестки',
       ].join('\n'),
@@ -1392,7 +1392,7 @@ class MeetingOrchestrator {
       'minutes',
       _minutes(
         result ??
-            '【纪要】$reason，以下为本地记录\n$notes\n${_record()}\n【决议建议】暂缓\n【建议任务】复核材料',
+            '【Протокол】$reason. Ниже приведена локальная запись\n$notes\n${_record()}\n【Рекомендация по решению】Отложить\n【Рекомендуемые задачи】Проверить материалы',
       ),
       agent: host.id,
     );
