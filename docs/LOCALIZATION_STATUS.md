@@ -6,7 +6,7 @@
 - Рабочая ветка: `fix/russian-locale-actually-applied`
 - PR #1: https://github.com/turunovmk-svg/heracles-ru-translation/pull/1 — открыт, draft, не слит.
 - `main`: `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, проверен напрямую через GitHub Branch API; не изменён.
-- PR HEAD на момент проверки: `adb98af777670a3523f60558f81dd8d4fe366636`.
+- Последний code/test SHA: `adb98af777670a3523f60558f81dd8d4fe366636`; затем выполнены два документальных коммита `31d74982da97f00dc2053c7613a4125f87260fde` (журнал) и `7f4fc60263be7bcf84a2e96953c4a38d291ae3ff` (реестр). Последний известный PR HEAD после них: `7f4fc60263be7bcf84a2e96953c4a38d291ae3ff`.
 - Исправление последнего цикла: удалён неиспользуемый импорт `../i18n/l10n.dart` из `app/lib/services/agent_bridge.dart`; предыдущий CI #624 на SHA `fe3d27eb06a98b830eaedf50785eb79ec4c90725` падал на Flutter Analyze из-за этого импорта.
 - Текущий CI [#625 / 51832231319](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51832231319) запущен для точного SHA `adb98af777670a3523f60558f81dd8d4fe366636`. При последней проверке Dart Core & Backend Tests завершились успешно; Flutter Analyze, локализационные тесты и core widget/regression suite прошли; сборка debug APK ещё выполнялась, загрузка APK/checksum ожидала. Итог пока не считать полным успехом.
 - Временные артефакты того же run: `resolved-pub-lock-candidate`, ID `17867016285`, digest `sha256:2b4d35712b60704ea1e276100cd6b0b251fd8d48644470f5b3f41a70de9eaeee`; `generated-oss-licenses-candidate`, ID `17865778622`, digest `sha256:062b422324d02e540870112d1743fac9048fbdca5b7a1a6ca8ef65a770816ca9`. Это не APK-артефакты.
