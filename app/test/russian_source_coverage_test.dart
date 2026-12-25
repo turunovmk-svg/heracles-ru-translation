@@ -78,14 +78,14 @@ void main() {
   test('onboarding appearance labels are Russian and contain no Han characters', () {
     setAppLocale('ru');
     for (final value in AppAppearance.values) {
-      expect(value.label, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))),
+      expect(value.label, isNot(contains(RegExp(r'[\u3400-\u9fff]'))),
           reason: 'Untranslated appearance label: ${value.name}');
       expect(value.label, isNotEmpty);
     }
     for (final style in AppThemeStyle.values) {
-      expect(style.label, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))),
+      expect(style.label, isNot(contains(RegExp(r'[\u3400-\u9fff]'))),
           reason: 'Untranslated theme label: ${style.name}');
-      expect(style.description, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))),
+      expect(style.description, isNot(contains(RegExp(r'[\u3400-\u9fff]'))),
           reason: 'Untranslated theme description: ${style.name}');
       expect(style.label, isNotEmpty);
       expect(style.description, isNotEmpty);
@@ -101,7 +101,7 @@ void main() {
     };
     for (final entry in onboardingLabels.entries) {
       final translated = tr(entry.key);
-      expect(translated, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))),
+      expect(translated, isNot(contains(RegExp(r'[\u3400-\u9fff]'))),
           reason: 'Onboarding label leaked Han characters: ${entry.key}');
       expect(translated, isNot('Перевод отсутствует'),
           reason: 'Missing onboarding translation: ${entry.key}');
