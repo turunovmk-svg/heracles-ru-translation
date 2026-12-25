@@ -214,8 +214,8 @@ class _ImageGalleryPageState extends State<_ImageGalleryPage> {
             padding: const EdgeInsets.symmetric(horizontal: 40),
             child: Text(
               name == null || name.isEmpty
-                  ? '图片文件已不存在'
-                  : '图片文件已不存在\n$name',
+                  ? 'Файл изображения больше не существует'
+                  : 'Файл изображения больше не существует\n$name',
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white70, fontSize: kBodySize),
             ),
