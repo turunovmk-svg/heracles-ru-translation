@@ -4,7 +4,7 @@
 
 - Последний PR code/test SHA до документального обновления: `88f8ff761e2632aa7efe5010c92e908a1cabd141`; PR #1 открыт/draft/unmerged, base `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`.
 - Текущий CI: [#580 / 51822393206](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51822393206) — выполняется на SHA `88f8ff761e2632aa7efe5010c92e908a1cabd141`; результат и APK/checksum пока не подтверждены.
-- На CI #575, SHA `42fb5e1d36d5d0f2a2b04874c274a955a35a6646), прошли Dart Core & Backend Tests, локализационные проверки и core widget/regression tests; сборка APK ещё выполнялась на последней проверке.
+- На CI #575, SHA `42fb5e1d36d5d0f2a2b04874c274a955a35a6646`, прошли Dart Core & Backend Tests, локализационные проверки и core widget/regression tests; сборка APK ещё выполнялась на последней проверке.
 - В текущем пакете исправлены: устаревшее source-coverage ожидание search-settings; динамический текст фоновых уведомлений; сырые ошибки automation runner и background entry; неправильное повторное `tr()` для уже русских tutorial-текстов. Добавлены регрессионные проверки. Расширен поиск прямых китайских литералов в UI-метках/заголовках/toast.
 - LOC-01: механизм принудительной русской локали уже реализован; текущая exact-head проверка #580 ожидает результата.
 - LOC-02/LOC-03/LOC-04/LOC-06: **частично**. Нельзя считать закрытыми до систематического аудита всех UI/native dynamic sinks, dictionaries, duplicates и placeholders.
