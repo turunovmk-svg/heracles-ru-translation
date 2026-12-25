@@ -80,6 +80,15 @@ void main() {
       expect(error.message, isNot(contains('Connection reset')));
     });
 
+    test('unknown mixed-language provider errors use safe fallback in RU mode', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format(
+        'Ошибка провайдера: Unexpected payload marker',
+      );
+      expect(error.message, 'Неизвестная ошибка; попробуйте снова');
+      expect(error.message, isNot(contains('Unexpected payload marker')));
+    });
+
     test('enWidgets dictionary is populated for custom_mode and sub_agent_bar', () {
       setAppLocale('en');
       expect(tr('无法读取任务详情，请重新打开会话。'),
