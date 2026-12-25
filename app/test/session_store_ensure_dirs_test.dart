@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heracles/services/device_capabilities.dart';
+import 'package:heracles_backend/heracles_backend.dart' show CapabilitySuccess;
 import 'package:heracles/services/session_store.dart';
 
 /// 回归钉（2026-10-27 真机 bug「重进会话记录全没了、工作区里
