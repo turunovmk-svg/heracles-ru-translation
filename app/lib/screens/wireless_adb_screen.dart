@@ -134,7 +134,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
     final r = await open();
     if (!mounted) return;
     if (!r.ok) {
-      showIosToast(context, r.error.isEmpty ? tr('打不开系统设置页') : r.error);
+      showIosToast(context, trUserMessage(r.error.isEmpty ? tr('打不开系统设置页') : r.error));
     }
   }
 
@@ -143,7 +143,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
     final r = await _svc.startPairingNotification();
     if (!mounted) return;
     if (!r.ok) {
-      showIosToast(context, r.error.isEmpty ? tr('没能发出配对通知') : r.error);
+      showIosToast(context, trUserMessage(r.error.isEmpty ? tr('没能发出配对通知') : r.error));
       return;
     }
     setState(() => _notificationActive = true);
