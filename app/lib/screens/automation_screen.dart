@@ -22,6 +22,7 @@ import '../services/agent_bridge.dart';
 import '../widgets/automation_task_sheet.dart';
 import '../services/settings_controller.dart';
 import '../services/automation_schedule_math.dart';
+import '../services/friendly_error.dart';
 import '../models/settings.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
@@ -83,7 +84,7 @@ class _AutomationScreenState extends State<AutomationScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = tr('读取自动化任务失败：{error}', args: {'error': trUserMessage(e.toString())});
+        _error = tr('读取自动化任务失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
       });
     }
   }
@@ -178,7 +179,7 @@ class _AutomationScreenState extends State<AutomationScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = tr('保存失败：{error}', args: {'error': trUserMessage(e.toString())});
+        _error = tr('保存失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
       });
     }
   }
