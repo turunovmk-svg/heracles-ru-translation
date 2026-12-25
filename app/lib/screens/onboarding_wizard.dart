@@ -1424,7 +1424,7 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
                   HTextField(
                     key: const Key('onboarding-base-url'),
                     controller: _baseUrlCtrl,
-                    label: 'Base URL',
+                    label: 'Базовый URL',
                     hint: 'https://api.deepseek.com/v1',
                     keyboardType: TextInputType.url,
                   ),
