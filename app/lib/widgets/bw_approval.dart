@@ -984,7 +984,7 @@ Future<bool> showBwConfirmSheet(
   required String title,
   String? message,
   required String confirmLabel,
-  String? cancelLabel = '取消',
+  String? cancelLabel = 'Отмена',
   bool destructive = false,
 }) async {
   final h = Hue.of(context);
@@ -1047,7 +1047,7 @@ Future<String?> showBwTextInputSheet(
   required String title,
   String initial = '',
   String placeholder = '',
-  String confirmLabel = '保存',
+  String confirmLabel = 'Сохранить',
   String? clearLabel,
 }) {
   final h = Hue.of(context);
@@ -1211,7 +1211,7 @@ class AskSheetResult {
 }
 
 /// 收起提问后的轻提示文案（2026-10-30 P0：不再按"未回答"回传，只是收起）。
-const String kAskCollapsedToast = '已暂时收起，可点「回答」继续';
+const String kAskCollapsedToast = 'Вопрос временно свёрнут. Нажмите «Ответить», чтобы продолжить';
 
 /// 返回：题目 id → 答案列表；`answers == null` = 弹层被**收起**（不提交，带草稿）。
 Future<AskSheetResult?> showAskGateSheet(
