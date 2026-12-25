@@ -4097,14 +4097,14 @@ String describeLoopFailure(String message) {
 String _focusClause(String? focus) {
   final t = (focus ?? '').trim();
   if (t.isEmpty) return '';
-  return '\n\n## 本次压缩的重点（用户指定）\n$t\n'
-      '围绕这个重点取舍细节，但**目标、用户约束、涉及文件、未决问题**仍然必须保留。';
+  return '\n\n## Фокус текущего сжатия (задан пользователем)\n$t\n'
+      'Удели внимание этому фокусу, но обязательно сохрани **цели, ограничения пользователя, затронутые файлы и нерешённые вопросы**.';
 }
 
 /// 判断 `loopDetection` 异常消息是否属于最大轮次耗尽。
 bool _isTurnsExhausted(String message) {
   final m = message.toLowerCase();
-  return m.contains('maximum turns') || message.contains('轮次');
+  return m.contains('maximum turns') || message.contains('轮次') || m.contains('лимит раундов') || m.contains('раундов исчерпан');
 }
 
 /// Преобразует исходные ошибки и сетевые исключения в понятные пользователю сообщения на русском языке.
@@ -4244,39 +4244,43 @@ FailureStopClassification classifyFailureStop({
   final retriesExhausted = retryCount >= ContractRunContinue.maxNetworkRetries;
   final retryText = lastRetryReason ?? '';
   if (retriesExhausted &&
-      (retryText.contains('timeout') ||
-          retryText.contains('Timeout') ||
-          retryText.contains('超时'))) {
+      (retryText.toLowerCase().contains('timeout') ||
+          retryText.contains('超时') ||
+          retryText.toLowerCase().contains('тайм-аут') ||
+          retryText.toLowerCase().contains('время ожидания'))) {
     return FailureStopClassification(
       reason: RunStopReason.providerTimeout,
       canContinue: canContinueWhenOn,
     );
   }
   if (retriesExhausted &&
-      (retryText.contains('network') ||
-          retryText.contains('Network') ||
-          retryText.contains('connection') ||
-          retryText.contains('连接'))) {
+      (retryText.toLowerCase().contains('network') ||
+          retryText.toLowerCase().contains('connection') ||
+          retryText.contains('连接') ||
+          retryText.toLowerCase().contains('сеть') ||
+          retryText.toLowerCase().contains('соедин'))) {
     return FailureStopClassification(
       reason: RunStopReason.network,
       canContinue: canContinueWhenOn,
     );
   }
-  if (reason.contains('Maximum turns') || reason.contains('最大轮次')) {
+  if (reason.toLowerCase().contains('maximum turns') || reason.contains('最大轮次') || reason.toLowerCase().contains('лимит раундов')) {
     return FailureStopClassification(
       reason: RunStopReason.maxRounds,
       canContinue: canContinueWhenOn,
     );
   }
-  if (reason.contains('timeout') || reason.contains('超时')) {
+  if (reason.toLowerCase().contains('timeout') || reason.contains('超时') || reason.toLowerCase().contains('тайм-аут') || reason.toLowerCase().contains('время ожидания')) {
     return FailureStopClassification(
       reason: RunStopReason.providerTimeout,
       canContinue: canContinueWhenOn,
     );
   }
-  if (reason.contains('network') ||
-      reason.contains('Network') ||
-      reason.contains('连接')) {
+  if (reason.toLowerCase().contains('network') ||
+      reason.toLowerCase().contains('connection') ||
+      reason.contains('连接') ||
+      reason.toLowerCase().contains('сеть') ||
+      reason.toLowerCase().contains('соедин')) {
     return FailureStopClassification(
       reason: RunStopReason.network,
       canContinue: canContinueWhenOn,
