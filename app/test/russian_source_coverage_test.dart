@@ -565,6 +565,10 @@ void main() {
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceFs.kt',
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShell.kt',
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/SkillsBridge.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/MemoryStore.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/MeetingService.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/AgentBuildService.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/AgentSummaryHistory.kt',
     ];
     for (final path in paths) {
       final source = File(path)
@@ -585,6 +589,23 @@ void main() {
     ).readAsStringSync();
     expect(deviceChannel, contains('Heracles ждёт подтверждения действия.'));
     expect(deviceChannel, isNot(contains('模型在等你确认一个操作')));
+    final agentChat = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/AgentChatService.kt',
+    ).readAsStringSync();
+    for (final oldMessage in <String>[
+      '任务执行中',
+      '正在处理…',
+      '全部暂停',
+      '任务完成',
+      '任务失败：',
+      '网络中断，等待重试…',
+      '有操作需要你确认',
+      '任务需要屏幕操作，等你解锁后继续',
+    ]) {
+      expect(agentChat, isNot(contains(oldMessage)), reason: oldMessage);
+    }
+    expect(agentChat, contains('Выполнение задачи'));
+    expect(agentChat, contains('Задача завершена'));
     final deviceShell = File(
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShell.kt',
     ).readAsStringSync();
