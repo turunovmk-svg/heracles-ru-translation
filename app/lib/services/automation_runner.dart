@@ -48,6 +48,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:heracles_backend/heracles_backend.dart';
+import 'friendly_error.dart';
 
 /// 一次执行的**真实**结果（由注入的 `execute` 产出）。
 ///
@@ -285,7 +286,7 @@ class AutomationRunner {
       saved = await _save(jsonEncode(tasks.raws));
     } catch (e) {
       // 宿主保存抛异常等同于保存失败：不许假装成功。
-      _logLine?.call('Не удалось сохранить список задач автоматизации: $e');
+      _logLine?.call('Не удалось сохранить список задач автоматизации: ${FriendlyError.format(e.toString()).message}');
       saved = false;
     }
     if (!saved) {
@@ -308,14 +309,14 @@ class AutomationRunner {
       return AutomationRun(
         ts: started,
         ok: out.ok,
-        error: out.ok ? null : _clip(out.error ?? 'Выполнение не удалось (исполнитель не указал причину)'),
+        error: out.ok ? null : _clip(FriendlyError.format(out.error ?? 'Выполнение не удалось (исполнитель не указал причину)').message),
         durationMs: out.durationMs > 0 ? out.durationMs : _now() - started,
       );
     } catch (e) {
       return AutomationRun(
         ts: started,
         ok: false,
-        error: _clip('Исключение во время выполнения: $e'),
+        error: _clip('Исключение во время выполнения: ${FriendlyError.format(e.toString()).message}'),
         durationMs: _now() - started,
       );
     }
