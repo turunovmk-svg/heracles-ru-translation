@@ -37,6 +37,7 @@ import 'h_text_field.dart';
 import 'h_ui/h_button.dart';
 import '../widgets/bw_approval.dart';
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 
 /// 弹出 git 面板。
 ///
@@ -289,7 +290,7 @@ class _GitPanelState extends State<_GitPanel> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Ошибка чтения состояния: $e';
+        _error = 'Не удалось прочитать состояние: ${FriendlyError.format(e.toString()).message}';
       });
     }
   }
