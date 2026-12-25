@@ -63,12 +63,12 @@ void main() {
   });
   group('recoverUserText supports Russian agent prompts and legacy history', () {
     test('recovers Russian goal heading and keeps original user text', () {
-      const raw = '## Цель текущей задачи (режим цели, статус: active)\\nGoal details\\n---\\nНапиши отчёт';
+      const raw = '## Цель текущей задачи (режим цели, статус: active)\nGoal details\n---\nНапиши отчёт';
       expect(recoverUserText(raw), 'Напиши отчёт');
     });
 
     test('recovers Russian skill prompt without exposing the helper label', () {
-      const raw = '## Навык для этого раунда: release-check\\nSkill body\\n---\\nПользовательские требования: Проверь версию';
+      const raw = '## Навык для этого раунда: release-check\nSkill body\n---\nПользовательские требования: Проверь версию';
       expect(recoverUserText(raw), '/release-check Проверь версию');
     });
 
@@ -80,7 +80,7 @@ void main() {
     test('keeps legacy Chinese plan and skill records readable', () {
       const plan = '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。要求：检查';
       expect(recoverUserText(plan), '/plan 检查');
-      const skill = '## 本轮使用技能：release-check\\nSkill body\\n---\\n用户定制需求：检查版本';
+      const skill = '## 本轮使用技能：release-check\nSkill body\n---\n用户定制需求：检查版本';
       expect(recoverUserText(skill), '/release-check 检查版本');
     });
   });
