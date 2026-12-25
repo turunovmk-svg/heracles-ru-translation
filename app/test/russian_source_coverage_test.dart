@@ -828,7 +828,7 @@ void main() {
         r"FriendlyError.format(trUserMessage('$e')).message",
       ],
       'lib/screens/search_settings_screen.dart': [
-        'FriendlyError.format(FriendlyError.format(e.toString()).message).message',
+        'FriendlyError.format(e.toString()).message',
       ],
       'lib/screens/settings_screen.dart': [
         r"FriendlyError.format(trUserMessage('$e')).message",
