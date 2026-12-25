@@ -166,13 +166,15 @@ String trUserMessage(String source) {
   const writeFailurePrefix = '写入技能目录失败（';
   if (source.startsWith(writeFailurePrefix) && source.endsWith('）')) {
     return tr('写入技能目录失败：{error}', args: {
-      'error': source.substring(writeFailurePrefix.length, source.length - 1),
+      'error': _localizedDynamicError(
+        source.substring(writeFailurePrefix.length, source.length - 1),
+      ),
     });
   }
   const backupFailurePrefix = '解析备份失败：';
   if (source.startsWith(backupFailurePrefix)) {
     return tr('解析备份失败：{error}', args: {
-      'error': source.substring(backupFailurePrefix.length),
+      'error': _localizedDynamicError(source.substring(backupFailurePrefix.length),),
     });
   }
   const protectedPrefix = '系统核心入口「';

@@ -105,6 +105,15 @@ void main() {
       expect(mixed, 'Не удалось установить: Неизвестная причина');
       expect(mixed, isNot(contains('connection refused')));
       expect(RegExp(r'[\u3400-\u9fff]').hasMatch(mixed), isFalse);
+      final writeFailure = trUserMessage('写入技能目录失败（Permission denied）');
+      expect(writeFailure,
+          'Не удалось записать в каталог навыков: Сообщение недоступно на русском языке');
+      expect(writeFailure, isNot(contains('Permission denied')));
+
+      final backupFailure = trUserMessage('解析备份失败：Invalid archive');
+      expect(backupFailure,
+          'Не удалось разобрать резервную копию: Сообщение недоступно на русском языке');
+      expect(backupFailure, isNot(contains('Invalid archive')));
     });
 
 
