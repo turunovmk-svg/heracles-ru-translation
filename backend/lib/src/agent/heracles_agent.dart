@@ -1764,9 +1764,9 @@ class HeraclesAgent {
             '${i + 1}. [${planSteps[i].status.name}] ${planSteps[i].description}',
         ];
         restoredPlanNote =
-            '\n\n[未完成计划恢复] 上一轮任务中断前还有未完成步骤：\n${lines.join('\n')}\n'
-            '如果用户是在让你继续该任务，请从未完成步骤继续推进，并在完成各步骤时用 `write_todos` 更新状态（全部完成时把全部步骤标为 completed）；'
-            '如果用户发起了全新的无关任务，请用 `write_todos` 替换为新计划或传空列表清空旧计划。';
+            '\n\n[Восстановление незавершённого плана] Перед прерыванием предыдущей задачи остались шаги: \n${lines.join('\n')}\n'
+            'Если пользователь просит продолжить эту задачу, продолжай с незавершённых шагов и обновляй статусы через `write_todos` по мере выполнения (после завершения пометь все шаги как completed); '
+            'если пользователь начал новую независимую задачу, замени план через `write_todos` или передай пустой список, чтобы очистить старый план.';
       }
     }
     // ★ H3/K2/P4（2026-10-25）：verifyCommand 配置后，写/编辑成功自动跑
@@ -1787,7 +1787,7 @@ class HeraclesAgent {
                   ..add(!passed);
                 return switch (r) {
                   CapabilitySuccess(:final data) =>
-                    '通过。输出尾部：${data.length > 800 ? data.substring(data.length - 800) : data}',
+                    'Успешно. Конец вывода: ${data.length > 800 ? data.substring(data.length - 800) : data}',
                   CapabilityFailure(:final reason) => 'Ошибка: $reason',
                   _ => 'Успешно (нет вывода)',
                 };
@@ -2022,9 +2022,9 @@ class HeraclesAgent {
             };
             if (ut.trim().isEmpty) continue;
             final who = switch (m) {
-              UserMessage() => '用户',
-              ModelMessage() => '助手',
-              FunctionExecutionResultMessage() => '工具',
+              UserMessage() => 'Пользователь',
+              ModelMessage() => 'Ассистент',
+              FunctionExecutionResultMessage() => 'Инструмент',
               _ => '',
             };
             transcript.writeln('$who：${ut.trim()}');
@@ -2670,42 +2670,42 @@ class HeraclesAgent {
       name: 'spawn_agents',
       parameterMode: ToolParameterMode.object,
       description:
-          '并行派发 1~$effectiveMaxParallel 个专职子代理协同执行子任务。'
-          '支持三种角色：researcher（纯只读调研）、coder（编码实现，建议声明 scope_paths 以便无冲突并行）、'
-          'reviewer（只读审查与运行测试）。每个子代理拥有独立干净上下文（看不到主对话），'
-          '请把任务背景和预期产出写清楚。',
+          'Распределяет от 1 до $effectiveMaxParallel независимых подзадач между специализированными агентами.'
+          'Поддерживает роли: researcher (исследование только для чтения), coder (реализация; укажите scope_paths для параллельной работы без конфликтов), '
+          'reviewer (проверка и запуск тестов только для чтения). Каждый подагент работает в отдельном контексте и не видит основной диалог; '
+          'чётко опишите контекст задачи и ожидаемый результат.',
       parameters: {
         'type': 'object',
         'properties': {
           'tasks': {
             'type': 'array',
-            'description': '要派发的 1~$effectiveMaxParallel 个子任务数组',
+            'description': 'Массив из 1–$effectiveMaxParallel подзадач для распределения',
             'items': {
               'type': 'object',
               'properties': {
                 'role': {
                   'type': 'string',
                   'enum': ['researcher', 'coder', 'reviewer'],
-                  'description': '子代理角色',
+                  'description': 'Роль подагента',
                 },
                 'title': {
                   'type': 'string',
-                  'description': '简短任务标题（4~16字，展示在进度卡片上）',
+                  'description': 'Краткий заголовок задачи (4–16 символов, отображается в карточке прогресса)',
                 },
                 'prompt': {
                   'type': 'string',
-                  'description': '自包含的完整任务说明与交付要求',
+                  'description': 'Полное автономное описание задачи и требования к результату',
                 },
                 'scope_paths': {
                   'type': 'array',
                   'items': {'type': 'string'},
-                  'description': 'coder 声明要改的相对路径或目录（无重叠可并行）',
+                  'description': 'Относительные пути или каталоги, которые изменит coder (непересекающиеся пути можно обрабатывать параллельно)',
                 },
                 'depends_on': {
                   'type': 'array',
                   'items': {'type': 'string'},
                   'description':
-                      '依赖的上游角色 ID（如 researcher / coder）或上游任务标题；系统会分波次并自动把上游交付包传递给本任务',
+                      'ID роли-предшественника (например, researcher / coder) или заголовок предыдущей задачи; система выполнит задачи волнами и передаст результат этой задаче автоматически',
                 },
               },
               'required': ['role', 'title', 'prompt'],
@@ -2780,23 +2780,23 @@ class HeraclesAgent {
                 name: 'team_handoff',
                 parameterMode: ToolParameterMode.object,
                 description:
-                    '向团队内另一位成员（researcher / coder / reviewer / lead）交付你的调研结论、改动清单或待验证产物。',
+                    'Передаёт результаты исследования, список изменений или артефакты для проверки другому участнику команды (researcher / coder / reviewer / lead).',
                 parameters: const {
                   'type': 'object',
                   'properties': {
                     'to_role': {
                       'type': 'string',
                       'enum': ['researcher', 'coder', 'reviewer', 'lead'],
-                      'description': '接收交付的目标角色',
+                      'description': 'Роль получателя',
                     },
                     'summary': {
                       'type': 'string',
-                      'description': '交付摘要（关键结论、路径、注意事项）',
+                      'description': 'Сводка передачи (ключевые выводы, пути и примечания)',
                     },
                     'artifacts': {
                       'type': 'array',
                       'items': {'type': 'string'},
-                      'description': '相关文件路径或符号列表（可选）',
+                      'description': 'Список связанных путей или символов (необязательно)',
                     },
                   },
                   'required': ['to_role', 'summary'],
@@ -2913,7 +2913,7 @@ class HeraclesAgent {
                 final fullOut = _flattenContent(e.result.content).trim();
                 final rawOut = fullOut.replaceAll(RegExp(r'\s+'), ' ');
                 final preview = rawOut.isEmpty
-                    ? (e.result.isError ? '执行出错' : '完成')
+                    ? (e.result.isError ? 'Ошибка выполнения' : 'Завершено')
                     : (rawOut.length > 72
                         ? '${rawOut.substring(0, 71)}…'
                         : rawOut);
@@ -2941,8 +2941,8 @@ class HeraclesAgent {
                   final arts = (h['artifacts'] as List<dynamic>? ?? const [])
                       .join(', ');
                   inboxParts.add(
-                    '- 来自 ${h['from_label']}（${h['from_title']}）：${h['summary']}'
-                    '${arts.isNotEmpty ? '\n  产物：$arts' : ''}',
+                    '- От ${h['from_label']} (${h['from_title']}): ${h['summary']}'
+                    '${arts.isNotEmpty ? '\n  Артефакты: $arts' : ''}',
                   );
                 }
               }
@@ -2956,7 +2956,7 @@ class HeraclesAgent {
                   });
                   if (matched) {
                     inboxParts.add(
-                      '- 上游队友 ${prev.role.label}（${prev.title}）产出：\n${prev.summary}',
+                      '- Результат предыдущего участника ${prev.role.label} (${prev.title}):\n${prev.summary}',
                     );
                   }
                 }
@@ -3121,8 +3121,8 @@ class HeraclesAgent {
   /// 构建隔离上下文的通用 `worker` 子代理，只向主上下文返回最终结论。
   SubAgent _workerSubAgent() => SubAgent(
         name: 'worker',
-        description: '通用工作者：在干净上下文里执行研究、探索、批量核对类子任务，'
-            '只把最终结论带回来。task_description 必须自包含（worker 看不到主对话）。',
+        description: 'Универсальный исполнитель: выполняет исследовательские, поисковые и массовые проверочные подзадачи в отдельном контексте, '
+            'возвращает только итоговые выводы. task_description должен быть самодостаточным (worker не видит основной диалог).',
         agentFactory: (parent) {
           final workerState = AgentState(
             sessionId:
@@ -3761,7 +3761,7 @@ class _ApprovalHook extends AgentHook {
           _argsMapOf(context.call.arguments)['key']?.toString().trim() ?? '';
       if (rawKey.isNotEmpty && isSecretSettingKey(rawKey)) {
         return ToolCallHookResult.deny(content: [
-          TextPart('禁止通过对话读取或修改 API Key / Token 等密钥设置。'),
+          TextPart('Запрещено читать или изменять API Key / Token и другие секреты через обычный диалог.'),
         ]);
       }
       final isSensitive = kSensitiveSettingKeys.contains(rawKey);
@@ -4589,7 +4589,7 @@ class _ViewImageInjectionHook extends AgentHook {
       result: context.result,
       injectedMessages: [
         UserMessage([
-          TextPart('[$name] 以下是工作区图像 `${item.path}` 的画面内容，请结合画面细节进行检查：'),
+          TextPart('[$name] Ниже — содержимое изображения из рабочей области `${item.path}`. Проанализируй детали изображения:'),
           ImagePart(item.image.base64Data, item.image.mimeType),
         ]),
       ],
