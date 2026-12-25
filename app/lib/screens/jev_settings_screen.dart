@@ -410,7 +410,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
       setState(() => _modelsError = trUserMessage(e.message));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _modelsError = trUserMessage('$e'));
+      setState(() => _modelsError = FriendlyError.format(e.toString()).message);
     } finally {
       if (mounted) setState(() => _loadingModels = false);
     }
@@ -483,7 +483,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
       setState(() {
         _report = JevTestReport(
           endpoint: resolution.url,
-          failureMessage: FriendlyError.format(trUserMessage('$e')).message,
+          failureMessage: FriendlyError.format(e.toString()).message,
         );
         _diagExpanded = false;
       });
