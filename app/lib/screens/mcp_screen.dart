@@ -365,7 +365,7 @@ class _McpEditorSheetBodyState extends State<_McpEditorSheetBody> {
         HTextField(
           key: const Key('mcp-command'),
           controller: _d.command,
-          label: 'command（stdio）',
+          label: 'Команда (stdio)',
           hint: tr('可执行命令'),
           enabled: _d.transport == ContractMcp.transportStdio,
         ),
@@ -373,7 +373,7 @@ class _McpEditorSheetBodyState extends State<_McpEditorSheetBody> {
         HTextField(
           key: const Key('mcp-url'),
           controller: _d.url,
-          label: 'url（http）',
+          label: 'URL (HTTP)',
           hint: 'https://',
           keyboardType: TextInputType.url,
           enabled: _d.transport == ContractMcp.transportHttp,
