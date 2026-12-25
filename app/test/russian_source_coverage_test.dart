@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heracles/i18n/l10n.dart';
+import 'package:heracles/screens/tutorial_screen.dart';
 
 /// Static regression guard: literal Chinese keys passed to tr() must have
 /// Russian entries across all Dart application source, including services and
@@ -587,6 +588,28 @@ void main() {
       '⚠️ Вывод обрезан:',
     ]) {
       expect(source, contains(phrase), reason: phrase);
+    }
+  });
+
+
+  test('tutorial page titles and body copy resolve to Russian', () {
+    setAppLocale('ru');
+    expect(kTutorialPages, isNotEmpty);
+    for (final page in kTutorialPages) {
+      expect(
+        hasRussianTranslation(page.title),
+        isTrue,
+        reason: 'Missing Russian tutorial title: ${page.title}',
+      );
+      expect(
+        hasRussianTranslation(page.body),
+        isTrue,
+        reason: 'Missing Russian tutorial body: ${page.body}',
+      );
+      expect(tr(page.title), isNot('Перевод отсутствует'));
+      expect(tr(page.body), isNot('Перевод отсутствует'));
+      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(page.title)), isFalse);
+      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(page.body)), isFalse);
     }
   });
 
