@@ -72,6 +72,29 @@ const _fields = {
   '异议': 'disagreements',
   '共识': 'agreements',
   '证据': 'evidence',
+  'Вывод': 'conclusion',
+  'Обоснование': 'reasoning_summary',
+  'Риски': 'risks',
+  'Вопросы': 'questions',
+  'Уверенность': 'confidence',
+  'Мнение изменено': 'opinion_changed',
+  'Основание изменения': 'change_reason',
+  'Разногласия': 'disagreements',
+  'Консенсус': 'agreements',
+  'Доказательства': 'evidence',
+};
+
+const _fieldLabelsRu = <String, String>{
+  'conclusion': 'Вывод',
+  'reasoning_summary': 'Обоснование',
+  'risks': 'Риски',
+  'questions': 'Вопросы',
+  'confidence': 'Уверенность',
+  'opinion_changed': 'Мнение изменено',
+  'change_reason': 'Основание изменения',
+  'disagreements': 'Разногласия',
+  'agreements': 'Консенсус',
+  'evidence': 'Доказательства',
 };
 
 MeetingRow? parseOpinion(String raw) {
@@ -107,6 +130,8 @@ MeetingRow? parseOpinion(String raw) {
     'opinion_changed': [
       'true',
       '是',
+      'да',
+      'yes',
       '1',
     ].contains('${values["opinion_changed"]}'),
   };
@@ -744,13 +769,11 @@ class MeetingOrchestrator {
     }
     return [
       o['conclusion'],
-      for (final entry in _fields.entries.skip(1))
-        if (o[entry.value] != null && entry.value != 'opinion_changed')
-          state['english'] == true
-              ? '${entry.value.replaceAll("_", " ")}: ${o[entry.value]}'
-              : '${entry.key}：${o[entry.value]}',
+      for (final entry in _fieldLabelsRu.entries.skip(1))
+        if (o[entry.key] != null && entry.key != 'opinion_changed')
+          '${entry.value}: ${o[entry.key]}',
       if (o['weak_justification'] == true)
-        'Недостаточно обоснований для изменения позиции',
+        'Недостаточно оснований для изменения позиции',
     ].join('\n');
   }
 
