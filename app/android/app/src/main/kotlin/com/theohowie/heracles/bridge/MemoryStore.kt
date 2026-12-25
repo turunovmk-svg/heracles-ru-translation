@@ -216,8 +216,8 @@ class MemoryStore(private val context: Context) {
         Log.i(TAG, "append rejected: scope=global readonly chars=${note.trim().length}")
         return err(
             "E_SCOPE_READONLY",
-            "全局记忆只读：agent 不能直接写入 global。" +
-                "请用 memory.propose 提交提议，由用户在记忆页确认后晋升。",
+            "Глобальная память доступна только для чтения: агент не может напрямую записывать в global." +
+                "Используйте memory.propose, чтобы отправить предложение на подтверждение пользователю на странице памяти.",
         )
     }
 
@@ -264,9 +264,9 @@ class MemoryStore(private val context: Context) {
      */
     suspend fun search(query: String, limit: Int = SEARCH_DEFAULT_LIMIT): Map<String, Any?> = io {
         val q = query.trim()
-        if (q.isEmpty()) throw StoreException("E_BAD_ARG", "memory.search 缺少查询词 query")
+        if (q.isEmpty()) throw StoreException("E_BAD_ARG", "Для memory.search не указан поисковый запрос query")
         val tokens = tokenize(q)
-        if (tokens.isEmpty()) throw StoreException("E_BAD_ARG", "查询词里没有可检索的关键词")
+        if (tokens.isEmpty()) throw StoreException("E_BAD_ARG", "В поисковом запросе нет ключевых слов для поиска")
         val dir = requireDirLocked()
         val fold = fold(readTextOrEmpty(globalFile(dir)))
         val nowMs = System.currentTimeMillis()
@@ -302,7 +302,7 @@ class MemoryStore(private val context: Context) {
     suspend fun delete(ids: List<String>, all: Boolean = false): Map<String, Any?> = io {
         val clean = ids.map { it.trim() }.filter { it.isNotEmpty() }
         if (!all && clean.isEmpty()) {
-            throw StoreException("E_BAD_ARG", "memory.delete 需要 ids（非空）或 all:true")
+            throw StoreException("E_BAD_ARG", "Для memory.delete укажите непустой ids или all:true")
         }
         deleteLocked(requireDirLocked(), clean, all)
     }
@@ -346,7 +346,7 @@ class MemoryStore(private val context: Context) {
                 val targetId = requiredId(id, "update")
                 val body = validateText(text)
                 val old = fold(readTextOrEmpty(globalFile(dir))).entries[targetId]
-                    ?: throw StoreException("E_NOT_FOUND", "条目不存在：$targetId")
+                    ?: throw StoreException("E_NOT_FOUND", "Запись не найдена: $targetId")
                 val k = if (kind.isNullOrBlank()) old.kind else validateKind(kind)
                 writeEntryLocked(
                     dir,
@@ -365,7 +365,7 @@ class MemoryStore(private val context: Context) {
 
             else -> throw StoreException(
                 "E_BAD_ARG",
-                "未知 action：$action（只支持 add / update / delete / clear）",
+                "Неизвестное действие: $action (допустимы add / update / delete / clear)",
             )
         }
     }
@@ -407,7 +407,7 @@ class MemoryStore(private val context: Context) {
         if (want.isNotEmpty() && want != "all" && want !in PROPOSAL_STATUSES) {
             throw StoreException(
                 "E_BAD_ARG",
-                "未知 status：$status（支持 pending / promoted / rejected / all）",
+                "Неизвестный статус: $status (допустимы pending / promoted / rejected / all)",
             )
         }
         val map = readProposalsLocked(proposalsFile(dir))
@@ -434,22 +434,22 @@ class MemoryStore(private val context: Context) {
     suspend fun resolveProposal(id: String, action: String): Map<String, Any?> = io {
         val dir = requireDirLocked()
         val targetId = id.trim()
-        if (targetId.isEmpty()) throw StoreException("E_BAD_ARG", "memory.resolveProposal 缺少参数 id")
+        if (targetId.isEmpty()) throw StoreException("E_BAD_ARG", "Для memory.resolveProposal не указан параметр id")
         val act = action.trim().lowercase(Locale.US)
         if (act != "promote" && act != "reject") {
-            throw StoreException("E_BAD_ARG", "未知 action：$action（只支持 promote / reject）")
+            throw StoreException("E_BAD_ARG", "Неизвестное действие: $action (допустимы promote / reject)")
         }
         val f = proposalsFile(dir)
         val map = readProposalsLocked(f)
-        val obj = map[targetId] ?: throw StoreException("E_NOT_FOUND", "提议不存在：$targetId")
+        val obj = map[targetId] ?: throw StoreException("E_NOT_FOUND", "Предложение не найдено: $targetId")
         val status = obj.strOrEmpty("status").ifEmpty { "pending" }
         if (status != "pending") {
-            throw StoreException("E_BAD_ARG", "提议已处理（status=$status），不能重复处理")
+            throw StoreException("E_BAD_ARG", "Предложение уже обработано (status=$status); повторная обработка невозможна")
         }
         val nowMs = System.currentTimeMillis()
         if (act == "promote") {
             val text = obj.strOrEmpty("text")
-            if (text.isBlank()) throw StoreException("E_BAD_ARG", "提议正文为空，无法晋升：$targetId")
+            if (text.isBlank()) throw StoreException("E_BAD_ARG", "Текст предложения пуст; невозможно повысить его до глобальной памяти: $targetId")
             // 提议落盘时已过 SEC4；晋升再验一次 —— 防旧提议/手改文件绕过（I8）。
             if (SECRET_PATTERN.containsMatchIn(text)) {
                 throw StoreException("E_SECRET", SECRET_REJECT_MESSAGE)
@@ -457,7 +457,7 @@ class MemoryStore(private val context: Context) {
             if (text.length > ENTRY_MAX_CHARS) {
                 throw StoreException(
                     "E_ENTRY_TOO_LONG",
-                    "提议正文 ${text.length} 字符，超过单条上限 $ENTRY_MAX_CHARS，无法晋升。",
+                    "Текст предложения содержит ${text.length} символов и превышает лимит записи $ENTRY_MAX_CHARS; повысить его до глобальной памяти нельзя.",
                 )
             }
             val entry = Entry(
@@ -541,7 +541,7 @@ class MemoryStore(private val context: Context) {
      */
     suspend fun migrate(): Map<String, Any?> = io {
         val base = context.getExternalFilesDir(null)
-            ?: throw StoreException("E_STORE_IO", "无法定位 App 私有目录（外部存储可能被摘除）")
+            ?: throw StoreException("E_STORE_IO", "Не удалось найти приватный каталог приложения (возможно, внешнее хранилище отключено)")
         val dir = requireDirLocked()
         val globalFile = globalFile(dir)
         val markFile = File(dir, MIGRATE_FILE)
@@ -597,7 +597,7 @@ class MemoryStore(private val context: Context) {
             Log.w(TAG, "migrate: backup failed (${e.javaClass.simpleName})")
             throw StoreException(
                 "E_MIGRATE_FAILED",
-                "迁移中止：备份旧记忆文件失败（${e.javaClass.simpleName}），原文件未改动。",
+                "Миграция остановлена: не удалось сохранить резервную копию старого файла памяти (${e.javaClass.simpleName}); исходный файл не изменён.",
             )
         }
 
@@ -616,10 +616,10 @@ class MemoryStore(private val context: Context) {
             if (!tmp.renameTo(globalFile)) {
                 // 目标可能已存在（理论上前面的分支已排除）；删了再试一次
                 if (globalFile.exists() && !globalFile.delete()) {
-                    throw StoreException("E_MIGRATE_FAILED", "迁移中止：无法写入 global.jsonl（rename 失败）。")
+                    throw StoreException("E_MIGRATE_FAILED", "Миграция остановлена: не удалось записать global.jsonl (ошибка переименования).")
                 }
                 if (!tmp.renameTo(globalFile)) {
-                    throw StoreException("E_MIGRATE_FAILED", "迁移中止：无法写入 global.jsonl（rename 失败）。")
+                    throw StoreException("E_MIGRATE_FAILED", "Миграция остановлена: не удалось записать global.jsonl (ошибка переименования).")
                 }
             }
             // ⑦ 派生索引 + 迁移标记
@@ -651,7 +651,7 @@ class MemoryStore(private val context: Context) {
             Log.w(TAG, "migrate failed (${e.javaClass.simpleName})")
             throw StoreException(
                 "E_MIGRATE_FAILED",
-                "迁移失败（${e.javaClass.simpleName}）：tmp 已删除，原 memory.md 未改动。",
+                "Ошибка миграции (${e.javaClass.simpleName}): временный файл удалён, исходный memory.md не изменён.",
             )
         }
     }
@@ -672,7 +672,7 @@ class MemoryStore(private val context: Context) {
                 err(e.code, e.message)
             } catch (e: Throwable) {
                 Log.w(TAG, "store io error: ${e.javaClass.simpleName}")
-                err("E_STORE_IO", "记忆存储 IO 失败：${e.javaClass.simpleName}")
+                err("E_STORE_IO", "Ошибка ввода-вывода хранилища памяти: ${e.javaClass.simpleName}")
             } finally {
                 lock.unlock()
             }
@@ -709,10 +709,10 @@ class MemoryStore(private val context: Context) {
         val dir = memoryDirOrNull()
             ?: throw StoreException(
                 "E_STORE_IO",
-                "无法定位 App 私有目录（外部存储可能被摘除）—— 长期记忆暂不可用",
+                "Не удалось найти приватный каталог приложения (возможно, внешнее хранилище отключено)—— 长期记忆暂不可用",
             )
         if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) {
-            throw StoreException("E_STORE_IO", "无法创建记忆目录：${dir.absolutePath}")
+            throw StoreException("E_STORE_IO", "Не удалось создать каталог памяти: ${dir.absolutePath}")
         }
         return dir
     }
@@ -963,8 +963,8 @@ class MemoryStore(private val context: Context) {
         if (!fits()) {
             throw StoreException(
                 "E_ENTRY_TOO_LONG",
-                "写入这条后仍超出 global 软预算（${GLOBAL_SOFT_BYTES / 1024 / 1024} MB / " +
-                    "$ENTRIES_SOFT_MAX 条），按淘汰顺序清理后依然放不下，已拒绝（未写入任何内容）。",
+                "После добавления записи всё ещё превышен мягкий лимит global (${GLOBAL_SOFT_BYTES / 1024 / 1024} МБ / " +
+                    "$ENTRIES_SOFT_MAX записей); даже после удаления старых записей по очереди лимит превышен. Операция отклонена, данные не записаны.",
             )
         }
         return evicted.toList()
@@ -984,7 +984,7 @@ class MemoryStore(private val context: Context) {
             ids.filter { before.entries.containsKey(it) }
         }
         if (!all && targets.isEmpty()) {
-            throw StoreException("E_NOT_FOUND", "要删除的条目都不存在：${ids.joinToString(",")}")
+            throw StoreException("E_NOT_FOUND", "Не найдены записи для удаления: ${ids.joinToString(",")}")
         }
         if (all && before.entries.isEmpty()) {
             // 幂等：本来就是空的。仍然写一行 clear 墓碑（保证"清空"这件事被记录）
@@ -1064,8 +1064,8 @@ class MemoryStore(private val context: Context) {
             Log.i(TAG, "compact: lines=${f.totalLines} alive=${alive.size} ratio=${"%.2f".format(ratio)}")
             null
         } catch (e: Throwable) {
-            Log.w(TAG, "compact failed (${e.javaClass.simpleName}), 原文件保留")
-            "compact 失败（${e.javaClass.simpleName}），原文件已保留"
+            Log.w(TAG, "сжатие не удалось (${e.javaClass.simpleName}); исходный файл сохранён")
+            "Сжатие не удалось (${e.javaClass.simpleName}); исходный файл сохранён"
         }
     }
 
@@ -1207,8 +1207,8 @@ class MemoryStore(private val context: Context) {
 
     /** SEC4 的拒收人话（**唯一来源**，各处共用）。 */
     private val SECRET_REJECT_MESSAGE: String
-        get() = "内容疑似包含密钥/令牌，拒绝写入长期记忆（记忆是明文，泄露风险）。" +
-            "如需记录，请写\"密钥存放在何处\"而不是密钥本身。"
+        get() = "Содержимое похоже на ключ или токен. Запись в долговременную память запрещена: данные хранятся в открытом виде и могут утечь." +
+            "Если нужно сохранить подсказку, укажите, где хранится ключ, но не сам ключ."
 
     /**
      * 所有写入路径的统一正文闸：trim → 非空 → 长度 ≤ [ENTRY_MAX_CHARS]
@@ -1216,12 +1216,12 @@ class MemoryStore(private val context: Context) {
      */
     private fun validateText(text: String?): String {
         val body = (text ?: "").trim()
-        if (body.isEmpty()) throw StoreException("E_BAD_ARG", "要记住的内容是空的")
+        if (body.isEmpty()) throw StoreException("E_BAD_ARG", "Нечего сохранять: содержимое пусто")
         if (body.length > ENTRY_MAX_CHARS) {
             throw StoreException(
                 "E_ENTRY_TOO_LONG",
-                "单条记忆 ${body.length} 字符，超过上限 $ENTRY_MAX_CHARS 字符。" +
-                    "请拆成多条，或改用工作区里的笔记文件。",
+                "Запись памяти содержит ${body.length} символов и превышает лимит $ENTRY_MAX_CHARS символов." +
+                    "Разделите сведения на несколько записей или сохраните их в файле заметок рабочей области.",
             )
         }
         if (SECRET_PATTERN.containsMatchIn(body)) {
@@ -1237,7 +1237,7 @@ class MemoryStore(private val context: Context) {
         if (k !in KINDS) {
             throw StoreException(
                 "E_BAD_ARG",
-                "未知 kind：$kind（只支持 ${KINDS.joinToString(" / ")}）",
+                "Неизвестный тип: $kind (допустимы ${KINDS.joinToString(" / ")})",
             )
         }
         return k
@@ -1246,7 +1246,7 @@ class MemoryStore(private val context: Context) {
     /** 校验并提取必填的条目 ID，缺失时抛出 E_BAD_ARG。 */
     private fun requiredId(id: String?, action: String): String {
         val s = (id ?: "").trim()
-        if (s.isEmpty()) throw StoreException("E_BAD_ARG", "userEdit $action 缺少参数 id")
+        if (s.isEmpty()) throw StoreException("E_BAD_ARG", "Для userEdit $action не указан параметр id")
         return s
     }
 
@@ -1272,7 +1272,7 @@ class MemoryStore(private val context: Context) {
     private fun appendRaw(f: File, text: String) {
         f.parentFile?.let { parent ->
             if (!parent.isDirectory && !parent.mkdirs() && !parent.isDirectory) {
-                throw StoreException("E_STORE_IO", "无法创建记忆目录：${parent.absolutePath}")
+                throw StoreException("E_STORE_IO", "Не удалось создать каталог памяти: ${parent.absolutePath}")
             }
         }
         try {
@@ -1282,7 +1282,7 @@ class MemoryStore(private val context: Context) {
                 out.fd.sync()
             }
         } catch (e: Throwable) {
-            throw StoreException("E_STORE_IO", "写入记忆文件失败（${e.javaClass.simpleName}）")
+            throw StoreException("E_STORE_IO", "Не удалось записать файл памяти (${e.javaClass.simpleName})")
         }
     }
 
@@ -1292,7 +1292,7 @@ class MemoryStore(private val context: Context) {
     private fun writeAtomic(target: File, text: String) {
         target.parentFile?.let { parent ->
             if (!parent.isDirectory && !parent.mkdirs() && !parent.isDirectory) {
-                throw StoreException("E_STORE_IO", "无法创建记忆目录：${parent.absolutePath}")
+                throw StoreException("E_STORE_IO", "Не удалось создать каталог памяти: ${parent.absolutePath}")
             }
         }
         val tmp = File(target.parentFile, target.name + ".tmp")
@@ -1304,18 +1304,18 @@ class MemoryStore(private val context: Context) {
             }
         } catch (e: Throwable) {
             runCatching { if (tmp.exists()) tmp.delete() }
-            throw StoreException("E_STORE_IO", "写临时文件失败（${e.javaClass.simpleName}）")
+            throw StoreException("E_STORE_IO", "Не удалось записать временный файл (${e.javaClass.simpleName})")
         }
         if (!tmp.renameTo(target)) {
             // POSIX rename 可以覆盖；个别实现（或目标被占）会失败 ⇒ 删目标再试一次。
             // 删目标到 rename 之间有极短窗口，所以只在第一次 rename 失败后才走这一步。
             if (target.exists() && !target.delete()) {
                 runCatching { tmp.delete() }
-                throw StoreException("E_STORE_IO", "替换文件失败：${target.name}")
+                throw StoreException("E_STORE_IO", "Не удалось заменить файл: ${target.name}")
             }
             if (!tmp.renameTo(target)) {
                 runCatching { tmp.delete() }
-                throw StoreException("E_STORE_IO", "替换文件失败：${target.name}")
+                throw StoreException("E_STORE_IO", "Не удалось заменить файл: ${target.name}")
             }
         }
     }
@@ -1324,7 +1324,7 @@ class MemoryStore(private val context: Context) {
     private fun copyFileSynced(src: File, dst: File) {
         dst.parentFile?.let { parent ->
             if (!parent.isDirectory && !parent.mkdirs() && !parent.isDirectory) {
-                throw StoreException("E_MIGRATE_FAILED", "无法创建备份目录：${parent.absolutePath}")
+                throw StoreException("E_MIGRATE_FAILED", "Не удалось создать каталог резервной копии: ${parent.absolutePath}")
             }
         }
         FileInputStream(src).use { input ->
