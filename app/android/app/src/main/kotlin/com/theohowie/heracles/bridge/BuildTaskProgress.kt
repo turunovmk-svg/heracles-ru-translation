@@ -44,7 +44,7 @@ class BuildTaskProgress(private val context: Context) {
      */
     fun start(title: String = "") {
         runCatching {
-            val safeTitle = if (title.any { it in '\\u3400'..'\\u9fff' }) "" else title
+            val safeTitle = if (title.any { it in '\u3400'..'\u9fff' }) "" else title
             AgentBuildService.start(
                 context,
                 safeTitle.ifBlank { "Подготовка к запуску…" },
@@ -56,7 +56,7 @@ class BuildTaskProgress(private val context: Context) {
     fun step(text: String) {
         // Build progress may originate from tools/models and is not guaranteed to
         // use the app locale. Never let Han text leak into the Android notification.
-        val safeText = if (text.any { it in '\\u3400'..'\\u9fff' }) {
+        val safeText = if (text.any { it in '\u3400'..'\u9fff' }) {
             "Выполняется этап сборки…"
         } else {
             text
