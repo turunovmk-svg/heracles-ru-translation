@@ -81,3 +81,9 @@
 - Updated `sandbox_env_section_test.dart` to assert semantic Russian risk text and no CJK leakage for dynamic failures. This change has not yet been validated by CI on its resulting exact HEAD.
 - CI #327 on `f80aa4c5e0a60acdc273a370d8d05617c8785a94` was still in progress at the last poll: localization/analyze, widget/regression and core/backend tests passed; APK build step remained active and no artifact was published. Its status is stale and must be rechecked after this patch.
 - Readiness remains **72% provisional**; no merge, release, deployment, APK installation or physical-device test performed.
+
+## 2026-12-25 — Exact-head CI and sandbox result wording
+- CI [#328](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51776400468) completed **success** on exact HEAD `d3fedf3f1ba082f63f3015753e82d18c84a6eba6`: Flutter analyze, forced-Russian/localization checks, widget/regression tests, Dart core/backend tests, debug APK build/checksum and artifact upload all passed.
+- Artifact `heracles-ru-debug-apk` ID `17845815555`, archive size 113,732,596 bytes, SHA-256 `e62f6ad6adcf326df05ddd03c1f6ce4e66345d811b272685700d1d326d67f0cb`; artifact expires 2027-01-01. No device installation/test performed.
+- Follow-up audit found awkward Russian failure phrasing `Установка не выполнены`. Changed to natural action-specific messages `Не удалось установить` / `Не удалось удалить`; updated test and stale comments to reflect semantic Russian risk-note handling. This follow-up requires its own exact-head CI.
+- PR #1 remains open/draft/unmerged; `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. Readiness remains 72% provisional.
