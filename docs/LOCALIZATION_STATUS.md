@@ -1,4 +1,33 @@
-# Текущая авторитетная контрольная точка — 2026-12-25, CI #630 и native compile fix
+# Текущая авторитетная контрольная точка — 2026-12-25, CI #632 и compile fix
+
+Этот блок — единственный источник текущего статуса. Исторические записи ниже сохранены для аудита, но не описывают актуальный HEAD.
+
+- Репозиторий: `turunovmk-svg/heracles-ru-translation`; ветка `fix/russian-locale-actually-applied`.
+- PR #1: https://github.com/turunovmk-svg/heracles-ru-translation/pull/1 — открыт, draft, не слит. `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, не изменён.
+- Последний code/test SHA: `ce84586d140236950981548bb7d362356dbbbe10`.
+- В `SandboxBridge.kt` исправлен Kotlin compile blocker: `SandboxException.code` — `Int`; ошибочный `isNotBlank()` удалён, используется nullable integer code. В `russian_source_coverage_test.dart` есть targeted guard для точного выражения.
+- Onboarding: `_pageTitle` уже вызывает `tr(text)`; заголовки оставлены исходными ключами, чтобы избежать двойного перевода. Добавлен тест, проверяющий русские значения шести шагов и использование shared helper.
+- CI #628 на промежуточном SHA `bedf29ad0ab222605c79043ea33428361f8acb92` провалил два onboarding widget-теста после временного двойного `tr()`; источник возвращён к корректному helper path.
+- CI #630 на `f25a8332b7ceb8a46b42ec1cc71d3ea2f5c8c38a` провалил localization regression из-за слишком широкой проверки `isNotBlank()` во всём Kotlin-файле (в файле есть другие допустимые применения). Проверка сужена до ошибочного `?.code?.takeIf { it.isNotBlank() }`.
+- CI #627/#629 на более ранних SHA подтвердили Kotlin compile failure в `SandboxBridge.kt:75`; исправление уже присутствует в текущем code/test SHA.
+- CI [#632 / 51833753612](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833753612) запущен на `ce84586d140236950981548bb7d362356dbbbe10`; при последней проверке выполнялся, localization/widget/build итог не подтверждён. CI #631 на документальном HEAD `31618ac569088671a0ac8c805b679ac800525fb7` также проверяет старую широкую assertion и не является подтверждением текущего теста.
+- Широкий статический проход по Flutter screens/widgets/services, onboarding, native notifications и XML не обнаружил подтверждённых прямых CJK UI-строк в большинстве проверенных областей; CJK-фрагменты в комментариях, legacy markers и протоколах сохраняются. Это не полный AST/runtime sink audit.
+- Словари: 1 623 распознанных простых литеральных записи, 1 559 уникальных ключей, 0 конфликтующих дублей с разными значениями и 0 распознанных mismatch именованных placeholders. Ограничение: regex, не полный Dart-парсер.
+- Readiness: **72% provisional**, без повышения; полный аудит пользовательских строк и зелёный exact-head CI ещё не подтверждены.
+- Ограничения: не менять `main`, не сливать PR, не делать release/deploy, не устанавливать APK и не запускать физические тесты без разрешения.
+
+## Единственная актуальная точка продолжения
+
+1. Дождаться CI #632 на текущем code/test SHA; исправить ошибки и повторить.
+2. Подтвердить Kotlin compilation и debug APK build; записать artifact ID, SHA-256 архива и SHA-256 APK, если доступны.
+3. Синхронизировать документационный HEAD и получить полный CI на финальном HEAD.
+4. Продолжить аудит английских/CJK прямых UI-литералов, динамических error/message/result sinks, уведомлений, native bridge и фоновых путей.
+5. Усилить проверки словарей, placeholders и fallback; каждый подтверждённый дефект исправлять пакетом code + regression test.
+6. Повторно сканировать исправленные области и пересчитать readiness только по доказательствам.
+
+---
+
+# Статус локализации Heracles RUка — 2026-12-25, CI #630 и native compile fix
 
 Этот блок — единственный источник текущего статуса. Исторические записи ниже сохранены для аудита и не являются актуальным статусом.
 

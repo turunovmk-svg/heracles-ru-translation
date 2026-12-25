@@ -1,4 +1,34 @@
-# Актуальный статус требований — 2026-12-25, CI #630 и compile fix
+# Актуальный статус требований — 2026-12-25, CI #632 и native compile fix
+
+Этот блок имеет приоритет над историческими дополнениями ниже.
+
+- PR #1 открыт/draft/unmerged; `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, не изменён.
+- Code/test SHA: `ce84586d140236950981548bb7d362356dbbbe10`.
+- CI [#632 / 51833753612](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833753612) выполняется на этом SHA; полный результат и APK/checksum пока не подтверждены.
+- FIX-01: `SandboxBridge.kt` — `SandboxException.code` имеет тип `Int`; устранён вызов `isNotBlank()` у integer и добавлен targeted regression guard.
+- LOC-01: onboarding title helper вызывает `tr(text)`; добавлен тест шести заголовков. Не оборачивать аргументы helper повторным `tr()`.
+- TEST-01: CI #628 провалил два widget-теста на промежуточном изменении двойного перевода; источник восстановлен.
+- TEST-02: CI #630 выявил слишком широкую проверку в regression-тесте; исправлено сужением до точного ошибочного выражения. Подтверждение ожидается в #632.
+- LOC-02: проверка простых словарных пар: 1 623 записи / 1 559 уникальных ключей; 0 конфликтующих дублей и 0 распознанных mismatch именованных placeholders. Не полный Dart parse.
+- LOC-03/04: широкий, но не полный проход по UI/service/native strings выполнен; полный аудит динамических сообщений и всех пользовательских путей остаётся открытым.
+- CI-01: debug APK artifact ID и checksums для текущего SHA отсутствуют до завершения CI.
+- Readiness: **72% provisional**, не повышать до полного аудита и успешного exact-head CI.
+- SAFE-01: merge/release/deploy не выполнялись; APK не устанавливался; физических тестов нет.
+
+## Приоритетный остаток работ
+1. Завершить CI #632 и исправить любые оставшиеся failures.
+2. Подтвердить APK artifact ID, archive digest и APK SHA-256.
+3. Обновить журнал/реестр и получить CI на конечном documentation HEAD.
+4. Продолжить аудит прямых английских/CJK UI-строк в экранах и виджетах.
+5. Проследить dynamic errors/messages/results, tool outputs, notifications и background/native callbacks до UI.
+6. Усилить dictionary, placeholder, missing-key и fallback checks.
+7. Исправлять найденные дефекты пакетами code + regression tests и повторно сканировать.
+8. Получить зелёный полный CI на финальном HEAD, затем пересчитать readiness.
+9. Соблюдать запреты на merge, main changes, release/deploy и физические тесты без разрешения.
+
+---
+
+# Requirements Ledger — Heracles RU Translationи compile fix
 
 Этот блок имеет приоритет над историческими дополнениями ниже. Исторические результаты не подтверждают текущий HEAD.
 
