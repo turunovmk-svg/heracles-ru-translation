@@ -1013,4 +1013,19 @@ void main() {
     expect(automationWiring, contains('FriendlyError.format(reason).message'));
   });
 
+  test('native meeting service errors never expose raw exception text', () {
+    final source = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/MeetingService.kt',
+    ).readAsStringSync();
+    expect(
+      source,
+      contains('result.error("meeting_service", meetingServiceFailureMessage(), null)'),
+    );
+    expect(source, contains('Не удалось выполнить команду службы встречи'));
+    expect(
+      source,
+      isNot(contains('result.error("meeting_service", e.message, null)')),
+    );
+  });
+
 }

@@ -8,6 +8,8 @@ import android.os.PowerManager
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
+internal fun meetingServiceFailureMessage() = "Не удалось выполнить команду службы встречи"
+
 class MeetingService : Service() {
     companion object {
         private const val CHANNEL = "heracles/meeting"
@@ -29,7 +31,7 @@ class MeetingService : Service() {
                         }
                         result.success(null)
                     } catch (e: RuntimeException) {
-                        result.error("meeting_service", e.message, null)
+                        result.error("meeting_service", meetingServiceFailureMessage(), null)
                     }
                 }
             }
