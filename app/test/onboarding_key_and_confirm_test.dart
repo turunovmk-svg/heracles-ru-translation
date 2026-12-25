@@ -91,10 +91,12 @@ void main() {
 
     // 第 1 → 2 步
     await tapNext(tester);
-    expect(find.text('Шаг 2 · Выбор оформления'), findsOneWidget);
+    expect(tr('第 2 步 · 选择外观'), 'Шаг 2 · Выбор оформления');
+    expect(find.text(tr('第 2 步 · 选择外观')), findsOneWidget);
     await tapNext(tester);
 
-    expect(find.text('Шаг 3 · Подключение модели'), findsOneWidget,
+    expect(tr('第 3 步 · 连接模型'), 'Шаг 3 · Подключение модели');
+    expect(find.text(tr('第 3 步 · 连接模型')), findsOneWidget,
         reason: '用户要求引导页能设置 Key');
     // 添加第三方入口在
     expect(find.byKey(const Key('onboarding-add-provider')), findsOneWidget);
@@ -144,7 +146,8 @@ void main() {
     await tapNext(tester); // 3 连接模型（已预置 Key）
     await tapNext(tester); // 4 确认方式
 
-    expect(find.text('Шаг 4 · Способ подтверждения управления телефоном'), findsOneWidget);
+    expect(tr('第 4 步 · 操控手机确认方式'), 'Шаг 4 · Способ подтверждения управления телефоном');
+    expect(find.text(tr('第 4 步 · 操控手机确认方式')), findsOneWidget);
     for (final mode in ConfirmMode.values) {
       expect(find.byKey(Key('confirm-mode-${mode.name}')), findsOneWidget,
           reason: '「${mode.label}」必须在');
