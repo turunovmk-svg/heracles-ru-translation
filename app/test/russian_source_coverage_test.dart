@@ -880,7 +880,7 @@ void main() {
       expect(agentChatCode, isNot(contains(oldMessage)), reason: oldMessage);
     }
     expect(agentChatCode, contains('Выполнение задачи'));
-    expect(agentChatCode, contains(r'"step" -> "Выполняется шаг $step"'));
+    expect(agentChatCode, contains(r'"step" -> "Выполняется очередной шаг задачи"'));
     expect(agentChatCode, contains(r'"failed" -> "Задача завершилась с ошибкой"'));
     expect(agentChatCode, contains(r'"network_wait" -> "Соединение потеряно; ожидание повтора…"'));
     expect(agentChatCode, isNot(contains(r'"failed" -> "Ошибка задачи: $msg"')));
