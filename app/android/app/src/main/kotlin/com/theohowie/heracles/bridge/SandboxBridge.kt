@@ -72,7 +72,7 @@ import kotlinx.coroutines.withContext
  * 由彼此独立的 MethodChannel 发送——避免把大输出塞进 `result.success`。
  */
 private fun safeSandboxError(cause: Throwable, fallback: String): String {
-    val code = (cause as? SandboxException)?.code?.takeIf { it.isNotBlank() }
+    val code = (cause as? SandboxException)?.code
     return if (code == null) fallback else "$fallback (код: $code)"
 }
 

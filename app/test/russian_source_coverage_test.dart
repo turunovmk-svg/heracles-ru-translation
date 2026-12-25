@@ -1138,6 +1138,8 @@ void main() {
     expect(termux, contains('Не удалось запустить Termux. Проверьте, установлен ли Termux и доступна ли среда.'));
     expect(termux, isNot(contains(r'Не удалось запустить Termux: ${e.message}')));
     expect(sandbox, contains('private fun safeSandboxError(cause: Throwable, fallback: String)'));
+    expect(sandbox, contains('val code = (cause as? SandboxException)?.code'));
+    expect(sandbox, isNot(contains('it.isNotBlank()')));
     expect(sandbox, contains('failure(safeSandboxError(e, "Не удалось выполнить операцию песочницы"))'));
     expect(sandbox, isNot(contains('e.message ?: e.javaClass.simpleName')));
     expect(sandbox, isNot(contains(r'${e.javaClass.simpleName}: ${e.message}')));
