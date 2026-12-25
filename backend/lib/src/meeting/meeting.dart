@@ -160,7 +160,7 @@ class SpeakingScheduler {
       if (text.contains('@${m.name}') ||
           text.contains('@${m.id}') ||
           RegExp(
-            '(?:target_agent_id|回复|质疑)["+ ：:]*(?:${RegExp.escape(m.id)}|${RegExp.escape(m.name)})',
+            '(?:target_agent_id|ответ|оспорить|回复|质疑)["+ ：:]*(?:${RegExp.escape(m.id)}|${RegExp.escape(m.name)})',
           ).hasMatch(text)) {
         return m.id;
       }
@@ -895,7 +895,7 @@ class MeetingOrchestrator {
           if (parsed == null)
             'conclusion':
                 raw ??
-                (state['english'] == true ? 'No opinion received' : '未获得观点'),
+                ('Позиция не получена'),
           'parse_degraded': parsed == null,
           'failed': raw == null,
           if (review) ..._evidence(parsed),
@@ -915,7 +915,7 @@ class MeetingOrchestrator {
     state['phase'] = p;
     state.remove('scheduled');
     state.remove('queue');
-    _message('phase', '进入${phaseLabels[p]}');
+    _message('phase', 'Переход к этапу: ${phaseLabels[p]}');
     _event('meeting.phase_changed');
   }
 
@@ -1080,7 +1080,7 @@ class MeetingOrchestrator {
       final best = queue.first;
       id = best['id'];
       reason = best['reason'];
-      focus = '$reason ${best["focus"] ?? "请补充新证据或指出尚未解决的分歧"}';
+      focus = '$reason ${best["focus"] ?? "Добавь новые доказательства или укажи неразрешённое разногласие"}';
     } else {
       state['queue'] = [
         {'id': id, 'reason': reason, 'priority': 0},
