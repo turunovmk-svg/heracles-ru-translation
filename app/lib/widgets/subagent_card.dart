@@ -39,7 +39,7 @@ List<SubAgentRunItem> parseSubAgentsFromToolResult(
           (decoded['profile_id'] ?? args?['profile_id'] ?? 'researcher')
               .toString()
               .trim();
-      final title = (decoded['objective'] ?? args?['objective'] ?? '子任务')
+      final title = (decoded['objective'] ?? args?['objective'] ?? 'Подзадача')
           .toString()
           .trim();
       final model = (decoded['model_id'] ?? decoded['model'] ?? '').toString();
@@ -100,7 +100,7 @@ List<SubAgentRunItem> parseSubAgentsFromToolResult(
           elapsedMs: elapsedMs,
           toolCalls: toolCalls,
           handoffCount: myHandoffs.length,
-          currentAction: ok ? '已完成 · $toolCalls 次工具' : '执行失败',
+          currentAction: ok ? 'Завершено · вызовов инструментов: $toolCalls' : 'Ошибка выполнения',
           steps: steps,
           summary: summary,
         ),
@@ -292,13 +292,13 @@ class _SubAgentTeamSheetBody extends StatelessWidget {
   final void Function(SubAgentRunItem item) onSelect;
 
   /// 将毫秒耗时格式化为中文时长文本。
-  String _fmtZhDuration(int ms) {
-    if (ms <= 0) return '0秒';
+  String _fmtDuration(int ms) {
+    if (ms <= 0) return '0 с';
     final totalSec = (ms / 1000).round();
-    if (totalSec < 60) return '$totalSec秒';
+    if (totalSec < 60) return '$totalSec с';
     final m = totalSec ~/ 60;
     final s = totalSec % 60;
-    return '$m分$s秒';
+    return '$m мин $s с';
   }
 
   /// 构建团队成员列表与共享任务列表视图。
@@ -533,7 +533,7 @@ class _SubAgentTeamSheetBody extends StatelessWidget {
                           Text(
                             item.running
                                 ? tr('运行中')
-                                : _fmtZhDuration(item.elapsedMs),
+                                : _fmtDuration(item.elapsedMs),
                             style: TextStyle(
                               fontSize: kBodySize,
                               color: h.textDim,
