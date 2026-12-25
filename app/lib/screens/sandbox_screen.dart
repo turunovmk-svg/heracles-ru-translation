@@ -14,6 +14,7 @@ import '../widgets/bw_approval.dart';
 import '../widgets/h_ui/h_button.dart';
 
 import 'package:heracles/i18n/l10n.dart';
+import '../services/friendly_error.dart';
 
 /// **沙箱页**（2026-10-28，docs/INTERFACE.md §8 + 用户定调）。
 ///
@@ -285,7 +286,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     if (!mounted) return;
                     setState(() => _snapshotBusy = false);
                     if (res == null || !res.ok) {
-                      showIosToast(context, trUserMessage(res?.error ?? tr('创建快照失败')));
+                      showIosToast(context, FriendlyError.format(res?.error ?? tr('创建快照失败')).message);
                       return;
                     }
                     final next = [res.name, ..._snapshots.where((s) => s != res.name)];
@@ -453,7 +454,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     final res = await _service.ensureSshKey();
                     if (!mounted) return;
                     if (!res.ok || res.publicKey == null) {
-                      showIosToast(context, trUserMessage(res.error ?? tr('生成公钥失败')));
+                      showIosToast(context, FriendlyError.format(res.error ?? tr('生成公钥失败')).message);
                       return;
                     }
                     await Clipboard.setData(
