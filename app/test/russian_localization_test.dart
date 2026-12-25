@@ -4,6 +4,7 @@ import 'package:heracles/i18n/ru_common.dart';
 import 'package:heracles/i18n/ru_screens.dart';
 import 'package:heracles/i18n/ru_widgets.dart';
 import 'package:heracles/i18n/ru_meeting.dart';
+import 'package:heracles/data/open_source_licenses.dart';
 
 void main() {
   group('Russian-only localization', () {
@@ -69,6 +70,14 @@ void main() {
     setUp(() {
       resetTranslationCache();
       setAppLocale('ru');
+    });
+
+    test('authored open-source license explanation is Russian and base64 remains valid', () {
+      final stellar = kOssEntries.firstWhere((entry) => entry.name == 'Stellar-API');
+      final text = stellar.licenseText;
+      expect(text, contains('Указание в README о лицензии'));
+      expect(text, contains('исходный код Shizuku сохраняет лицензию Apache License 2.0.'));
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(text), isFalse);
     });
 
     test('Russian locale is selected explicitly for this fork', () {
