@@ -143,24 +143,24 @@ void main() {
     final settingsScreen = File('lib/screens/settings_screen.dart')
         .readAsStringSync();
     for (final sink in <String>[
-      'trUserMessage(r.error ?? tr(\'没能打开系统授权界面\'))',
+      'FriendlyError.format(r.error ?? tr(\'没能打开系统授权界面\')).message',
       '_shizukuMsg = trUserMessage(r.message);',
       'trUserMessage(budget?.message ?? \'Ожидает подключения серверной части B1\')',
       'trUserMessage(snap.message ?? tr(\'暂不可用\'))',
       'trUserMessage(e.message)',
       r"trUserMessage('$e')",
       'trUserMessage(err)',
-      'trUserMessage(r.error ?? \'Не удалось очистить\')',
+      'FriendlyError.format(r.error ?? \'Не удалось очистить\').message',
       'trUserMessage(snap.message!)',
-      'trUserMessage(r.error ?? tr(\'保存失败\'))',
-      'trUserMessage(res.error ?? tr(\'分享失败\'))',
+      'FriendlyError.format(r.error ?? tr(\'保存失败\')).message',
+      'FriendlyError.format(res.error ?? tr(\'分享失败\')).message',
     ]) {
       expect(settingsScreen, contains(sink), reason: sink);
     }
     for (final sink in <String>[
       'FriendlyError.format(e.toString()).message',
-      'trUserMessage(r.error ?? tr(\'未知原因\'))',
-      'trUserMessage(snap.error ?? tr(\'未知原因\'))',
+      'FriendlyError.format(r.error ?? tr(\'未知原因\')).message',
+      'FriendlyError.format(snap.error ?? tr(\'未知原因\')).message',
       'trUserMessage(e)',
     ]) {
       expect(skillsScreen, contains(sink), reason: sink);
