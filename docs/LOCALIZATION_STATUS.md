@@ -250,3 +250,14 @@
 - На актуальном SHA `d36eb3039701ec11b8ccb6dceb9ae716d3ee46c9` новый workflow run не найден. CI-запуск #400 не является exact-head доказательством. После последних изменений нужно получить запуск CI на актуальном HEAD и исправить любые падения.
 - PR #1 остаётся open/draft/unmerged; `main` не изменён (`fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca)). Никаких release/deploy/установки APK или физических тестов не было.
 - Readiness остаётся **72% provisional**: переведённые области выросли, но полный аудит всех Flutter, Kotlin, ресурсов, уведомлений, динамических sink-путей и словарей ещё не завершён.
+
+
+## Актуальная точка продолжения — 2026-12-25, динамические ошибки
+
+- Ветка содержит коммит `dda347f09f1432f9cb72f388f4fff66cead1a880`: результат автоматизации теперь проходит через `FriendlyError.format(reason).message`.
+- Коммит `687e983daa1b110cee4bfff44b39f0ab6d698026` обновил `device_capabilities.dart`: часть динамических исключений обрабатывается через `trUserMessage()`; исправлена опечатка «Глобальная памятьпамять». Повторный поиск в исполняемых строках этого Dart-файла не нашёл CJK; оставшиеся совпадения находятся в комментариях.
+- Добавлен source-coverage regression guard для capability/automation error sinks в коммите `890b528b5d6ff3d2b3ad3c6a4744a98ea256a19e`. CI для этого нового code/test SHA ещё требуется проверить; тест не запускался локально.
+- Run [#540 / 51821034296](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51821034296) был **in progress** на SHA `dda347f09f1432f9cb72f388f4fff66cead1a880`: Flutter Analyze/Widget Tests & Debug APK и Dart Core & Backend Tests выполнялись; артефактов на момент проверки ещё не было. Он не покрывает более поздний тестовый коммит.
+- PR #1 остаётся open/draft/unmerged; `main` остаётся `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. Не выполнять merge/release/deploy, не устанавливать APK и не запускать физические тесты без разрешения.
+- Readiness остаётся **72% provisional**. Полный аудит всех UI, native resources, динамических sinks, словарей и placeholders не закрыт.
+- Следующий шаг: проверить CI для `890b528b5d6ff3d2b3ad3c6a4744a98ea256a19e`, исправить падения, продолжить систематический аудит остальных Dart/Kotlin UI-путей и повторить поиск после изменений.
