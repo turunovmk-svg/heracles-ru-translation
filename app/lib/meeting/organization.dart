@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../widgets/h_ui/h_ui.dart';
 import '../widgets/settings_kit.dart';
@@ -54,7 +55,7 @@ class _Organizations extends State<OrganizationPage> {
 
   void warn(BuildContext ctx, ArgumentError error) {
     if (ctx.mounted) {
-      showHToast(ctx, tr(error.message), kind: HToastKind.error);
+      showHToast(ctx, FriendlyError.format(error.message.toString()).message, kind: HToastKind.error);
     }
   }
 

@@ -572,6 +572,12 @@ void main() {
   });
 
 
+  test('meeting organization validation errors use friendly Russian formatting', () {
+    final source = File('lib/meeting/organization.dart').readAsStringSync();
+    expect(source, contains('FriendlyError.format(error.message.toString()).message'));
+    expect(source, isNot(contains('tr(error.message)')));
+  });
+
   test('decision and workspace file errors are formatted before display', () {
     final decision = File('lib/widgets/decision_panel.dart').readAsStringSync();
     expect(decision, contains('FriendlyError.format(jev.lastError!).message'));
