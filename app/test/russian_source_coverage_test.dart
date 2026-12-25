@@ -608,8 +608,8 @@ void main() {
       );
       expect(tr(page.title), isNot('Перевод отсутствует'));
       expect(tr(page.body), isNot('Перевод отсутствует'));
-      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(page.title)), isFalse);
-      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(tr(page.body)), isFalse);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(page.title)), isFalse);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(page.body)), isFalse);
     }
   });
 
