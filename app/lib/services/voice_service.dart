@@ -1127,7 +1127,7 @@ class VoiceModelController extends ChangeNotifier {
 
   /// 取消当前正在进行的语音模型下载任务。
   void cancelDownload() {
-    _cancelToken?.cancel('用户取消');
+    _cancelToken?.cancel('Пользователь отменил операцию');
   }
 
   /// 删除本地整段识别模型（SenseVoice）并重置其下载与引擎状态。
