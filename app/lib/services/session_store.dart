@@ -63,15 +63,22 @@ import 'package:heracles_backend/heracles_backend.dart';
 import 'device_capabilities.dart';
 import '../i18n/l10n.dart';
 
-bool _isMissingPathError(String? error) => error != null &&
-    (error.contains('不存在') || error.contains('не найден') || error.contains('не существует') || error.contains('not found'));
+bool _isMissingPathError(String? error) {
+  final normalized = error?.toLowerCase() ?? '';
+  return normalized.contains('不存在') || normalized.contains('не найден') ||
+      normalized.contains('не существует') || normalized.contains('not found');
+}
 
-bool _isUnknownMethodError(String error) =>
-    error.contains('未知方法') || error.contains('MethodNotFound') ||
-    error.contains('method not found') || error.contains('не поддерживается');
+bool _isUnknownMethodError(String error) {
+  final normalized = error.toLowerCase();
+  return normalized.contains('未知方法') || normalized.contains('methodnotfound') ||
+      normalized.contains('method not found') || normalized.contains('не поддерживается');
+}
 
-bool _isAppendUnsupportedError(String error) =>
-    error.contains('不支持追加') || error.contains('не поддерживает добавление данных');
+bool _isAppendUnsupportedError(String error) {
+  final normalized = error.toLowerCase();
+  return normalized.contains('不支持追加') || normalized.contains('не поддерживает добавление данных');
+}
 
 
 // ============================================================================
