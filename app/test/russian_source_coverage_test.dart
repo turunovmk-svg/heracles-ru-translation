@@ -43,6 +43,40 @@ String _withoutDartInterpolations(String value) {
 }
 
 void main() {
+  test('onboarding step titles use Russian localization instead of raw Chinese', () {
+    setAppLocale('ru');
+    final source = File('lib/screens/onboarding_wizard.dart').readAsStringSync();
+    final titles = <String, String>{
+      '第 1 步 · 激活沙箱': 'Шаг 1 · Активация песочницы',
+      '第 2 步 · 选择外观': 'Шаг 2 · Выбор оформления',
+      '第 3 步 · 连接模型': 'Шаг 3 · Подключение модели',
+      '第 4 步 · 操控手机确认方式': 'Шаг 4 · Способ подтверждения управления телефоном',
+      '第 5 步 · 开启权限': 'Шаг 5 · Включение разрешений',
+      '第 6 步 · 语音识别': 'Шаг 6 · Распознавание речи',
+    };
+    for (final entry in titles.entries) {
+      expect(tr(entry.key), entry.value, reason: entry.key);
+      expect(
+        source,
+        contains("tr('${entry.key}')"),
+        reason: 'Onboarding title must pass through tr(): ${entry.key}',
+      );
+    }
+    for (final title in <String>[
+      '第 1 步 · 激活沙箱',
+      '第 2 步 · 选择外观',
+      '第 4 步 · 操控手机确认方式',
+      '第 5 步 · 开启权限',
+      '第 6 步 · 语音识别',
+    ]) {
+      expect(
+        source,
+        isNot(contains("_pageTitle(h, '$title')")),
+        reason: 'Raw Chinese onboarding title bypasses localization: $title',
+      );
+    }
+  });
+
   test('literal tr() keys across all app source resolve to Russian', () {
     setAppLocale('ru');
     // Scan the complete application source tree so new tr() calls in services,
