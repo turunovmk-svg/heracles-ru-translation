@@ -560,6 +560,38 @@ void main() {
   });
 
 
+  test('native workspace, shell and skill bridge messages are Russian', () {
+    final paths = <String>[
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceFs.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShell.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/SkillsBridge.kt',
+    ];
+    for (final path in paths) {
+      final source = File(path)
+          .readAsStringSync()
+          .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');
+      final executable = source
+          .split('\n')
+          .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+          .join('\n');
+      expect(
+        RegExp(r'[\u3400-\u9fff]').hasMatch(executable),
+        isFalse,
+        reason: '$path still contains Chinese executable text',
+      );
+    }
+    final deviceChannel = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceChannel.kt',
+    ).readAsStringSync();
+    expect(deviceChannel, contains('Heracles ждёт подтверждения действия.'));
+    expect(deviceChannel, isNot(contains('模型在等你确认一个操作')));
+    final deviceShell = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShell.kt',
+    ).readAsStringSync();
+    expect(deviceShell, contains('Команда отменена до запуска'));
+    expect(deviceShell, isNot(contains('命令在启动前已取消')));
+  });
+
   test('device capabilities has no executable Chinese UI/tool-result strings', () {
     final source = File('lib/services/device_capabilities.dart')
         .readAsStringSync()
