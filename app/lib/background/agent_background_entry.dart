@@ -320,10 +320,18 @@ bool backgroundErrorIsRetryable(String? error) {
   final e = (error ?? '').toLowerCase();
   if (e.isEmpty) return false;
   const markers = <String>[
+    // Legacy error wording from older native hosts remains retryable.
+    '连接被对端提前中断',
+    '连接被',
+    '网络',
+    '握手',
+    '超时',
+    '服务暂时不可用',
     'соединение было неожиданно разорвано удалённой стороной',
     'соединение разорвано',
     'соединение',
     'сеть',
+    'сет',
     'network',
     'connection',
     'socket',
