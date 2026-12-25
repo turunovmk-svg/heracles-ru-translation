@@ -1254,7 +1254,8 @@ void main() {
     final buildProgress = File(
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/BuildTaskProgress.kt',
     ).readAsStringSync();
-    expect(buildProgress, contains(r"title.any { it in '\u3400'..'\u9fff' }"));
+    expect(buildProgress, contains('val safeTitle = if (title.any')); 
+    expect(buildProgress, contains('val safeText = if (text.any'));
     expect(buildProgress, contains('Выполняется этап сборки…'));
     expect(buildProgress, isNot(contains('AgentBuildService.progress(context, text)')));
 
