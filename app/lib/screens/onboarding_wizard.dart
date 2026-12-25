@@ -1497,7 +1497,7 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
                   HTextField(
                     key: const Key('onboarding-api-key'),
                     controller: _keyCtrl,
-                    label: 'API Key',
+                    label: 'API-ключ',
                     hint: 'sk-…',
                     obscureText: true,
                   ),
@@ -1809,7 +1809,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                     HTextField(
                       key: const Key('onboarding-asr-qwen-key'),
                       controller: _qwenKeyCtrl,
-                      label: 'DashScope API Key',
+                      label: 'Ключ API DashScope',
                       hint: 'sk-…',
                       obscureText: true,
                     ),
@@ -1831,14 +1831,14 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                     HTextField(
                       key: const Key('onboarding-asr-doubao-appid'),
                       controller: _doubaoAppIdCtrl,
-                      label: 'App ID',
+                      label: 'ID приложения',
                       hint: tr('火山引擎 App ID'),
                     ),
                     const SizedBox(height: HSpace.sm),
                     HTextField(
                       key: const Key('onboarding-asr-doubao-token'),
                       controller: _doubaoTokenCtrl,
-                      label: 'Access Token',
+                      label: 'Токен доступа',
                       hint: 'Access Key / Token',
                       obscureText: true,
                     ),
@@ -1846,7 +1846,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                     HTextField(
                       key: const Key('onboarding-asr-doubao-resource'),
                       controller: _doubaoResCtrl,
-                      label: 'Resource ID',
+                      label: 'ID ресурса',
                       hint: kDefaultDoubaoAsrResourceId,
                     ),
                     const SizedBox(height: HSpace.sm),
