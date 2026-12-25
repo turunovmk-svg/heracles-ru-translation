@@ -886,14 +886,14 @@ class CustomModeStore extends ChangeNotifier {
       ..writeln('```')
       ..writeln('Строго соблюдайте следующий каталог возможностей хоста:')
       ..writeln('- schemaVersion: 1')
-      ..writeln('- entryPoints[].slot: 仅限 "sidebar" | "settings.myFeatures"')
-      ..writeln('- permissions: 仅限 "store.own" | "workspace.read" | "pdf.export" | "layout.patch"')
-      ..writeln('- views[].components[].type: 仅限 "form" | "table" | "setting"')
-      ..writeln('  - form: {type:"form", fields:[{name, label, input:"text"|"decimal"|"select", options?, required?}], submit:"动作名"}')
-      ..writeln('  - table: {type:"table", source:"集合名", columns:[...], groupBy?, orderBy?, sumFields?, order?:"asc"|"desc", highlight?:"minPerGroup"}')
+      ..writeln('- entryPoints[].slot: допустимы только "sidebar" | "settings.myFeatures"')
+      ..writeln('- permissions: допустимы только "store.own" | "workspace.read" | "pdf.export" | "layout.patch"')
+      ..writeln('- views[].components[].type: допустимы только "form" | "table" | "setting"')
+      ..writeln('  - form: {type:"form", fields:[{name, label, input:"text"|"decimal"|"select", options?, required?}], submit:"название действия"}')
+      ..writeln('  - table: {type:"table", source:"имя коллекции", columns:[...], groupBy?, orderBy?, sumFields?, order?:"asc"|"desc", highlight?:"minPerGroup"}')
       ..writeln('  - setting: {type:"setting", key, label, options:[...], default}')
-      ..writeln('- actions: {动作名: [{op:"validate", required?, decimalMin?, allowed?}, {op:"store.insert", collection, fields:[...]}, {op:"view.refresh", target}]}')
-      ..writeln('- layoutPatches (可选): [{action:"hide"|"restore", target:"builtin.voice_input" 或功能ID}]（不可隐藏 system.recovery / system.authorization / system.emergency_stop）')
+      ..writeln('- actions: {название_действия: [{op:"validate", required?, decimalMin?, allowed?}, {op:"store.insert", collection, fields:[...]}, {op:"view.refresh", target}]}')
+      ..writeln('- layoutPatches (необязательно): [{action:"hide"|"restore", target:"builtin.voice_input" или ID функции}](нельзя скрывать system.recovery / system.authorization / system.emergency_stop)')
       ..writeln('После генерации предложите пользователю проверить карточку ниже и нажать «Сохранить и включить».');
 
     if (editingFeatureId != null && _installed.containsKey(editingFeatureId)) {
