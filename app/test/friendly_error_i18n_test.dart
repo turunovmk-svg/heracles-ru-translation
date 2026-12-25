@@ -59,7 +59,7 @@ void main() {
       expect(error.action, ErrorRecoveryAction.retry);
       expect(error.message, 'Неизвестная ошибка; попробуйте снова');
       expect(error.message, isNot(contains('Unexpected upstream response')));
-      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(error.message), isFalse);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(error.message), isFalse);
     });
 
     test('already localized Russian errors remain specific in RU mode', () {
