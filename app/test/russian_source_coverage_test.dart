@@ -560,6 +560,16 @@ void main() {
   });
 
 
+  test('remaining dynamic preview and automation failures are localized', () {
+    final preview = File('lib/widgets/file_preview_body.dart').readAsStringSync();
+    expect(preview, contains('FriendlyError.format(data.error!).message'));
+    final wiring = File('lib/services/automation_wiring.dart').readAsStringSync();
+    expect(wiring, contains('FriendlyError.format(reason).message'));
+    final search = File('lib/screens/search_settings_screen.dart').readAsStringSync();
+    expect(search, contains('FriendlyError.format(e.toString()).message'));
+    expect(search, isNot(contains("FriendlyError.format(trUserMessage('$e')).message")));
+  });
+
   test('critical service outputs contain no executable Chinese strings', () {
     final paths = <String>[
       'lib/services/agent_background_client.dart',
