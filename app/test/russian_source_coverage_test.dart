@@ -130,6 +130,12 @@ void main() {
         .readAsStringSync();
     for (final sink in <String>[
       'trUserMessage(r.error ?? tr(\'没能打开系统授权界面\'))',
+      'showIosToast(context, trUserMessage(r.error ?? tr(\\'没能打开系统授权界面\\')));',
+      '_shizukuMsg = trUserMessage(r.message);',
+      'trUserMessage(budget?.message ?? \'Ожидает подключения серверной части B1\')',
+      'trUserMessage(snap.message ?? tr(\\'暂不可用\\'))',
+      'trUserMessage(e.message)',
+      'trUserMessage(\'$e\')',
       'trUserMessage(err)',
       'trUserMessage(r.error ?? \'Не удалось очистить\')',
       'trUserMessage(snap.message!)',
