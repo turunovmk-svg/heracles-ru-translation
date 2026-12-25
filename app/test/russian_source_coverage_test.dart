@@ -630,6 +630,20 @@ void main() {
     expect(subAgent, contains('_safeSubAgentSummary(item.summary)'));
   });
 
+  test('open-source license metadata labels are Russian', () {
+    final data = File('lib/data/open_source_licenses.dart').readAsStringSync();
+    final metadata = data
+        .split('\n')
+        .where((line) => line.trimLeft().startsWith('origin:') || line.trimLeft().startsWith('note:'))
+        .join('\n');
+    expect(RegExp(r'[\u3400-\u9fff]').hasMatch(metadata), isFalse);
+    expect(metadata, contains('Клиентская часть'));
+    expect(metadata, contains('Транзитивная зависимость'));
+    final generator = File('tool/generate_oss_licenses.py').readAsStringSync();
+    expect(generator, contains("tags.append('Клиентская часть')"));
+    expect(generator, contains("origin[dep] = 'Транзитивная зависимость'"));
+  });
+
   test('approval and workbench visible labels are Russian', () {
     final approval = File('lib/widgets/bw_approval.dart').readAsStringSync();
     expect(approval, contains('Удалять и перемещать любые файлы'));
