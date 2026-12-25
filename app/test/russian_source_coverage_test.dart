@@ -126,6 +126,18 @@ void main() {
     }
     final skillsScreen = File('lib/screens/skills_screen.dart')
         .readAsStringSync();
+    final settingsScreen = File('lib/screens/settings_screen.dart')
+        .readAsStringSync();
+    for (final sink in <String>[
+      'trUserMessage(r.error ?? tr(\'没能打开系统授权界面\'))',
+      'trUserMessage(err)',
+      'trUserMessage(r.error ?? \'Не удалось очистить\')',
+      'trUserMessage(snap.message!)',
+      'trUserMessage(r.error ?? tr(\'保存失败\'))',
+      'trUserMessage(res.error ?? tr(\'分享失败\'))',
+    ]) {
+      expect(settingsScreen, contains(sink), reason: sink);
+    }
     for (final sink in <String>[
       'trUserMessage(e.toString())',
       'trUserMessage(r.error ?? tr(\'未知原因\'))',
