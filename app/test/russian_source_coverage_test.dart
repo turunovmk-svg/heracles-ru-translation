@@ -153,6 +153,50 @@ void main() {
     }
   });
 
+  test('feature screens localize dynamic backend errors before display', () {
+    final expectedSinks = <String, List<String>>{
+      'lib/screens/agent_files_screen.dart': [
+        r"tr('读取失败：{error}', args: {'error': trUserMessage(error!)})",
+        r"tr('出错了：{error}', args: {'error': trUserMessage(_error!)})",
+      ],
+      'lib/screens/automation_screen.dart': [
+        r"args: {'error': trUserMessage(e.toString())}",
+        r"tr('失败：{error}', args: {'error': trUserMessage(err)})",
+      ],
+      'lib/screens/chat_screen.dart': [
+        r"trUserMessage(res.error ?? tr('同步失败'))",
+      ],
+      'lib/screens/onboarding_wizard.dart': [
+        r"_voiceMsg = r.ok ? tr('语音模型已就绪') : trUserMessage(r.message)",
+        r"trUserMessage('$e')",
+      ],
+      'lib/screens/sandbox_screen.dart': [
+        r"args: {'error': trUserMessage(st.termuxError)}",
+        r"tr('失败：{error}', args: {'error': trUserMessage(r.message)})",
+        r"trUserMessage(f.reason)",
+        r"trUserMessage(r.message)",
+      ],
+      'lib/screens/wireless_adb_screen.dart': [
+        r"trUserMessage(r.error.isEmpty ? tr('打不开系统设置页') : r.error)",
+        r"trUserMessage(r.error.isEmpty ? tr('没能发出配对通知') : r.error)",
+      ],
+      'lib/screens/search_settings_screen.dart': [
+        r"_saveMessage = r.ok ? tr('已保存') : trUserMessage(r.message)",
+        r"trUserMessage('$e')",
+      ],
+      'lib/screens/mcp_screen.dart': [
+        r"trUserMessage(r.error ?? tr('保存失败'))",
+        r"trUserMessage(r.error ?? tr('删除失败'))",
+      ],
+    };
+    for (final entry in expectedSinks.entries) {
+      final source = File(entry.key).readAsStringSync();
+      for (final sink in entry.value) {
+        expect(source, contains(sink), reason: '${entry.key}: $sink');
+      }
+    }
+  });
+
   test('visible UI sinks do not contain raw Chinese literals', () {
     // Scan every Dart source file under lib: visible strings can be rendered
     // by feature modules, dialogs, services, and shared components outside the
