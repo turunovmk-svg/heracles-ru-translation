@@ -342,7 +342,7 @@ class FolderPickerBridge(private val activity: Activity) {
             "action" to "pick_subfolder",
             "title" to "Выбрать другую подпапку",
             "detail" to "Откройте и выберите конкретную папку проекта (например, папку проекта внутри Download); " +
-                "子文件夹可以正常授权。",
+                "Подпапки можно авторизовать обычным способом.",
         ),
         mapOf(
             "action" to "use_app_workspace",
