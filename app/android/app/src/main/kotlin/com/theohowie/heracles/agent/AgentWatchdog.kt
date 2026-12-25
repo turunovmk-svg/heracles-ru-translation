@@ -114,7 +114,7 @@ object AgentWatchdog {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm.getNotificationChannel(CHANNEL_ID) == null) {
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "任务恢复提醒", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(CHANNEL_ID, "Напоминание о восстановлении задачи", NotificationManager.IMPORTANCE_DEFAULT),
             )
         }
         // 用户点按 ⇒ startService（用户交互 ⇒ 合法恢复前台服务）
@@ -131,7 +131,7 @@ object AgentWatchdog {
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val stepText = if (task.step > 0) "（进行到第 ${task.step} 步）" else ""
+        val stepText = if (task.step > 0) "(выполнен шаг ${task.step})" else ""
         // ★ 2026-12-02：副作用被拦下的任务（needs_review）文案不同 ——
         //   它不是"还差一步没跑完"，而是"等你确认才能继续"。
         val isReview = task.status == "needs_review"
@@ -139,7 +139,7 @@ object AgentWatchdog {
         val body = if (isReview) {
             task.error ?: task.message ?: "Действие до прерывания могло выполниться; проверьте результат перед продолжением."
         } else {
-            "上次执行被系统中断$stepText，点这里继续"
+            "Предыдущий запуск был прерван системой$stepText. Нажмите, чтобы продолжить"
         }
         val n: Notification = Notification.Builder(context, CHANNEL_ID)
             .setContentTitle(title)
@@ -147,7 +147,7 @@ object AgentWatchdog {
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentIntent(open)
             .setAutoCancel(true)
-            .addAction(0, if (isReview) "查看" else "继续", resume)
+            .addAction(0, if (isReview) "Открыть" else "Продолжить", resume)
             .build()
         nm.notify(NOTIFICATION_ID, n)
         return true
