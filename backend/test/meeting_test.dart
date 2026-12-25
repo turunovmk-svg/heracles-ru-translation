@@ -153,7 +153,7 @@ void main() {
         )['sources'],
         hasLength(1),
       );
-      expect(e.messages.last['text'], contains('同事1：暂缓至周三'));
+      expect(e.messages.last['text'], contains('Пункт повестки 1 · 同事1: 暂缓至周三'));
       expect(e.messages.last['text'], contains('资源不足'));
       expect(e.messages.last['text'], contains('Консенсус не подтверждён'));
     },
