@@ -90,7 +90,7 @@ class _SearchSettingsScreenState extends State<SearchSettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _saveMessage = tr('保存失败：{error}', args: {'error': FriendlyError.format(trUserMessage('$e')).message});
+        _saveMessage = tr('保存失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
         _saving = false;
       });
     }
