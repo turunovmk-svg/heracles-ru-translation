@@ -52,6 +52,16 @@ jobs:
       - name: Flutter pub get
         working-directory: app
         run: flutter pub get
+      - name: Capture resolved lockfile candidate
+        working-directory: app
+        run: git diff -- pubspec.lock
+      - name: Upload resolved lockfile candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolved-pub-lock-candidate
+          path: app/pubspec.lock
+          if-no-files-found: error
+          retention-days: 1
       - name: Verify open-source license data is reproducible
         working-directory: app
         run: |
