@@ -71,29 +71,29 @@ Future<AttachmentContext> prepareAttachmentContext(
   for (final a in attachments) {
     if (a.isImage) continue; // 图片另走多模态
     if (totalChars >= kMaxTotalAttachmentChars) {
-      notes.add('附件「${a.name}」没有发送：本轮附件总量已达上限，请分批发。');
+      notes.add('Вложение «${a.name}» не отправлено: достигнут лимит вложений за один цикл. Отправляй файлы партиями.');
       continue;
     }
 
     try {
       final bytes = await File(a.path).readAsBytes();
       if (bytes.isEmpty) {
-        notes.add('附件「${a.name}」是空文件，没有发送。');
+        notes.add('Вложение «${a.name}» пустое и не отправлено.');
         continue;
       }
 
       final parsed = _extract(a, bytes);
       if (parsed == null) {
         notes.add(
-          '附件「${a.name}」是二进制格式，无法直接读取内容'
-          '（当前支持：图片、纯文本、PDF、Word/Excel/PPT 文档）。',
+          'Вложение «${a.name}» в двоичном формате; его содержимое нельзя прочитать напрямую'
+          '(Поддерживаются изображения, обычный текст, PDF и документы Word/Excel/PPT).',
         );
         continue;
       }
 
       var text = parsed.text.trim();
       if (text.isEmpty) {
-        notes.add(parsed.note ?? '附件「${a.name}」里没有可提取的文字（可能是扫描件，需要 OCR）。');
+        notes.add(parsed.note ?? 'В приложении «${a.name}» не найден извлекаемый текст (возможно, это скан, для которого нужен OCR).');
         continue;
       }
 
@@ -106,14 +106,14 @@ Future<AttachmentContext> prepareAttachmentContext(
       }
       totalChars += text.length;
 
-      final head = StringBuffer('【附件：${a.name}')
+      final head = StringBuffer('【Вложение: ${a.name}')
         ..write('（${a.sizeLabel}');
-      if (parsed.pages != null) head.write('，共 ${parsed.pages} 页');
+      if (parsed.pages != null) head.write(', страниц: ${parsed.pages}');
       head.write('）】');
-      blocks.add('$head\n$text\n【附件结束：${a.name}】');
-      if (truncated) notes.add('附件「${a.name}」内容较长，只发送了前一部分。');
+      blocks.add('$head\n$text\n【Конец вложения: ${a.name}】');
+      if (truncated) notes.add('Вложение «${a.name}» слишком длинное; отправлена только его начальная часть.');
     } catch (e) {
-      notes.add('附件「${a.name}」读取失败：${e.runtimeType}。');
+      notes.add('Не удалось прочитать вложение «${a.name}»: ${e.runtimeType}.');
     }
   }
 
@@ -161,7 +161,7 @@ _ParsedAttachment? _extract(HAttachment a, Uint8List bytes) {
     final r = readDocument(bytes, a.name);
     if (!r.ok) {
       return _ParsedAttachment(
-        note: '附件「${a.name}」解析失败：${r.error ?? '未知原因'}。',
+        note: 'Не удалось разобрать вложение «${a.name}»: ${r.error ?? 'неизвестная причина'}.',
       );
     }
     return _ParsedAttachment(text: r.text, pages: r.pages);

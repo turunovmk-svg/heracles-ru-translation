@@ -237,4 +237,27 @@ void main() {
     expect(source, contains('Истёк срок подтверждения; действие отклонено'));
   });
 
+
+  test('attachment and automation service messages are Russian', () {
+    final attachment = File('lib/services/attachment_text.dart').readAsStringSync();
+    final automation = File('lib/services/automation_runner.dart').readAsStringSync();
+    for (final phrase in <String>[
+      '没有发送：本轮附件总量已达上限',
+      '是空文件，没有发送',
+      '无法直接读取内容',
+      '没有可提取的文字',
+      '写入任务清单失败',
+      '任务不存在（可能已被删除）',
+      '同一任务正在执行，本次跳过',
+      '执行时异常：',
+    ]) {
+      expect(attachment.contains(phrase), isFalse, reason: phrase);
+      expect(automation.contains(phrase), isFalse, reason: phrase);
+    }
+    expect(attachment, contains('достигнут лимит вложений'));
+    expect(attachment, contains('Не удалось прочитать вложение'));
+    expect(automation, contains('Задача отключена и не будет выполнена'));
+    expect(automation, contains('Исключение во время выполнения'));
+  });
+
 }

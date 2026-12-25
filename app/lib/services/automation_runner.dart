@@ -181,7 +181,7 @@ class AutomationRunner {
         completer.complete(await _consumeAndRunOnce());
       } catch (e, st) {
         // 兜底：单体任务已经逐个 try/catch 了，走到这里说明是宿主读写或解析炸了。
-        _logLine?.call('automation 消费失败：$e\n$st');
+        _logLine?.call('Ошибка обработки автоматизации: $e\n$st');
         completer.complete(const <AutomationRunReport>[]);
       }
     });
@@ -197,7 +197,7 @@ class AutomationRunner {
     final tasks = _decodeTasks(raw);
     if (tasks == null) {
       // 解析失败 ⇒ 立刻返回，**绝不回写**：用空清单覆盖等于把用户的定时任务全删了。
-      _logLine?.call('automation 任务清单无法解析，本次不执行也不覆盖：${_clip(raw, 200)}');
+      _logLine?.call('Не удалось разобрать список задач автоматизации; этот запуск пропущен, исходный список сохранён: ${_clip(raw, 200)}');
       return const <AutomationRunReport>[];
     }
 
@@ -216,7 +216,7 @@ class AutomationRunner {
           taskId: key,
           status: AutomationRunStatus.skipped,
           ok: false,
-          reason: '任务不存在（可能已被删除）',
+          reason: 'Задача не существует (возможно, она удалена)',
         ));
         continue;
       }
@@ -226,7 +226,7 @@ class AutomationRunner {
           title: task.title,
           status: AutomationRunStatus.skipped,
           ok: false,
-          reason: '任务已停用，不执行',
+          reason: 'Задача отключена и не будет выполнена',
         ));
         continue;
       }
@@ -238,7 +238,7 @@ class AutomationRunner {
           title: task.title,
           status: AutomationRunStatus.skipped,
           ok: false,
-          reason: '同一任务正在执行，本次跳过',
+          reason: 'Эта задача уже выполняется; повторный запуск пропущен',
         ));
         continue;
       }
@@ -285,11 +285,11 @@ class AutomationRunner {
       saved = await _save(jsonEncode(tasks.raws));
     } catch (e) {
       // 宿主保存抛异常等同于保存失败：不许假装成功。
-      _logLine?.call('automation 保存任务清单失败：$e');
+      _logLine?.call('Не удалось сохранить список задач автоматизации: $e');
       saved = false;
     }
     if (!saved) {
-      _logLine?.call('automation 保存任务清单失败（宿主返回 false）：历史下次打开会丢');
+      _logLine?.call('Не удалось сохранить список задач автоматизации (хост вернул false); история может быть потеряна при следующем открытии');
       return List<AutomationRunReport>.unmodifiable(
         [for (final r in reports) r._withSaved(false)],
       );
@@ -308,14 +308,14 @@ class AutomationRunner {
       return AutomationRun(
         ts: started,
         ok: out.ok,
-        error: out.ok ? null : _clip(out.error ?? '执行失败（执行器未给出原因）'),
+        error: out.ok ? null : _clip(out.error ?? 'Выполнение не удалось (исполнитель не указал причину)'),
         durationMs: out.durationMs > 0 ? out.durationMs : _now() - started,
       );
     } catch (e) {
       return AutomationRun(
         ts: started,
         ok: false,
-        error: _clip('执行时异常：$e'),
+        error: _clip('Исключение во время выполнения: $e'),
         durationMs: _now() - started,
       );
     }
@@ -336,7 +336,7 @@ class AutomationRunner {
     //   负值不可能是"重复触发"，按放行处理；真正的去重只对正向时间间隔生效。
     if (elapsed < 0) return null;
     if (elapsed >= gateMs) return null;
-    return '距上次运行不足间隔一半（${elapsed}ms < ${gateMs}ms），判为重复触发';
+    return 'С момента прошлого запуска прошло меньше половины интервала (${elapsed} мс < ${gateMs} мс); повторный запуск пропущен';
   }
 
   /// 从原始 map 里算出四个记账键并写回（**只覆盖这四个键**）。
