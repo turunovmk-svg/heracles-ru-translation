@@ -390,7 +390,7 @@ void main() {
       expect(out, '摘要正文。', reason: '首尾空白要修剪');
       // 第 0 条 = system（摘要指令），第 1 条 = user（transcript 原文）
       final sys = client.calls[0].whereType<SystemMessage>().single;
-      expect(sys.content, contains('摘要'));
+      expect(sys.content, contains('краткий список тезисов'));
       expect(sys.content, contains('未完成'));
       final user = client.calls[0].whereType<UserMessage>().single;
       expect(_textOf(user), contains('做 X'));
