@@ -62,6 +62,14 @@ void main() {
       expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(error.message), isFalse);
     });
 
+    test('already localized Russian errors remain specific in RU mode', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format(
+        'Не удалось создать рабочую область по умолчанию',
+      );
+      expect(error.message, 'Не удалось создать рабочую область по умолчанию');
+    });
+
     test('enWidgets dictionary is populated for custom_mode and sub_agent_bar', () {
       setAppLocale('en');
       expect(tr('无法读取任务详情，请重新打开会话。'),
