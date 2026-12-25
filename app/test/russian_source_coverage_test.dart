@@ -684,6 +684,9 @@ void main() {
     final approval = File('lib/widgets/bw_approval.dart').readAsStringSync();
     expect(approval, contains('Удалять и перемещать любые файлы'));
     expect(approval, contains('Запрос закрыт и считается отклонённым'));
+    expect(approval, isNot(contains('tr(line)')));
+    expect(approval, isNot(contains('tr(descriptions[mode]!)')));
+    expect(approval, isNot(contains('tr(kApprovalDismissedToast)')));
     expect(approval, isNot(contains('· 直接删除、移动任意文件')));
     final pane = File('lib/widgets/workbench_pane.dart').readAsStringSync();
     expect(pane, contains("'Файлы'"));

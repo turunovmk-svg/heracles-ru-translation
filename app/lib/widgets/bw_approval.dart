@@ -198,7 +198,7 @@ class _FullAccessConfirmSheetState extends State<_FullAccessConfirmSheet> {
               Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: Text(
-                  tr(line),
+                  line,
                   style:
                       TextStyle(fontSize: kBodySize, height: 1.5, color: h.textDim),
                 ),
@@ -316,7 +316,7 @@ Future<void> showApprovalModeSheet(
               _ApprovalModeRow(
                 h: h,
                 mode: mode,
-                description: tr(descriptions[mode]!),
+                description: descriptions[mode]!,
                 selected: mode == current,
                 onTap: () async {
                   if (mode != PermissionMode.fullAccess) {
@@ -729,7 +729,7 @@ Future<void> _onApprovalBackPressed(
     destructive: true,
   );
   if (!discard || !sheetCtx.mounted) return;
-  showIosToast(sheetCtx, tr(kApprovalDismissedToast));
+  showIosToast(sheetCtx, kApprovalDismissedToast);
   Navigator.of(sheetCtx).pop(ApprovalDecision.deny);
 }
 
