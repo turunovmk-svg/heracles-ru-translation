@@ -267,8 +267,8 @@ void main() {
           reason: '能读全时头部没丢，只是本地切尾');
       expect(store.lastLoadHasEarlier, isTrue);
       expect(store.lastLoadTruncatedAtHead, isFalse);
-      expect(store.lastError, contains('不支持尾部读取'));
-      expect(store.lastError, isNot(contains('最新消息可能未显示')));
+      expect(store.lastError, contains('не поддерживает чтение с конца'));
+      expect(store.lastError, isNot(contains('последние сообщения могли не отобразиться')));
     });
 
     test('★★★ 旧宿主 + readText 只给前 1MB ⇒ 明确"最新消息可能未显示"（不假装完整）',
@@ -280,10 +280,10 @@ void main() {
       final rows = await store.loadMessages(sid);
 
       expect(store.lastLoadTruncatedAtHead, isTrue);
-      expect(store.lastError, contains('可能未显示'),
+      expect(store.lastError, contains('могли не отобразиться'),
           reason: '★ 拿不到真尾部时必须如实说，不能把前 1MB 当完整历史');
       expect(rows.first['truncatedAtHead'], isTrue);
-      expect('${rows.first['text']}', contains('最新消息可能未显示'));
+      expect('${rows.first['text']}', contains('последние сообщения могли не отобразиться'));
       // 返回的是"前 1MB 的末尾"而不是最新消息 —— 这正是必须明确告警的原因
       expect(rows.where((r) => r['role'] == 'user').last['text'],
           isNot('m2999'));
