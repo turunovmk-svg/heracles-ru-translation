@@ -761,7 +761,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       _busy = false;
       _actionNote = result.ok
           ? tr('内置流式模型已就绪')
-          : tr('准备失败：{error}', args: {'error': result.message ?? tr('未知原因')});
+          : tr('准备失败：{error}', args: {'error': trUserMessage(result.message ?? tr('未知原因'))});
     });
   }
 
