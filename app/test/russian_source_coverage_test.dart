@@ -190,8 +190,8 @@ void main() {
         r"showHToast(context, trUserMessage(m));",
       ],
       'lib/screens/robot_access_screen.dart': [
-        r"r.ok ? tr('已发送') : trUserMessage(r.message)",
-        r"r.ok ? tr('连接成功') : trUserMessage(r.message)",
+        r"r.ok ? tr('已发送') : FriendlyError.format(trUserMessage(r.message)).message",
+        r"r.ok ? tr('连接成功') : FriendlyError.format(trUserMessage(r.message)).message",
       ],
       'lib/screens/wireless_adb_screen.dart': [
         r"trUserMessage(r.error.isEmpty ? tr('打不开系统设置页') : r.error)",
