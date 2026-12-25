@@ -210,7 +210,8 @@ void main() {
       ],
       'lib/screens/search_settings_screen.dart': [
         r"_saveMessage = r.ok ? tr('已保存') : trUserMessage(r.message)",
-        r"trUserMessage('$e')",
+        r"FriendlyError.format(trUserMessage(e.toString())).message",
+        r"FriendlyError.format(e.toString()).message",
       ],
       'lib/screens/mcp_screen.dart': [
         r"FriendlyError.format(r.error ?? tr('保存失败')).message",
