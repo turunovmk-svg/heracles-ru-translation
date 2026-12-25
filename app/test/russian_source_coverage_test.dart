@@ -179,7 +179,7 @@ void main() {
       ],
       'lib/screens/chat_screen.dart': [
         r"FriendlyError.format(res.error ?? tr('同步失败')).message",
-        r"showIosToast(context, trUserMessage(notice));",
+        r"showIosToast(context, FriendlyError.format(notice).message);",
       ],
       'lib/screens/onboarding_wizard.dart': [
         r"_voiceMsg = r.ok ? tr('语音模型已就绪') : trUserMessage(r.message ?? '语音模型初始化失败')",
