@@ -114,7 +114,7 @@ void main() {
           .join();
       expect(userTexts, contains('[Инструкция для анализа]'),
           reason: '连续失败后架构注入反思');
-      expect(userTexts, contains('根因'));
+      expect(userTexts, contains('первопричину'));
       expect(events.whereType<HeraclesFinished>(), hasLength(1));
     });
 
