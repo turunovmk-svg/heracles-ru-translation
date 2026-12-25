@@ -29,7 +29,7 @@ void main() {
       final unknown = AppUpdateService.describeDownloadError(
         const FileSystemException('未知中文下载错误'),
       );
-      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(unknown), isFalse,
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(unknown), isFalse,
           reason: 'Неизвестная китайская ошибка не должна попадать в русское UI.');
     });
     test('isNewerVersion compares semver numerically', () {
