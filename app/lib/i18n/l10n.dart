@@ -136,6 +136,18 @@ String trUserMessage(String source) {
   final exact = _dictRu[source];
   if (exact != null) return exact;
 
+  const minimumPrefix = '不能小于 ';
+  if (source.startsWith(minimumPrefix)) {
+    return tr('不能小于 {min}', args: {
+      'min': source.substring(minimumPrefix.length),
+    });
+  }
+  const maximumPrefix = '不能大于 ';
+  if (source.startsWith(maximumPrefix)) {
+    return tr('不能大于 {max}', args: {
+      'max': source.substring(maximumPrefix.length),
+    });
+  }
   const installedPrefix = '已装上「';
   if (source.startsWith(installedPrefix) && source.endsWith('」')) {
     return tr('已装上「{name}」', args: {

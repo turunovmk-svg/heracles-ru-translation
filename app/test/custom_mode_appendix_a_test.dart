@@ -103,7 +103,7 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), '-5');
     await tester.tap(find.text('Добавить'));
     await tester.pump();
-    expect(find.textContaining('不能小于 0'), findsOneWidget);
+    expect(find.textContaining('Значение не может быть меньше 0'), findsOneWidget);
 
     // 预览态输入 10 / 2 / 2 → 两条并列最低高亮，且未污染真实存储
     for (final item in [('A', '10'), ('B', '2'), ('C', '2')]) {
