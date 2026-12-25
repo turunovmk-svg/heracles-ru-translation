@@ -518,4 +518,33 @@ void main() {
     expect(filePreview, contains("tr('已保存：{name}'"));
   });
 
+
+  test('device extension and browser capability responses are Russian', () {
+    final extensions =
+        File('lib/services/device_extra_capabilities.dart').readAsStringSync();
+    final browser =
+        File('lib/services/device_browser_capability.dart').readAsStringSync();
+    for (final phrase in <String>[
+      '读取剪贴板失败',
+      '写入剪贴板失败',
+      '当前没有已安装的技能',
+      '当前没有已连接的 MCP 服务器',
+      '内置浏览器尚未打开',
+      '当前没有捕获到 JS 控制台错误日志',
+    ]) {
+      expect(extensions.contains(phrase) || browser.contains(phrase), isFalse,
+          reason: phrase);
+    }
+    for (final phrase in <String>[
+      'Не удалось прочитать буфер обмена',
+      'Буфер обмена обновлён',
+      'Установленные навыки отсутствуют',
+      'Нет подключённых MCP-серверов',
+    ]) {
+      expect(extensions, contains(phrase), reason: phrase);
+    }
+    expect(browser, contains('Встроенный браузер не открыт'));
+    expect(browser, contains('Ошибок консоли JavaScript пока нет'));
+  });
+
 }
