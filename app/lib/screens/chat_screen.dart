@@ -3792,7 +3792,7 @@ class _ChatScreenState extends State<ChatScreen> {
       case AgentEvent.kAgentNotice:
         final notice = (e.message ?? '').trim();
         if (notice.isNotEmpty) {
-          showIosToast(context, notice);
+          showIosToast(context, trUserMessage(notice));
         }
 
       // ---- 一轮开始 ----
