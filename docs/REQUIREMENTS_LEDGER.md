@@ -4,13 +4,13 @@
 
 - PR #1 открыт/draft/unmerged; `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, не изменён.
 - Code/test SHA: `ce84586d140236950981548bb7d362356dbbbe10`.
-- CI [#632 / 51833753612](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833753612) выполняется на этом SHA; полный результат и APK/checksum пока не подтверждены.
+- CI #632 на code/test SHA `ce84586d140236950981548bb7d362356dbbbe10`: Dart Core & Backend Tests и Flutter Analyze/widget/regression этапы прошли; debug APK build упал из-за HTTP 429 Too Many Requests от Maven Central при скачивании Kotlin Gradle plugin BOM, поэтому APK upload был пропущен. CI [#633 / 51833848734](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833848734) на текущем HEAD `774db108a00143d7405645fb259687d4ac20f7be`: Dart Core & Backend Tests прошёл, debug APK build ещё выполняется; итоговый APK/checksum пока не подтверждены.
 - FIX-01: `SandboxBridge.kt` — `SandboxException.code` имеет тип `Int`; устранён вызов `isNotBlank()` у integer и добавлен targeted regression guard.
 - LOC-01: onboarding title helper вызывает `tr(text)`; добавлен тест шести заголовков. Не оборачивать аргументы helper повторным `tr()`.
 - TEST-01: CI #628 провалил два widget-теста на промежуточном изменении двойного перевода; источник восстановлен.
 - TEST-02: CI #630 выявил слишком широкую проверку в regression-тесте; исправлено сужением до точного ошибочного выражения. Подтверждение ожидается в #632.
 - LOC-02: проверка простых словарных пар: 1 623 записи / 1 559 уникальных ключей; 0 конфликтующих дублей и 0 распознанных mismatch именованных placeholders. Не полный Dart parse.
-- LOC-03/04: широкий, но не полный проход по UI/service/native strings выполнен; полный аудит динамических сообщений и всех пользовательских путей остаётся открытым.
+- LOC-03/04: дополнительный выборочный проход по Flutter screens/widgets/services и notification/accessibility sinks не подтвердил новых непереведённых CJK UI-литералов в просмотренных областях; полный аудит динамических сообщений и всех пользовательских путей остаётся открытым.
 - CI-01: debug APK artifact ID и checksums для текущего SHA отсутствуют до завершения CI.
 - Readiness: **72% provisional**, не повышать до полного аудита и успешного exact-head CI.
 - SAFE-01: merge/release/deploy не выполнялись; APK не устанавливался; физических тестов нет.
