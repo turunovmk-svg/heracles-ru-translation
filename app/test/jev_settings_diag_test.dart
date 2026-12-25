@@ -259,7 +259,7 @@ void main() {
       expect(find.textContaining('HTTP 码：422'), findsOneWidget);
       expect(find.textContaining('耗时：0.4 秒'), findsOneWidget);
       expect(find.textContaining('code：invalid_questions'), findsOneWidget);
-      expect(find.textContaining('message：参数形状不对'), findsOneWidget);
+      expect(find.textContaining('message：Операция не выполнена'), findsOneWidget);
       expect(find.textContaining('traceId：tr-422-1'), findsWidgets);
       expect(find.textContaining('原始响应体：'), findsOneWidget);
     });
