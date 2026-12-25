@@ -13,6 +13,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/models/settings.dart';
 import 'package:heracles/screens/onboarding_wizard.dart';
 import 'package:heracles/services/settings_controller.dart';
@@ -57,6 +58,7 @@ void main() {
     WidgetTester tester, {
     bool seedKey = false,
   }) async {
+    setAppLocale('ru');
     SharedPreferences.setMockInitialValues(<String, Object>{});
     installSecureStorageMock();
     mockChannels();
