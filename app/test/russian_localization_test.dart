@@ -325,7 +325,8 @@ void main() {
     test('missing Russian dictionary entries never fall back to Chinese', () {
       const missingKey = '未登记的测试词条';
       expect(hasRussianTranslation(missingKey), isFalse);
-      expect(tr(missingKey), 'Перевод отсутствует');
+      expect(tr(missingKey), 'Недоступный текст');
+      expect(tr(missingKey), isNot(contains('Перевод отсутствует')));
       expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(missingKey)), isFalse);
     });
 
