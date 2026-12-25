@@ -86,3 +86,13 @@
 - При повторном аудите `app/lib/services/device_capabilities.dart` обнаружено много пользовательских сообщений на китайском языке в файловых операциях, ошибках канала, shell, web_fetch, уведомлениях и памяти. Следующий крупный пакет должен перевести их в источник и дополнить regression tests, сохранив машинные ключи/команды/пути/URL.
 - Далее: (1) закрыть CI #400; (2) перевести оставшиеся строки device capabilities; (3) провести полный поиск прямых CJK UI/tool-result строк и динамических sinks по всему `app/lib`; (4) проверить нативные Android strings/notifications; (5) сверить ключи/дубликаты/placeholders; (6) получить exact-head CI + APK checksum; (7) актуализировать readiness. Никаких merge/release/deploy или физических тестов без разрешения.
 - Readiness: **72% provisional** — не менять до объективного закрытия перечисленных пунктов.
+
+
+## Пакет локализации native bridge и device capabilities — 2026-12-25
+
+- LOC-04: исправлен общий fallback для неизвестных английских-only сообщений; затем переведены пользовательские/tool-result сообщения в `device_capabilities.dart`, включая файловые операции, shell, web_fetch/SSRF, уведомления и память. Повторный source scan не обнаружил исполняемых китайских строк в этом Dart-файле.
+- Android bridge: переведены пользовательские ошибки в `DeviceFs.kt`, `DeviceShell.kt`, `SkillsBridge.kt`; уведомление/выбор файлов в `DeviceChannel.kt`; фоновые уведомления в `AgentChatService.kt`, `AgentBuildService.kt`, `MeetingService.kt`; ошибки `MemoryStore.kt` и `AgentSummaryHistory.kt`. Шаблоны AGENTS/SOUL, создаваемые для рабочей области, переведены на русский.
+- Regression guard расширен на Dart capabilities и выбранные native-файлы. Текущий code/test SHA: `d36eb3039701ec11b8ccb6dceb9ae716d3ee46c9`.
+- CI #400 зелёный только для старого SHA `e84ac693caa4680eb5ce3e2fd0745bd432d65448`; артефакт ZIP ID `17859129876`, digest `sha256:c03c3f3afe2c85631710a79135f1efdd052e2412934b52938960308d9a1e10d3`. Новый exact-head CI отсутствует и обязателен.
+- Остаётся: получить CI на текущем коде; продолжить систематический аудит остальных Kotlin/ресурсных файлов, нативных логов только если они попадают в UI, всех динамических ошибок, словарей и placeholders; после этого обновить readiness. PR не сливать, main не менять, APK не устанавливать, устройство не тестировать без разрешения.
+- Readiness: **72% provisional**.
