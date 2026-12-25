@@ -75,7 +75,7 @@ void main() {
       final error = FriendlyError.format(
         'Ошибка запроса: SocketException: Connection reset by peer',
       );
-      expect(error.message, 'Неизвестная ошибка; попробуйте снова');
+      expect(error.message, 'Ошибка сети; проверьте подключение или URL конечной точки');
       expect(error.message, isNot(contains('SocketException')));
       expect(error.message, isNot(contains('Connection reset')));
     });
