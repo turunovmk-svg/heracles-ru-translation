@@ -5650,10 +5650,10 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
       );
     } on AgentBridgeException catch (e) {
       if (!mounted) return;
-      if (!autoTriggered) setState(() => _modelsError = trUserMessage(e.message));
+      if (!autoTriggered) setState(() => _modelsError = FriendlyError.format(trUserMessage(e.message)).message);
     } catch (e) {
       if (!mounted) return;
-      if (!autoTriggered) setState(() => _modelsError = trUserMessage('$e'));
+      if (!autoTriggered) setState(() => _modelsError = FriendlyError.format(trUserMessage('$e')).message);
     } finally {
       if (mounted) setState(() => _loadingModels = false);
     }
