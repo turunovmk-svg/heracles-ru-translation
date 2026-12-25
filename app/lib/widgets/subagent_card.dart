@@ -16,6 +16,10 @@ import 'package:flutter/material.dart';
 import '../i18n/l10n.dart';
 import '../theme/app_theme.dart';
 
+import '../theme/cupertino_kit.dart';
+import 'h_ui/h_ui.dart';
+import 'tool_call_card.dart' show MarkdownLite;
+
 String _safeSubAgentSummary(String value) {
   final text = value.trim();
   if (text.isEmpty) return text;
@@ -28,9 +32,6 @@ String _safeSubAgentSummary(String value) {
   return text;
 }
 
-import '../theme/cupertino_kit.dart';
-import 'h_ui/h_ui.dart';
-import 'tool_call_card.dart' show MarkdownLite;
 
 /// 从 `spawn_agents` / `delegate_task` 工具结果 JSON 解析历史子代理列表（用于重开历史会话后仍可点进查看）。
 List<SubAgentRunItem> parseSubAgentsFromToolResult(
