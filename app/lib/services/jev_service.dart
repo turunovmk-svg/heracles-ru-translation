@@ -914,7 +914,7 @@ abstract final class JevCloudClient {
         : ' · code=${d.serverCode}';
     final trace = (d.traceId == null || d.traceId!.isEmpty)
         ? ''
-        : '（traceId: ${d.traceId}）';
+        : '(traceId: ${d.traceId})';
     final retried = d.attempts > 1 ? ' (после одной повторной попытки с кодом 422 ошибка сохранилась)' : '';
     final msg = d.serverMessage?.trim() ?? '';
     if (msg.isNotEmpty) {
@@ -980,7 +980,7 @@ abstract final class JevReasoner {
     final prompt =
         'Пользователь размышляет над вопросом: «$question»\n'
         'Вывод: ${recommended ? 'рекомендуется' : 'не рекомендуется'}'
-        '(уверенность ${(confidence * 100).round()}%).\n'
+        ' (уверенность ${(confidence * 100).round()}%).\n'
         'Объясните причину в одном-двух предложениях, прямо и конкретно, как друг, с учётом самой ситуации; '
         'не повторяйте вывод, не упоминайте «решение» или «модель», выведите только обоснование.';
     final dio = Dio(
