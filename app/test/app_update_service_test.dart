@@ -31,7 +31,7 @@ void main() {
       );
       expect(RegExp(r'[\u3400-\u9fff]').hasMatch(unknown), isFalse,
           reason: 'Неизвестная китайская ошибка не должна попадать в русское UI.');
-      expect(unknown, 'Не удалось выполнить операцию.');
+      expect(unknown, 'Операция не выполнена');
     });
     test('isNewerVersion compares semver numerically', () {
       expect(AppUpdateService.isNewerVersion('v1.0.10', '1.0.9'), isTrue);
