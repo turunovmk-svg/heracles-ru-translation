@@ -1552,6 +1552,7 @@ class BotService extends ChangeNotifier {
         final isApp = m['isAppWorkspace'] == true ||
             m['isDefault'] == true ||
             id == 'app' ||
+            name == 'Рабочая область по умолчанию' ||
             name == '默认工作区' ||
             p.endsWith('/app-workspace') ||
             p.endsWith(r'\app-workspace');
