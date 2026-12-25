@@ -600,6 +600,25 @@ void main() {
     }
   });
 
+  test('critical widget error and status outputs stay Russian', () {
+    final codeEditor = File('lib/widgets/code_editor_view.dart').readAsStringSync();
+    expect(codeEditor, contains('FriendlyError.format(raw['));
+    expect(codeEditor, contains('Канал записи недоступен'));
+    expect(codeEditor, isNot(contains("?? '保存失败'")));
+
+    final preview = File('lib/widgets/file_preview_body.dart').readAsStringSync();
+    expect(preview, contains('FriendlyError.format(e.toString()).message'));
+    expect(preview, contains('Экспорт этого файла в PDF не поддерживается'));
+
+    final toolCard = File('lib/widgets/v04_tool_card.dart').readAsStringSync();
+    expect(toolCard, contains("_row(h, 'Результат'"));
+    expect(toolCard, contains('FriendlyError.format(first.isEmpty ? r : first).message'));
+
+    final subAgent = File('lib/widgets/subagent_card.dart').readAsStringSync();
+    expect(subAgent, contains('Сводка недоступна на русском языке'));
+    expect(subAgent, contains('_safeSubAgentSummary(item.summary)'));
+  });
+
   test('native workspace, shell and skill bridge messages are Russian', () {
     final paths = <String>[
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceFs.kt',
