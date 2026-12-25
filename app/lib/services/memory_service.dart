@@ -827,7 +827,7 @@ class ScopedMemoryService {
         }
         return out.take(limit).toList();
       }
-      if (!err.contains('未知方法')) {
+      if (!(err.contains('未知方法') || err.contains('MethodNotFound') || err.contains('метод не поддерживается'))) {
         throw MemoryServiceError(MemoryErrorCode.storeIo, 'Не удалось найти записи в глобальной памяти: $err');
       }
       // 旧 APK：回落本地打分
@@ -855,7 +855,7 @@ class ScopedMemoryService {
           entriesSoftMax: budget.entriesSoftMaxOf(MemoryScope.global),
         );
       }
-      if (!err.contains('未知方法')) {
+      if (!(err.contains('未知方法') || err.contains('MethodNotFound') || err.contains('метод не поддерживается'))) {
         throw MemoryServiceError(MemoryErrorCode.storeIo, 'Не удалось прочитать статистику глобальной памяти: $err');
       }
       final scan = await _readGlobal(includeExpired: true);
@@ -957,7 +957,7 @@ class ScopedMemoryService {
       'recursive': false,
     });
     final err = errorOf(raw);
-    if (err == null || err.contains('不存在')) return true;
+    if (err == null || err.contains('不存在') || err.contains('не найден') || err.contains('не существует')) return true;
     throw MemoryServiceError(
       MemoryErrorCode.storeIo,
       'Не удалось удалить файл памяти сеанса: $err',
@@ -1338,7 +1338,7 @@ class ScopedMemoryService {
       if (tailErr != null) return (text: text, truncated: true);
       return (text: (tail['text'] as String?) ?? '', truncated: true);
     }
-    if (err.contains('不存在')) return (text: '', truncated: false);
+    if (err.contains('不存在') || err.contains('не найден') || err.contains('не существует')) return (text: '', truncated: false);
     throw MemoryServiceError(
       MemoryErrorCode.storeIo,
       'Не удалось прочитать файл памяти: $err',
@@ -1494,7 +1494,7 @@ class ScopedMemoryService {
     final err = errorOf(raw);
     if (err == null) return;
 
-    if (err.contains('父目录不存在')) {
+    if (err.contains('父目录不存在') || err.contains('Родительский каталог не найден')) {
       // 目录刚建失败/被删：清缓存重试一次
       _ensuredDirs.removeWhere((d) => path.startsWith(d));
       await _ensureDirs(path);
@@ -1511,7 +1511,7 @@ class ScopedMemoryService {
       );
     }
 
-    if (err.contains('未知方法') || err.contains('文件不存在') || err.contains('不支持追加')) {
+    if (err.contains('未知方法') || err.contains('MethodNotFound') || err.contains('метод не поддерживается') || err.contains('文件不存在') || err.contains('Файл не найден') || err.contains('不支持追加') || err.contains('не поддерживает добавление данных')) {
       // 兜底：读改写（断言既有内容是新的前缀，绝不吃掉旧数据）
       final existing = (await _readText(path)).text;
       final needsNewline = existing.isNotEmpty && !existing.endsWith('\n');
