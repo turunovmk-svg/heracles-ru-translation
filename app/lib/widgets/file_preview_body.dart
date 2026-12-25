@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:heracles_backend/heracles_backend.dart' show readDocument;
 
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import '../services/agent_bridge.dart';
 import '../services/device_capabilities.dart';
 import '../theme/app_theme.dart';
@@ -1626,7 +1627,7 @@ Future<ShareFileResult> runPreviewShareAction({
     displayName: displayName,
   );
   if (!res.ok && !res.isCancelled) {
-    onToast?.call(trUserMessage(res.error ?? 'Не удалось поделиться файлом'));
+    onToast?.call(FriendlyError.format(res.error ?? 'Не удалось поделиться файлом').message);
   }
   return res;
 }
@@ -1650,7 +1651,7 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
   );
   if (!prep.ok || prep.opId == null || prep.opId!.isEmpty) {
     if (!prep.isCancelled) {
-      onToast?.call(trUserMessage(prep.error ?? 'Не удалось создать PDF'));
+      onToast?.call(FriendlyError.format(prep.error ?? 'Не удалось создать PDF').message);
     }
     return null;
   }
@@ -1662,7 +1663,7 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
     final savedName = (saved.savedName ?? prep.fileName ?? name).trim();
     onToast?.call(tr('已保存：{name}', args: {'name': savedName}));
   } else {
-    onToast?.call(trUserMessage(saved.error ?? 'Не удалось сохранить PDF'));
+    onToast?.call(FriendlyError.format(saved.error ?? 'Не удалось сохранить PDF').message);
   }
   return saved;
 }
