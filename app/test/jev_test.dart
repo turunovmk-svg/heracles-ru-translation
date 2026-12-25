@@ -22,6 +22,19 @@ import 'support/secure_storage_mock.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('built-in local model labels are Russian and preserve model identifiers', () {
+    final cjk = RegExp(r'[\u3400-\u9fff]');
+    expect(kJevModelSpecs, hasLength(2));
+    for (final spec in kJevModelSpecs) {
+      expect(cjk.hasMatch(spec.quantLabel), isFalse, reason: spec.displayName);
+      expect(cjk.hasMatch(spec.sizeLabel), isFalse, reason: spec.displayName);
+      expect(spec.sizeLabel, contains('ГБ'));
+    }
+    expect(kJevModelSpecs.last.sizeLabel, '2,0 ГБ');
+    expect(kJevModelSpecs.last.displayName, 'StartLux-Decision 2B');
+  });
+
+
   group('本机选型推荐', () {
     test('K60 级（12GB/46GB）→ 本地 2B', () {
       const p = JevDeviceProfile(

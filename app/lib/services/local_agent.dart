@@ -2152,7 +2152,7 @@ class LocalAgentExecutor {
         continuationRound: round,
       );
       if (_cancelled || last.cancelled) break;
-      if (last.stopReason == '运行失败') break;
+      if (last.stopReason == 'Сбой выполнения') break;
       if (mode != 'auto') break;
       if (round >= maxRounds) break;
       if (last.stopReason == '已给出最终回答') break;
@@ -2779,7 +2779,7 @@ class LocalAgentExecutor {
       // ★ 2026-10-22 真机修复：**这里不能关流** ——
       //   变更报告（`kChanges`）要在流关闭**之前**发，
       //   否则 `controller.add` 抛 `Bad state: Cannot add new events
-      //   after calling close`，整次 run 被标成"运行失败"（真机复现过）。
+      //   after calling close`，整次 run 被标成"Сбой выполнения"（真机复现过）。
       //   关流挪到下面收尾动作全部做完之后。
     }
 
@@ -2816,7 +2816,7 @@ class LocalAgentExecutor {
 
     // 失败记录紧邻收尾阶段追加；append failure 是 best-effort，不得覆盖原 run 结果。
     if (failed && !cancelled) {
-      await _appendRunFailureRow(sid: sid, message: failureMessage ?? '运行失败');
+      await _appendRunFailureRow(sid: sid, message: failureMessage ?? 'Сбой выполнения');
     }
 
     // ---- 会话用量汇总行（T1-5，2026-10-31）----
@@ -2988,7 +2988,7 @@ class LocalAgentExecutor {
                 ? '后台服务运行时限到达'
                 : '已取消')
           : failed
-          ? '运行失败'
+          ? 'Сбой выполнения'
           : '已给出最终回答',
       finalText: finalText,
       turns: tr.turnRecords,
@@ -3004,7 +3004,7 @@ class LocalAgentExecutor {
       //   失败原因必须随结果返回 —— 后台 Engine 的 `_runTaskOnce` 只认
       //   `failureReason`，以前它恒为 null ⇒ 402/网络错误被当成"成功"，
       //   UI 只看到 run 结束、没有回答也没有报错。
-      failureReason: failed ? (failureMessage ?? '运行失败') : null,
+      failureReason: failed ? (failureMessage ?? 'Сбой выполнения') : null,
     );
   }
 
@@ -3276,7 +3276,7 @@ class LocalAgentExecutor {
     return text;
   }
 
-  /// 向会话追加一条系统级运行失败记录（best-effort，失败不抛异常）。
+  /// 向会话追加一条系统级Сбой выполнения记录（best-effort，失败不抛异常）。
   Future<bool> _appendRunFailureRow({
     required String sid,
     required String message,
@@ -3284,7 +3284,7 @@ class LocalAgentExecutor {
     try {
       return await sessionStore.appendMessage(sid, <String, dynamic>{
         'role': 'system',
-        'text': '运行失败：${_sanitizeRunFailureMessage(message)}',
+        'text': 'Сбой выполнения：${_sanitizeRunFailureMessage(message)}',
         'ts': DateTime.now().millisecondsSinceEpoch,
       });
     } catch (_) {

@@ -358,7 +358,7 @@ const kJevModelSpecs = <JevModelSpec>[
     source: JevSource.local2b,
     displayName: 'StartLux-Decision 2B',
     quantLabel: 'Квантование Q8_0',
-    sizeLabel: '2.0 GB',
+    sizeLabel: '2,0 ГБ',
     approxBytes: 2010000000,
     ggufRepo: 'startlux-models/StartLux-Decision-v1.1-2B-Instant-GGUF',
     ggufFile: 'StartLux-Decision-v1.1-2B-Instant-Q8_0.gguf',
