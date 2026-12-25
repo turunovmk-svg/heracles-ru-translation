@@ -3900,7 +3900,9 @@ class _ChatScreenState extends State<ChatScreen> {
               tool: e.tool ?? '',
               detail: msg,
               args: e.args ?? const <String, String>{},
-              result: e.result,
+              result: e.ok == true
+                    ? e.result
+                    : FriendlyError.format(e.result ?? 'Ошибка выполнения инструмента').message,
             );
             final nextSteps = <SubAgentStepLog>[...prev.steps, step];
             if (nextSteps.length > 60) {
