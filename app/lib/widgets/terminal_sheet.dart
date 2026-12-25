@@ -212,8 +212,8 @@ class _TerminalSheetBodyState extends State<_TerminalSheetBody> {
       if (!mounted || e.id != _activeExecId || _activeEntry == null) return;
       setState(() {
         _activeEntry!.output = _activeEntry!.output.isEmpty
-            ? e.message
-            : '${_activeEntry!.output}\n${e.message}';
+            ? FriendlyError.format(e.message).message
+            : '${_activeEntry!.output}\n${FriendlyError.format(e.message).message}';
         _activeEntry!.exitCode = -1;
         _activeEntry!.running = false;
         _running = false;
