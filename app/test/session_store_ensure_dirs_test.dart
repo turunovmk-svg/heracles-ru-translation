@@ -20,6 +20,7 @@ void main() {
   final files = <String, String>{};
   final dirs = <String>{'/', '/ws'};
   final mkdirCalls = <String>[];
+  String? injectedAppendError;
 
   String parentOf(String p) {
     final i = p.lastIndexOf('/');
@@ -32,6 +33,7 @@ void main() {
       ..clear()
       ..addAll({'/', '/ws'});
     mkdirCalls.clear();
+    injectedAppendError = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       final args = (call.arguments as Map?)?.cast<String, Object?>() ??
@@ -78,6 +80,9 @@ void main() {
           files[path] = args['text'] as String? ?? '';
           return <String, Object?>{'ok': true};
         case 'fs.appendText':
+          if (injectedAppendError != null) {
+            return <String, Object?>{'ok': false, 'error': injectedAppendError};
+          }
           if (!files.containsKey(path)) {
             return <String, Object?>{'ok': false, 'error': '文件不存在：$path'};
           }
@@ -133,6 +138,21 @@ void main() {
     expect(rows.length, 2);
     expect(rows[0]['text'], '你好');
     expect(rows[1]['text'], '你好，有什么可以帮你');
+  });
+
+  test('неизвестная китайская ошибка хранилища не попадает в русское сообщение', () async {
+    injectedAppendError = '写入失败：设备不可用';
+    final store = SessionStore(
+      workspaceRoot: '/ws',
+      channel: DeviceChannelClient(channel: channel),
+    );
+    final id = await store.createSession('Проверка ошибки');
+    expect(
+      await store.appendMessage(id, {'role': 'user', 'text': 'test', 'ts': 1}),
+      isFalse,
+    );
+    expect(store.lastError, contains('Операция не выполнена'));
+    expect(RegExp(r'[\u3400-\u9fff]').hasMatch(store.lastError!), isFalse);
   });
 
   test('пустые названия сессий получают русское значение по умолчанию', () {
