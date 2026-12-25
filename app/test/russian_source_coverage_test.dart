@@ -87,6 +87,10 @@ void main() {
   test('dynamic service messages are translated before reaching the UI', () {
     setAppLocale('ru');
     expect(trUserMessage('没有选择任何文件'), 'Файлы не выбраны');
+    expect(
+      trUserMessage('金额不能小于 0'),
+      'Значение не может быть меньше 0',
+    );
     expect(trUserMessage('已恢复偏好设置'), 'Настройки предпочтений восстановлены');
     expect(
       trUserMessage('已恢复 3 个模型配置与偏好设置'),
