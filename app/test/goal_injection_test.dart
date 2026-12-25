@@ -13,6 +13,7 @@
 //    模型两边都看得到，且不会把原话误当成目标。
 
 import 'package:flutter_test/flutter_test.dart';
+import '../lib/services/goal_service.dart';
 
 /// 与 `_runAgentInner` 里**同一口径**的注入函数。
 ///
@@ -60,4 +61,28 @@ void main() {
       expect(wire.contains('本次任务目标'), isTrue);
     });
   });
+  group('recoverUserText supports Russian agent prompts and legacy history', () {
+    test('recovers Russian goal heading and keeps original user text', () {
+      const raw = '## Цель текущей задачи (режим цели, статус: active)\\nGoal details\\n---\\nНапиши отчёт';
+      expect(recoverUserText(raw), 'Напиши отчёт');
+    });
+
+    test('recovers Russian skill prompt without exposing the helper label', () {
+      const raw = '## Навык для этого раунда: release-check\\nSkill body\\n---\\nПользовательские требования: Проверь версию';
+      expect(recoverUserText(raw), '/release-check Проверь версию');
+    });
+
+    test('recovers Russian plan prompt with requirements', () {
+      const raw = 'Сначала составьте план выполнения задачи и запишите его через write_todos, затем приступайте к работе. Требования: составь список';
+      expect(recoverUserText(raw), '/plan составь список');
+    });
+
+    test('keeps legacy Chinese plan and skill records readable', () {
+      const plan = '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。要求：检查';
+      expect(recoverUserText(plan), '/plan 检查');
+      const skill = '## 本轮使用技能：release-check\\nSkill body\\n---\\n用户定制需求：检查版本';
+      expect(recoverUserText(skill), '/release-check 检查版本');
+    });
+  });
+
 }
