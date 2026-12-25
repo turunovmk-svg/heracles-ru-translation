@@ -2643,8 +2643,12 @@ class _ChatScreenState extends State<ChatScreen> {
             _historyHasEarlier = true;
             break;
           }
-          // 读取出错时的提示 —— 必须显示，否则用户以为记录真的没了
-          out.add(HAssistantMessage(id: id, text: text));
+          // 读取出错时的提示 —— 必须显示，否则用户以为记录真的没了。
+          // RU-only UI 不把宿主返回的原始中文错误直接显示给用户。
+          final displayText = RegExp(r'[\\u3400-\\u9fff]').hasMatch(text)
+              ? FriendlyError.format(text).message
+              : text;
+          out.add(HAssistantMessage(id: id, text: displayText));
           final sysTs = (m['ts'] as num?)?.toInt();
           if (sysTs != null && sysTs > 0) {
             _answerTs[id] = DateTime.fromMillisecondsSinceEpoch(sysTs);
@@ -2898,7 +2902,9 @@ class _ChatScreenState extends State<ChatScreen> {
     for (final m in rows) {
       if (m['_synthetic'] == 'paging') continue;
       final text = (m['text'] as String?) ?? '';
-      if (m['role'] == 'system' && text.endsWith('后面的消息没有显示。')) {
+      if (m['role'] == 'system' &&
+          (text.endsWith('后面的消息没有显示。') ||
+              text.endsWith('Последующие сообщения не отображены.'))) {
         continue;
       }
       n++;
