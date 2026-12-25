@@ -869,7 +869,7 @@ class FilePreviewBody extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                tr('已显示前 ${pages.length} 页（共 $total 页）'),
+                tr('已显示前 {shown} 页（共 {total} 页）', args: {'shown': pages.length, 'total': total}),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: kBodySize, color: h.textDim),
               ),
@@ -1626,7 +1626,7 @@ Future<ShareFileResult> runPreviewShareAction({
     displayName: displayName,
   );
   if (!res.ok && !res.isCancelled) {
-    onToast?.call(res.error ?? '分享失败');
+    onToast?.call(trUserMessage(res.error ?? '分享失败'));
   }
   return res;
 }
@@ -1640,7 +1640,7 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
 }) async {
   final eligibility = evaluatePdfExportEligibility(data, path);
   if (!eligibility.eligible) {
-    onToast?.call(eligibility.reason ?? '当前文件不支持导出 PDF');
+    onToast?.call(trUserMessage(eligibility.reason ?? '当前文件不支持导出 PDF'));
     return null;
   }
   final sourceRef = (data?.path ?? path).trim();
@@ -1650,7 +1650,7 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
   );
   if (!prep.ok || prep.opId == null || prep.opId!.isEmpty) {
     if (!prep.isCancelled) {
-      onToast?.call(prep.error ?? '生成 PDF 失败');
+      onToast?.call(trUserMessage(prep.error ?? '生成 PDF 失败'));
     }
     return null;
   }
@@ -1660,9 +1660,9 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
   }
   if (saved.isSaved) {
     final savedName = (saved.savedName ?? prep.fileName ?? name).trim();
-    onToast?.call('已保存：$savedName');
+    onToast?.call(tr('已保存：{name}', args: {'name': savedName}));
   } else {
-    onToast?.call(saved.error ?? '保存 PDF 失败');
+    onToast?.call(trUserMessage(saved.error ?? '保存 PDF 失败'));
   }
   return saved;
 }

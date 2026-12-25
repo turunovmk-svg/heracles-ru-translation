@@ -110,11 +110,11 @@ class _TerminalSheetBodyState extends State<_TerminalSheetBody> {
   static const String _pwdSentinel = '__HERC_PWD__:';
 
   static const List<({String name, Color bg, Color fg})> _colorPresets = [
-    (name: '默认', bg: Color(0xFF0C0D10), fg: Color(0xFFE5E7EB)),
+    (name: 'По умолчанию', bg: Color(0xFF0C0D10), fg: Color(0xFFE5E7EB)),
     (name: 'Matrix', bg: Color(0xFF050A06), fg: Color(0xFF4ADE80)),
     (name: 'PowerShell', bg: Color(0xFF012456), fg: Color(0xFFEEEDF0)),
-    (name: '琥珀', bg: Color(0xFF141008), fg: Color(0xFFFBBF24)),
-    (name: '极简白', bg: Color(0xFFF5F5F7), fg: Color(0xFF18181B)),
+    (name: 'Янтарь', bg: Color(0xFF141008), fg: Color(0xFFFBBF24)),
+    (name: 'Минимализм', bg: Color(0xFFF5F5F7), fg: Color(0xFF18181B)),
   ];
 
   static const List<Color> _bgSwatches = [
@@ -417,12 +417,12 @@ class _TerminalSheetBodyState extends State<_TerminalSheetBody> {
       final entry = _TerminalEntry(prompt: prompt, command: cmd)
         ..running = false
         ..exitCode = 0
-        ..output = '内置终端命令：\n'
-            '  clear / cls         清屏\n'
-            '  color <bg><fg>      设置背景/字体颜色（0-F，如 color 0a / color 1f）\n'
-            '  color reset         恢复默认配色\n'
-            '  export K=V          设置会话环境变量\n'
-            '  cd <dir>            切换当前工作目录';
+        ..output = 'Встроенные команды терминала:\n'
+            '  clear / cls         очистить экран\n'
+            '  color <bg><fg>      задать цвет фона/текста (0-F, например color 0a / color 1f)\n'
+            '  color reset         восстановить палитру по умолчанию\n'
+            '  export K=V          задать переменную окружения сеанса\n'
+            '  cd <dir>            сменить рабочую папку';
       setState(() => _entries.add(entry));
       _scrollToBottom();
       _refocusInput();
@@ -434,20 +434,20 @@ class _TerminalSheetBodyState extends State<_TerminalSheetBody> {
         ..running = false
         ..exitCode = 0;
       if (arg.isEmpty) {
-        entry.output = '用法：color <背景><字体>（十六进制 0-F，如 color 0a 黑底亮绿，color 1f 蓝底白字，color reset 恢复默认）\n'
-            '0=黑 1=蓝 2=绿 3=青 4=红 5=紫 6=黄 7=白 8=灰 9=亮蓝 A=亮绿 B=亮青 C=亮红 D=亮紫 E=亮黄 F=亮白';
+        entry.output = 'Использование: color <фон><текст> (шестнадцатеричные значения 0-F; например color 0a — чёрный фон и ярко-зелёный текст, color 1f — синий фон и белый текст; color reset — палитра по умолчанию)\n'
+            '0=чёрный 1=синий 2=зелёный 3=голубой 4=красный 5=фиолетовый 6=жёлтый 7=белый 8=серый 9=ярко-синий A=ярко-зелёный B=ярко-голубой C=ярко-красный D=ярко-фиолетовый E=ярко-жёлтый F=ярко-белый';
       } else if (arg == 'reset') {
         unawaited(_saveColors(const Color(0xFF0C0D10), const Color(0xFFE5E7EB)));
-        entry.output = '已恢复默认配色';
+        entry.output = 'Восстановлена палитра по умолчанию';
       } else if (arg.length == 2 &&
           _cmdHexColors.containsKey(arg[0]) &&
           _cmdHexColors.containsKey(arg[1]) &&
           arg[0] != arg[1]) {
         unawaited(_saveColors(_cmdHexColors[arg[0]]!, _cmdHexColors[arg[1]]!));
-        entry.output = '已切换配色：$arg';
+        entry.output = 'Палитра изменена: $arg';
       } else {
         entry.exitCode = 1;
-        entry.output = '无效色号：$arg（请给两位不同十六进制 0-F，例如 color 0a）';
+        entry.output = 'Недопустимый код цвета: $arg (укажите две разные шестнадцатеричные цифры 0-F, например color 0a)';
       }
       setState(() => _entries.add(entry));
       _scrollToBottom();
