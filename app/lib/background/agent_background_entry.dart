@@ -120,7 +120,7 @@ void _bindChannel() {
         if (task == null) {
           return <String, Object?>{
             'ok': false,
-            'error': '任务载荷不合法（缺 id/instruction）',
+            'error': 'Некорректные данные задачи (отсутствует id или instruction)',
           };
         }
         final runtime = await _ensureRuntime();
@@ -270,10 +270,10 @@ String? buildResumeNote({
   final tool = (lastTool ?? '').trim();
   // 没有恢复信息就什么都不加（首跑不加，前缀缓存不受影响）
   if (s <= 0 && tool.isEmpty && completedSteps.isEmpty) return null;
-  final where = s > 0 ? '第 $s 步' : '中断前';
+  final where = s > 0 ? 'шаг $s' : 'до прерывания';
   final what = tool.isEmpty
       ? ''
-      : '（最后一个工具：$tool${_executionIdOf(completedSteps, tool)}）';
+      : '(последний инструмент: $tool${_executionIdOf(completedSteps, tool)})';
   // 已执行步骤里若有副作用工具，点名让模型去核对 —— 这比"只盯最后一个"安全。
   final sideEffects = completedSteps
       .where((e) => isSideEffectfulTool(e.tool))
@@ -285,11 +285,11 @@ String? buildResumeNote({
       .join('、');
   final audit = sideEffects.isEmpty
       ? ''
-      : '\n已经执行过、可能有副作用：$sideEffects。';
-  return '【恢复执行】这个任务上次在$where$what被系统中断，不是重新开始。\n'
-      '继续之前先核对上次已经产生的效果：已完成的步骤不要重复执行；'
-      '有副作用的操作（发消息、提交表单、删除文件等）必须先确认是否已经生效；'
-      '无法确认时停下来问用户，不要硬跑第二遍。核对完成后继续完成剩余工作。$audit';
+      : '\nУже выполнено; возможны побочные эффекты: $sideEffects.';
+  return '【Продолжение задачи】В прошлый раз выполнение было прервано системой на этапе $where$what; это не новый запуск.\n'
+      'Перед продолжением проверь уже достигнутые результаты: не повторяй завершённые шаги;'
+      'для действий с побочными эффектами (отправка сообщений, отправка форм, удаление файлов и т. п.) сначала проверь, вступили ли они в силу;'
+      'если это нельзя подтвердить, остановись и спроси пользователя, не запускай действие повторно вслепую. После проверки выполни оставшуюся работу. $audit';
 }
 
 /// 取某个工具在账本里的幂等键（没有则空串）。
@@ -419,9 +419,9 @@ String? resumeNeedsUserReview({
     }
   }
   if (!isSideEffectfulTool(tool)) return null;
-  final where = s > 0 ? '第 $s 步' : '中断前';
-  return '上次在$where执行了有副作用的操作（$tool），无法确认它是否已经生效。'
-      '为避免重复执行，已停下等你确认；确认后可以从这里继续。';
+  final where = s > 0 ? 'шаг $s' : 'до прерывания';
+  return 'Перед прерыванием на этапе $where было выполнено действие с побочным эффектом ($tool), но нельзя подтвердить, вступило ли оно в силу.'
+      'Во избежание повторного выполнения задача остановлена и ожидает твоего подтверждения. После подтверждения можно продолжить отсюда.';
 }
 /// 把后台 Engine 里的 [AgentEvent] 压成"UI 能直接渲染"的最小载荷。
 ///
@@ -589,7 +589,7 @@ Future<BackgroundTaskOutcome> runTaskInBackground(
       return const BackgroundTaskOutcome(
         ok: false,
         cancelled: true,
-        error: '任务被取消',
+        error: 'Задача отменена',
       );
     }
     final resumeNote = buildResumeNote(
@@ -612,7 +612,7 @@ Future<BackgroundTaskOutcome> runTaskInBackground(
           ? const BackgroundTaskOutcome(
               ok: false,
               cancelled: true,
-              error: '任务被取消',
+              error: 'Задача отменена',
             )
           : outcome;
     }
@@ -641,7 +641,7 @@ Future<BackgroundTaskOutcome> runTaskInBackground(
         return const BackgroundTaskOutcome(
           ok: false,
           cancelled: true,
-          error: '任务被取消',
+          error: 'Задача отменена',
         );
       }
     } else {
@@ -669,7 +669,7 @@ Future<BackgroundTaskOutcome> _runTaskOnce(
   if (workspace.isEmpty) {
     return const BackgroundTaskOutcome(
       ok: false,
-      error: '任务缺少工作区：后台执行必须显式指定 workspacePath',
+      error: 'Для фонового выполнения задачи необходимо явно указать workspacePath',
     );
   }
 
@@ -679,13 +679,13 @@ Future<BackgroundTaskOutcome> _runTaskOnce(
   } catch (e) {
     return BackgroundTaskOutcome(
       ok: false,
-      error: '读取模型配置失败（${e.runtimeType}）：后台执行需要设置可读',
+      error: 'Не удалось прочитать конфигурацию модели (${e.runtimeType}); для фонового выполнения конфигурация должна быть доступна для чтения',
     );
   }
   if (!settings.hasUsableProvider) {
     return const BackgroundTaskOutcome(
       ok: false,
-      error: '没有可用的模型配置（请先设置 API Key 与模型）',
+      error: 'Нет доступной конфигурации модели (сначала укажи API Key и модель)',
     );
   }
 
@@ -785,12 +785,12 @@ Future<BackgroundTaskOutcome> _runTaskOnce(
       return const BackgroundTaskOutcome(
         ok: false,
         cancelled: true,
-        error: '任务被取消',
+        error: 'Задача отменена',
       );
     }
     return BackgroundTaskOutcome(ok: true, result: r.finalText, sessionId: r.sessionId);
   } catch (e) {
-    return BackgroundTaskOutcome(ok: false, error: '后台执行异常：$e');
+    return BackgroundTaskOutcome(ok: false, error: 'Ошибка фонового выполнения: $e');
   } finally {
     if (cancelToken != null) cancelToken.activeHandle = null;
     await sub?.cancel();

@@ -164,4 +164,38 @@ void main() {
           + bypassed.take(60).join('\n'),
     );
   });
+
+  test('critical agent and background user-facing copy stays Russian', () {
+    final localAgent = File('lib/services/local_agent.dart')
+        .readAsStringSync()
+        .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+        .split('\n')
+        .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+        .join('\n');
+    final background = File('lib/background/agent_background_entry.dart')
+        .readAsStringSync()
+        .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+        .split('\n')
+        .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+        .join('\n');
+    final forbidden = <String>[
+      '请默认使用简体中文回复用户',
+      '我先看看工作区里有什么',
+      '工具调用预算已用',
+      '模型 \$from 失败，已自动切换到',
+      '后台保护未能启动',
+      '这个任务上次在',
+      '没有可用的模型配置（请先设置 API Key 与模型）',
+    ];
+    for (final phrase in forbidden) {
+      expect(localAgent.contains(phrase), isFalse, reason: phrase);
+      expect(background.contains(phrase), isFalse, reason: phrase);
+    }
+    expect(localAgent, contains('По умолчанию отвечай пользователю на русском языке'));
+    expect(localAgent, contains('Сначала посмотрю, что находится в рабочей области'));
+    expect(localAgent, contains('Использовано вызовов инструментов'));
+    expect(background, contains('【Продолжение задачи】'));
+    expect(background, contains('Нет доступной конфигурации модели'));
+  });
+
 }
