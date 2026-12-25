@@ -576,9 +576,9 @@ void main() {
     final plus = File('lib/widgets/chat_plus_sheet.dart').readAsStringSync();
     expect(plus, contains('FriendlyError.format(e.toString()).message'));
     expect(plus, contains('FriendlyError.format(snap.error!).message'));
-    expect(plus, isNot(contains("_filesError = '$e';")));
-    expect(plus, isNot(contains("_skillsError = '$e';")));
-    expect(plus, isNot(contains("_mcpsError = '$e';")));
+    expect(plus, isNot(contains(r"_filesError = '$e';")));
+    expect(plus, isNot(contains(r"_skillsError = '$e';")));
+    expect(plus, isNot(contains(r"_mcpsError = '$e';")));
     final git = File('lib/widgets/github_repo_sheet.dart').readAsStringSync();
     expect(git, contains('FriendlyError.format(r.reason).message'));
     final automation = File('lib/widgets/automation_task_sheet.dart').readAsStringSync();
