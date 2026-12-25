@@ -167,6 +167,13 @@ String trUserMessage(String source) {
       'target': source.substring(protectedPrefix.length, source.length - protectedEntrySuffix.length),
     });
   }
+  const restoredPrefix = '已恢复 ';
+  const restoredSuffix = ' 个模型配置与偏好设置';
+  if (source.startsWith(restoredPrefix) && source.endsWith(restoredSuffix)) {
+    return tr('已恢复 {count} 个模型配置与偏好设置', args: {
+      'count': source.substring(restoredPrefix.length, source.length - restoredSuffix.length),
+    });
+  }
   const versionPrefix = '目标功能版本已变化（当前 v';
   const versionSuffix = '），请重新预览';
   if (source.startsWith(versionPrefix) && source.endsWith(versionSuffix)) {
