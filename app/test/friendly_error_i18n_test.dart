@@ -57,7 +57,7 @@ void main() {
       setAppLocale('ru');
       final error = FriendlyError.format('Unexpected upstream response: ECONNRESET');
       expect(error.action, ErrorRecoveryAction.retry);
-      expect(error.message, 'Произошла неизвестная ошибка. Повторите попытку.');
+      expect(error.message, 'Неизвестная ошибка; попробуйте снова');
       expect(error.message, isNot(contains('Unexpected upstream response')));
       expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(error.message), isFalse);
     });
