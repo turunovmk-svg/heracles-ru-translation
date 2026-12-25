@@ -25,6 +25,7 @@ import '../widgets/h_ui/h_button.dart';
 import '../widgets/h_ui/h_skeleton.dart';
 
 import 'package:heracles/i18n/l10n.dart';
+import '../services/friendly_error.dart';
 
 class SkillsScreen extends StatefulWidget {
   const SkillsScreen({
@@ -131,7 +132,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
       setState(() {
         _installing = false;
         _installOk = false;
-        _installMsg = 'Не удалось установить: ${trUserMessage(e.toString())}';
+        _installMsg = 'Не удалось установить: ${FriendlyError.format(e.toString()).message}';
       });
     }
   }
@@ -189,7 +190,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _fatal = trUserMessage(e.toString());
+        _fatal = FriendlyError.format(e.toString()).message;
         _snap = null;
         _loading = false;
       });
@@ -208,12 +209,12 @@ class _SkillsScreenState extends State<SkillsScreen> {
       if (!r.ok) {
         showIosToast(
           context,
-          tr('没有生效：{error}', args: {'error': trUserMessage(r.error ?? tr('未知原因'))}),
+          tr('没有生效：{error}', args: {'error': FriendlyError.format(r.error ?? tr('未知原因')).message}),
         );
       }
     } catch (e) {
       if (!mounted) return;
-      showIosToast(context, tr('没有生效：{error}', args: {'error': trUserMessage(e.toString())}));
+      showIosToast(context, tr('没有生效：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
     } finally {
       if (mounted) setState(() => _toggling.remove(skill.name));
       await _reload();
@@ -298,7 +299,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                                 color: h.text)),
                         const SizedBox(height: 6),
                         Text(
-                          trUserMessage(snap.error ?? tr('未知原因')),
+                          FriendlyError.format(snap.error ?? tr('未知原因')).message,
                           style: TextStyle(
                               fontSize: kBodySize,
                               height: 1.5,
