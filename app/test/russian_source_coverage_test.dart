@@ -854,24 +854,26 @@ void main() {
     expect(source, contains("result: _localizedToolResult(e.result ?? 'Ошибка выполнения инструмента', e.ok)"));
   });
 
-  test('tutorial page titles and body copy resolve to Russian', () {
-    setAppLocale('ru');
+  test('tutorial page titles and body copy are direct Russian copy', () {
     expect(kTutorialPages, isNotEmpty);
+    final source = File('lib/screens/tutorial_screen.dart').readAsStringSync();
+    expect(source, contains('page.title,'));
+    expect(source, contains('page.body,'));
+    expect(source, isNot(contains('tr(page.title)')));
+    expect(source, isNot(contains('tr(page.body)')));
     for (final page in kTutorialPages) {
       expect(
-        hasRussianTranslation(page.title),
+        RegExp(r'[\u0400-\u04ff]').hasMatch(page.title),
         isTrue,
-        reason: 'Missing Russian tutorial title: ${page.title}',
+        reason: 'Tutorial title must contain Russian text: ${page.title}',
       );
       expect(
-        hasRussianTranslation(page.body),
+        RegExp(r'[\u0400-\u04ff]').hasMatch(page.body),
         isTrue,
-        reason: 'Missing Russian tutorial body: ${page.body}',
+        reason: 'Tutorial body must contain Russian text: ${page.body}',
       );
-      expect(tr(page.title), isNot('Перевод отсутствует'));
-      expect(tr(page.body), isNot('Перевод отсутствует'));
-      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(page.title)), isFalse);
-      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(tr(page.body)), isFalse);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(page.title), isFalse);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(page.body), isFalse);
     }
   });
 
