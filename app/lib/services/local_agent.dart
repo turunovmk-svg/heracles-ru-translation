@@ -3069,7 +3069,7 @@ class LocalAgentExecutor {
 
   /// 续跑内部说明的**唯一定义**（实例方法也调它）。
   static String continuationNoteStatic(int round) =>
-      '【自动续跑第 $round 轮】Предыдущий вывод не завершил задачу. Продолжай на основе истории предыдущего цикла, '
+      '【Автоматическое продолжение, цикл $round】Предыдущий вывод не завершил задачу. Продолжай на основе истории предыдущего цикла, '
       'не повторяй уже выполненную работу; сначала проверь текущее состояние (план, файлы, тесты), затем переходи к следующему шагу.'
       'Если считаешь задачу завершённой, сразу дай итоговый ответ.';
 
@@ -3248,7 +3248,7 @@ class LocalAgentExecutor {
   /// 从用户请求里取一个会话标题（取首行、截断）。
   String _titleOf(String request) {
     final firstLine = request.split('\n').first.trim();
-    if (firstLine.isEmpty) return '新会话';
+    if (firstLine.isEmpty) return 'Новый чат';
     return firstLine.length <= 24
         ? firstLine
         : '${firstLine.substring(0, 24)}…';
@@ -3594,7 +3594,7 @@ class _Translator {
       AgentTurn(
         index: _turn,
         verdict: _curTool == null
-            ? (_curText.isEmpty ? 'В этом цикле нет вывода' : '给出回答')
+            ? (_curText.isEmpty ? 'В этом цикле нет вывода' : 'Ответ сформирован')
             : (_curToolOk == true ? 'Инструмент выполнен успешно' : 'Ошибка инструмента'),
         tool: _curTool,
         args: _curToolArgs,
