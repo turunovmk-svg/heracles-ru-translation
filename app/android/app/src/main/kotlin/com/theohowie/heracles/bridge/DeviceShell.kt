@@ -318,8 +318,7 @@ class DeviceShell {
                 return@withContext result(
                     code = EXIT_NO_SHELL,
                     stdout = "",
-                    stderr = "Не удалось запустить удалённый процесс (${route.label}): " +
-                        "${e.javaClass.simpleName}: ${e.message}",
+                    stderr = "Не удалось запустить удалённый процесс (${route.label}): ${e.javaClass.simpleName}",
                     timedOut = false,
                 )
             }
