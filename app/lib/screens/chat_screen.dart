@@ -3802,7 +3802,7 @@ class _ChatScreenState extends State<ChatScreen> {
       case AgentEvent.kAgentNotice:
         final notice = (e.message ?? '').trim();
         if (notice.isNotEmpty) {
-          showIosToast(context, trUserMessage(notice));
+          showIosToast(context, FriendlyError.format(notice).message);
         }
 
       // ---- 一轮开始 ----
@@ -4236,7 +4236,7 @@ class _ChatScreenState extends State<ChatScreen> {
       case AgentEvent.kAskUser:
         // ★ 2026-10-21：选项式多题 —— 题目结构由 Kotlin 解析好随事件带来。
         //   第三参数 `message` 只作**降级**用（老版本 Kotlin 没有 questions）。
-        unawaited(_showAskDialog(context, e.questions, e.message ?? ''));
+        unawaited(_showAskDialog(context, e.questions, FriendlyError.format(e.message ?? 'Нужно уточнение от агента').message));
 
       // ★ 2026-10-30 P0（后端已落地 `8e6d496`）：后端判定提问结束
       //   `ask_closed{outcome: timeout|aborted}` —— 清气泡与待答，
@@ -4261,8 +4261,8 @@ class _ChatScreenState extends State<ChatScreen> {
           callId: e.callId ?? '',
           tool: e.tool,
           args: e.args,
-          reason: e.reason ?? e.message ?? '',
-          message: e.message,
+          reason: FriendlyError.format(e.reason ?? e.message ?? 'Требуется подтверждение действия').message,
+          message: e.message == null ? null : FriendlyError.format(e.message!).message,
           workspaceInside: e.workspaceInside ?? true,
         ));
 
@@ -4292,7 +4292,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (e.type == AgentEvent.kFinished) {
           _petCelebrateTick.value++;
         }
-        _lastFailureMessage = e.message;
+        _lastFailureMessage = e.message == null ? null : FriendlyError.format(e.message!).message;
         setState(() {
           _appendAllPendingRaw();
           final pid = _progressId;
