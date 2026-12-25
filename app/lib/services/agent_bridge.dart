@@ -229,25 +229,14 @@ String approvalNotificationTitle(AgentEvent event) =>
     event.type == AgentEvent.kAskUser ? 'Модель ждёт вашего ответа' : 'Модель ждёт подтверждения';
 
 /// 生成非手机任务等待审批或提问时的本地通知正文。
+///
+/// 通知必须保持俄语，也不能直接回显模型生成的任意文本（可能包含其他语言
+/// 或敏感内容）。详细问题和审批原因留在应用内显示。
 String approvalNotificationBody(AgentEvent event) {
   if (event.type == AgentEvent.kAskUser) {
-    final qs = event.questions ?? const <Map<String, dynamic>>[];
-    if (qs.isNotEmpty) {
-      final q = (qs.first['question'] ?? '').toString().trim();
-      if (q.isNotEmpty) {
-        // 问题本身是模型写给你看的（不是密码/正文），但照样限长。
-        final clipped = q.length <= 60 ? q : '${q.substring(0, 59)}…';
-        return '$clipped\nНажмите, чтобы вернуться в Heracles и ответить.';
-      }
-    }
-    return 'Модели нужен ваш ответ. Нажмите, чтобы вернуться в Heracles.';
+    return 'Откройте Heracles, чтобы ответить на вопрос модели.';
   }
-  final reason = (event.reason ?? event.message ?? '').trim();
-  if (reason.isNotEmpty) {
-    final clipped = reason.length <= 60 ? reason : '${reason.substring(0, 59)}…';
-    return '$clipped\nНажмите, чтобы вернуться в Heracles и подтвердить или отклонить действие.';
-  }
-  return 'Модель ждёт подтверждения действия. Нажмите, чтобы вернуться в Heracles.';
+  return 'Откройте Heracles, чтобы проверить запрос и подтвердить или отклонить действие.';
 }
 
 /// **小岛上的进度叙述**（2026-11-25，用户要求「信息要完整」）。
