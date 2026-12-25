@@ -262,7 +262,7 @@ class DevicePhoneAutomationCapability implements PhoneAutomationCapability {
     }
     final xml = raw['xml'] as String? ?? '';
     if (xml.isEmpty) {
-      return const CapabilityFailure('无障碍观察没有返回界面 XML。', isRetryable: true);
+      return const CapabilityFailure('Средство наблюдения доступности не вернуло XML интерфейса.', isRetryable: true);
     }
     return CapabilitySuccess(
       xml,
@@ -287,7 +287,7 @@ class DevicePhoneAutomationCapability implements PhoneAutomationCapability {
       return _failure(raw, isRetryable: true);
     }
     return CapabilitySuccess(
-      (raw['message'] as String?) ?? '动作已执行。',
+      (raw['message'] as String?) ?? 'Действие выполнено.',
       metadata: <String, dynamic>{'surface': 'accessibility'},
     );
   }
@@ -443,7 +443,7 @@ class DevicePhoneAutomationCapability implements PhoneAutomationCapability {
 }
 
 /// 通道违反契约时的统一提示尾巴（便于 logcat / 用户报障时对上号）。
-const String kDeviceBridgeBugHint = '请把这条报给开发者';
+const String kDeviceBridgeBugHint = 'Сообщите об этом разработчику';
 
 /// 从通道返回里取人话错误；`ok == true` 返回 `null`。
 String? errorOf(Map<String, Object?> raw) {
@@ -529,12 +529,12 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
   static String _normalizeRoot(String raw) {
     final t = raw.trim().replaceAll('\\', '/');
     if (t.isEmpty) {
-      throw ArgumentError('workspaceRoot 不能为空');
+      throw ArgumentError('Параметр workspaceRoot не должен быть пустым');
     }
     if (!t.startsWith('/')) {
       throw ArgumentError(
         'workspaceRoot 必须是设备上的绝对路径（收到 `$raw`）。'
-        'SAF 工作区请传 `picker.folder` 返回的 path。',
+        'Для рабочей области SAF передайте путь из `picker.folder`.',
       );
     }
     final trimmed = t.replaceAll(RegExp('/{2,}'), '/');
@@ -636,7 +636,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final shown = path.trim().isEmpty ? '.' : path.trim();
     buf.writeln('工作区目录：`$shown`${recursive ? "（递归）" : ""}');
     if (entries.isEmpty) {
-      buf.writeln('（空目录）');
+      buf.writeln('(Пустой каталог)');
     } else {
       for (final e in entries) {
         buf.writeln(_describeEntry(e));
@@ -703,7 +703,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (abs == null) return _fail();
     if (offset < 1) {
       return const CapabilityFailure(
-        'offset 必须从 1 开始（行号是 1-based）。',
+        'Параметр offset должен начинаться с 1 (нумерация строк начинается с 1).',
         isRetryable: true,
       );
     }
@@ -836,17 +836,17 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
             ]
           : const <int>[];
       if (list.isEmpty) {
-        return const CapabilityFailure('读取二进制失败（通道未返回 bytes）');
+        return const CapabilityFailure('Не удалось прочитать двоичные данные: канал не вернул bytes.');
       }
       if (list.length > maxBytes) {
         return CapabilityFailure('文件过大（${list.length} 字节，上限 $maxBytes）——请先拆分');
       }
       return CapabilitySuccess(
-        '已读取 ${list.length} 字节',
+        'Прочитано байт: ${list.length}',
         metadata: {'bytes': list},
       );
     } on MissingPluginException {
-      return const CapabilityFailure('当前环境不支持二进制读取（通道缺失）');
+      return const CapabilityFailure('Текущая среда не поддерживает чтение двоичных данных: канал недоступен.');
     } on PlatformException catch (e) {
       return CapabilityFailure('读取二进制失败：${e.message ?? e.code}');
     }
@@ -865,7 +865,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final abs = resolve(path);
     if (abs == null) return _fail();
     if (bytes.isEmpty) {
-      return const CapabilityFailure('要写入的内容为空（0 字节）——拒绝创建空文件');
+      return const CapabilityFailure('Нет данных для записи (0 байт). Создание пустого файла отклонено.');
     }
     if (bytes.length > maxBytes) {
       return CapabilityFailure('写入过大（${bytes.length} 字节，上限 $maxBytes）——请拆分');
@@ -886,7 +886,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
         metadata: {'bytes': bytes.length, 'created': !existed},
       );
     } on MissingPluginException {
-      return const CapabilityFailure('当前环境不支持二进制写入（通道缺失）');
+      return const CapabilityFailure('Текущая среда не поддерживает запись двоичных данных: канал недоступен.');
     } on PlatformException catch (e) {
       return CapabilityFailure('写入二进制失败：${e.message ?? e.code}');
     }
@@ -931,7 +931,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
         },
       );
     } on MissingPluginException {
-      return const CapabilityFailure('当前环境不支持 HTML 渲染为图片（通道缺失）');
+      return const CapabilityFailure('Текущая среда не поддерживает преобразование HTML в изображение: канал недоступен.');
     } on PlatformException catch (e) {
       return CapabilityFailure('HTML 渲染为图片失败：${e.message ?? e.code}');
     }
@@ -974,7 +974,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (abs == null) return _fail();
     if (oldText.isEmpty) {
       return const CapabilityFailure(
-        '`old_string` 不能为空。要新建文件请用 write_file。',
+        'Параметр `old_string` не должен быть пустым. Для создания файла используйте `write_file`.',
         isRetryable: true,
       );
     }
@@ -999,14 +999,14 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
         '在 `$path` 里找不到 `old_string`（0 处命中）。'
         'old_string 必须与文件内容**逐字符一致**（含缩进与换行）。'
         '${near == null ? "" : "文件里最接近的一行是：`$near`。"}'
-        '请先用 read_file 看清实际内容再改。',
+        'Сначала изучите фактическое содержимое с помощью `read_file`, затем внесите изменения.',
       );
     }
     if (hits > 1) {
       return CapabilityFailure(
         '`old_string` 在 `$path` 里命中了 $hits 处，无法确定改哪一处。'
         '请把 old_string 写长一些（带上足够的上文/下文），使它唯一。'
-        '要整体重写请用 write_file。',
+        'Для полной перезаписи используйте `write_file`.',
       );
     }
 
@@ -1758,7 +1758,7 @@ class DeviceShellCapability implements ShellCapability {
     void Function(String chunk)? onOutput,
   }) async {
     if (command.trim().isEmpty) {
-      return const CapabilityFailure('命令为空。', isRetryable: true);
+      return const CapabilityFailure('Команда не должна быть пустой.', isRetryable: true);
     }
 
     final canceller = _commandCanceller;
@@ -1768,7 +1768,7 @@ class DeviceShellCapability implements ShellCapability {
             await _ch.call('exec.cancel', <String, Object?>{'executionId': id});
           });
     if (executionId == null) {
-      return const CapabilityFailure('Run 已取消，设备命令未启动。', isRetryable: false);
+      return const CapabilityFailure('Запуск отменён: команда на устройстве не выполнялась.', isRetryable: false);
     }
 
     late final Map<String, Object?> raw;
@@ -2249,7 +2249,7 @@ class ChannelSandboxCapability implements SandboxCapability {
       return '【执行面提示】当前工作区是 **SAF 授权目录（没有物理路径，无法 bind 进沙箱）**，'
           'shell 在沙箱 `/workspace` 执行 —— 那是沙箱自己的文件系统，'
           '**与用户工作区是两套 FS**；用户工作区文件请用 read_file / list_files 等文件工具，'
-          '不要在 shell 里找它们。';
+          'Не ищите эти файлы через оболочку.';
     }
     return null;
   }
@@ -2282,8 +2282,8 @@ class ChannelSandboxCapability implements SandboxCapability {
   }) async {
     if (!await ensureReady()) {
       return const CapabilityFailure(
-        '沙箱基础环境未能就绪（内置 rootfs 解包失败）。'
-        '请检查设备存储空间，或在设置里重置沙箱后重试。',
+        'Не удалось подготовить среду песочницы: распаковка встроенного rootfs завершилась ошибкой.'
+        'Проверьте свободное место на устройстве или сбросьте песочницу в настройках и повторите попытку.',
         isRetryable: true,
       );
     }
@@ -2352,7 +2352,7 @@ class ChannelSandboxCapability implements SandboxCapability {
       );
       if (!submit.ok) {
         return CapabilityFailure(
-          submit.error ?? '沙箱拒绝了这次执行',
+          submit.error ?? 'Песочница отклонила выполнение',
           isRetryable: true,
         );
       }
@@ -2392,7 +2392,7 @@ class ChannelSandboxCapability implements SandboxCapability {
         stdoutBuf.toString(),
         if (stderrBuf.isNotEmpty) '[stderr]\n${stderrBuf.toString()}',
       ].where((s) => s.isNotEmpty).join('\n');
-      final body = rawText.isEmpty ? '（命令无输出，退出码 ${result.exitCode}）' : rawText;
+      final body = rawText.isEmpty ? '(Команда не вывела текст; код завершения: ${result.exitCode})' : rawText;
       // ★ B5：SAF / 挂载失败时把"两套 FS"的事实说在输出最前面（每条实例只提示一次）
       final note = _userWorkspaceNote(userws);
       final text = note == null ? body : '$note\n$body';
@@ -2446,7 +2446,7 @@ class ChannelSandboxCapability implements SandboxCapability {
       );
     }
     return CapabilitySuccess(
-      snapshot.isEmpty ? '已重置：清空并重装基础环境' : '已回滚到快照 `$snapshot`',
+      snapshot.isEmpty ? 'Сброшено: базовая среда очищена и установлена заново' : 'Восстановлен снимок `$snapshot`',
       metadata: {'installed': st.installed, 'summary': st.rootfsSummary},
     );
   }
@@ -2709,7 +2709,7 @@ class DeviceWebCapability implements WebCapability {
       final decoded = jsonDecode(body);
       final results = decoded is Map ? decoded['results'] : null;
       if (results is! List || results.isEmpty) {
-        return const CapabilityFailure('搜索服务返回空结果（没有可用条目）。');
+        return const CapabilityFailure('Поисковая служба вернула пустой результат.');
       }
       final lines = <String>[];
       for (final raw in results.take(limit)) {
@@ -2721,11 +2721,11 @@ class DeviceWebCapability implements WebCapability {
         lines.add('${lines.length + 1}. $title\n   $snippet\n   来源：$url');
       }
       if (lines.isEmpty) {
-        return const CapabilityFailure('搜索服务返回的条目缺少来源 URL（无法核对，已丢弃）。');
+        return const CapabilityFailure('В результатах поиска отсутствует URL источника; непроверяемая запись отброшена.');
       }
       return CapabilitySuccess(lines.join('\n'));
     } catch (e) {
-      return CapabilityFailure('搜索服务返回格式不合法（${_humanize(e)}）。');
+      return CapabilityFailure('Поисковая служба вернула данные в неверном формате (${_humanize(e)}).');
     }
   }
 
@@ -2740,7 +2740,7 @@ class DeviceWebCapability implements WebCapability {
       uri = Uri.parse(url.trim());
     } catch (e) {
       return CapabilityFailure(
-        'URL 解析失败：`$url`（${_humanize(e)}）。请给出完整地址（含 https://）。',
+        'Не удалось разобрать URL `$url` (${_humanize(e)}). Укажите полный адрес, включая https://.',
         isRetryable: true,
       );
     }
@@ -2770,7 +2770,7 @@ class DeviceWebCapability implements WebCapability {
       // 非文本（图片 / 压缩包 / PDF）：**不猜**，如实说抓不了
       return CapabilityFailure(
         '这个地址不是文本内容（Content-Type: ${fetched.contentType.isEmpty ? "未知" : fetched.contentType}），'
-        'web_fetch 只能把文本页面转成可读文本，不解析二进制。',
+        'Инструмент `web_fetch` преобразует текстовые страницы в читаемый текст и не обрабатывает двоичные данные.',
         isRetryable: false,
       );
     }
@@ -2821,11 +2821,11 @@ class DeviceWebCapability implements WebCapability {
   /// 它应该被测试直接钉住，而不是只能通过"真的发一次请求"来验证。
   static Future<String?> checkUrl(Uri uri) async {
     if (uri.scheme != 'http' && uri.scheme != 'https') {
-      return '只允许抓取 http / https 地址，收到的是 `${uri.scheme}`。'
+      return 'Разрешены только адреса HTTP/HTTPS; получена схема `${uri.scheme}`.'
           '（`file:` / `content:` / `ftp:` 等一律拒绝 —— 那可能是读取本机文件的通道。）';
     }
     if (uri.host.trim().isEmpty) {
-      return 'URL 里没有主机名：`$uri`。';
+      return 'В URL отсутствует имя хоста: `$uri`.';
     }
     if (uri.userInfo.isNotEmpty) {
       // 带账号密码的 URL 会把凭据写进日志/错误信息；正常网页抓取用不到
