@@ -582,7 +582,7 @@ class MeetingOrchestrator {
       .where((m) => m['kind'] == 'owner' || !isolated && m['agent'] != null)
       .map(
         (m) =>
-            '[${m["id"]}] ${m["agent"] ?? "Owner（优先）"}: ${_clip(m["text"], 300)}',
+            '[${m["id"]}] ${m["agent"] ?? "Владелец (приоритет)"}: ${_clip(m["text"], 300)}',
       )
       .join('\n');
 
@@ -1031,12 +1031,12 @@ class MeetingOrchestrator {
         e,
         host,
         'route',
-        '已讨论要点：${recent.map((m) => _clip(m["text"], 120)).join("\n")}\n候选及配额：${eligible.map((m) => "${m.id} ${m.name} ${q[m.id]}").join(",")}。'
-            '按风险纠错、职责、补充优先级选择一位。${switch (state["style"]) {
-              "DEBATE" => "优先反驳",
-              "FREE_DISCUSSION" => "鼓励不同角度",
-              _ => "按职责推动收敛",
-            }}。无新增实质分歧则 NONE。可附 candidates 数组，每项同结构。输出 JSON next_speaker_id,reason (RISK_ALERT/CORRECTION/RESPONSIBILITY/REBUTTAL/ADDITION),focus_question。',
+        'Обсуждённые тезисы: ${recent.map((m) => _clip(m["text"], 120)).join("\n")}\nКандидаты и квоты: ${eligible.map((m) => "${m.id} ${m.name} ${q[m.id]}").join(", ")}.'
+            'Выбери одного участника по приоритету: исправление рисков, ответственность, дополнения. ${switch (state["style"]) {
+              "DEBATE" => "приоритет — опровержение",
+              "FREE_DISCUSSION" => "поощряй разные точки зрения",
+              _ => "помогай прийти к решению по обязанностям",
+            }}. Если нет новых существенных разногласий, верни NONE. Можно добавить массив candidates с тем же форматом. Выведи JSON с ключами next_speaker_id, reason (RISK_ALERT/CORRECTION/RESPONSIBILITY/REBUTTAL/ADDITION), focus_question. Все текстовые значения — на русском.',
         limit: 256,
       );
       if (!_valid(e)) return;
