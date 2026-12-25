@@ -196,3 +196,15 @@
 - CI #382 on SHA `dfb54dc0e82f0b55d1d0d9ab6539e43ac3209f41` was still running at last poll; it predates the newest service-result sanitization and source-coverage assertions. Exact-head CI for the current final SHA is required.
 - PR #1 remains open/draft/unmerged; `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. No merge, release, deployment, APK installation, or physical-device test.
 - Readiness remains **72% provisional**. Next: verify the newest exact-head CI, fix any remaining failures, continue the audit across service-to-widget error paths and dictionary placeholders, and only then update the readiness estimate.
+
+
+## Final checkpoint for this continuation — 2026-12-25
+
+- Latest code/test HEAD: `581366d4b8d87983bdf5efceb90381abd4211330`.
+- Additional caught exception paths were fixed after the previous checkpoint: search-settings save/clear errors and settings-screen model-catalog errors now pass through the safe formatter; source-coverage assertions were extended accordingly.
+- Source-coverage test assertions that contain literal `$e` now use raw Dart strings. This addresses the analyzer errors reported by earlier run #377 (SHA `6a05c40df2fabfe30992c774a4283a73674c99c7`), which predates the raw-string correction.
+- The specific mixed-language regression expectation was corrected at `dfb54dc0e82f0b55d1d0d9ab6539e43ac3209f41`: the test input contains a recognized network exception, so the intended result is the specific Russian network error, not the generic fallback.
+- Runs #385 / `51811835181` (code/test SHA `42b30eb3e8696bd498d979f0bb51282767c101f7`) and #387 / `51811863140` (docs SHA `3a67486d58d611266d659d81bdea43ea382325bf`) were still in progress at last poll. Neither validates latest SHA `581366d4b8d87983bdf5efceb90381abd4211330`.
+- The branch has many parallel Actions runs because each commit gets its own SHA-specific workflow group. Older failures #373–#380 belong to earlier commits and include defects corrected later; they must not be used as status for the latest commit. Obtain a new exact-head run and only accept success when both jobs finish successfully on the matching SHA.
+- PR #1 remains open/draft/unmerged; `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. No merge, release, deployment, APK installation, or physical-device test.
+- Readiness remains **72% provisional**. Next action is exact-head CI; then inspect all failures, fix immediately, continue service-result audit and dictionary/placeholder review.
