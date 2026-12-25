@@ -18,6 +18,7 @@ import '../services/agent_bridge.dart';
 import '../services/agent_docs_service.dart';
 import '../services/device_capabilities.dart' show DeviceChannelClient;
 import '../services/global_memory.dart';
+import '../services/friendly_error.dart';
 import '../services/jev_service.dart';
 import '../services/image_gen_config_service.dart';
 import '../services/media_gen_config_services.dart';
@@ -2483,7 +2484,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
       } catch (e) {
         if (!mounted) return;
         setState(() {
-          _memoryFileError = '$e';
+          _memoryFileError = FriendlyError.format(trUserMessage('$e')).message;
           _loaded = true;
         });
       }
@@ -2662,7 +2663,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     try {
       return await _src.loadScope(scope);
     } catch (e) {
-      return MemoryScopeSnapshot.error('$e');
+      return MemoryScopeSnapshot.error(FriendlyError.format(trUserMessage('$e')).message);
     }
   }
 
@@ -2671,7 +2672,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     try {
       return await _src.loadProposals();
     } catch (e) {
-      return MemoryProposalsSnapshot.unavailable('Не удалось прочитать список предложений: $e');
+      return MemoryProposalsSnapshot.unavailable('Не удалось прочитать список предложений: ${FriendlyError.format(trUserMessage('$e')).message}');
     }
   }
 
@@ -2680,7 +2681,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     try {
       return await _src.loadBudget();
     } catch (e) {
-      return MemoryBudgetSnapshot.unavailable('Не удалось прочитать бюджет: $e');
+      return MemoryBudgetSnapshot.unavailable('Не удалось прочитать бюджет: ${FriendlyError.format(trUserMessage('$e')).message}');
     }
   }
 
