@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../i18n/l10n.dart';
 import '../models/jev.dart';
 import 'agent_bridge.dart';
+import 'friendly_error.dart';
 
 /// **本地语音识别（SenseVoice）的模型管理**（2026-10-29 用户定：
 /// 语音识别走本地大模型，用户在设置页自行下载，我们把下载、
@@ -1110,14 +1111,14 @@ class VoiceModelController extends ChangeNotifier {
         onState(
           VoiceDownloadState(
             phase: VoiceModelPhase.error,
-            error: 'Не удалось загрузить модель: ${e.message ?? e.type.name}',
+            error: 'Не удалось загрузить модель: ${FriendlyError.format(e.message ?? e.type.name).message}',
           ),
         );
       }
       return false;
     } catch (e) {
       onState(
-        VoiceDownloadState(phase: VoiceModelPhase.error, error: 'Не удалось загрузить модель: $e'),
+        VoiceDownloadState(phase: VoiceModelPhase.error, error: 'Не удалось загрузить модель: ${FriendlyError.format(e.toString()).message}'),
       );
       return false;
     } finally {

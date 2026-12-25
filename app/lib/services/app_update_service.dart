@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n/l10n.dart';
+import 'friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import '../widgets/h_ui/h_button.dart';
@@ -445,15 +446,18 @@ class AppUpdateService {
         <String, Object?>{'path': apkPath},
       );
       if (raw is Map) {
+        final nativeError = raw['error']?.toString();
         return (
           ok: raw['ok'] == true,
           needsPermission: raw['needsPermission'] == true,
-          error: raw['error']?.toString(),
+          error: nativeError == null
+              ? null
+              : FriendlyError.format(nativeError).message,
         );
       }
       return (ok: false, needsPermission: false, error: 'Системный установщик не ответил');
     } catch (e) {
-      return (ok: false, needsPermission: false, error: '$e');
+      return (ok: false, needsPermission: false, error: FriendlyError.format(e.toString()).message);
     }
   }
 }

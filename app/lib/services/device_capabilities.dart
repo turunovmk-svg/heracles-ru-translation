@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 import '../i18n/l10n.dart';
+import 'friendly_error.dart';
 
 import 'agent_docs_service.dart';
 import 'memory_service.dart';
@@ -154,7 +155,7 @@ class DeviceChannelClient {
         'ok': false,
         'error':
             'Канал устройства выбросил исключение (этого не должно происходить, $kDeviceBridgeBugHint）：'
-            '${e.code}${e.message == null ? "" : " ${e.message}"}',
+            '${e.code}: ${FriendlyError.format(e.message ?? e.code).message}',
       };
     } catch (e) {
       return <String, Object?>{
@@ -849,7 +850,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     } on MissingPluginException {
       return const CapabilityFailure('Текущая среда не поддерживает чтение двоичных данных: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('Не удалось прочитать двоичные данные: ${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось прочитать двоичные данные: ${FriendlyError.format(e.message ?? e.code).message}');
     }
   }
 
@@ -889,7 +890,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     } on MissingPluginException {
       return const CapabilityFailure('Текущая среда не поддерживает запись двоичных данных: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('Не удалось записать двоичные данные: ${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось записать двоичные данные: ${FriendlyError.format(e.message ?? e.code).message}');
     }
   }
 
@@ -934,7 +935,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     } on MissingPluginException {
       return const CapabilityFailure('Текущая среда не поддерживает преобразование HTML в изображение: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('Не удалось преобразовать HTML в изображение: ${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось преобразовать HTML в изображение: ${FriendlyError.format(e.message ?? e.code).message}');
     }
   }
   // ------------------------------------------------------------------ write
@@ -3130,13 +3131,15 @@ class DeviceNotificationCapability implements NotificationCapability {
         return CapabilitySuccess((m['message'] as String?) ?? 'Уведомление отправлено');
       }
       return CapabilityFailure(
-        (m['error'] as String?) ?? 'Не удалось отправить уведомление: причина неизвестна.',
+        (m['error'] as String?) == null
+            ? 'Не удалось отправить уведомление: причина неизвестна.'
+            : FriendlyError.format(m['error'] as String).message,
         isRetryable: false,
       );
     } on MissingPluginException {
       return const CapabilityFailure('Текущая среда не поддерживает локальные уведомления: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('Не удалось отправить уведомление: ${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось отправить уведомление: ${FriendlyError.format(e.message ?? e.code).message}');
     }
   }
 }

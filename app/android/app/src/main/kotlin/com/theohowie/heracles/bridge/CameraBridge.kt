@@ -313,7 +313,7 @@ class CameraBridge(private val activity: Activity) {
             Log.i("CameraBridge", "拍照成功: ${copied["path"]}")
             result(copied)
         } catch (e: Throwable) {
-            error?.invoke(e.message ?: e.javaClass.simpleName)
+            error?.invoke("Не удалось обработать результат камеры")
         }
     }
 

@@ -587,7 +587,7 @@ class MainActivity : FlutterActivity() {
                         startActivity(chooser)
                         reply(result, mapOf("ok" to true))
                     } catch (e: Exception) {
-                        reply(result, mapOf("ok" to false, "error" to (e.message ?: "Не удалось поделиться")))
+                        reply(result, mapOf("ok" to false, "error" to "Не удалось открыть меню отправки"))
                     }
                 }
             }
@@ -1042,7 +1042,7 @@ class MainActivity : FlutterActivity() {
                         startActivity(intent)
                         mapOf("ok" to true)
                     }.getOrElse { e ->
-                        mapOf("ok" to false, "error" to "Не удалось запустить установщик: ${e.message ?: e.javaClass.simpleName}")
+                        mapOf("ok" to false, "error" to "Не удалось запустить системный установщик")
                     }
                     reply(result, installRes)
                 }
@@ -1344,7 +1344,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     },
                 )
             } catch (e: Throwable) {
-                reply(result, mapOf("ok" to false, "error" to (e.message ?: "Не удалось открыть средство выбора")))
+                reply(result, mapOf("ok" to false, "error" to "Не удалось открыть средство выбора файлов"))
             }
         }
     }
@@ -1365,7 +1365,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     },
                 )
             } catch (e: Throwable) {
-                reply(result, mapOf("ok" to false, "error" to (e.message ?: "Не удалось открыть камеру")))
+                reply(result, mapOf("ok" to false, "error" to "Не удалось открыть камеру"))
             }
         }
     }
@@ -1592,7 +1592,7 @@ otify_user 工具的宿主实现，2026-11-02）。
             }
             reply(result, mapOf("ok" to true, "action" to action))
         } catch (e: Throwable) {
-            reply(result, mapOf("ok" to false, "error" to "Не удалось запустить: ${e.message}"))
+            reply(result, mapOf("ok" to false, "error" to "Не удалось открыть настройки разрешений"))
         }
     }
 

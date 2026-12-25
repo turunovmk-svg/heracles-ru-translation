@@ -1043,4 +1043,36 @@ void main() {
     expect(browser, contains('if (_isNativeScriptError(html)) return _scriptFailure();'));
   });
 
+
+  test('native and platform error sinks do not expose raw exception messages', () {
+    final mainActivity = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/MainActivity.kt',
+    ).readAsStringSync();
+    final camera = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/CameraBridge.kt',
+    ).readAsStringSync();
+    final picker = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/FilePickerBridge.kt',
+    ).readAsStringSync();
+    expect(mainActivity, contains('Не удалось открыть меню отправки'));
+    expect(mainActivity, contains('Не удалось запустить системный установщик'));
+    expect(mainActivity, contains('Не удалось открыть настройки разрешений'));
+    expect(mainActivity, isNot(contains('e.message ?: "Не удалось поделиться"')));
+    expect(mainActivity, isNot(contains(r'Не удалось запустить установщик: ${e.message}')));
+    expect(camera, contains('error?.invoke("Не удалось обработать результат камеры")'));
+    expect(picker, contains('error?.invoke("Не удалось обработать выбранные файлы")'));
+
+    final update = File('lib/services/app_update_service.dart').readAsStringSync();
+    final backup = File('lib/services/config_backup_service.dart').readAsStringSync();
+    final capabilities = File('lib/services/device_capabilities.dart').readAsStringSync();
+    final voice = File('lib/services/voice_service.dart').readAsStringSync();
+    expect(update, contains('FriendlyError.format(nativeError).message'));
+    expect(update, contains('FriendlyError.format(e.toString()).message'));
+    expect(backup, contains('FriendlyError.format(e.toString()).message'));
+    expect(capabilities, contains('FriendlyError.format(e.message ?? e.code).message'));
+    expect(capabilities, isNot(contains('${e.message ?? e.code}')));
+    expect(voice, contains('FriendlyError.format(e.message ?? e.type.name).message'));
+    expect(voice, contains('FriendlyError.format(e.toString()).message'));
+  });
+
 }

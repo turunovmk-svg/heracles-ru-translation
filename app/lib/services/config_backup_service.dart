@@ -10,6 +10,7 @@ import 'dart:io';
 import '../models/settings.dart';
 import 'agent_bridge.dart';
 import 'settings_controller.dart';
+import 'friendly_error.dart';
 
 class ConfigBackupResult {
   const ConfigBackupResult({
@@ -91,7 +92,7 @@ class ConfigBackupService {
       await file.writeAsString(jsonStr);
       return await AgentBridge.shareFile(file.path);
     } catch (e) {
-      return (ok: false, error: '$e');
+      return (ok: false, error: FriendlyError.format(e.toString()).message);
     }
   }
 

@@ -107,7 +107,7 @@ class FilePickerBridge(private val activity: Activity) {
             val out = uris.mapNotNull { copyToCache(it) }
             result(out)
         } catch (e: Throwable) {
-            error?.invoke(e.message ?: e.javaClass.simpleName)
+            error?.invoke("Не удалось обработать выбранные файлы")
         }
     }
 
