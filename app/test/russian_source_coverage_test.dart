@@ -673,6 +673,7 @@ void main() {
     final search = File('lib/screens/search_settings_screen.dart').readAsStringSync();
     final settings = File('lib/screens/settings_screen.dart').readAsStringSync();
     final jev = File('lib/screens/jev_settings_screen.dart').readAsStringSync();
+    final voice = File('lib/screens/voice_settings_screen.dart').readAsStringSync();
     expect(mcp, isNot(contains('_error = e.toString();')));
     expect(onboarding, isNot(contains(r"_sandboxError = '$e';")));
     expect(robot, isNot(contains(r"_qrStatus = '$e';")));
@@ -680,6 +681,10 @@ void main() {
     expect(settings, isNot(contains(r"_memoryFileError = '$e';")));
     expect(settings, isNot(contains(r"MemoryScopeSnapshot.error('$e')")));
     expect(jev, isNot(contains(r"failureMessage: '$e'")));
+    expect(onboarding, contains('FriendlyError.format(trUserMessage(st.termuxError)).message'));
+    expect(robot, contains('FriendlyError.format(trUserMessage(r.message)).message'));
+    expect(voice, contains('FriendlyError.format(trUserMessage(state.error!)).message'));
+    expect(voice, contains('FriendlyError.format(trUserMessage(_voice.prepareError!)).message'));
   });
 
 }
