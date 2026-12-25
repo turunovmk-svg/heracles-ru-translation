@@ -2645,9 +2645,9 @@ class _ChatScreenState extends State<ChatScreen> {
           }
           // 读取出错时的提示 —— 必须显示，否则用户以为记录真的没了。
           // RU-only UI 不把宿主返回的原始中文错误直接显示给用户。
-          final displayText = RegExp(r'[\\u3400-\\u9fff]').hasMatch(text)
-              ? FriendlyError.format(text).message
-              : text;
+          final containsCjk = text.runes.any(
+              (rune) => rune >= 0x3400 && rune <= 0x9fff);
+          final displayText = containsCjk ? FriendlyError.format(text).message : text;
           out.add(HAssistantMessage(id: id, text: displayText));
           final sysTs = (m['ts'] as num?)?.toInt();
           if (sysTs != null && sysTs > 0) {
