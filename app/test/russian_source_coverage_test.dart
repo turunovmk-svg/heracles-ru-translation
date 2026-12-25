@@ -547,4 +547,38 @@ void main() {
     expect(browser, contains('Ошибок консоли JavaScript пока нет'));
   });
 
+
+  test('device capability responses use Russian wording', () {
+    final source =
+        File('lib/services/device_capabilities.dart').readAsStringSync();
+    for (final phrase in <String>[
+      '无障碍观察没有返回界面 XML。',
+      '动作已执行。',
+      '请把这条报给开发者',
+      '读取二进制失败（通道未返回 bytes）',
+      '当前环境不支持二进制读取（通道缺失）',
+      '命令为空。',
+      'Run 已取消，设备命令未启动。',
+      '沙箱拒绝了这次执行',
+      '搜索服务返回空结果（没有可用条目）。',
+      'URL 里没有主机名',
+    ]) {
+      expect(source, isNot(contains(phrase)), reason: phrase);
+    }
+    for (final phrase in <String>[
+      'Средство наблюдения доступности не вернуло XML интерфейса.',
+      'Действие выполнено.',
+      'Сообщите об этом разработчику',
+      'Не удалось прочитать двоичные данные',
+      'Текущая среда не поддерживает чтение двоичных данных',
+      'Команда не должна быть пустой.',
+      'Запуск отменён: команда на устройстве не выполнялась.',
+      'Песочница отклонила выполнение',
+      'Поисковая служба вернула пустой результат.',
+      'В URL отсутствует имя хоста',
+    ]) {
+      expect(source, contains(phrase), reason: phrase);
+    }
+  });
+
 }
