@@ -561,7 +561,7 @@ class HeraclesAgent {
         usedApi: false,
         keptNotes: 0,
         droppedNotes: 0,
-        failureReason: '当前没有会话状态（还没跑过任何一轮），无可压缩的内容',
+        failureReason: 'Состояние сеанса отсутствует: ни одного раунда ещё не запускалось, сжимать нечего',
       );
     }
     return compressor.compactNow(st, focus: focus);
@@ -838,15 +838,15 @@ class HeraclesAgent {
   }) async {
     // `client` 注入点（测试替身用）；生产不传 ⇒ 按配置现建。
     final llm = client ?? buildClientFor(config);
-    final system = '你是开发会话的摘要器。把用户给出的会话记录压缩成要点摘要，'
-        '供智能体下次继续工作使用。\n'
-        '必须保留：\n'
-        '1. 用户的目标与约束；\n'
-        '2. 已修改/创建的文件，各自改了什么；\n'
-        '3. 关键结论（文件名、行号、报错原文、命令返回值）；\n'
-        '4. 未完成事项与卡点。\n'
-        '丢弃：寒暄、重复、与任务无关的过程叙述。\n'
-        '直接输出摘要正文，不要开场白和标题，全文不超过 $maxChars 字符。'
+    final system = 'Ты суммаризатор сессий разработки. Сожми историю, предоставленную пользователем, в краткий список тезисов, '
+        'чтобы агент мог продолжить работу в следующем сеансе.\n'
+        'Обязательно сохрани:\n'
+        '1. Цели и ограничения пользователя;\n'
+        '2. Изменённые и созданные файлы и описание изменений в каждом;\n'
+        '3. Ключевые выводы (имена файлов, номера строк, исходный текст ошибок, результаты команд);\n'
+        '4. Незавершённые задачи и блокеры.\n'
+        'Отбрось приветствия, повторы и описание процесса, не относящееся к задаче.\n'
+        'Выведи только текст сводки, без вступления и заголовка, не более $maxChars символов.'
         '${_focusClause(focus)}';
     final msg = await llm.generate(
       [
@@ -875,10 +875,10 @@ class HeraclesAgent {
     final llm = client ?? buildClientFor(config);
     final msg = await llm.generate(
       [
-        SystemMessage('你是记忆提炼器。从开发会话记录里提炼"值得跨会话保留的'
-            '事实"（项目约定、用户偏好、踩过的坑），每行一条、以 "- " 开头，'
-            '最多 $max 条。只收确定性结论，不收过程叙述；'
-            '没有值得记的就输出空。不要输出任何其他内容。'),
+        SystemMessage('Ты извлекаешь долговременную память. Выдели из истории разработки «факты, которые стоит сохранить между сеансами» — 
+            'соглашения проекта, предпочтения пользователя и выявленные ловушки. Один факт на строку с префиксом "- ", '
+            'не более $max пунктов. Сохраняй только достоверные выводы, не описание процесса; '
+            'если сохранять нечего, выведи пустую строку. Не добавляй ничего другого.'),
         UserMessage.text(transcript),
       ],
       modelConfig: ModelConfig(model: config.modelName, maxTokens: 512),
@@ -912,12 +912,12 @@ class HeraclesAgent {
       final header = existing is CapabilitySuccess &&
               existing.data.trim().isNotEmpty
           ? '\n\n---\n'
-          : '# 任务笔记（自动沉淀：每次上下文压缩时追加）\n';
+          : '# Заметки по задаче (автоматически дополняются при каждом сжатии контекста)\n';
       final ts = DateTime.now().toIso8601String();
       final note = '$header'
-          '## $ts（压缩：$beforeMessages 条 / $beforeTokens→$afterTokens token）\n'
-          '--- 以下为压缩时的保留段要点（完整的中间结论在模型记忆里）：\n'
-          '（此节为压缩事件记录；详细快照见模型 episodic memory）\n';
+          '## $ts (сжатие: сообщений $beforeMessages / токенов $beforeTokens→$afterTokens)\n'
+          '--- Ниже — ключевые пункты, сохранённые при сжатии (полные промежуточные выводы находятся в памяти модели):\n'
+          '(этот раздел — журнал событий сжатия; подробный снимок находится в episodic memory модели)\n';
       // read+write 全量覆盖式追加（能力层无 append 原语）—— 笔记量小，可接受
       await ws.write(
           path,
@@ -1180,16 +1180,16 @@ class HeraclesAgent {
     final prompts = <String>[
       defaultSystemPrompt(_caps),
       if (_options.enableSubAgents && _options.delegationHandler != null)
-        '可在同一轮调用 delegate_task 派发最多三个独立任务。'
-        '只传必要背景和工具权限。派发后自动挂起，收到结果后验证证据并汇总。'
-        '用户可随时插话。需要时调用 update_subtask、send_agent_message 或 control_agent。'
+        'За один раунд можно вызвать delegate_task и распределить до трёх независимых задач.'
+        'Передавайте только необходимый контекст и разрешения инструментов. После распределения выполнение приостанавливается; получив результаты, проверьте доказательства и подготовьте сводку.'
+        'Пользователь может вмешаться в любой момент. При необходимости вызывайте update_subtask, send_agent_message или control_agent.'
       else if (_options.enableSubAgents)
-        '## 多智能体团队协作（Lead 模式）\n'
-            '- 你是团队 **Lead（主控智能体）**，直接与用户对话并协调团队成员（`researcher` 只读调研员、`coder` 实现员、`reviewer` 审查员）。\n'
-            '- 遇到多模块调研、实现+审查流水线、或可拆分并行的复杂任务时，优先调用 `spawn_agents` 组建团队协作。\n'
-            '- 若下游任务依赖上游产出（如先 `researcher` 调研再 `coder` 实现再 `reviewer` 审查），在任务上填 `depends_on`（如 `["researcher"]` / `["coder"]`），系统会自动分波次执行并把上游 `team_handoff` 交付包传递给下游队友。\n'
-            '- 若用户消息以 `@调研员` / `@实现员` / `@审查员`（或 `@researcher` / `@coder` / `@reviewer`）开头，直接通过 `spawn_agents` 派发给对应角色并如实转达其回复。\n'
-            '- 团队成员全部完成后，由你作为 Lead 汇总结论并交付给用户。',
+        '## Командная работа нескольких агентов (режим Lead)\n'
+            '- Ты **Lead (главный агент)**: общайся с пользователем и координируй команду (`researcher` — исследователь только для чтения, `coder` — разработчик, `reviewer` — рецензент).\n'
+            '- Для исследования нескольких модулей, цепочки «реализация + проверка» или сложной параллельной задачи используй `spawn_agents` для организации команды.\n'
+            '- Если задача зависит от результата предыдущего участника (например, `researcher` → `coder` → `reviewer`), укажи `depends_on` (например, `["researcher"]` или `["coder"]`). Система выполнит задачи волнами и передаст пакет `team_handoff` следующему участнику.\n'
+            '- Если сообщение пользователя начинается с `@исследователь`, `@разработчик`, `@рецензент` или `@researcher` / `@coder` / `@reviewer`, передай задачу соответствующей роли через `spawn_agents` и точно передай её ответ.\n'
+            '- Когда все участники закончат, собери выводы как Lead и передай результат пользователю.',
       ..._options.systemPrompts,
     ];
 
@@ -2073,12 +2073,12 @@ class HeraclesAgent {
       if (!waitingForChildren) {
         emitPlanClosed(
           reachedGoal: allPlanStepsClosed,
-          reason: allPlanStepsClosed ? null : '任务已结束，但计划里还有未完成的步骤',
+          reason: allPlanStepsClosed ? null : 'Задача завершена, но в плане остались незавершённые шаги',
         );
       }
       emit(HeraclesFinished(
         finalText: waitingForChildren
-            ? '已开始并行处理，完成后会在本会话汇总。'
+            ? 'Параллельная обработка началась; результаты будут собраны в этом сеансе.'
             : _lastText(agent, turnStartIndex, captured: lastTurnText),
         turns: _state!.totalLoopCount,
         totalToolCalls: totalToolCalls,
@@ -2153,8 +2153,8 @@ class HeraclesAgent {
       emitPlanClosed(
         reachedGoal: false,
         reason: e.code == AgentExceptionCode.cancelled
-            ? '用户停止'
-            : (budgetReached ? '任务被中断：$reason' : '运行失败：$reason'),
+            ? 'Остановлено пользователем'
+            : (budgetReached ? 'Выполнение прервано: $reason' : 'Ошибка выполнения: $reason'),
       );
       emitRunStoppedForFailure(
         reason,
