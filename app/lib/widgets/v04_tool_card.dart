@@ -12,7 +12,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../i18n/l10n.dart';
 import '../services/friendly_error.dart';
 import '../models/message.dart' show HToolCall, ToolStatus;
 import '../theme/app_theme.dart';
