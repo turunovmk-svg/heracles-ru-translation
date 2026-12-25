@@ -559,7 +559,7 @@ class DeviceFs(
         if (f.isDirectory) throw IllegalArgumentException("Это не файл: $p")
         if (f.length() > MAX_BINARY_BYTES) {
             throw IllegalArgumentException(
-                "Файл слишком большой（${f.length()}B > ${MAX_BINARY_BYTES}B）：$p —— бинарный канал не обрезает данные"
+                "Файл слишком большой (${f.length()} байт > лимита ${MAX_BINARY_BYTES} байт): $p — бинарный канал не обрезает данные"
             )
         }
         ok("bytes" to f.readBytes())
@@ -629,19 +629,19 @@ class DeviceFs(
         val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         val bytes = text.toByteArray(Charsets.UTF_8)
         if (bytes.size.toLong() > MAX_BINARY_BYTES) {
-            throw IllegalArgumentException("Слишком большой объём данных для добавления（${bytes.size}B）：$p")
+            throw IllegalArgumentException("Слишком большой объём данных для добавления (${bytes.size} байт): $p")
         }
 
         val saf = registry.matchSaf(p)
         if (saf != null) {
             val (entry, rel) = saf
             val fileName = rel.substringAfterLast('/')
-            if (fileName.isEmpty()) throw IllegalArgumentException("Путь указывает на корень рабочей области; добавление невозможно：$p")
+            if (fileName.isEmpty()) throw IllegalArgumentException("Путь указывает на корень рабочей области; добавление невозможно: $p")
             val parentRel = rel.substringBeforeLast('/', "")
             val parent = resolveSaf(entry, parentRel)
                 ?: throw IllegalArgumentException("Родительский каталог не найден: $p")
             val existing = findChild(parent, fileName)
-                ?: throw IllegalArgumentException("Файл не найден: $p（добавление не создаёт новый файл）")
+                ?: throw IllegalArgumentException("Файл не найден: $p (операция добавления не создаёт новый файл)")
             // "wa" = write + append。不支持时抛，交给 Dart 侧回落
             //
             // ★ 2026-10-23 真机修复：**SAF 的 "wa" 会阻塞，不只是抛**。
@@ -663,7 +663,7 @@ class DeviceFs(
             //   已验证的正确路径**；POSIX 分支仍然走真追加，一点不受影响。
             val wrote = withTimeoutOrNull(SAF_APPEND_TIMEOUT_MS) {
                 val out = context.contentResolver.openOutputStream(existing.uri, "wa")
-                    ?: throw IllegalStateException("Это расположение не поддерживает добавление данных：$p")
+                    ?: throw IllegalStateException("Это расположение не поддерживает добавление данных: $p")
                 out.use {
                     it.write(bytes)
                     it.flush()
@@ -671,7 +671,7 @@ class DeviceFs(
                 true
             }
             if (wrote != true) {
-                throw IllegalStateException("Это расположение не поддерживает добавление данных（тайм-аут провайдера）：$p")
+                throw IllegalStateException("Это расположение не поддерживает добавление данных (тайм-аут провайдера): $p")
             }
             return@guard ok("mode" to "append")
         }
@@ -753,8 +753,8 @@ class DeviceFs(
                     } ?: throw IllegalStateException("Не удалось открыть поток вывода")
                 }.getOrElse {
                     throw IllegalStateException(
-                        "Не удалось перезаписать существующий файл на месте：$fileName" +
-                            "（${it.javaClass.simpleName}: ${it.message}）"
+                        "Не удалось перезаписать существующий файл на месте: $fileName" +
+                            "(${it.javaClass.simpleName}: ${it.message})"
                     )
                 }
                 return
@@ -774,7 +774,7 @@ class DeviceFs(
             if (retry == null || retry.name != fileName) {
                 retry?.delete()
                 throw IllegalStateException(
-                    "Файловая система изменила имя файла：запрошено $fileName, получено $wrong. Это расположение не поддерживает сохранение исходного имени."
+                    "Файловая система изменила имя файла: запрошено $fileName, получено $wrong. Это расположение не поддерживает сохранение исходного имени."
                 )
             }
             writeToDoc(retry, bytes, fileName)
@@ -832,7 +832,7 @@ class DeviceFs(
             if (doc.isDirectory) {
                 if (!recursive) {
                     return@guard fail(
-                        "Удаление каталога запрещено「${p}」：требуется recursive=true.\n" +
+                        "Удаление каталога `${p}` запрещено без recursive=true.\n" +
                             "Удаление каталога в рабочей области SAF выполняется **рекурсивно** (удаляется всё поддерево), " +
                             "поэтому требуется явное подтверждение."
                     )
