@@ -38,6 +38,14 @@ void main() {
         canContinue: canContinue,
       );
 
+  test('unknown run failure summaries never leak foreign-language text', () {
+    for (final raw in ['RuntimeError: obscure failure', '未知异常错误']) {
+      final summary = humanizeRunFailure(raw);
+      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(summary), isFalse);
+      expect(RegExp(r'[\\u0400-\\u04ff]').hasMatch(summary), isTrue);
+    }
+  });
+
   testWidgets('上限 0 ⇒ 只写「已用 N tokens」，不写「上限 0」', (tester) async {
     await tester.pumpWidget(wrap(RunStopBanner(
       info: info(limit: 0),

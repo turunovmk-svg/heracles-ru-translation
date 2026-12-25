@@ -21,6 +21,7 @@ import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import 'package:flutter/material.dart';
 import '../theme/cupertino_kit.dart';
 
@@ -105,8 +106,8 @@ String humanizeRunFailure(String raw) {
       s.contains('网络')) {
     return 'Ошибка сети. Проверьте подключение и повторите попытку.';
   }
-  // 未匹配：保留原文 —— **不截断**（用户 2026-11-27 要求「报错要输出完整」）。
-  return s;
+  // 未匹配时，摘要必须仍是俄语；原始 диагностика отдельно сохраняется через failureRawDetail().
+  return FriendlyError.format(s).message;
 }
 
 /// **报错全文**：会话流里的失败消息用它 —— **超过 [maxLines] 行才截断**
