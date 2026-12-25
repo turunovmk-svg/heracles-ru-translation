@@ -425,7 +425,7 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
                       setState(() => _sending = false);
                       showHToast(
                         context,
-                        r.message,
+                        r.ok ? tr('已发送') : trUserMessage(r.message),
                         kind: r.ok ? HToastKind.success : HToastKind.error,
                       );
                     },
@@ -813,7 +813,7 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
                         setState(() => _testing = false);
                         showHToast(
                           context,
-                          r.message,
+                          r.ok ? tr('连接成功') : trUserMessage(r.message),
                           kind: r.ok ? HToastKind.success : HToastKind.error,
                         );
                       },
@@ -958,7 +958,7 @@ class _QqOfficialSheetBodyState extends State<_QqOfficialSheetBody> {
                       setState(() => _testing = false);
                       showHToast(
                         context,
-                        r.message,
+                        r.ok ? tr('连接成功') : trUserMessage(r.message),
                         kind: r.ok ? HToastKind.success : HToastKind.error,
                       );
                     },
@@ -1178,7 +1178,7 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
                         setState(() => _testing = false);
                         showHToast(
                           context,
-                          r.message,
+                          r.ok ? tr('连接成功') : trUserMessage(r.message),
                           kind: r.ok ? HToastKind.success : HToastKind.error,
                         );
                       },
