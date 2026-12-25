@@ -82,14 +82,14 @@ class _SearchSettingsScreenState extends State<SearchSettingsScreen> {
       final r = await _service.save(_endpoint.text.trim());
       if (!mounted) return;
       setState(() {
-        _saveMessage = r.ok ? tr('已保存') : r.message;
+        _saveMessage = r.ok ? tr('已保存') : trUserMessage(r.message);
         _saving = false;
       });
       if (r.ok) await _reload();
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _saveMessage = tr('保存失败：{error}', args: {'error': '$e'});
+        _saveMessage = tr('保存失败：{error}', args: {'error': trUserMessage('$e')});
         _saving = false;
       });
     }
