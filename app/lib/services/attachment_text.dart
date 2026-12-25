@@ -101,7 +101,7 @@ Future<AttachmentContext> prepareAttachmentContext(
       final room = kMaxTotalAttachmentChars - totalChars;
       final cap = room < kMaxInlineAttachmentChars ? room : kMaxInlineAttachmentChars;
       if (text.length > cap) {
-        text = '${text.substring(0, cap)}\n…（附件「${a.name}」内容较长，已截断）';
+        text = '${text.substring(0, cap)}\n… (текст вложения «${a.name}» слишком длинный и был обрезан)';
         truncated = true;
       }
       totalChars += text.length;
