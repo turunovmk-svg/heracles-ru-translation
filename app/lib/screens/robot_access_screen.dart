@@ -1098,7 +1098,7 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
       if (!mounted) return;
       setState(() {
         _qrLoading = false;
-        _qrStatus = '$e';
+        _qrStatus = FriendlyError.format(trUserMessage('$e')).message;
       });
     }
   }
