@@ -420,7 +420,7 @@ class AppUpdateService {
       if (error.message == '安装包下载失败') {
         return tr('安装包下载失败');
       }
-      return error.message;
+      return trUserMessage(error.message);
     }
     return tr('下载失败，请改用浏览器下载');
   }
