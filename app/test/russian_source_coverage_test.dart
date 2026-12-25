@@ -69,7 +69,7 @@ void main() {
     ]) {
       expect(
         source,
-        contains("_pageTitle(h, tr('$title'))"),
+        contains("_pageTitle(h, '$title')"),
         reason: 'Title must use the shared translating helper: $title',
       );
     }
