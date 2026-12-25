@@ -49,11 +49,6 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Flutter pub get & analyze
-        working-directory: app
-        run: |
-          flutter pub get
-          flutter analyze --no-fatal-infos
       - name: Generate open-source license data
         working-directory: app
         run: python3 tool/generate_oss_licenses.py
@@ -68,6 +63,12 @@ jobs:
       - name: Verify open-source license data is reproducible
         working-directory: app
         run: git diff --exit-code -- lib/data/open_source_licenses.dart
+
+      - name: Flutter pub get & analyze
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
       - name: Verify Russian localization and forced locale
         working-directory: app
         run: flutter test test/russian_localization_test.dart test/russian_source_coverage_test.dart test/russian_voice_help_test.dart
