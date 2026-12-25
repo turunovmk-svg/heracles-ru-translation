@@ -629,6 +629,17 @@ void main() {
     expect(subAgent, contains('_safeSubAgentSummary(item.summary)'));
   });
 
+  test('first-run tutorial is Russian and native route labels stay compatible', () {
+    final tutorial = File('lib/screens/tutorial_screen.dart').readAsStringSync();
+    expect(tutorial, contains('Поручите задачу ассистенту'));
+    expect(tutorial, contains('Ассистент может управлять телефоном'));
+    expect(tutorial, isNot(contains('把任务交给它')));
+    expect(tutorial, isNot(contains('也能直接操作手机')));
+    final settings = File('lib/screens/settings_screen.dart').readAsStringSync();
+    expect(settings, contains("(_diag['route'] as String?) == 'Нет'"));
+    expect(settings, contains("(_diag['route'] as String?) == '无'"));
+  });
+
   test('default workspace label is Russian and legacy display names migrate', () {
     final registry = File(
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/WorkspaceRegistry.kt',
