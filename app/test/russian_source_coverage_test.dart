@@ -1266,4 +1266,42 @@ void main() {
     expect(backgroundChat, isNot(contains(r'"step" -> "Выполняется шаг $step"')));
 
   });
+
+  test('provider and integration credential field labels are Russian', () {
+    final settings = File('lib/screens/settings_screen.dart').readAsStringSync();
+    final onboarding = File('lib/screens/onboarding_wizard.dart').readAsStringSync();
+    final voice = File('lib/screens/voice_settings_screen.dart').readAsStringSync();
+    final robots = File('lib/screens/robot_access_screen.dart').readAsStringSync();
+    final mcp = File('lib/screens/mcp_screen.dart').readAsStringSync();
+
+    for (final source in <String>[settings, onboarding]) {
+      expect(source, contains("label: 'Базовый URL'"));
+      expect(source, contains("label: 'API-ключ'"));
+      expect(source, isNot(contains("label: 'Base URL'")));
+      expect(source, isNot(contains("label: 'API Key'")));
+    }
+    for (final source in <String>[onboarding, voice]) {
+      expect(source, contains("label: 'Ключ API DashScope'"));
+      expect(source, contains("label: 'ID приложения'"));
+      expect(source, contains("label: 'Токен доступа'"));
+      expect(source, contains("label: 'ID ресурса'"));
+      expect(source, isNot(contains("label: 'DashScope API Key'")));
+      expect(source, isNot(contains("label: 'Access Token'")));
+    }
+    for (final label in <String>[
+      "label: 'Секрет приложения'",
+      "label: 'Секрет клиента'",
+      "label: 'Токен бота'",
+    ]) {
+      expect(robots, contains(label), reason: label);
+    }
+    expect(robots, isNot(contains("label: 'App Secret'")));
+    expect(robots, isNot(contains("label: 'ClientSecret'")));
+    expect(robots, isNot(contains("label: 'Bot Token'")));
+    expect(mcp, contains("label: 'Команда (stdio)'"));
+    expect(mcp, contains("label: 'URL (HTTP)'"));
+    expect(mcp, isNot(contains("label: 'command（stdio）'")));
+    expect(mcp, isNot(contains("label: 'url（http）'")));
+  });
+
 }
