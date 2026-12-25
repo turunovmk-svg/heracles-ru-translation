@@ -286,10 +286,10 @@ def main():
         dict(name='Stellar-API', version='1.0.3', group='platform',
              origin='原生', kind='MPL-2.0 / Apache-2.0', note='Канал расширенных прав устройства (Stellar)',
              text='Stellar-API (com.github.roro2239.Stellar-API 1.0.3)\n'
-                  'README 许可声明：本项目的修改部分采用 Mozilla Public License 2.0 (MPL-2.0)；'
-                  '原始 Shizuku 代码保留其 Apache License 2.0 许可证。\n'
-                  'MPL-2.0 全文：https://www.mozilla.org/en-US/MPL/2.0/\n'
-                  '注：上游仓库 README 指向的 LICENSE 文件存在断链，此处依据 README 声明如实标注。\n\n'
+                  'Указание в README о лицензии: изменённая часть проекта распространяется по Mozilla Public License 2.0 (MPL-2.0);'
+                  'исходный код Shizuku сохраняет лицензию Apache License 2.0.\n'
+                  'Полный текст MPL-2.0: https://www.mozilla.org/en-US/MPL/2.0/\n'
+                  'Примечание: файл LICENSE, на который ссылается README исходного репозитория, недоступен по ссылке; сведения приведены согласно README.\n\n'
                   + apache_text),
         dict(name='kotlinx-coroutines', version='1.9.0', group='platform',
              origin='原生', kind='Apache-2.0', note='Среда корутин нативной части',
