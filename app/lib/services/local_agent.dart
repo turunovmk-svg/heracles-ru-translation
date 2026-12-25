@@ -2155,11 +2155,12 @@ class LocalAgentExecutor {
       if (last.stopReason == 'Сбой выполнения') break;
       if (mode != 'auto') break;
       if (round >= maxRounds) break;
-      if (last.stopReason == '已给出最终回答') break;
+      if (last.stopReason == 'Дан окончательный ответ' ||
+          last.stopReason == '已给出最终回答') break;
     }
     return last ??
         const AgentRunResult(
-          stopReason: '未执行',
+          stopReason: 'Не выполнялось',
           finalText: '',
           turns: <AgentTurn>[],
           totalCachedTokens: 0,
@@ -2986,10 +2987,10 @@ class LocalAgentExecutor {
       stopReason: cancelled
           ? (_cancelReason == 'foreground_service_timeout'
                 ? 'Достигнут лимит времени фоновой службы'
-                : '已取消')
+                : 'Отменено')
           : failed
           ? 'Сбой выполнения'
-          : '已给出最终回答',
+          : 'Дан окончательный ответ',
       finalText: finalText,
       turns: tr.turnRecords,
       totalCachedTokens: tr.totalCached,
