@@ -480,9 +480,12 @@ class IslandNarrator {
 
   /// 内部步骤标题（模型的轮次标签），不该当成"下一步"展示给用户。
   static bool _isInternalStepTitle(String title) {
-    const internal = {'本轮输出', '思考', '模型输出', '工具调用', '轮次'};
+    const internal = {
+      '本轮输出', '思考', '模型输出', '工具调用', '轮次',
+      'Вывод текущего раунда', 'Размышление', 'Вывод модели', 'Вызов инструмента', 'Раунд',
+    };
     if (internal.contains(title)) return true;
-    return title.contains('本轮输出');
+    return title.contains('本轮输出') || title.contains('Вывод текущего раунда');
   }
 }
 
@@ -3010,13 +3013,13 @@ class AgentBridge {
     for (final r in rows) {
       switch ((r['role'] as String?) ?? '') {
         case 'user':
-          buf.writeln('用户：${(r['text'] ?? '').toString().trim()}');
+          buf.writeln('Пользователь: ${(r['text'] ?? '').toString().trim()}');
         case 'assistant':
-          buf.writeln('助手：${(r['text'] ?? '').toString().trim()}');
+          buf.writeln('Ассистент: ${(r['text'] ?? '').toString().trim()}');
         case 'tool':
           final res = (r['result'] ?? '').toString().trim();
           final cut = res.length > 200 ? '${res.substring(0, 200)}…' : res;
-          buf.writeln('工具 ${(r['tool'] ?? '')}：$cut');
+          buf.writeln('Инструмент ${(r['tool'] ?? '')}: $cut');
       }
     }
     var transcript = buf.toString().trim();
@@ -4744,7 +4747,10 @@ class AgentTurn {
   bool get isFailure =>
       verdict.contains('失败') ||
       verdict.contains('拒绝') ||
-      verdict.contains('循环');
+      verdict.contains('循环') ||
+      verdict.toLowerCase().contains('ошиб') ||
+      verdict.toLowerCase().contains('отказ') ||
+      verdict.toLowerCase().contains('цикл');
 
   /// 将本轮用量与耗时转换为 TurnMetrics 指标对象。
   TurnMetrics get metrics => TurnMetrics(
@@ -4826,7 +4832,7 @@ class KeepaliveStatus {
   @override
   String toString() =>
       'KeepaliveStatus(fg: $foregroundServiceRunning, battery: $batteryIgnored, '
-      'note: ${batteryNote == null ? '-' : '有'}, '
+      'note: ${batteryNote == null ? '-' : 'есть'}, '
       'autostart: ${autostart == null ? '-' : autostart!.brand})';
 }
 
