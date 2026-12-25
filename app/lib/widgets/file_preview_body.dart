@@ -380,7 +380,7 @@ Future<FilePreviewData> loadFilePreviewData(
           path: path,
           name: name,
           kind: kind,
-          error: doc.error ?? tr('暂无法解析此文档'),
+          error: FriendlyError.format(doc.error ?? tr('暂无法解析此文档')).message,
         );
       }
       final extracted = doc.text.trim();
@@ -457,7 +457,7 @@ Future<FilePreviewData> loadFilePreviewData(
             path: path,
             name: name,
             kind: kind,
-            error: doc.error ?? tr('暂无法解析此演示文稿'),
+            error: FriendlyError.format(doc.error ?? tr('暂无法解析此演示文稿')).message,
           );
         }
         return FilePreviewData(
@@ -479,7 +479,7 @@ Future<FilePreviewData> loadFilePreviewData(
           path: path,
           name: name,
           kind: kind,
-          error: doc.error ?? tr('暂无法解析此文档'),
+          error: FriendlyError.format(doc.error ?? tr('暂无法解析此文档')).message,
         );
       }
       final extracted = doc.text.trim();
@@ -567,7 +567,7 @@ Future<FilePreviewData> loadFilePreviewData(
       path: path,
       name: name,
       kind: kind,
-      error: '$e',
+      error: FriendlyError.format(e.toString()).message,
     );
   }
 }
