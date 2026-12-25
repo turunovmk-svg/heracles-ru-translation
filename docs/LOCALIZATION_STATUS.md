@@ -99,3 +99,11 @@
 
 ### CI state correction
 - Polling after the capability commits showed CI #329 was cancelled at `2026-12-25T11:37:47Z`; it did not finish APK build/upload. The latest branch SHA at this checkpoint is `69a71187f47ad878ad8d6d2d960a0d6fdf93ee29` and has no associated Actions run. Need a new exact-head run before claiming this package validated.
+
+## 2026-12-25 — Device capability localization batch
+- Continued the direct tool/capability audit in `app/lib/services/device_capabilities.dart`. Localized 32 user-facing strings covering accessibility observation, device bridge diagnostics, workspace path guidance, binary file operations, edit safety errors, command cancellation, sandbox readiness, search results, and URL validation. Technical identifiers, paths, exit codes, and protocol field names were preserved.
+- Added a source-coverage regression test in `app/test/russian_source_coverage_test.dart` that asserts key device-capability messages use Russian and the targeted Chinese user-facing literals do not return.
+- Latest code/test checkpoint before this documentation update: `d71e8c84a21f98b2f8cfccbc978eae8f5e74dbd0`. GitHub reported a pending PR workflow run `51779222957` for that checkpoint. This run must be inspected; no success is claimed yet.
+- The previous CI #329 (`51778707343`) remains cancelled on an older SHA; its APK build and artifact upload did not complete. CI #328 is also older and cannot validate the new capability changes.
+- `session_store.dart` remains a follow-up audit target. Its error strings often participate in internal sentinel checks (`contains('不存在')`, `contains('未知方法')` etc.); do not blindly translate those internal sentinels. Prefer translating only the final user-visible presentation boundary or adding a stable error code.
+- PR #1 remains open/draft/unmerged. `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. Readiness remains **72% provisional**; no merge, release, deployment, APK installation or physical-device test performed.
