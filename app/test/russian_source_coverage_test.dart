@@ -677,6 +677,9 @@ void main() {
     expect(registry, contains('APP_WORKSPACE_NAME = "Рабочая область по умолчанию"'));
     expect(registry, contains('storedName == LEGACY_APP_WORKSPACE_NAME'));
     expect(registry, contains('LEGACY_APP_WORKSPACE_NAME = "默认工作区"'));
+    final model = File('lib/models/workspace.dart').readAsStringSync();
+    expect(model, contains("name == 'Рабочая область по умолчанию'"));
+    expect(model, contains("name == '默认工作区'"));
   });
 
   test('native workspace, shell and skill bridge messages are Russian', () {
