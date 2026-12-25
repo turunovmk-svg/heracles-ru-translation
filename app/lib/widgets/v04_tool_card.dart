@@ -13,6 +13,7 @@
 import 'package:flutter/material.dart';
 
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import '../models/message.dart' show HToolCall, ToolStatus;
 import '../theme/app_theme.dart';
 
@@ -38,7 +39,7 @@ String _reason(HToolCall call) {
   final r = call.result?.trim() ?? '';
   if (r.isEmpty) return 'Причина не указана';
   final first = r.split('\n').first.trim();
-  return trUserMessage(first.isEmpty ? r : first);
+  return FriendlyError.format(first.isEmpty ? r : first).message;
 }
 
 /// 构建工具明细卡片内的单行键值展示。
