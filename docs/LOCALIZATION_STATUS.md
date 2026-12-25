@@ -185,3 +185,14 @@
 - The branch head is newer than run #370, so exact-head CI is still required. Do not report a green result for the latest code until a run's `head_sha` matches the final reviewed SHA and both jobs succeed.
 - PR #1 remains open/draft/unmerged; `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. No merge, release, deployment, APK installation, or physical-device test.
 - Readiness remains **72% provisional**. Next: run exact-head CI, fix any test/analyze/build failure immediately, continue auditing other screens/services and dictionary placeholders, then reconcile the ledger with actual evidence.
+
+
+## Continuation checkpoint — 2026-12-25, second audit batch
+
+- Latest code/test HEAD before this documentation update: `42b30eb3e8696bd498d979f0bb51282767c101f7`.
+- The mixed-language error regression initially expected the generic fallback, but CI correctly selected the more specific translated network error for `SocketException: Connection reset`. The test expectation was corrected in `dfb54dc0e82f0b55d1d0d9ab6539e43ac3209f41` to require the specific Russian network message and verify that English exception terms are absent.
+- A test-only analyzer defect was found immediately: source-coverage assertions interpolated the variable `$e` instead of matching the literal source marker. Corrected them to raw Dart strings in `00d7b642fc2eec90414efa99f70b3a72505a3348`. Earlier runs #377/#378 failed for this test-source defect; those runs predate the correction and do not validate the current head.
+- Extended the dynamic-error audit beyond caught exceptions: onboarding Termux error results, robot-access result messages, and voice-model state/preparation errors now pass through `trUserMessage()` plus `FriendlyError.format()`. Source-coverage tests assert these boundaries. Latest related code commits: `96b3cce400a62b0d1d476a3ba6dba00145100eae`, `a76e57f47d46dc120e4026d0550ddcbc93c813a4`, `3e0aaffdb917a4111ddfb940e265f39fb9f38681`, and test commit `42b30eb3e8696bd498d979f0bb51282767c101f7`.
+- CI #382 on SHA `dfb54dc0e82f0b55d1d0d9ab6539e43ac3209f41` was still running at last poll; it predates the newest service-result sanitization and source-coverage assertions. Exact-head CI for the current final SHA is required.
+- PR #1 remains open/draft/unmerged; `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. No merge, release, deployment, APK installation, or physical-device test.
+- Readiness remains **72% provisional**. Next: verify the newest exact-head CI, fix any remaining failures, continue the audit across service-to-widget error paths and dictionary placeholders, and only then update the readiness estimate.
