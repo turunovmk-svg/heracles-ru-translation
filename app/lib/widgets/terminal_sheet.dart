@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../i18n/l10n.dart';
 import '../services/device_capabilities.dart';
 import '../services/sandbox_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import 'h_ui/h_ui.dart';
 import 'in_app_browser_sheet.dart';
@@ -496,7 +497,7 @@ class _TerminalSheetBodyState extends State<_TerminalSheetBody> {
         if (!mounted) return;
         if (!sub.ok) {
           setState(() {
-            entry.output = sub.error ?? tr('沙箱执行失败');
+            entry.output = FriendlyError.format(sub.error ?? tr('沙箱执行失败')).message;
             entry.exitCode = -1;
             entry.running = false;
             _running = false;
@@ -509,7 +510,7 @@ class _TerminalSheetBodyState extends State<_TerminalSheetBody> {
       } catch (e) {
         if (!mounted) return;
         setState(() {
-          entry.output = '$e';
+          entry.output = FriendlyError.format(e.toString()).message;
           entry.exitCode = -1;
           entry.running = false;
           _running = false;
@@ -556,7 +557,7 @@ class _TerminalSheetBodyState extends State<_TerminalSheetBody> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        entry.output = '$e';
+        entry.output = FriendlyError.format(e.toString()).message;
         entry.exitCode = -1;
         entry.running = false;
         _running = false;
