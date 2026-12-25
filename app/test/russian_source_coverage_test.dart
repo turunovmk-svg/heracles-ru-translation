@@ -800,9 +800,6 @@ void main() {
     expect(agentChatCode, isNot(contains(r'"failed" -> "Ошибка задачи: $msg"')));
     expect(agentChatCode, isNot(contains(r'"network_wait" -> if (msg.isNotEmpty()) msg')));
     expect(agentChatCode, contains('Задача завершена'));
-    final deviceShell = File(
-      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShell.kt',
-    ).readAsStringSync();
     expect(deviceShell, contains('Команда отменена до запуска'));
     expect(deviceShell, isNot(contains('命令在启动前已取消')));
   });
