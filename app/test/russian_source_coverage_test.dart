@@ -630,6 +630,21 @@ void main() {
     expect(subAgent, contains('_safeSubAgentSummary(item.summary)'));
   });
 
+  test('approval and workbench visible labels are Russian', () {
+    final approval = File('lib/widgets/bw_approval.dart').readAsStringSync();
+    expect(approval, contains('Удалять и перемещать любые файлы'));
+    expect(approval, contains('Запрос закрыт и считается отклонённым'));
+    expect(approval, isNot(contains('· 直接删除、移动任意文件')));
+    final pane = File('lib/widgets/workbench_pane.dart').readAsStringSync();
+    expect(pane, contains("'Файлы'"));
+    expect(pane, contains("'Браузер'"));
+    expect(pane, contains("'Терминал'"));
+    expect(pane, contains("'Команда'"));
+    final step = File('lib/widgets/stream_step.dart').readAsStringSync();
+    expect(step, contains("step.title == 'Вывод текущего раунда'"));
+    expect(step, contains("step.title == '本轮输出'"));
+  });
+
   test('first-run tutorial is Russian and native route labels stay compatible', () {
     final tutorial = File('lib/screens/tutorial_screen.dart').readAsStringSync();
     expect(tutorial, contains('Поручите задачу ассистенту'));
