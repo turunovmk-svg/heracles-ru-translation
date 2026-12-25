@@ -1262,7 +1262,7 @@ class SessionStore {
     final err = errorOf(raw);
     var existing = '';
     if (err != null) {
-      if (!err.contains('不存在')) {
+      if (!_isMissingPathError(err)) {
         lastError = 'Не удалось прочитать историю; сообщение не добавлено: ${trUserMessage(err)}';
         return false;
       }
