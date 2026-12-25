@@ -216,3 +216,12 @@
 - CI #387 / `51811863140` failed the localization/source-coverage step because its older test expected robot-access errors to call `trUserMessage(r.message)` directly. The implementation now wraps those errors with `FriendlyError.format()`; updated both corresponding assertions in `c54f006b970435c22f5c987e3683744bbb23393e`.
 - This was a stale test expectation, not a production-code regression. The corrected test commit has not yet been confirmed by CI. Run #392 on older SHA `9cddd0f4a5821e6462bf922fc0b3bb9b4054b670` is still in progress and does not include this correction.
 - Latest branch HEAD will be newer after this note; wait for its own exact-head run before claiming success.
+
+
+## Latest code/test checkpoint — 2026-12-25
+
+- Latest code/test SHA: `a20534a2783ff88e055361980ce2f3775eaf2b60`.
+- Added a separate regression test for an **unknown** mixed-language message (`Ошибка провайдера: Unexpected payload marker`). The earlier SocketException test correctly exercises the specific network-error translation; it does not by itself test the generic mixed-language fallback branch.
+- CI #387 failed because source-coverage expected the old direct robot-access error expression. Updated those assertions in `c54f006b970435c22f5c987e3683744bbb23393e`; earlier failures are stale-SHA evidence only.
+- CI #396 / `51812143651` is running on the latest code/test SHA `a20534a2783ff88e055361980ce2f3775eaf2b60`; at last poll Flutter setup was running and the backend job was queued. No success claim yet.
+- This checkpoint will be followed by a docs-only commit, so verify Actions against the resulting final branch HEAD as well. PR #1 remains open/draft/unmerged; `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. No merge, release, deployment, APK installation, or physical-device test.
