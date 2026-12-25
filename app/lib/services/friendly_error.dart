@@ -148,8 +148,12 @@ class FriendlyError {
     // В RU-only UI нельзя выводить ни сырой китайский, ни сырой английский
     // текст; сохраняем оригинал на уровне вызывающей диагностики, а здесь
     // показываем нейтральный русский fallback.
-    final useRussianFallback =
-        firstLine.isEmpty || appLocale.value.languageCode == 'ru';
+    final hasCjk = RegExp(r'[\u3400-\u9fff]').hasMatch(firstLine);
+    final hasCyrillic = RegExp(r'[\u0400-\u04ff]').hasMatch(firstLine);
+    // Preserve an already-localized Russian message (for example a workspace
+    // setup failure), but never expose unknown English/CJK provider text in RU.
+    final useRussianFallback = firstLine.isEmpty ||
+        (appLocale.value.languageCode == 'ru' && (hasCjk || !hasCyrillic));
     return FriendlyErrorInfo(
       message: useRussianFallback ? tr('发生未知错误，请重试') : firstLine,
       action: ErrorRecoveryAction.retry,
