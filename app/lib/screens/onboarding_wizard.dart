@@ -388,7 +388,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
       if (!mounted) return;
       setState(() {
         _voiceReady = r.ok;
-        _voiceMsg = r.ok ? tr('语音模型已就绪') : trUserMessage(r.message);
+        _voiceMsg = r.ok ? tr('语音模型已就绪') : trUserMessage(r.message ?? '语音模型初始化失败');
       });
     } catch (e) {
       if (mounted) setState(() => _voiceMsg = trUserMessage('$e'));
