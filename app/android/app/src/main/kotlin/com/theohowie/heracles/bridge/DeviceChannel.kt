@@ -539,7 +539,7 @@ class DeviceChannel(
                             context,
                             callId = callId.ifEmpty { "approval" },
                             title = title.ifEmpty { "Требуется подтверждение" },
-                            body = body.ifEmpty { "模型在等你确认一个操作，点这里回到 Heracles。" },
+                            body = body.ifEmpty { "Heracles ждёт подтверждения действия. Нажмите, чтобы вернуться в приложение." },
                         ),
                         "notificationsAvailable" to notificationsAvailableForChannel(context),
                     ),
@@ -931,7 +931,7 @@ class DeviceChannel(
      * 会永久挂起，界面看起来像"点了没反应"。
      */
     private fun launchFolderPicker(result: MethodChannel.Result) {
-        val host = requireActivity(result, "选择文件夹") ?: return
+        val host = requireActivity(result, "Выберите папку") ?: return
         val picker = folderPicker ?: return reply(result, failure("В фоновом режиме выбор недоступен"))
         host.runOnUiThread {
             try {
@@ -945,7 +945,7 @@ class DeviceChannel(
                     //   并带上 `suggest` 让 UI 能直接画两个可用按钮。
                     if (ws["ok"] == false) {
                         val reason = (ws["error"] as? String)
-                            ?: "这个位置无法用作工作区"
+                            ?: "Это расположение нельзя использовать как рабочую область"
                         val suggest = ws["suggest"]
                         val payload = mutableMapOf<String, Any?>(
                             "ok" to false,
@@ -994,7 +994,7 @@ class DeviceChannel(
      * `application/octet-stream` 而不是猜一个具体类型。
      */
     private fun launchFilePicker(multiple: Boolean, result: MethodChannel.Result) {
-        val host = requireActivity(result, "选择文件") ?: return
+        val host = requireActivity(result, "Выберите файл") ?: return
         val picker = filePicker ?: return reply(result, failure("В фоновом режиме выбор недоступен"))
         host.runOnUiThread {
             try {
