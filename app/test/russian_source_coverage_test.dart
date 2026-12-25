@@ -877,6 +877,13 @@ void main() {
     expect(search, contains("FriendlyError.format(e.toString()).message"));
     expect(settings, contains("FriendlyError.format(trUserMessage(e.message)).message"));
     expect(settings, contains(r"FriendlyError.format(trUserMessage('$e')).message"));
+    final capabilities = File('lib/services/device_capabilities.dart').readAsStringSync();
+    final automationWiring = File('lib/services/automation_wiring.dart').readAsStringSync();
+    expect(capabilities, contains("import '../i18n/l10n.dart';"));
+    expect(capabilities, contains(r"${trUserMessage(_humanize(e))}"));
+    expect(capabilities, contains(r"${trUserMessage(e.toString())}"));
+    expect(capabilities, isNot(contains('Глобальная памятьпамять')));
+    expect(automationWiring, contains('FriendlyError.format(reason).message'));
   });
 
 }
