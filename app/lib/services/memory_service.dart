@@ -1650,7 +1650,7 @@ class ScopedMemoryService {
         totalLines: entries.length + foreign + malformed,
       );
     }
-    if (err.contains('未知方法')) {
+    if (err.contains('未知方法') || err.contains('MethodNotFound') || err.contains('метод не поддерживается')) {
       // 旧 APK：只有 memory.read（全局原文）。按旧 memory.md 规则解析。
       final rawRead = await _ch.call('memory.read');
       final readErr = errorOf(rawRead);
