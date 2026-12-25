@@ -1059,14 +1059,14 @@ class AppSettings {
   static const defaultProviders = <ModelProviderConfig>[
     ModelProviderConfig(
       id: 'deepseek-account',
-      name: 'DeepSeek 账号',
+      name: 'Учётная запись DeepSeek',
       baseUrl: 'https://api.deepseek.com/v1',
       model: 'deepseek-chat',
       isOfficialAccount: true,
     ),
     ModelProviderConfig(
       id: 'dashscope',
-      name: '通义千问 (DashScope)',
+      name: 'Qwen (DashScope)',
       baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
       model: 'qwen3.8-flash',
     ),

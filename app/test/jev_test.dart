@@ -303,7 +303,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('23013RK75C'), 120,
           scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      expect(find.textContaining('最优方案：本地 2B'), findsOneWidget);
+      expect(find.textContaining('Оптимальный вариант: локальная модель 2B'), findsOneWidget);
       expect(find.text('按推荐切换到「本地 2B」'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('StartLux-Decision 0.8B'), 120,
           scrollable: find.byType(Scrollable).first);

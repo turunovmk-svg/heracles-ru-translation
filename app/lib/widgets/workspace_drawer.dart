@@ -14,6 +14,13 @@ import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import 'bw_approval.dart';
 
+String _localizedWorkspaceName(String name) =>
+    name == '默认工作区' ? tr('默认工作区') : name;
+
+String _localizedSessionTitle(String title) =>
+    title == '新会话' ? tr('新会话') : title;
+
+
 /// 工作区侧边栏 —— 项目与会话管理。
 ///
 /// ## 概念模型（2026-10-10 修正）
@@ -834,7 +841,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
         final row = _SessionRow(
           session: s,
           h: h,
-          subtitle: w.name,
+          subtitle: _localizedWorkspaceName(w.name),
           selecting: selecting,
           selected: selectedKeys.contains((w.id, s.id)),
           dragHandle:
@@ -1161,7 +1168,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     BwOptionCard(
                       h: h,
                       selected: false,
-                      title: w.name,
+                      title: _localizedWorkspaceName(w.name),
                       // 副行放路径：两个文件夹同名时还能分清是哪一个
                       subtitle: w.path,
                       onTap: () => Navigator.of(sheetCtx).pop(w),
@@ -1986,7 +1993,7 @@ class _WorkspaceGroup extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        workspace.name,
+                        _localizedWorkspaceName(workspace.name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -2116,7 +2123,7 @@ class _WorkspaceGroup extends StatelessWidget {
       sheetAnimationStyle: HSheet.routeAnimationStyle,
       shape: const RoundedRectangleBorder(),
       builder: (ctx) => BwSheetShell(
-        title: workspace.name.trim().isNotEmpty ? workspace.name.trim() : tr('Рабочая область'),
+        title: workspace.name.trim().isNotEmpty ? _localizedWorkspaceName(workspace.name.trim()) : tr('Рабочая область'),
         onDismissRequest: () => Navigator.of(ctx).pop(),
         child: SafeArea(
         top: false,
@@ -2424,7 +2431,7 @@ class _SessionRow extends StatelessWidget {
                   ),
                 Expanded(
                   child: Text(
-                    session.title,
+                    _localizedSessionTitle(session.title),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

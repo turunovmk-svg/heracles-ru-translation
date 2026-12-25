@@ -156,7 +156,7 @@ const List<PetSprite> kBuiltinPetSprites = <PetSprite>[
   // 1. 大力神赫拉克勒斯（20x20：尼米亚雄狮头盔 + 肌肉胸甲 + 扛肩巨型橄榄木大棒）
   PetSprite(
     id: 'heracles',
-    name: '大力神赫拉克勒斯',
+    name: 'Геракл',
     palette: <String, Color?>{
       '.': null,
       'k': Color(0xFF111827),
@@ -330,7 +330,7 @@ const List<PetSprite> kBuiltinPetSprites = <PetSprite>[
   // 2. 尼米亚雄狮（16x16：赫拉克勒斯第一功绩伙伴）
   PetSprite(
     id: 'lion',
-    name: '尼米亚雄狮',
+    name: 'Немейский лев',
     palette: <String, Color?>{
       '.': null,
       'k': Color(0xFF18181B),
@@ -471,7 +471,7 @@ const List<PetSprite> kBuiltinPetSprites = <PetSprite>[
   // 3. 极简墨猫（16x16：纯黑白墨水风格 + Heracles 状态绿瞳）
   PetSprite(
     id: 'ink_cat',
-    name: '极简墨猫',
+    name: 'Чёрный кот в минималистичном стиле',
     palette: <String, Color?>{
       '.': null,
       'k': Color(0xFF111827),
@@ -610,7 +610,7 @@ const List<PetSprite> kBuiltinPetSprites = <PetSprite>[
   // 4. H-内核机甲（16x16：胸口像素 H 徽章 + 绿灯天线）
   PetSprite(
     id: 'h_bot',
-    name: 'H-内核机甲',
+    name: 'Меха H-Core',
     palette: <String, Color?>{
       '.': null,
       'k': Color(0xFF111827),

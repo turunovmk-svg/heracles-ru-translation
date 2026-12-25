@@ -153,7 +153,7 @@ void _bindChannel() {
       default:
         throw PlatformException(
           code: 'NOT_IMPLEMENTED',
-          message: '后台 Engine 不认识的方法：${call.method}',
+          message: 'Фоновый Engine не распознаёт метод: ${call.method}',
         );
     }
   });
@@ -626,7 +626,7 @@ Future<BackgroundTaskOutcome> runTaskInBackground(
       taskId: task.id,
       kind: 'network_wait',
       step: lastStep,
-      message: '网络中断，${delay.inSeconds} 秒后自动重试',
+      message: 'Соединение прервано. Повтор через ${delay.inSeconds} с',
       atMs: DateTime.now().millisecondsSinceEpoch,
     ));
     if (kDebugMode) {
@@ -651,7 +651,7 @@ Future<BackgroundTaskOutcome> runTaskInBackground(
       taskId: task.id,
       kind: 'network_retry',
       step: lastStep,
-      message: '正在重试（第 ${attempt + 1} 次）',
+      message: 'Повторная попытка № ${attempt + 1}',
       atMs: DateTime.now().millisecondsSinceEpoch,
     ));
   }
