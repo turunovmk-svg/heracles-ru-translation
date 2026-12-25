@@ -8,7 +8,7 @@
 //   · 隔离档位：只有 process(L1) 已实现；container/vm 必须显示「未实现」+ note，
 //     **禁止画成可用、禁止给安装按钮**；
 //   · 网络策略：whitelistOnly / allowAllOutbound 如实展示；riskLevel=high 打风险标；
-//     riskNote **原样展示**（含"策略级，非硬隔离"）；
+//     riskNote 必须以俄语展示，并保留"策略级、非硬隔离"的安全边界；
 //   · **已安装环境**（2026-12-03 用户重新定义）：
 //       「沙箱可以装载任意环境，每一次的安装记录，就是这个环境安装了就会显示在
 //        这个已安装环境里面。这是一个列表，右侧可以点击移除。意思是**不要在这里
@@ -135,7 +135,9 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
       {required String name, required bool install}) {
     if (!r.ok) {
       final why = trUserMessage(r.error ?? r.message ?? 'Причина не указана');
-      return '${install ? 'Установка' : 'Удаление'} не выполнены: $why';
+      final operation =
+          install ? 'Не удалось установить' : 'Не удалось удалить';
+      return '$operation: $why';
     }
     final ver = r.verifiedVersion == null
         ? 'Версия не проверена'
