@@ -112,7 +112,18 @@ void main() {
       trUserMessage('写入技能目录失败（permission denied）'),
       'Не удалось записать в каталог навыков: permission denied',
     );
-    expect(trUserMessage('Operation failed'), 'Operation failed');
+    expect(
+      trUserMessage('Operation failed'),
+      'Сообщение недоступно на русском языке',
+    );
+    expect(
+      trUserMessage('SocketException: Connection reset'),
+      'Сообщение недоступно на русском языке',
+    );
+    expect(
+      trUserMessage('Операция завершилась успешно'),
+      'Операция завершилась успешно',
+    );
   });
 
   test('voice and skill screens localize dynamic service errors at UI sinks', () {
