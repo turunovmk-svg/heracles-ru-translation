@@ -131,7 +131,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
       setState(() {
         _installing = false;
         _installOk = false;
-        _installMsg = 'Не удалось установить: $e';
+        _installMsg = 'Не удалось установить: ${trUserMessage(e.toString())}';
       });
     }
   }
@@ -208,12 +208,12 @@ class _SkillsScreenState extends State<SkillsScreen> {
       if (!r.ok) {
         showIosToast(
           context,
-          tr('没有生效：{error}', args: {'error': r.error ?? tr('未知原因')}),
+          tr('没有生效：{error}', args: {'error': trUserMessage(r.error ?? tr('未知原因'))}),
         );
       }
     } catch (e) {
       if (!mounted) return;
-      showIosToast(context, tr('没有生效：{error}', args: {'error': e}));
+      showIosToast(context, tr('没有生效：{error}', args: {'error': trUserMessage(e.toString())}));
     } finally {
       if (mounted) setState(() => _toggling.remove(skill.name));
       await _reload();
@@ -298,7 +298,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                                 color: h.text)),
                         const SizedBox(height: 6),
                         Text(
-                          snap.error ?? tr('未知原因'),
+                          trUserMessage(snap.error ?? tr('未知原因')),
                           style: TextStyle(
                               fontSize: kBodySize,
                               height: 1.5,
@@ -332,7 +332,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
-                          e,
+                          trUserMessage(e),
                           key: const Key('skills-errors'),
                           style: TextStyle(
                               fontSize: kBodySize,
