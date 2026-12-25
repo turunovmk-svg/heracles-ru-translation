@@ -43,7 +43,7 @@ void main() {
           .whereType<UserMessage>()
           .map((m) => m.contents.whereType<TextPart>().map((p) => p.text).join())
           .join();
-      expect(userTexts, contains('[自动验证未通过]'),
+      expect(userTexts, contains('[Автоматическая проверка не пройдена]'),
           reason: '门禁拒绝时注入继续消息 —— 模型被推回修复循环');
       // 最终正常收尾
       expect(events.whereType<HeraclesFinished>(), hasLength(1));
