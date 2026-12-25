@@ -142,7 +142,7 @@ class WirelessAdbBridge(private val context: Context) {
                 } catch (e: Throwable) {
                     mapOf(
                         "ok" to false,
-                        "error" to "Ошибка вызова беспроводного ADB: ${e.javaClass.simpleName}: ${e.message}",
+                        "error" to "Не удалось выполнить команду беспроводного ADB",
                     )
                 }
                 mainHandler.post { result.success(reply) }
@@ -331,7 +331,7 @@ class WirelessAdbBridge(private val context: Context) {
         } catch (e: Throwable) {
             mapOf(
                 "ok" to false,
-                "error" to "Не удалось открыть системные настройки: ${e.javaClass.simpleName}: ${e.message}",
+                "error" to "Не удалось открыть системные настройки",
             )
         }
     }
@@ -401,7 +401,7 @@ class WirelessAdbBridge(private val context: Context) {
         val process = try {
             pb.start()
         } catch (e: Throwable) {
-            return ExecOut(-1, "Не удалось запустить adb: ${e.javaClass.simpleName}: ${e.message}", false)
+            return ExecOut(-1, "Не удалось запустить adb", false)
         }
         val buf = StringBuilder()
         val reader = Thread {

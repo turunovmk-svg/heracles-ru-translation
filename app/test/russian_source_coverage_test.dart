@@ -1075,4 +1075,20 @@ void main() {
     expect(voice, contains('FriendlyError.format(e.toString()).message'));
   });
 
+
+  test('native voice and wireless ADB errors use safe Russian messages', () {
+    final voice = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/VoiceRecorder.kt',
+    ).readAsStringSync();
+    final adb = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/WirelessAdbBridge.kt',
+    ).readAsStringSync();
+    expect(voice, contains('Не удалось открыть микрофон. Проверьте разрешение на запись звука.'));
+    expect(voice, isNot(contains('Не удалось открыть микрофон (${e.javaClass.simpleName}:')));
+    expect(adb, contains('Не удалось выполнить команду беспроводного ADB'));
+    expect(adb, contains('Не удалось открыть системные настройки'));
+    expect(adb, contains('ExecOut(-1, "Не удалось запустить adb", false)'));
+    expect(adb, isNot(contains('Ошибка вызова беспроводного ADB: ${e.javaClass.simpleName}')));
+  });
+
 }
