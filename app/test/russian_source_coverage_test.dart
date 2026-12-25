@@ -774,6 +774,9 @@ void main() {
       6,
       reason: 'All six error interpolations across five catch blocks must translate dynamic exception text.',
     );
+    expect(source, contains('String? _localizedToolResult(String? result, bool? ok)'));
+    expect(source, contains("decoded['ok'] == false"));
+    expect(source, contains("result: _localizedToolResult(e.result ?? 'Ошибка выполнения инструмента', e.ok)"));
   });
 
   test('tutorial page titles and body copy resolve to Russian', () {
