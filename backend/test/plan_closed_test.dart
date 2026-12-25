@@ -85,7 +85,7 @@ void main() {
     final iFailed = events.indexWhere((e) => e is HeraclesFailed);
     expect(iFailed, greaterThanOrEqualTo(0));
     expect(iClosed, lessThan(iFailed), reason: '★ 先封计划，再报失败');
-    expect(events.whereType<HeraclesFailed>().single.reason, contains('取消'));
+    expect(events.whereType<HeraclesFailed>().single.reason, contains('отменена'));
   });
 
   test('★★★ 失败 ⇒ {reachedGoal:false, 人话}（`运行失败：…` 前缀）', () async {
