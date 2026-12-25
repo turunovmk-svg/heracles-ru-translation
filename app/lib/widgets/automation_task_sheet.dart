@@ -20,6 +20,7 @@ import 'package:heracles_backend/heracles_backend.dart' show nextCronTime;
 
 import '../i18n/l10n.dart';
 import '../models/settings.dart';
+import '../services/friendly_error.dart';
 import '../services/voice_input.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
