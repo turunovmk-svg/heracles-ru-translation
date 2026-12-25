@@ -1667,7 +1667,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = tr('读取工作区失败：{error}', args: {'error': e});
+        _error = tr('读取工作区失败：{error}', args: {'error': trUserMessage(e.toString())});
       });
     }
   }
@@ -2458,7 +2458,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         _loadingHistory = false;
         _anchoringSessionBottom = false;
-        _error = tr('读取会话记录失败：{error}', args: {'error': e});
+        _error = tr('读取会话记录失败：{error}', args: {'error': trUserMessage(e.toString())});
       });
     }
   }
@@ -3214,7 +3214,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _addPickedAttachments(picked));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = source == 'camera' ? tr('拍照失败：{error}', args: {'error': e}) : tr('选择文件失败：{error}', args: {'error': e}));
+      setState(() => _error = source == 'camera' ? tr('拍照失败：{error}', args: {'error': trUserMessage(e.toString())}) : tr('选择文件失败：{error}', args: {'error': trUserMessage(e.toString())}));
     }
   }
 
@@ -5616,7 +5616,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _scrollToBottom(force: true);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = tr('建立分支失败：{error}', args: {'error': e}));
+      setState(() => _error = tr('建立分支失败：{error}', args: {'error': trUserMessage(e.toString())}));
     }
   }
 
@@ -5663,7 +5663,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       _followBottomIfNeeded();
     } catch (e) {
-      if (mounted) setState(() => _error = tr('压缩失败：{error}', args: {'error': e}));
+      if (mounted) setState(() => _error = tr('压缩失败：{error}', args: {'error': trUserMessage(e.toString())}));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

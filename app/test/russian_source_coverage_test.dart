@@ -592,6 +592,16 @@ void main() {
   });
 
 
+  test('chat screen sanitizes exception messages before Russian interpolation', () {
+    final source = File('lib/screens/chat_screen.dart').readAsStringSync();
+    expect(source, isNot(contains("args: {'error': e}")));
+    expect(
+      source.split("args: {'error': trUserMessage(e.toString())}").length - 1,
+      6,
+      reason: 'All six error interpolations across five catch blocks must translate dynamic exception text.',
+    );
+  });
+
   test('tutorial page titles and body copy resolve to Russian', () {
     setAppLocale('ru');
     expect(kTutorialPages, isNotEmpty);
