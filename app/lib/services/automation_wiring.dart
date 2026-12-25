@@ -32,6 +32,7 @@ import 'package:flutter/widgets.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
 import '../i18n/l10n.dart';
+import 'friendly_error.dart';
 import '../models/settings.dart';
 import 'agent_bridge.dart';
 import 'automation_runner.dart';
@@ -217,7 +218,7 @@ class AutomationWiring {
       }
     } catch (e) {
       final elapsed = DateTime.now().millisecondsSinceEpoch - started;
-      return AutomationExecOutcome(ok: false, error: 'Ошибка выполнения: ${trUserMessage(e.toString())}', durationMs: elapsed);
+      return AutomationExecOutcome(ok: false, error: 'Ошибка выполнения: ${FriendlyError.format(e.toString()).message}', durationMs: elapsed);
     }
   }
 
