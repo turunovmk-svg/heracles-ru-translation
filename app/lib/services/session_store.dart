@@ -688,7 +688,7 @@ class SessionStore {
       // 绝不能拿它去 `_writeIndex`（那会把后面的会话全删掉）。如实失败。
       final chars = (raw['text'] as String?)?.length ?? 0;
       lastError = 'Индекс сессий превышает лимит канала в 1 МБ; полное чтение невозможно'
-          '（读回 $chars 字符）。'
+          '(прочитано $chars символов).'
           'Обычно это означает слишком большое число сессий. Очистите sessions.json вручную.';
       return _IndexRead(const <Object?>[], error: lastError);
     }
