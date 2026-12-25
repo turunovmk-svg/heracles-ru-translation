@@ -99,12 +99,12 @@ void main() {
       expect(english,
           'Не удалось установить: Сообщение недоступно на русском языке');
       expect(english, isNot(contains('Connection refused')));
-      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(english), isFalse);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(english), isFalse);
 
       final mixed = trUserMessage('安装失败：Ошибка: connection refused');
       expect(mixed, 'Не удалось установить: Неизвестная причина');
       expect(mixed, isNot(contains('connection refused')));
-      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(mixed), isFalse);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(mixed), isFalse);
     });
 
 
