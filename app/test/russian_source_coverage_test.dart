@@ -53,9 +53,11 @@ void main() {
   });
 
   test('visible UI sinks do not contain raw Chinese literals', () {
-    // Scan the UI tree, not just screens: nested widgets and shared components
-    // can render strings that never pass through tr().
-    final roots = <Directory>[Directory('lib/screens'), Directory('lib/widgets')];
+    // Scan every Dart source file under lib: visible strings can be rendered
+    // by feature modules, dialogs, services, and shared components outside the
+    // screens/widgets directories. The sink patterns below remain intentionally
+    // narrow to avoid treating arbitrary Chinese data/comments as visible UI.
+    final roots = <Directory>[Directory('lib')];
     final cjk = RegExp(r'[\u3400-\u9fff]');
     final literal = r"'((?:\\.|[^'\\])*)'";
     final sinks = <RegExp>[
