@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../models/jev.dart';
 import '../services/jev_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import '../theme/pressable.dart';
@@ -482,7 +483,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
       setState(() {
         _report = JevTestReport(
           endpoint: resolution.url,
-          failureMessage: '$e',
+          failureMessage: FriendlyError.format(trUserMessage('$e')).message,
         );
         _diagExpanded = false;
       });
