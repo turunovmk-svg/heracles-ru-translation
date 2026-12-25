@@ -58,6 +58,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:heracles_backend/heracles_backend.dart';
+
+import 'device_capabilities.dart';
+import '../i18n/l10n.dart';
+
 bool _isMissingPathError(String? error) => error != null &&
     (error.contains('不存在') || error.contains('не найден') || error.contains('не существует') || error.contains('not found'));
 
@@ -68,10 +73,6 @@ bool _isUnknownMethodError(String error) =>
 bool _isAppendUnsupportedError(String error) =>
     error.contains('不支持追加') || error.contains('не поддерживает добавление данных');
 
-import 'package:heracles_backend/heracles_backend.dart';
-
-import 'device_capabilities.dart';
-import '../i18n/l10n.dart';
 
 // ============================================================================
 // 数据模型
