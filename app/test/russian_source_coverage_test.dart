@@ -336,7 +336,7 @@ void main() {
         .split('\n')
         .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
         .join('\n');
-    expect(voice, contains("note: '${tr('正在下载')} ${f.name}',"));
+    expect(voice, contains(r"note: '${tr('正在下载')} ${f.name}',"));
     expect(voice, isNot(contains("note: '正在下载 ${f.name}',")));
   });
 
