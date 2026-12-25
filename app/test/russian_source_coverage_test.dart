@@ -567,7 +567,7 @@ void main() {
     expect(wiring, contains('FriendlyError.format(reason).message'));
     final search = File('lib/screens/search_settings_screen.dart').readAsStringSync();
     expect(search, contains('FriendlyError.format(e.toString()).message'));
-    expect(search, isNot(contains("FriendlyError.format(trUserMessage('$e')).message")));
+    expect(search, isNot(contains(r"FriendlyError.format(trUserMessage('$e')).message")));
   });
 
   test('critical service outputs contain no executable Chinese strings', () {
@@ -874,7 +874,7 @@ void main() {
     expect(voice, contains('FriendlyError.format(trUserMessage(_voice.prepareError!)).message'));
     expect(onboarding, contains(r"FriendlyError.format(trUserMessage('$e')).message"));
     expect(onboarding, contains("FriendlyError.format(trUserMessage(st.termuxError)).message"));
-    expect(search, contains(r"FriendlyError.format(trUserMessage('$e')).message"));
+    expect(search, contains("FriendlyError.format(e.toString()).message"));
     expect(settings, contains("FriendlyError.format(trUserMessage(e.message)).message"));
     expect(settings, contains(r"FriendlyError.format(trUserMessage('$e')).message"));
   });
