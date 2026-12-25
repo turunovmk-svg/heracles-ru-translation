@@ -909,7 +909,7 @@ class DeviceChannel(
             }
             mapOf("ok" to true)
         } catch (e: Throwable) {
-            failure("Системный файловый менеджер не может открыть это расположение: ${e.message ?: e.javaClass.simpleName}")
+            failure("Системный файловый менеджер не может открыть это расположение (${e.javaClass.simpleName})")
         }
     }
 
@@ -980,7 +980,7 @@ class DeviceChannel(
                     }
                 }
             } catch (e: Throwable) {
-                reply(result, failure("Не удалось открыть выбор папки: ${e.message}"))
+                reply(result, failure("Не удалось открыть выбор папки (${e.javaClass.simpleName})"))
             }
         }
     }
@@ -1021,7 +1021,7 @@ class DeviceChannel(
                     onError = { msg -> reply(result, failure(msg)) },
                 )
             } catch (e: Throwable) {
-                reply(result, failure("Не удалось открыть выбор файла: ${e.message}"))
+                reply(result, failure("Не удалось открыть выбор файла (${e.javaClass.simpleName})"))
             }
         }
     }

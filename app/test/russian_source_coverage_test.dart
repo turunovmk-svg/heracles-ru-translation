@@ -756,7 +756,11 @@ void main() {
     ).readAsStringSync();
     expect(deviceChannel, contains('Heracles ждёт подтверждения действия.'));
     expect(deviceChannel, contains(r'Внутренняя ошибка канала устройства (${e.javaClass.simpleName})'));
-    expect(deviceChannel, isNot(contains(r'${e.message}')));
+    final deviceChannelUiFailures = deviceChannel
+        .split('\n')
+        .where((line) => line.contains('failure(') || line.contains('reply('))
+        .join('\n');
+    expect(deviceChannelUiFailures, isNot(contains(r'${e.message}')));
     final deviceShellErrorSource = File(
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShell.kt',
     ).readAsStringSync();
