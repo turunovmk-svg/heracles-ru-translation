@@ -299,16 +299,16 @@ RunStopDecision? decideRunStop({
         reason: 'foreground_service_timeout',
         canContinue: canContinue,
         summary: canContinue
-            ? 'Android 后台运行时限已到，任务停在最近检查点，可以继续。'
+            ? 'Достигнут лимит фонового выполнения Android. Задача остановлена на последней контрольной точке и может быть продолжена.'
             : hasPendingToolCalls
-            ? '后台运行时限到达时存在未完成工具调用，不能安全续跑；请先检查副作用。'
-            : 'Android 后台运行时限已到，但本任务还没有可用检查点。',
+            ? 'При достижении лимита фонового выполнения остались незавершённые вызовы инструментов. Безопасно продолжить нельзя; сначала проверь побочные эффекты.'
+            : 'Достигнут лимит фонового выполнения Android, но у задачи нет доступной контрольной точки.',
       );
     }
     return const RunStopDecision(
       reason: 'user_cancel',
       canContinue: false,
-      summary: '任务被用户取消',
+      summary: 'Задача отменена пользователем',
     );
   }
   // 失败：不伪装可续（由 failed 事件承担）。
@@ -321,7 +321,7 @@ RunStopDecision? decideRunStop({
     return RunStopDecision(
       reason: 'token_budget',
       canContinue: policy != ContinuePolicy.off,
-      summary: '已用 $tokensSpent / $tokenLimit token（到上限即停）',
+      summary: 'Использовано токенов: $tokensSpent из $tokenLimit (остановка при достижении лимита)',
     );
   }
   // 无进展：连续 N 轮文件/错误都没变 ⇒ 停下并如实说明。
@@ -329,7 +329,7 @@ RunStopDecision? decideRunStop({
     return RunStopDecision(
       reason: 'no_progress',
       canContinue: policy != ContinuePolicy.off,
-      summary: '连续 $noProgressStreak 轮没有进展（文件与错误都没变化）',
+      summary: 'Нет прогресса $noProgressStreak циклов подряд (файлы и ошибки не изменились)',
     );
   }
   // 轮次策略：off 不续（旧行为）；ask 每轮问；auto 到上限问。
@@ -338,7 +338,7 @@ RunStopDecision? decideRunStop({
     return const RunStopDecision(
       reason: 'max_rounds',
       canContinue: true,
-      summary: '本轮结束（继续模式=每轮询问），等待确认后再跑一轮',
+      summary: 'Цикл завершён (режим продолжения: подтверждение перед каждым циклом); ожидается подтверждение',
     );
   }
   // auto：没到上限就继续（不发事件，由宿主自动续跑）；到上限才停。
@@ -346,7 +346,7 @@ RunStopDecision? decideRunStop({
   return RunStopDecision(
     reason: 'max_rounds',
     canContinue: true,
-    summary: '已到自动续跑上限 $maxRounds 轮，等待确认后再跑一轮',
+    summary: 'Достигнут предел автоматического продолжения: $maxRounds циклов. Для следующего цикла требуется подтверждение',
   );
 }
 
@@ -705,7 +705,7 @@ class LocalAskGate implements AskGate, ApprovalWaiver {
           //   ask_closed{timeout} 让 UI 收掉气泡（只增事件；正常提交不发）。
           _pushAskClosed('timeout');
           if (kDebugMode) {
-            debugPrint('[heracles][ask] 提问超时（${answerTimeout.inMinutes} 分钟）未回答');
+            debugPrint('[heracles][ask] Истёк тайм-аут вопроса (${answerTimeout.inMinutes} мин.), ответа нет');
           }
           return null;
         },
@@ -767,7 +767,7 @@ class LocalAskGate implements AskGate, ApprovalWaiver {
         if (t.isNotEmpty && !picked.contains(t)) picked.add(t);
       }
       buf.writeln(
-        '${q.question} → ${picked.isEmpty ? '未回答' : picked.join('、')}',
+        '${q.question} → ${picked.isEmpty ? 'Нет ответа' : picked.join(', ')}',
       );
     }
     return buf.toString().trimRight();
@@ -908,13 +908,13 @@ class LocalAskGate implements AskGate, ApprovalWaiver {
               ts: DateTime.now().millisecondsSinceEpoch,
               tool: toolName,
               reason:
-                  '审批超时（${approvalTimeout.inMinutes} 分钟）未决定，'
-                  '按拒绝处理（fail-closed）。',
+                  'Решение не принято за ${approvalTimeout.inMinutes} мин.; '
+                  'действие отклонено по безопасному сценарию (fail-closed).',
             ),
           );
           if (!c.isCompleted) c.complete(false);
           if (kDebugMode) {
-            debugPrint('[heracles][approval] 审批超时未决定，按拒绝处理');
+            debugPrint('[heracles][approval] Истёк срок подтверждения; действие отклонено');
           }
           return false;
         },
@@ -1194,7 +1194,7 @@ class LocalAgentExecutor {
       if (gate is LocalAskGate) gate.abort();
       await deviceCommandCanceller.cancelAll();
       cancelToken.cancel(
-        reason == 'foreground_service_timeout' ? '后台服务达到系统运行时限' : '用户取消',
+        reason == 'foreground_service_timeout' ? 'Фоновая служба достигла системного лимита времени' : 'Отменено пользователем',
       );
       return true;
     }
@@ -1379,8 +1379,8 @@ class LocalAgentExecutor {
         ? provider.effectiveContextWindow
         : ContractModel.defaultWindowTokens;
     effectiveWindowSource = provider.effectiveContextWindow > 0
-        ? '服务端上报'
-        : '按契约默认值';
+        ? 'Отчёт сервера'
+        : 'Значение по умолчанию согласно контракту';
 
     // ---- 轮次上限 ----
     // `settings.maxTurns == 0` 的语义是"按后端自动"（UI 的 `kMaxTurnsOptions`）。
@@ -1509,7 +1509,7 @@ class LocalAgentExecutor {
         final cap = ContractWorkspace.constitutionMaxChars;
         final body = text.length <= cap
             ? text
-            : '${text.substring(0, cap)}\n\n……（原文共 ${text.length} 字符，'
+            : '${text.substring(0, cap)}\n\n…… (исходный текст: ${text.length} символов, '
                   'показаны первые $cap символов）';
         constitutionNote =
             '## Инструкции рабочей области (из `$name`, правила проекта)\n\n'
@@ -1539,7 +1539,7 @@ class LocalAgentExecutor {
             .timeout(const Duration(milliseconds: 900));
         if (memText != null && memText.trim().isNotEmpty) {
           final clipped = memText.length > ContractWorkspace.constitutionMaxChars
-              ? '${memText.substring(0, ContractWorkspace.constitutionMaxChars)}\n…（已截断）'
+              ? '${memText.substring(0, ContractWorkspace.constitutionMaxChars)}\n… (текст сокращён)'
               : memText.trim();
           globalMemoryMdNote = '## Глобальная долговременная память (MEMORY.md)\n\n$clipped';
         }
@@ -1826,10 +1826,10 @@ class LocalAgentExecutor {
           hasUnmatchedToolCallsAfterCheckpoint(rows, checkpoint);
       final canContinue = hasCheckpoint && !pendingTool;
       final errorSummary = !hasCheckpoint
-          ? 'Android 后台运行时限已到；上次任务没有可用检查点，无法自动继续。'
+          ? 'Достигнут лимит фонового выполнения Android; у предыдущей задачи нет контрольной точки, автоматическое продолжение невозможно.'
           : pendingTool
-          ? '后台服务超时前存在未完成工具调用；请检查副作用后再决定是否继续。'
-          : 'Android 前台服务达到系统时限，上次任务已暂停。';
+          ? 'До тайм-аута фоновой службы остались незавершённые вызовы инструментов. Проверь побочные эффекты перед продолжением.'
+          : 'Фоновая задача приостановлена: достигнут системный лимит времени службы Android.';
       if (initialTimeoutMarkerId != null && initialTimeoutMarkerId.isNotEmpty) {
         initialTimeoutMarkerPersisted = await _appendForegroundTimeoutRow(
           sid: sid,
@@ -2771,8 +2771,8 @@ class LocalAgentExecutor {
         if (!failed) {
           tr.failed(
             _cancelReason == 'foreground_service_timeout'
-                ? 'Android 后台运行时限已到，任务已暂停。'
-                : '任务已取消。',
+                ? 'Достигнут лимит фонового выполнения Android; задача приостановлена.'
+                : 'Задача отменена.',
           );
         }
       }
@@ -2940,7 +2940,7 @@ class LocalAgentExecutor {
       await _appendForegroundTimeoutRow(
         sid: sid,
         markerId: _cancelMarkerId!,
-        summary: decision!.summary ?? 'Android 前台服务达到系统时限，任务已暂停。',
+        summary: decision!.summary ?? 'Задача приостановлена: достигнут системный лимит времени службы Android.',
       );
     }
 
@@ -2985,7 +2985,7 @@ class LocalAgentExecutor {
     return AgentRunResult(
       stopReason: cancelled
           ? (_cancelReason == 'foreground_service_timeout'
-                ? '后台服务运行时限到达'
+                ? 'Достигнут лимит времени фоновой службы'
                 : '已取消')
           : failed
           ? 'Сбой выполнения'

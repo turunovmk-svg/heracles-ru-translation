@@ -24,18 +24,18 @@ library;
 /// 决策来源。**持久化用 `name`，只许往后加、不许改名/重排**
 /// （与全仓枚举落盘铁律一致）。
 enum JevSource {
-  cloud('云端'),
-  local08('本地 0.8B'),
-  local2b('本地 2B');
+  cloud('Облако'),
+  local08('Локальная 0,8B'),
+  local2b('Локальная 2B');
 
   const JevSource(this.label);
   final String label;
 
   /// 顶栏状态行的短标签（宽度有限）。
   String get shortLabel => switch (this) {
-    JevSource.cloud => '云端',
-    JevSource.local08 => '本地 0.8B',
-    JevSource.local2b => '本地 2B',
+    JevSource.cloud => 'Облако',
+    JevSource.local08 => 'Локальная 0,8B',
+    JevSource.local2b => 'Локальная 2B',
   };
 
   /// 按枚举名解析决策来源，未知值回退为 [JevSource.cloud]。
@@ -49,10 +49,10 @@ enum JevReasonSource {
   none(''),
 
   /// 云端 AutoThink 模型在不确定时生成的思考（`return_thought`）。
-  modelThought('理由来自决策模型的思考'),
+  modelThought('Обоснование из рассуждения модели решений'),
 
   /// 由当前对话模型补写的一两句。
-  llm('理由由对话模型补写');
+  llm('Обоснование дополнено диалоговой моделью');
 
   const JevReasonSource(this.caption);
   final String caption;
@@ -235,7 +235,7 @@ class JevDeviceProfile {
 
   /// 从宿主通道返回的原始 Map 构建 [JevDeviceProfile]。
   factory JevDeviceProfile.fromMap(Map<dynamic, dynamic> m) => JevDeviceProfile(
-    model: m['model'] as String? ?? '未知机型',
+    model: m['model'] as String? ?? 'Неизвестная модель',
     totalRamMb: (m['totalRamMb'] as num?)?.toInt() ?? 0,
     freeStorageMb: (m['freeStorageMb'] as num?)?.toInt() ?? 0,
     appFilesDir: m['appFilesDir'] as String? ?? '',

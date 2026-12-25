@@ -198,4 +198,43 @@ void main() {
     expect(background, contains('Нет доступной конфигурации модели'));
   });
 
+
+  test('settings and decision model labels are Russian', () {
+    final settings = File('lib/models/settings.dart').readAsStringSync();
+    final jev = File('lib/models/jev.dart').readAsStringSync();
+    final userFacingLabels = <String>[
+      'Ручное подтверждение', 'Автоматически в рабочей области', 'Полный доступ',
+      'Китайский', 'Английский', 'Светлая', 'Тёмная', 'Чёрно-белая',
+      'Мягкая дымка', 'Северное сияние', 'Краткий', 'Стандартный',
+      'Подробный', 'Отправить в очередь', 'Прервать и отправить',
+      'Низкий', 'Высокий', 'Максимальный', 'Спрашивать каждый раз',
+      'Всегда без подтверждения',
+    ];
+    for (final label in userFacingLabels) {
+      expect(settings.contains(label), isTrue, reason: label);
+    }
+    expect(jev, contains("'Облако'"));
+    expect(jev, contains("'Локальная 0,8B'"));
+    expect(jev, contains("'Локальная 2B'"));
+    expect(jev, contains('Обоснование из рассуждения модели решений'));
+    expect(settings.contains("manual('手动审批'"), isFalse);
+    expect(jev.contains("JevSource.cloud => '云端'"), isFalse);
+  });
+
+  test('user-visible local-agent summaries use Russian copy', () {
+    final source = File('lib/services/local_agent.dart').readAsStringSync();
+    for (final phrase in <String>[
+      '任务被用户取消',
+      '已用 \$tokensSpent / \$tokenLimit token',
+      '连续 \$noProgressStreak 轮没有进展',
+      '审批超时未决定，按拒绝处理',
+      'Android 后台运行时限已到，任务已暂停。',
+    ]) {
+      expect(source.contains(phrase), isFalse, reason: phrase);
+    }
+    expect(source, contains('Задача отменена пользователем'));
+    expect(source, contains('Использовано токенов: \$tokensSpent'));
+    expect(source, contains('Истёк срок подтверждения; действие отклонено'));
+  });
+
 }

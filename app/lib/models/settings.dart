@@ -11,15 +11,15 @@ import 'pet_sprite.dart';
 /// **行为落点**：工具执行前的判定。危险操作是否需要用户确认。
 enum PermissionMode {
   /// 手动审批：每个会修改状态的操作都要确认
-  manual('手动审批', '每次修改都要你确认'),
+  manual('Ручное подтверждение', 'Подтверждай каждое изменение'),
 
   /// 自动审批：工作区内自动放行，越界仍要确认
-  workspaceAuto('工作区内修改', '工作区内的改动自动执行，越界仍会询问'),
+  workspaceAuto('Автоматически в рабочей области', 'Изменения в рабочей области выполняются автоматически; за её пределами потребуется подтверждение'),
 
   /// 完全访问：不再询问
   ///
   /// **需要 Shizuku 或 root** —— 否则应用沙箱根本拿不到那些权限。
-  fullAccess('完全访问', '不再询问。需要 Shizuku 或 root 才能真正生效');
+  fullAccess('Полный доступ', 'Без запросов подтверждения. Для реальной работы нужны Shizuku или root');
 
   const PermissionMode(this.label, this.description);
 
@@ -32,8 +32,8 @@ enum PermissionMode {
 
 /// 界面语言
 enum AppLanguage {
-  zh('中文'),
-  en('English');
+  zh('Китайский'),
+  en('Английский');
 
   const AppLanguage(this.label);
   final String label;
@@ -41,9 +41,9 @@ enum AppLanguage {
 
 /// 外观
 enum AppAppearance {
-  light('浅色'),
-  dark('深色'),
-  system('跟随系统');
+  light('Светлая'),
+  dark('Тёмная'),
+  system('Как в системе');
 
   const AppAppearance(this.label);
   final String label;
@@ -54,10 +54,10 @@ enum AppAppearance {
 /// 只改颜色与背景，不改布局结构。默认黑白；柔雾是 2026-10-23 定过的
 /// 方向；极光、活力来自概念图里的两套配色。
 enum AppThemeStyle {
-  bw('黑白', '默认：只用黑、白、灰'),
-  mist('柔雾', '奶油底 + 淡紫 + 薄荷'),
-  aurora('极光', '深色底 + 紫青极光'),
-  vitality('活力', '暖底 + 珊瑚橙');
+  bw('Чёрно-белая', 'По умолчанию: только чёрный, белый и серый'),
+  mist('Мягкая дымка', 'Кремовый фон, светло-фиолетовый и мятный'),
+  aurora('Северное сияние', 'Тёмный фон с фиолетово-бирюзовым сиянием'),
+  vitality('Энергия', 'Тёплый фон и кораллово-оранжевые акценты');
 
   const AppThemeStyle(this.label, this.description);
   final String label;
@@ -92,10 +92,10 @@ enum AppThemeStyle {
 /// 认不出的名字 → 回退到 `standard`。所以加档位**不会**让旧数据解析失败
 /// （老版本读到 `fullyExpanded` 只是回退，不会崩）。
 enum StepDetail {
-  minimal('精简', '只显示工具名与状态'),
-  standard('标准', '显示工具名、参数摘要与结果'),
-  detailed('详细', '显示完整参数与完整结果'),
-  fullyExpanded('完全展开', '显示模型原始输出与完整过程');
+  minimal('Краткий', 'Только название инструмента и статус'),
+  standard('Стандартный', 'Название инструмента, краткие параметры и результат'),
+  detailed('Подробный', 'Полные параметры и полный результат'),
+  fullyExpanded('Полный', 'Исходный вывод модели и весь ход выполнения');
 
   const StepDetail(this.label, this.description);
   final String label;
@@ -130,8 +130,8 @@ enum StepDetail {
 ///
 /// **行为落点**：`InputBar` 在 busy 状态下按下发送时的处理。
 enum BusySendBehavior {
-  queue('排队发送', '等当前任务结束再发'),
-  interrupt('立即中断并发送', '停止当前任务，改为执行新指令');
+  queue('Отправить в очередь', 'Отправить после завершения текущей задачи'),
+  interrupt('Прервать и отправить', 'Остановить текущую задачу и выполнить новую команду');
 
   const BusySendBehavior(this.label, this.description);
   final String label;
@@ -164,11 +164,11 @@ enum BusySendBehavior {
 /// 按 `name` 存字符串，读回时 `SettingsController` 有兜底（认不出 → `auto`）。
 /// 所以**加档位不会让旧数据解析失败**。
 enum ReasoningLevel {
-  auto('Auto', '由模型自行决定'),
-  off('Off', '不用思考，直接回答'),
-  low('Low', '少量思考'),
-  high('High', '较多思考'),
-  max('Max', '尽可能深地思考');
+  auto('Авто', 'Модель выбирает самостоятельно'),
+  off('Выкл.', 'Отвечать сразу, без дополнительного рассуждения'),
+  low('Низкий', 'Краткое рассуждение'),
+  high('Высокий', 'Более подробное рассуждение'),
+  max('Максимальный', 'Максимально глубокое рассуждение');
 
   const ReasoningLevel(this.label, this.description);
   final String label;
@@ -645,13 +645,13 @@ class ModelProviderConfig {
 /// 在弹审批之前读它。硬红线（凭据/支付/系统权限）不参与豁免。
 enum ConfirmMode {
   /// 每次都询问（默认）—— 该批的照批
-  ask('每次都询问', '进新 App、发送、删除、付款前先问你'),
+  ask('Спрашивать каждый раз', 'Спрашивать перед открытием нового приложения, отправкой, удалением или оплатой'),
 
   /// 本任务免确认 —— 本轮第一次确认点「本轮允许」后不再问
-  task('本任务免确认', '本轮只问一次，之后不再打扰'),
+  task('Без подтверждений для этой задачи', 'Спросить один раз за текущий цикл, затем не отвлекать'),
 
   /// 始终免确认 —— 从不询问
-  always('始终免确认', '从不询问，直接操作');
+  always('Всегда без подтверждения', 'Не спрашивать, выполнять действия сразу');
 
   const ConfirmMode(this.label, this.description);
 
