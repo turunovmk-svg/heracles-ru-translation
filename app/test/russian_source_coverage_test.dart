@@ -52,10 +52,19 @@ void main() {
     );
   });
 
-  test('visible Text widgets do not contain raw Chinese literals', () {
+  test('visible UI sinks do not contain raw Chinese literals', () {
+    // Scan the UI tree, not just screens: nested widgets and shared components
+    // can render strings that never pass through tr().
     final roots = <Directory>[Directory('lib/screens'), Directory('lib/widgets')];
-    final directText = RegExp(r"\b(?:Text|SelectableText)\s*\(\s*(?:const\s*)?'((?:\\.|[^'\\])*)'");
     final cjk = RegExp(r'[\u3400-\u9fff]');
+    final literal = r"'((?:\\.|[^'\\])*)'";
+    final sinks = <RegExp>[
+      RegExp(r"\b(?:Text|SelectableText)\s*\(\s*(?:const\s*)?" + literal),
+      RegExp(r"\bTextSpan\s*\([^)]*?\btext\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bTooltip\s*\([^)]*?\bmessage\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bInputDecoration\s*\([^)]*?\b(?:labelText|hintText|helperText|errorText)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bSemantics\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+    ];
     final bypassed = <String>[];
 
     for (final root in roots) {
@@ -70,11 +79,13 @@ void main() {
             .split('\n')
             .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
             .join('\n');
-        for (final match in directText.allMatches(source)) {
-          final literal = match.group(1)!;
-          if (cjk.hasMatch(literal)) {
-            final line = source.substring(0, match.start).split('\n').length;
-            bypassed.add('${file.path}:$line: $literal');
+        for (final sink in sinks) {
+          for (final match in sink.allMatches(source)) {
+            final value = match.group(1)!;
+            if (cjk.hasMatch(value)) {
+              final line = source.substring(0, match.start).split('\n').length;
+              bypassed.add('${file.path}:$line: $value');
+            }
           }
         }
       }
@@ -83,9 +94,8 @@ void main() {
     expect(
       bypassed,
       isEmpty,
-      reason: 'Wrap visible Chinese Text literals in tr():\n'
+      reason: 'Wrap raw Chinese UI literals in tr() or add a reviewed exception:\n'
           '${bypassed.take(60).join('\n')}',
     );
   });
-
 }
