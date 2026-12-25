@@ -356,7 +356,7 @@ String? recoverUserText(String raw) {
   if (t.isEmpty) return null;
 
   // ---- 目标模式注入：`## 当前任务目标 …` + `---` + 用户原话 ----
-  if (t.startsWith('## 当前任务目标')) {
+  if (t.startsWith('## Цель текущей задачи') || t.startsWith('## 当前任务目标')) {
     final sep = t.indexOf('\n---\n');
     if (sep < 0) return null;
     final rest = t.substring(sep + 5).trim();
@@ -364,21 +364,32 @@ String? recoverUserText(String raw) {
   }
 
   // ---- 技能注入：`## 本轮使用技能 …` + 技能全文 + `---` + 用户要求 ----
-  if (t.startsWith('## 本轮使用技能')) {
+  if (t.startsWith('## Навык для этого раунда') || t.startsWith('## 本轮使用技能')) {
     final sep = t.lastIndexOf('\n---\n');
     if (sep < 0) return null;
     final head = t.substring(0, sep);
-    final skillName = RegExp(r'## 本轮使用技能：(\S+)').firstMatch(head)?.group(1);
-    final rest = t.substring(sep + 5).trim();
+    final skillName = RegExp(r'## (?:Навык для этого раунда|本轮使用技能)[:：]\s*(\S+)').firstMatch(head)?.group(1);
+    var rest = t.substring(sep + 5).trim();
+    if (rest.startsWith('Пользовательские требования:')) {
+      rest = rest.substring('Пользовательские требования:'.length).trim();
+    } else if (rest.startsWith('用户定制需求：')) {
+      rest = rest.substring('用户定制需求：'.length).trim();
+    }
     if (skillName == null) return rest.isEmpty ? null : rest;
-    // 还原成用户实际下的命令：`/技能名 要求`
+    // Restore the user's original command: `/skill-name request`.
     return rest.isEmpty ? '/$skillName' : '/$skillName $rest';
   }
 
   // ---- `/plan` 的包装提示：还原成 `/plan 要求` ----
-  const planPrefix = '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。';
-  if (t.startsWith(planPrefix)) {
-    final rest = t.substring(planPrefix.length).trim();
+  const planPrefix = 'Сначала составьте план выполнения задачи и запишите его через write_todos, затем приступайте к работе.';
+  const legacyPlanPrefix = '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。';
+  if (t.startsWith(planPrefix) || t.startsWith(legacyPlanPrefix)) {
+    final prefix = t.startsWith(planPrefix) ? planPrefix : legacyPlanPrefix;
+    final rest = t.substring(prefix.length).trim();
+    if (rest.startsWith('Требования:')) {
+      final ask = rest.substring('Требования:'.length).trim();
+      return ask.isEmpty ? '/plan' : '/plan $ask';
+    }
     if (rest.startsWith('要求：')) {
       final ask = rest.substring('要求：'.length).trim();
       return ask.isEmpty ? '/plan' : '/plan $ask';
@@ -516,7 +527,7 @@ String goalStepProgressLabel(SessionGoal g) {
 /// 只描述"现在是什么状态、这轮要交付什么"，不写鼓励话（AGENTS：不要说明性文案）。
 String buildGoalPrompt(SessionGoal goal, {int round = 0}) {
   final b = StringBuffer()
-    ..writeln('## 当前任务目标 (режим цели, статус: ${_statusLabel(goal.status)})')
+    ..writeln('## Цель текущей задачи (режим цели, статус: ${_statusLabel(goal.status)})')
     ..writeln('Цель: ${goal.objective}')
     ..writeln('Цикл: ${goal.roundsUsed}/${goal.maxRounds}')
     ..writeln('Все объяснения для пользователя, шаги, критерии, доказательства и причины блокировки должны быть на русском. Метки GOAL_* и значения статусов оставьте без изменений.');
