@@ -252,6 +252,9 @@ void main() {
       RegExp(r"\bTooltip\s*\([^)]*?\bmessage\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bInputDecoration\s*\([^)]*?\b(?:labelText|hintText|helperText|errorText)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bSemantics\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:HButton|Button|TextButton|ElevatedButton|OutlinedButton|BottomNavigationBarItem|NavigationDestination|Tab)\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:AppBar|HAppBar|AlertDialog|CupertinoAlertDialog|SimpleDialog)\s*\([^)]*?\btitle\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:showIosToast|showHToast)\s*\([^,]+,\s*" + literal),
     ];
     final bypassed = <String>[];
 
