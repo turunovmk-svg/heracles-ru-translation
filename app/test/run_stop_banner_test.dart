@@ -41,8 +41,8 @@ void main() {
   test('unknown run failure summaries never leak foreign-language text', () {
     for (final raw in ['RuntimeError: obscure failure', '未知异常错误']) {
       final summary = humanizeRunFailure(raw);
-      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(summary), isFalse);
-      expect(RegExp(r'[\\u0400-\\u04ff]').hasMatch(summary), isTrue);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(summary), isFalse);
+      expect(RegExp(r'[\u0400-\u04ff]').hasMatch(summary), isTrue);
     }
   });
 
