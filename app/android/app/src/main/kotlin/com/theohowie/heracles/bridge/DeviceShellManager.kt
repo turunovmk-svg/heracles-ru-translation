@@ -301,7 +301,7 @@ object DeviceShellManager {
             Stellar.requestPermission(PERMISSION, REQUEST_CODE)
         } catch (e: Throwable) {
             Stellar.removeRequestPermissionResultListener(listener)
-            onResult(false, "Не удалось запросить разрешение Stellar: ${e.message}")
+            onResult(false, "Не удалось запросить разрешение Stellar")
         }
     }
 
@@ -337,7 +337,7 @@ object DeviceShellManager {
             val text = (output + err).trim()
             onResult(code == 0, text.ifEmpty { "exit=$code" })
         } catch (e: Throwable) {
-            onResult(false, "Ошибка выполнения Stellar: ${e.message}")
+            onResult(false, "Ошибка выполнения Stellar")
         }
     }
 

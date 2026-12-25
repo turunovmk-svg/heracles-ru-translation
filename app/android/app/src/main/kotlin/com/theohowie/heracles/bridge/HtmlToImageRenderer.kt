@@ -149,7 +149,7 @@ object HtmlToImageRenderer {
                             )
                         } catch (e: Throwable) {
                             mainHandler.removeCallbacks(timeoutRunnable)
-                            finish(mapOf("ok" to false, "error" to "Не удалось отрисовать или сохранить изображение: ${e.message}"))
+                            finish(mapOf("ok" to false, "error" to "Не удалось отрисовать или сохранить изображение"))
                         }
                     }
 
@@ -193,7 +193,7 @@ object HtmlToImageRenderer {
                     wv.loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "utf-8", null)
                 } catch (e: Throwable) {
                     mainHandler.removeCallbacks(timeoutRunnable)
-                    finish(mapOf("ok" to false, "error" to "Не удалось инициализировать автономный рендерер: ${e.message}"))
+                    finish(mapOf("ok" to false, "error" to "Не удалось инициализировать автономный рендерер"))
                 }
             }
         }

@@ -568,7 +568,7 @@ class SandboxBridge(
                                 "snapshotCount" to st.snapshotCount,
                             )
                         },
-                        onFailure = { e -> failure(e.message ?: e.javaClass.simpleName) },
+                        onFailure = { e -> failure(safeSandboxError(e, "Не удалось выполнить операцию песочницы")) },
                     ))
                 }
             }
@@ -605,7 +605,7 @@ class SandboxBridge(
                             "missing" to s.missing,
                         )
                     },
-                    onFailure = { e -> failure(e.message ?: e.javaClass.simpleName) },
+                    onFailure = { e -> failure(safeSandboxError(e, "Не удалось выполнить операцию песочницы")) },
                 ))
             }
 
@@ -630,7 +630,7 @@ class SandboxBridge(
                                 "parts" to (a.status?.parts ?: emptyMap<String, Boolean>()),
                             )
                         },
-                        onFailure = { e -> failure(e.message ?: e.javaClass.simpleName) },
+                        onFailure = { e -> failure(safeSandboxError(e, "Не удалось выполнить операцию песочницы")) },
                     ))
                 }
             }
@@ -654,7 +654,7 @@ class SandboxBridge(
                             "message" to x.message,
                         )
                     },
-                    onFailure = { e -> failure(e.message ?: e.javaClass.simpleName) },
+                    onFailure = { e -> failure(safeSandboxError(e, "Не удалось выполнить операцию песочницы")) },
                 ))
             }
 
@@ -1048,7 +1048,7 @@ class SandboxBridge(
                         mapOf(
                             "id" to id,
                             "code" to SandboxException.CODE_INTERNAL,
-                            "message" to "${e.javaClass.simpleName}: ${e.message}",
+                            "message" to "Не удалось выполнить команду песочницы",
                         ),
                     )
                 }

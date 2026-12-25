@@ -134,13 +134,13 @@ class DeviceFs(
         try {
             block()
         } catch (e: IllegalArgumentException) {
-            fail(e.message ?: "Недопустимый параметр")
+            fail("Недопустимый параметр")
         } catch (e: SecurityException) {
-            fail("Нет доступа к этому расположению (${e.message ?: "доступ запрещён"})")
+            fail("Нет доступа к этому расположению (доступ запрещён)")
         } catch (e: java.io.FileNotFoundException) {
-            fail("Файл или каталог не найден (${e.message ?: "не существует"})")
+            fail("Файл или каталог не найден")
         } catch (e: Throwable) {
-            fail("Ошибка файловой операции: ${e.javaClass.simpleName}: ${e.message}")
+            fail("Ошибка файловой операции (${e.javaClass.simpleName})")
         }
     }
 
@@ -1220,7 +1220,7 @@ class DeviceFs(
                 "direction" to direction,
             )
         } catch (e: Exception) {
-            fail("Синхронизация не удалась: ${e.message ?: "неизвестная ошибка"}")
+            fail("Синхронизация не удалась")
         }
     }
 

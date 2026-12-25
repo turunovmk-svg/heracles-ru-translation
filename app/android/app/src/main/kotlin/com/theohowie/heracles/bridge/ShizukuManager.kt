@@ -149,7 +149,7 @@ object ShizukuManager {
             requestPermission()
         } catch (e: Exception) {
             Shizuku.removeRequestPermissionResultListener(listener)
-            onResult(false, "Не удалось запросить разрешение Shizuku: ${e.message}")
+            onResult(false, "Не удалось запросить разрешение Shizuku")
         }
     }
 
@@ -196,7 +196,7 @@ object ShizukuManager {
             requestPermission()
         } catch (e: Exception) {
             Shizuku.removeRequestPermissionResultListener(listener)
-            onResult(false, "Не удалось запросить разрешение Shizuku: ${e.message}")
+            onResult(false, "Не удалось запросить разрешение Shizuku")
         }
     }
 
@@ -222,7 +222,7 @@ object ShizukuManager {
             val text = (output + err).trim()
             onResult(code == 0, text.ifEmpty { "exit=$code" })
         } catch (e: Exception) {
-            onResult(false, "Ошибка выполнения: ${e.message}")
+            onResult(false, "Ошибка выполнения Shizuku")
         }
     }
 }
