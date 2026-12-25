@@ -24,6 +24,7 @@ import 'package:heracles/i18n/l10n.dart';
 
 import 'bw_approval.dart';
 import '../services/agent_background_client.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 
 /// 状态 → 人话（纯函数，可单测）。未知状态**原样显示**，不编。
@@ -111,7 +112,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
       if (!mounted) return;
       // 读不到就如实说，不画"空列表"骗人
       setState(() {
-        _error = tr('读取后台任务失败：{error}', args: {'error': '$e'});
+        _error = tr('读取后台任务失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
         _loading = false;
       });
     }
