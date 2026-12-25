@@ -161,3 +161,13 @@
 - JEV diagnostic UI-sink fix and its widget/source coverage assertions remain in the same branch history.
 - CI #363 / run `51810395402` is still running on the earlier SHA `0b35993dac251ac2d94c4add309d50aa4501781a`; backend/core job succeeded, Flutter job passed analyze/localization/widget tests and was building the debug APK at last poll. It does **not** verify the newer commits.
 - PR #1 remains open/draft/unmerged; `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. Readiness remains 72% provisional. No APK install, device test, release, deployment, or merge.
+
+
+## Continuation checkpoint — 2026-12-25 evening
+
+- Current code/test HEAD: `c0206510ba03e7f3959fa7f140e9dd1388a5dd3b`.
+- CI run [#366 / 51810764184](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51810764184) failed on previous HEAD `a7baaedc7e6625d51f135473e95a96ae5db8edbf`. Backend/core tests passed; Flutter regression tests reported 3 failures, including two checks expecting the specific Russian workspace-creation error bubble. The cause was confirmed in `FriendlyError.format()`: the new RU fallback treated an already-localized Russian message as an unknown provider error and replaced it with a generic message.
+- Fixed immediately in `b2a23831f67b7b2887f12177ad5749b709cdf4fc`: preserve already-Cyrillic Russian messages, while unknown English/CJK messages in RU mode still use the neutral Russian fallback. Added a regression test in `c0206510ba03e7f3959fa7f140e9dd1388a5dd3b` to protect both behaviors.
+- The new code/test HEAD has not yet received an Actions run; no green status is claimed. The last successful full exact-head CI remains #359 on older SHA `68618adbb9fe03c958906993d798861b664b5753`, so it does not validate these recent changes.
+- PR #1 remains open/draft/unmerged. `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. No merge, release, deployment, APK installation, or physical-device test.
+- Next: inspect the full #366 log for all three failures; obtain exact-head CI for the current commit; continue the user-visible dynamic-error audit across remaining settings, browser, history, integration, and accessibility surfaces; fix confirmed leaks with regression tests. Readiness remains **72% provisional** until the audit and exact-head CI are complete.
