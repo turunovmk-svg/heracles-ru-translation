@@ -155,7 +155,7 @@ class FileSharePdfBridge(
                 val source = deviceFs.resolveReadSource(rawRef, displayNameHint)
                 val requiredBytes = (source.sizeBytes ?: 0L) + MIN_FREE_SPACE_BYTES
                 if (!hasEnoughSpace(requiredBytes)) {
-                    throw DeviceFs.SourceAccessException("low_storage", "设备可用存储空间不足，请清理空间后重试")
+                    throw DeviceFs.SourceAccessException("low_storage", "Недостаточно свободного места на устройстве. Освободите место и повторите попытку.")
                 }
                 val opDir = createOpDir(opId)
                 val dst = File(opDir, source.displayName)
@@ -871,7 +871,7 @@ class FileSharePdfBridge(
             }
             val resolveList = activity.packageManager.queryIntentActivities(shareIntent, 0)
             if (resolveList.isEmpty()) {
-                return Triple(false, "no_receiver", "没有找到可接收该文件的应用")
+                return Triple(false, "no_receiver", "Не найдено приложение, способное принять этот файл.")
             }
             val chooser = Intent.createChooser(shareIntent, displayName).apply {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -879,7 +879,7 @@ class FileSharePdfBridge(
             activity.startActivity(chooser)
             Triple(true, null, null)
         } catch (_: ActivityNotFoundException) {
-            Triple(false, "no_receiver", "没有找到可接收该文件的应用")
+            Triple(false, "no_receiver", "Не найдено приложение, способное принять этот файл.")
         } catch (_: Exception) {
             Triple(false, "chooser_failed", "Не удалось открыть системное меню отправки")
         }
