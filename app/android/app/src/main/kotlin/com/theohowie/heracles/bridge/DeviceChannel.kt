@@ -170,7 +170,7 @@ class DeviceChannel(
             // 但"理论上"不该成为 Dart 侧收到 PlatformException 的理由。
             reply(
                 result,
-                failure("Внутренняя ошибка канала устройства: ${e.javaClass.simpleName}: ${e.message}"),
+                failure("Внутренняя ошибка канала устройства (${e.javaClass.simpleName})"),
             )
         }
     }
