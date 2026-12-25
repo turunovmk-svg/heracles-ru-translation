@@ -72,3 +72,9 @@
 
 - The robot-access source-coverage assertions were aligned with the new safe formatting wrapper in code/test SHA c54f006b970435c22f5c987e3683744bbb23393e.
 - CI #387's localization failure is from an older SHA and stale expectations; it is not evidence against the current code. The correction still requires exact-head CI.
+
+
+## Дополнение — неизвестные смешанные ошибки
+
+- Added a dedicated FriendlyError regression for unknown mixed-language text, separate from the SocketException case that should map to a specific Russian network message.
+- Code/test SHA: a20534a2783ff88e055361980ce2f3775eaf2b60. CI #396 was in progress on that SHA at last poll; this documentation commit changes HEAD, so final exact-head CI must be checked after it starts.
