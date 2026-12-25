@@ -112,7 +112,7 @@ void main() {
           .whereType<UserMessage>()
           .map((m) => m.contents.whereType<TextPart>().map((p) => p.text).join())
           .join();
-      expect(userTexts, contains('[反思指令]'),
+      expect(userTexts, contains('[Инструкция для анализа]'),
           reason: '连续失败后架构注入反思');
       expect(userTexts, contains('根因'));
       expect(events.whereType<HeraclesFinished>(), hasLength(1));
