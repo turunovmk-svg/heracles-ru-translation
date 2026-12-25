@@ -7,7 +7,7 @@ import 'package:heracles/i18n/l10n.dart';
 /// Russian entries across all Dart application source, including services and
 /// app bootstrap code. This does not claim coverage of unwrapped UI literals.
 void main() {
-  test('literal tr() keys used by screens and widgets resolve to Russian', () {
+  test('literal tr() keys across all app source resolve to Russian', () {
     setAppLocale('ru');
     // Scan the complete application source tree so new tr() calls in services,
     // startup code, and future modules cannot bypass the localization guard.
@@ -60,6 +60,14 @@ void main() {
     final roots = <Directory>[Directory('lib')];
     final cjk = RegExp(r'[\u3400-\u9fff]');
     final literal = r"'((?:\\.|[^'\\])*)'";
+    // CJK inside a Dart interpolation expression is not literal UI copy:
+    // expressions such as ${tr("临时团队")} already resolve through the
+    // Russian dictionary. Mask interpolation expressions before checking the
+    // remaining literal text, while retaining surrounding visible text.
+    final interpolation = RegExp(
+      r'\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\$[A-Za-z_]\w*',
+      dotAll: true,
+    );
     final sinks = <RegExp>[
       RegExp(r"\b(?:Text|SelectableText)\s*\(\s*(?:const\s*)?" + literal),
       RegExp(r"\bTextSpan\s*\([^)]*?\btext\s*:\s*(?:const\s*)?" + literal, dotAll: true),
@@ -84,9 +92,10 @@ void main() {
         for (final sink in sinks) {
           for (final match in sink.allMatches(source)) {
             final value = match.group(1)!;
-            if (cjk.hasMatch(value)) {
+            final literalText = value.replaceAll(interpolation, '');
+            if (cjk.hasMatch(literalText)) {
               final line = source.substring(0, match.start).split('\n').length;
-              bypassed.add('${file.path}:$line: $value');
+              bypassed.add('${file.path}:$line: $literalText');
             }
           }
         }
