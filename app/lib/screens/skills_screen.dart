@@ -118,13 +118,13 @@ class _SkillsScreenState extends State<SkillsScreen> {
         _installing = false;
         _installOk = out.ok;
         _installMsg = out.ok
-            ? '${out.message}（${_formatLabel(out.format)}）'
-            : out.message;
+            ? '${trUserMessage(out.message)}（${_formatLabel(out.format)}）'
+            : trUserMessage(out.message);
       });
       if (out.ok) await _reload();
       if (!mounted) return;
       if (out.errors.isNotEmpty) {
-        showIosToast(context, out.errors.first);
+        showIosToast(context, trUserMessage(out.errors.first));
       }
     } catch (e) {
       if (!mounted) return;
@@ -189,7 +189,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _fatal = e.toString();
+        _fatal = trUserMessage(e.toString());
         _snap = null;
         _loading = false;
       });

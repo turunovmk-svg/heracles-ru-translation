@@ -126,6 +126,72 @@ String tr(String zh, {Map<String, Object>? args}) {
   return s;
 }
 
+/// Переводит пользовательские сообщения, которые приходят из сервисов как строки.
+///
+/// Сервисные результаты могут содержать динамические значения, поэтому простого
+/// tr(source) недостаточно: шаблон нужно сопоставить отдельно и передать параметры.
+/// Неизвестные китайские сообщения не должны утекать в русский интерфейс.
+String trUserMessage(String source) {
+  if (!RegExp(r'[\u3400-\u9fff]').hasMatch(source)) return source;
+  final exact = _dictRu[source];
+  if (exact != null) return exact;
+
+  const installedPrefix = '已装上「';
+  if (source.startsWith(installedPrefix) && source.endsWith('」')) {
+    return tr('已装上「{name}」', args: {
+      'name': source.substring(installedPrefix.length, source.length - 1),
+    });
+  }
+  const writeFailurePrefix = '写入技能目录失败（';
+  if (source.startsWith(writeFailurePrefix) && source.endsWith('）')) {
+    return tr('写入技能目录失败：{error}', args: {
+      'error': source.substring(writeFailurePrefix.length, source.length - 1),
+    });
+  }
+  const backupFailurePrefix = '解析备份失败：';
+  if (source.startsWith(backupFailurePrefix)) {
+    return tr('解析备份失败：{error}', args: {
+      'error': source.substring(backupFailurePrefix.length),
+    });
+  }
+  const protectedPrefix = '系统核心入口「';
+  const protectedSuffix = '」受保护，不可隐藏';
+  if (source.startsWith(protectedPrefix) && source.endsWith(protectedSuffix)) {
+    return tr('系统核心入口「{target}」受保护，不可隐藏', args: {
+      'target': source.substring(protectedPrefix.length, source.length - protectedSuffix.length),
+    });
+  }
+  const protectedEntrySuffix = '」不可隐藏';
+  if (source.startsWith(protectedPrefix) && source.endsWith(protectedEntrySuffix)) {
+    return tr('系统核心入口「{target}」不可隐藏', args: {
+      'target': source.substring(protectedPrefix.length, source.length - protectedEntrySuffix.length),
+    });
+  }
+  const versionPrefix = '目标功能版本已变化（当前 v';
+  const versionSuffix = '），请重新预览';
+  if (source.startsWith(versionPrefix) && source.endsWith(versionSuffix)) {
+    return tr('目标功能版本已变化（当前 v{version}），请重新预览', args: {
+      'version': source.substring(versionPrefix.length, source.length - versionSuffix.length),
+    });
+  }
+  const dynamicMessages = <(String, String)>[
+    ('隐藏功能入口：', '隐藏功能入口：{name}'),
+    ('隐藏界面入口：', '隐藏界面入口：{name}'),
+    ('回退功能：', '回退功能：{name}'),
+    ('卸载功能：', '卸载功能：{name}'),
+    ('安装失败：', '安装失败：{error}'),
+  ];
+  for (final entry in dynamicMessages) {
+    if (source.startsWith(entry.$1)) {
+      return tr(entry.$2, args: {
+        entry.$2.contains('{error}') ? 'error' : 'name':
+            source.substring(entry.$1.length),
+      });
+    }
+  }
+  return tr('操作失败');
+}
+
 /// Только для тестов: очищает кэш комбинированных словарей.
 @visibleForTesting
 void resetTranslationCache() {

@@ -173,7 +173,7 @@ class _DeclarativeFeatureViewState extends State<DeclarativeFeatureView> {
             );
             setState(() {
               if (!res.ok) {
-                _formError = res.message ?? 'Не удалось отправить';
+                _formError = res.message == null ? 'Не удалось отправить' : trUserMessage(res.message!);
               } else {
                 _formError = null;
                 for (final f in fields) {
@@ -523,7 +523,7 @@ class _CustomFeatureTrialCardState extends State<CustomFeatureTrialCard> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  'Ошибка проверки (${issue.field}): ${issue.message}',
+                  'Ошибка проверки (${issue.field}): ${trUserMessage(issue.message)}',
                   style: const TextStyle(
                     fontSize: kBodySize,
                     color: Color(0xFFD93025),
@@ -605,7 +605,7 @@ class _CustomFeatureTrialCardState extends State<CustomFeatureTrialCard> {
                             _draft.digest,
                           );
                           setState(() {
-                            _statusMsg = res.ok ? null : res.message;
+                            _statusMsg = res.ok || res.message == null ? null : trUserMessage(res.message!);
                           });
                         }
                       : null,

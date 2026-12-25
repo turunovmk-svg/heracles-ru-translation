@@ -84,6 +84,24 @@ void main() {
     );
   });
 
+  test('dynamic service messages are translated before reaching the UI', () {
+    setAppLocale('ru');
+    expect(trUserMessage('没有选择任何文件'), 'Файлы не выбраны');
+    expect(
+      trUserMessage('已装上「PDF export」'),
+      'Навык «PDF export» установлен',
+    );
+    expect(
+      trUserMessage('解析备份失败：invalid JSON'),
+      'Не удалось разобрать резервную копию: invalid JSON',
+    );
+    expect(
+      trUserMessage('写入技能目录失败（permission denied）'),
+      'Не удалось записать в каталог навыков: permission denied',
+    );
+    expect(trUserMessage('Operation failed'), 'Operation failed');
+  });
+
   test('visible UI sinks do not contain raw Chinese literals', () {
     // Scan every Dart source file under lib: visible strings can be rendered
     // by feature modules, dialogs, services, and shared components outside the

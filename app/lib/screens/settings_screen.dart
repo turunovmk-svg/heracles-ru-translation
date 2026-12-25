@@ -4133,7 +4133,7 @@ class BackupSettingsPage extends StatelessWidget {
                       );
                       if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
                       if (context.mounted) {
-                        showIosToast(context, res.message);
+                        showIosToast(context, trUserMessage(res.message));
                       }
                     },
                   ),

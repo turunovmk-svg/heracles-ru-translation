@@ -446,7 +446,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
                 TextButton(
                   onPressed: () {
                     final r = _store.rollbackFeature(feat.spec.id);
-                    if (!r.ok && r.message != null) _toast(r.message!);
+                    if (!r.ok && r.message != null) _toast(trUserMessage(r.message!));
                   },
                   child: Text(
                     tr('回退'),
@@ -524,7 +524,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
               actionLabel: tr('隐藏'),
               onTap: () {
                 final res = _store.hideBuiltinEntry(e.key);
-                if (!res.ok && res.message != null) _toast(res.message!);
+                if (!res.ok && res.message != null) _toast(trUserMessage(res.message!));
               },
             ),
         ],
@@ -646,7 +646,7 @@ class _CustomModeScreenState extends State<CustomModeScreen> {
                     TextButton(
                       onPressed: () {
                         final res = _store.undoChange(rec.changeId);
-                        if (!res.ok && res.message != null) _toast(res.message!);
+                        if (!res.ok && res.message != null) _toast(trUserMessage(res.message!));
                       },
                       child: Text(
                         tr('撤销'),
