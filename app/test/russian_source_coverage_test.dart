@@ -1219,4 +1219,34 @@ void main() {
     expect(bridge, contains('FriendlyError.format(e.toString()).message'));
   });
 
-}
+}\n
+  test('Android notification UI strings are Russian and contain no missing-translation fallback', () {
+    final nativeRoot = Directory('android/app/src/main/kotlin');
+    expect(nativeRoot.existsSync(), isTrue,
+        reason: 'Android native source directory must be present for this audit');
+    final files = nativeRoot
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.kt'));
+    final cjk = RegExp(r'[\\u3400-\\u9fff]');
+    final uiCalls = RegExp(
+      r'\\.setContent(?:Title|Text)\\s*\\(\\s*"((?:\\\\.|[^"\\\\])*)"',
+    );
+    final violations = <String>[];
+    for (final file in files) {
+      final source = file.readAsStringSync();
+      if (source.contains('Перевод отсутствует')) {
+        violations.add('${file.path}: contains missing-translation fallback');
+      }
+      for (final match in uiCalls.allMatches(source)) {
+        final value = match.group(1)!;
+        if (cjk.hasMatch(value)) {
+          violations.add('${file.path}: untranslated notification text: $value');
+        }
+      }
+    }
+    expect(violations, isEmpty,
+        reason: 'Native notification localization issues:\\n${violations.join('\\n')}');
+  });
+
+
