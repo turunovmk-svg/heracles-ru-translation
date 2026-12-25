@@ -1041,7 +1041,7 @@ class MeetingOrchestrator {
         e,
         host,
         'route',
-        'Обсуждённые тезисы: ${recent.map((m) => _clip(m["text"], 120)).join("\n")}\nКандидаты и квоты: ${eligible.map((m) => "${m.id} ${m.name} ${q[m.id]}").join(", ")}.'
+        'Обсуждённые тезисы: ${recent.map((m) => _clip(m["text"], 120)).join("\n")}\nКандидаты и квоты: ${eligible.map((m) => "${m.id} ${m.name} ${q[m.id]}").join(", ")}. '
             'Выбери одного участника по приоритету: исправление рисков, ответственность, дополнения. ${switch (state["style"]) {
               "DEBATE" => "приоритет — опровержение",
               "FREE_DISCUSSION" => "поощряй разные точки зрения",
