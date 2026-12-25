@@ -26,6 +26,11 @@ void main() {
         ),
         'Не удалось скачать установочный файл.',
       );
+      final unknown = AppUpdateService.describeDownloadError(
+        const FileSystemException('未知中文下载错误'),
+      );
+      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(unknown), isFalse,
+          reason: 'Неизвестная китайская ошибка не должна попадать в русское UI.');
     });
     test('isNewerVersion compares semver numerically', () {
       expect(AppUpdateService.isNewerVersion('v1.0.10', '1.0.9'), isTrue);
