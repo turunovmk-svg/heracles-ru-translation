@@ -70,6 +70,16 @@ void main() {
       expect(error.message, 'Не удалось создать рабочую область по умолчанию');
     });
 
+    test('mixed Russian and raw English exception text uses safe fallback', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format(
+        'Ошибка запроса: SocketException: Connection reset by peer',
+      );
+      expect(error.message, 'Неизвестная ошибка; попробуйте снова');
+      expect(error.message, isNot(contains('SocketException')));
+      expect(error.message, isNot(contains('Connection reset')));
+    });
+
     test('enWidgets dictionary is populated for custom_mode and sub_agent_bar', () {
       setAppLocale('en');
       expect(tr('无法读取任务详情，请重新打开会话。'),
