@@ -152,3 +152,12 @@
 - Дополнительный аудит `FriendlyError.format()` выявил аналогичную утечку неизвестных английских ошибок провайдера в русскую локаль: ранее fallback срабатывал только для CJK. Теперь все неизвестные ошибки в RU режиме получают нейтральный русский fallback; zh/en сохраняют прежнее поведение. Добавлен тест на английский сырой текст. Новый код ещё ожидает CI.
 
 - Проверил точный текст fallback по `ru_common.dart` и сразу исправил тестовое ожидание: фактическая строка словаря — «Неизвестная ошибка; попробуйте снова». Это не меняет UI-логику, но предотвращает ложное падение регрессионного теста.
+
+## Continuation checkpoint — 2026-12-25
+
+- Latest code/test commit before this checkpoint: `e88c05c32535ffbe69ee104ad119ccba444067c2`.
+- Additional confirmed issue: `FriendlyError.format()` returned arbitrary unknown English provider errors unchanged in Russian mode, although CJK errors already used a safe fallback. Changed Russian-mode fallback to cover all unknown raw provider messages; zh/en behavior remains unchanged.
+- Added regression test for unknown English provider error and corrected its expected text to match the canonical `ru_common.dart` value: `Неизвестная ошибка; попробуйте снова`.
+- JEV diagnostic UI-sink fix and its widget/source coverage assertions remain in the same branch history.
+- CI #363 / run `51810395402` is still running on the earlier SHA `0b35993dac251ac2d94c4add309d50aa4501781a`; backend/core job succeeded, Flutter job passed analyze/localization/widget tests and was building the debug APK at last poll. It does **not** verify the newer commits.
+- PR #1 remains open/draft/unmerged; `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. Readiness remains 72% provisional. No APK install, device test, release, deployment, or merge.
