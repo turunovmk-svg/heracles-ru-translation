@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
@@ -1150,15 +1151,15 @@ class _AnswerActionsState extends State<_AnswerActions> {
         await file.writeAsString(widget.text);
         final res = await AgentBridge.shareFile(file.path);
         if (!res.ok && mounted) {
-          showIosToast(context, res.error ?? tr('导出分享失败'));
+          showIosToast(context, FriendlyError.format(res.error ?? tr('导出分享失败')).message);
         }
       } catch (e) {
-        if (mounted) showIosToast(context, tr('导出失败：{error}', args: {'error': e}));
+        if (mounted) showIosToast(context, tr('导出失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
       }
     } else if (action == 'share') {
       final res = await AgentBridge.shareText(widget.text);
       if (!res.ok && mounted) {
-        showIosToast(context, res.error ?? tr('分享失败'));
+        showIosToast(context, FriendlyError.format(res.error ?? tr('分享失败')).message);
       }
     }
   }
