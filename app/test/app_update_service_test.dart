@@ -147,7 +147,7 @@ void main() {
       expect(find.byType(HButton), findsNWidgets(2));
       expect(find.text(tr('现在更新')), findsOneWidget);
 
-      await tester.tap(find.text('现在更新'));
+      await tester.tap(find.text(tr('现在更新')));
       await tester.pumpAndSettle();
 
       expect(
