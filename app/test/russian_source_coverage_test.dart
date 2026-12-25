@@ -288,4 +288,23 @@ void main() {
     expect(bots, contains('Доброе утро! Heracles на связи.'));
   });
 
+  test('skill installer outcomes and voice download notes stay Russian', () {
+    setAppLocale('ru');
+    expect(
+      trUserMessage('拿不到技能目录（宿主未返回全局技能路径）'),
+      'Не удалось получить каталог навыков: хост не вернул глобальный путь.',
+    );
+    expect(trUserMessage('一个文件都没读出来'), 'Не удалось прочитать ни одного файла.');
+    expect(trUserMessage('没有可安装的技能文件'), 'Нет файлов навыка для установки.');
+    expect(trUserMessage('认不出这是技能包'), 'Не удалось распознать пакет навыка.');
+
+    final voice = File('lib/services/voice_service.dart').readAsStringSync()
+        .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+        .split('\n')
+        .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+        .join('\n');
+    expect(voice, contains("note: '${tr('正在下载')} ${f.name}',"));
+    expect(voice, isNot(contains("note: '正在下载 ${f.name}',")));
+  });
+
 }
