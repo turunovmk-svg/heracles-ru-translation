@@ -391,7 +391,7 @@ void main() {
       // 第 0 条 = system（摘要指令），第 1 条 = user（transcript 原文）
       final sys = client.calls[0].whereType<SystemMessage>().single;
       expect(sys.content, contains('краткий список тезисов'));
-      expect(sys.content, contains('未完成'));
+      expect(sys.content, contains('незавершённые задачи'));
       final user = client.calls[0].whereType<UserMessage>().single;
       expect(_textOf(user), contains('做 X'));
       expect(_textOf(user), contains('做完 A'));
