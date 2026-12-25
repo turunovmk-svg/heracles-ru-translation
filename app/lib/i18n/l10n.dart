@@ -132,7 +132,18 @@ String tr(String zh, {Map<String, Object>? args}) {
 /// tr(source) недостаточно: шаблон нужно сопоставить отдельно и передать параметры.
 /// Неизвестные китайские сообщения не должны утекать в русский интерфейс.
 String trUserMessage(String source) {
-  if (!RegExp(r'[\u3400-\u9fff]').hasMatch(source)) return source;
+  final hasCjk = RegExp(r'[\u3400-\u9fff]').hasMatch(source);
+  if (!hasCjk) {
+    // This helper is used at UI boundaries for service results and exceptions.
+    // In a Russian-only build, unknown English-only messages must not leak into
+    // the UI. Keep already localized Russian text; use a neutral fallback for
+    // foreign text so an unknown status is not mislabeled as a failure.
+    final hasCyrillic = RegExp(r'[\u0400-\u04ff]').hasMatch(source);
+    final hasLatin = RegExp(r'[A-Za-z]').hasMatch(source);
+    if (hasCyrillic) return source;
+    if (hasLatin) return 'Сообщение недоступно на русском языке';
+    return source;
+  }
   final exact = _dictRu[source];
   if (exact != null) return exact;
 
