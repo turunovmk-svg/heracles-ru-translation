@@ -1185,7 +1185,7 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
       if (!mounted || !sheetCtx.mounted) return;
       setSheet(() {
         _fetchingModels = false;
-        _modelsError = trUserMessage('$e');
+        _modelsError = FriendlyError.format(e.toString()).message;
       });
     }
   }
