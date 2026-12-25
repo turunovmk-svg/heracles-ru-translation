@@ -15,7 +15,7 @@ const Set<String> kProtectedCustomModeEntries = <String>{
 
 /// 宿主支持的内置可隐藏入口展示名。
 const Map<String, String> kBuiltinCustomEntryLabels = <String, String>{
-  'builtin.voice_input': '语音输入',
+  'builtin.voice_input': 'Голосовой ввод',
 };
 
 /// 已安装的附录 A 声明式功能记录。
@@ -396,20 +396,20 @@ class CustomModeStore extends ChangeNotifier {
     _previewCollections[draftId] = seeded;
 
     final diff = existing == null
-        ? '新增功能「${spec.title}」v${spec.version}'
-        : '升级功能「${spec.title}」v${existing.spec.version} → v${spec.version}';
+        ? 'Добавлена функция «${spec.title}» v${spec.version}'
+        : 'Функция «${spec.title}» обновлена с v${existing.spec.version} до v${spec.version}';
 
     final dataDest = spec.data.isEmpty
-        ? '无本地数据表'
-        : '仅本地私有存储（${spec.data.keys.join("、")}），不自动上传';
+        ? 'Нет локальных таблиц данных'
+        : 'Только локальное хранилище функции (${spec.data.keys.join(", ")}); автоматическая загрузка не выполняется';
 
     final perms = spec.permissions.isEmpty
-        ? '无需额外权限'
+        ? 'Дополнительные разрешения не требуются'
         : spec.permissions.map(_permissionLabel).join('、');
 
     final entryParts = <String>[
       for (final ep in spec.entryPoints)
-        '${ep.slot == 'sidebar' ? '侧边栏' : '设置 → 我的功能'}：${ep.label}',
+        '${ep.slot == 'sidebar' ? 'Боковая панель' : 'Настройки → Мои функции'}：${ep.label}',
       for (final patch in spec.layoutPatches) _describePatch(patch),
     ];
 
@@ -421,7 +421,7 @@ class CustomModeStore extends ChangeNotifier {
       dataDestinationSummary: dataDest,
       permissionSummary: perms,
       entryChangesSummary:
-          entryParts.isEmpty ? '无入口变更' : entryParts.join('；'),
+          entryParts.isEmpty ? 'Изменений точек входа нет' : entryParts.join('; '),
       baseVersion: existing?.spec.version,
     );
     _draftsById[draftId] = draft;
@@ -454,15 +454,15 @@ class CustomModeStore extends ChangeNotifier {
   CustomModeOpResult commitDraft(String draftId, String expectedDigest) {
     final draft = _draftsById[draftId];
     if (draft == null) {
-      return const CustomModeOpResult(ok: false, message: '草稿已过期，请重新生成');
+      return const CustomModeOpResult(ok: false, message: 'Черновик устарел. Создайте его заново.');
     }
     if (draft.discarded) {
-      return const CustomModeOpResult(ok: false, message: '该草稿已放弃');
+      return const CustomModeOpResult(ok: false, message: 'Этот черновик был отменён');
     }
     if (draft.digest != expectedDigest) {
       return const CustomModeOpResult(
         ok: false,
-        message: '草稿内容已变化，请重新预览后再保存',
+        message: 'Содержимое черновика изменилось. Просмотрите его заново перед сохранением.',
       );
     }
     if (!draft.isValid) {
@@ -478,7 +478,7 @@ class CustomModeStore extends ChangeNotifier {
           kProtectedCustomModeEntries.contains(patch.target)) {
         return CustomModeOpResult(
           ok: false,
-          message: '系统核心入口「${patch.target}」受保护，不可隐藏',
+          message: 'Системная точка входа «${patch.target}» защищена и не может быть скрыта',
         );
       }
     }
@@ -489,7 +489,7 @@ class CustomModeStore extends ChangeNotifier {
         existing.spec.version != draft.baseVersion) {
       return CustomModeOpResult(
         ok: false,
-        message: '目标功能版本已变化（当前 v${existing.spec.version}），请重新预览',
+        message: 'Версия целевой функции изменилась (текущая v${existing.spec.version}). Просмотрите изменения заново.',
       );
     }
 
@@ -497,7 +497,7 @@ class CustomModeStore extends ChangeNotifier {
     if (existing != null && existing.spec.digest == draft.digest) {
       draft.committed = true;
       notifyListeners();
-      return const CustomModeOpResult(ok: true, message: '该版本已启用');
+      return const CustomModeOpResult(ok: true, message: 'Эта версия уже включена');
     }
 
     final history = existing == null
@@ -555,8 +555,8 @@ class CustomModeStore extends ChangeNotifier {
     _addChangeLog(
       category: 'added',
       title: existing == null
-          ? '新增功能：${draft.spec.title}'
-          : '更新功能：${draft.spec.title} v${draft.spec.version}',
+          ? 'Добавлена функция: ${draft.spec.title}'
+          : 'Обновлена функция: ${draft.spec.title} v${draft.spec.version}',
       summary: draft.entryChangesSummary,
       undoMeta: <String, Object?>{
         'kind': existing == null ? 'uninstall_feature' : 'rollback_feature',
@@ -670,8 +670,8 @@ class CustomModeStore extends ChangeNotifier {
     _installed[featureId] = feat.copyWith(hidden: true);
     _addChangeLog(
       category: 'added',
-      title: '隐藏功能入口：${feat.spec.title}',
-      summary: '可在「自定义模式 → 已隐藏」一键恢复',
+      title: 'Скрыта точка входа функции: ${feat.spec.title}',
+      summary: 'Восстановить можно одним нажатием: «Пользовательский режим → Скрытые»',
       undoMeta: <String, Object?>{
         'kind': 'restore_feature',
         'featureId': featureId,
@@ -694,15 +694,15 @@ class CustomModeStore extends ChangeNotifier {
     if (kProtectedCustomModeEntries.contains(entryId)) {
       return CustomModeOpResult(
         ok: false,
-        message: '系统核心入口「$entryId」不可隐藏',
+        message: 'Системную точку входа «$entryId» нельзя скрыть',
       );
     }
     if (_hiddenBuiltins.add(entryId)) {
       final label = kBuiltinCustomEntryLabels[entryId] ?? entryId;
       _addChangeLog(
         category: 'added',
-        title: '隐藏界面入口：$label',
-        summary: '可在「自定义模式 → 已隐藏」一键恢复',
+        title: 'Скрыта точка входа интерфейса: $label',
+        summary: 'Восстановить можно одним нажатием: «Пользовательский режим → Скрытые»',
         undoMeta: <String, Object?>{
           'kind': 'restore_builtin',
           'entryId': entryId,
@@ -725,7 +725,7 @@ class CustomModeStore extends ChangeNotifier {
   CustomModeOpResult rollbackFeature(String featureId) {
     final feat = _installed[featureId];
     if (feat == null || feat.history.isEmpty) {
-      return const CustomModeOpResult(ok: false, message: '没有可回退的历史版本');
+      return const CustomModeOpResult(ok: false, message: 'Нет предыдущей версии для отката');
     }
     final nextHistory = List<DeclarativeFeatureSpec>.from(feat.history);
     final prevSpec = nextHistory.removeLast();
@@ -735,8 +735,8 @@ class CustomModeStore extends ChangeNotifier {
     );
     _addChangeLog(
       category: 'repaired',
-      title: '回退功能：${prevSpec.title} → v${prevSpec.version}',
-      summary: '保留既有数据，恢复上一版本视图与规则',
+      title: 'Откат функции: ${prevSpec.title} → v${prevSpec.version}',
+      summary: 'Существующие данные сохранены; восстановлены представление и правила предыдущей версии',
       undoMeta: const <String, Object?>{},
     );
     _save();
@@ -753,8 +753,8 @@ class CustomModeStore extends ChangeNotifier {
     if (removed != null) {
       _addChangeLog(
         category: 'added',
-        title: '卸载功能：${removed.spec.title}',
-        summary: clearUserData ? '已同时清除该功能数据' : '已保留该功能历史数据',
+        title: 'Удалена функция: ${removed.spec.title}',
+        summary: clearUserData ? 'Данные этой функции также удалены' : 'История данных этой функции сохранена',
         undoMeta: const <String, Object?>{},
       );
       _save();
@@ -783,11 +783,11 @@ class CustomModeStore extends ChangeNotifier {
   CustomModeOpResult undoChange(String changeId) {
     final idx = _changeLog.indexWhere((c) => c.changeId == changeId);
     if (idx < 0) {
-      return const CustomModeOpResult(ok: false, message: '未找到该变更记录');
+      return const CustomModeOpResult(ok: false, message: 'Запись об этом изменении не найдена');
     }
     final rec = _changeLog[idx];
     if (rec.undone) {
-      return const CustomModeOpResult(ok: false, message: '该变更已撤销');
+      return const CustomModeOpResult(ok: false, message: 'Это изменение уже отменено');
     }
 
     final kind = rec.undoMeta['kind']?.toString() ?? '';
@@ -878,13 +878,13 @@ class CustomModeStore extends ChangeNotifier {
   /// 生成会话内「自定义模式」系统指令，引导模型输出附录 A 标准 JSON 草稿。
   String buildCustomModePromptContext({String? editingFeatureId}) {
     final buf = StringBuffer()
-      ..writeln('[Heracles 自定义模式已开启]')
-      ..writeln('你正在协助用户通过自然语言定制 Heracles 的功能或界面入口。')
-      ..writeln('当用户要求新增功能、修改已有功能字段/规则、或隐藏/移动入口时，请在回复中包含一个标准代码块：')
+      ..writeln('[Пользовательский режим Heracles включён]')
+      ..writeln('Помогайте пользователю настраивать функции и точки входа интерфейса Heracles с помощью естественного языка.')
+      ..writeln('Если пользователь просит добавить функцию, изменить её поля/правила или скрыть/переместить точку входа, включите в ответ стандартный блок кода:')
       ..writeln('```heracles-feature-spec')
-      ..writeln('{ ... 附录 A 声明式 JSON ... }')
+      ..writeln('{ ... декларативный JSON из приложения A ... }')
       ..writeln('```')
-      ..writeln('严格遵守以下宿主能力目录：')
+      ..writeln('Строго соблюдайте следующий каталог возможностей хоста:')
       ..writeln('- schemaVersion: 1')
       ..writeln('- entryPoints[].slot: 仅限 "sidebar" | "settings.myFeatures"')
       ..writeln('- permissions: 仅限 "store.own" | "workspace.read" | "pdf.export" | "layout.patch"')
@@ -894,18 +894,18 @@ class CustomModeStore extends ChangeNotifier {
       ..writeln('  - setting: {type:"setting", key, label, options:[...], default}')
       ..writeln('- actions: {动作名: [{op:"validate", required?, decimalMin?, allowed?}, {op:"store.insert", collection, fields:[...]}, {op:"view.refresh", target}]}')
       ..writeln('- layoutPatches (可选): [{action:"hide"|"restore", target:"builtin.voice_input" 或功能ID}]（不可隐藏 system.recovery / system.authorization / system.emergency_stop）')
-      ..writeln('生成后提示用户在下方试用卡片中试用并点击「保存并启用」。');
+      ..writeln('После генерации предложите пользователю проверить карточку ниже и нажать «Сохранить и включить».');
 
     if (editingFeatureId != null && _installed.containsKey(editingFeatureId)) {
       final feat = _installed[editingFeatureId]!;
       buf
         ..writeln()
-        ..writeln('当前正在修改已有功能（请保持相同 id 并递增 version，如 ${feat.spec.version} → 下一版本）：')
+        ..writeln('Сейчас изменяется существующая функция (сохраните прежний id и увеличьте version, например ${feat.spec.version} → следующая версия):')
         ..writeln(jsonEncode(feat.spec.toJson()));
     } else if (_installed.isNotEmpty) {
       buf
         ..writeln()
-        ..writeln('当前已安装的功能列表（若用户要修改其中某项，请复用其 id 并递增 version）：');
+        ..writeln('Список установленных функций (если пользователь просит изменить одну из них, используйте её id и увеличьте version):');
       for (final f in _installed.values) {
         buf.writeln('- ${f.spec.id} (${f.spec.title}, v${f.spec.version})');
       }
@@ -936,19 +936,19 @@ class CustomModeStore extends ChangeNotifier {
   }
 
   static String _permissionLabel(String perm) => switch (perm) {
-        'store.own' => '仅读写本功能私有存储',
-        'workspace.read' => '只读当前工作区',
-        'pdf.export' => '导出 PDF',
-        'layout.patch' => '调整界面入口',
+        'store.own' => 'Чтение и запись только в частное хранилище этой функции',
+        'workspace.read' => 'Только чтение текущей рабочей области',
+        'pdf.export' => 'Экспорт в PDF',
+        'layout.patch' => 'Настройка точек входа интерфейса',
         _ => perm,
       };
 
   static String _describePatch(LayoutPatchOp p) {
     final name = kBuiltinCustomEntryLabels[p.target] ?? p.target;
     return switch (p.action) {
-      'hide' => '隐藏入口：$name',
-      'restore' => '恢复入口：$name',
-      'move' => '移动入口：$name → ${p.slot ?? ""}',
+      'hide' => 'Скрыть точку входа: $name',
+      'restore' => 'Восстановить точку входа: $name',
+      'move' => 'Переместить точку входа: $name → ${p.slot ?? ""}',
       _ => '${p.action}: $name',
     };
   }
