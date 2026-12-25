@@ -12,6 +12,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../i18n/l10n.dart';
 import '../models/message.dart' show HToolCall, ToolStatus;
 import '../theme/app_theme.dart';
 
@@ -35,9 +36,9 @@ bool _failed(HToolCall call) => call.status == ToolStatus.failure;
 /// 从工具结果中提取首行失败原因描述。
 String _reason(HToolCall call) {
   final r = call.result?.trim() ?? '';
-  if (r.isEmpty) return '未给出原因';
+  if (r.isEmpty) return 'Причина не указана';
   final first = r.split('\n').first.trim();
-  return first.isEmpty ? r : first;
+  return trUserMessage(first.isEmpty ? r : first);
 }
 
 /// 构建工具明细卡片内的单行键值展示。
@@ -90,24 +91,27 @@ Widget _webSearch(Hue h, HToolCall call) {
   if (!failed) {
     for (final line in (call.result ?? '').split('\n')) {
       final t = line.trim();
-      final idx = t.indexOf('来源：');
-      if (idx >= 0) {
-        final url = t.substring(idx + 3).trim();
+      final idx = t.indexOf('Источник:');
+      final legacyIdx = t.indexOf('来源：');
+      if (idx >= 0 || legacyIdx >= 0) {
+        final marker = idx >= 0 ? idx : legacyIdx;
+        final markerLength = idx >= 0 ? 'Источник:'.length : '来源：'.length;
+        final url = t.substring(marker + markerLength).trim();
         if (url.isNotEmpty && !sources.contains(url)) sources.add(url);
       }
     }
   }
   return _box(h, [
-    if (query.isNotEmpty) _row(h, '查询', query),
+    if (query.isNotEmpty) _row(h, 'Запрос', query),
     if (failed)
-      _row(h, '结果', '失败：${_reason(call)}',
+      _row(h, 'Результат', 'Ошибка: ${_reason(call)}',
           key: const Key('v04-web-search-failure'))
     else ...[
       if (sources.isEmpty)
-        _row(h, '来源', '未返回来源（结果里没有「来源：」行）',
+        _row(h, 'Источник', 'Источник не возвращён (в результате нет строки «Источник:»)',
             key: const Key('v04-web-search-no-source'))
       else
-        for (final s in sources.take(5)) _row(h, '来源', s),
+        for (final s in sources.take(5)) _row(h, 'Источник', s),
     ],
   ], key: const Key('v04-web-search'));
 }
@@ -115,9 +119,9 @@ Widget _webSearch(Hue h, HToolCall call) {
 // ------------------------------------------------------------- read_document
 
 const Map<String, String> _docTypes = <String, String>{
-  'docx': 'Word 文档',
-  'xlsx': 'Excel 表格',
-  'pptx': '演示文稿',
+  'docx': 'Документ Word',
+  'xlsx': 'Таблица Excel',
+  'pptx': 'Презентация',
   'pdf': 'PDF',
 };
 
@@ -129,26 +133,26 @@ Widget _readDocument(Hue h, HToolCall call) {
   var path = rawPath;
   final result = call.result ?? '';
   if (path.isEmpty) {
-    final m = RegExp(r'^文档：(.+)$', multiLine: true).firstMatch(result);
+    final m = RegExp(r'^(?:Документ|文档)[:：]\s*(.+)$', multiLine: true).firstMatch(result);
     if (m != null) path = m.group(1)!.trim();
   }
   final name = path.split('/').last;
   final ext = name.contains('.') ? name.split('.').last.toLowerCase() : '';
   final type = _docTypes[ext];
-  final pages = RegExp(r'页数：\s*(\d+)').firstMatch(result)?.group(1);
-  final sheets = RegExp(r'表数：\s*(\d+)').firstMatch(result)?.group(1);
+  final pages = RegExp(r'(?:Страниц|页数)[:：]\s*(\d+)').firstMatch(result)?.group(1);
+  final sheets = RegExp(r'(?:Листов|Таблиц|表数)[:：]\s*(\d+)').firstMatch(result)?.group(1);
   final failed = _failed(call);
   return _box(h, [
-    if (name.isNotEmpty) _row(h, '文件', name, key: const Key('v04-doc-name')),
-    if (type != null) _row(h, '类型', type, key: const Key('v04-doc-type')),
-    if (pages != null) _row(h, '页数', pages, key: const Key('v04-doc-pages')),
+    if (name.isNotEmpty) _row(h, 'Файл', name, key: const Key('v04-doc-name')),
+    if (type != null) _row(h, 'Тип', type, key: const Key('v04-doc-type')),
+    if (pages != null) _row(h, 'Страниц', pages, key: const Key('v04-doc-pages')),
     if (sheets != null)
-      _row(h, '工作表数', sheets, key: const Key('v04-doc-sheets')),
+      _row(h, 'Листов', sheets, key: const Key('v04-doc-sheets')),
     if (failed)
-      _row(h, '结果', '读取失败：${_reason(call)}',
+      _row(h, 'Результат', 'Не удалось прочитать: ${_reason(call)}',
           key: const Key('v04-doc-failure'))
     else if (type == null && pages == null && sheets == null)
-      _row(h, '结果', '已读取（未返回类型/页数）'),
+      _row(h, 'Результат', 'Прочитано (тип и число страниц не указаны)'),
   ], key: const Key('v04-read-document'));
 }
 
@@ -160,12 +164,12 @@ Widget _notifyUser(Hue h, HToolCall call) {
   final body = (call.args['body'] ?? call.args['message'] ?? '').trim();
   final failed = _failed(call);
   return _box(h, [
-    if (title.isNotEmpty) _row(h, '标题', title, key: const Key('v04-notify-title')),
-    if (body.isNotEmpty) _row(h, '正文', body, key: const Key('v04-notify-body')),
+    if (title.isNotEmpty) _row(h, 'Заголовок', title, key: const Key('v04-notify-title')),
+    if (body.isNotEmpty) _row(h, 'Текст', body, key: const Key('v04-notify-body')),
     _row(
       h,
-      '结果',
-      failed ? '未送达：${_reason(call)}' : '已发送通知',
+      'Результат',
+      failed ? 'Не доставлено: ${_reason(call)}' : 'Уведомление отправлено',
       key: Key(failed ? 'v04-notify-failure' : 'v04-notify-sent'),
     ),
   ], key: const Key('v04-notify-user'));
