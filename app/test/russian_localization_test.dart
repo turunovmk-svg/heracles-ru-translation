@@ -94,6 +94,19 @@ void main() {
         'Истекло время ожидания загрузки (медленная сеть или перегруженный сервер)',
       );
     });
+    test('dynamic error details never leak untranslated text into Russian UI', () {
+      final english = trUserMessage('安装失败：Connection refused');
+      expect(english,
+          'Не удалось установить: Сообщение недоступно на русском языке');
+      expect(english, isNot(contains('Connection refused')));
+      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(english), isFalse);
+
+      final mixed = trUserMessage('安装失败：Ошибка: connection refused');
+      expect(mixed, 'Не удалось установить: Неизвестная причина');
+      expect(mixed, isNot(contains('connection refused')));
+      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(mixed), isFalse);
+    });
+
 
     test('starred-session labels resolve to Russian', () {
       // Shared keys must stay consistent because l10n.dart merges common first.

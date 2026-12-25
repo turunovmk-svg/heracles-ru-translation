@@ -211,13 +211,28 @@ String trUserMessage(String source) {
   ];
   for (final entry in dynamicMessages) {
     if (source.startsWith(entry.$1)) {
+      final isError = entry.$2.contains('{error}');
+      final value = source.substring(entry.$1.length);
       return tr(entry.$2, args: {
-        entry.$2.contains('{error}') ? 'error' : 'name':
-            source.substring(entry.$1.length),
+        isError ? 'error' : 'name':
+            isError ? _localizedDynamicError(value) : value,
       });
     }
   }
   return tr('操作失败');
+}
+
+/// Prevent provider/install error details from leaking untranslated English or
+/// Chinese into the Russian UI. The original error remains available to
+/// diagnostic logging; only the user-facing detail is normalized.
+String _localizedDynamicError(String raw) {
+  final value = raw.trim();
+  if (value.isEmpty) return tr('未知原因');
+
+  final localized = trUserMessage(value);
+  final hasCjk = RegExp(r'[\u3400-\u9fff]').hasMatch(localized);
+  final hasLatin = RegExp(r'[A-Za-z]').hasMatch(localized);
+  return hasCjk || hasLatin ? tr('未知原因') : localized;
 }
 
 /// Только для тестов: очищает кэш комбинированных словарей.
