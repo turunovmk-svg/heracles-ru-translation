@@ -2181,7 +2181,7 @@ class _FlowBorderPainter extends CustomPainter {
 ///
 /// ⚠️ 措辞要求（用户原话）：**不许说"已生效"** —— 档位在 run 开始时就快照了，
 /// 这一轮用的还是旧档位，只有下一轮才是新档位。
-const String kRunTierNoticeText = '本轮已开始，新档位从下次运行生效';
+const String kRunTierNoticeText = 'Текущий запуск уже начался; новый режим вступит в силу со следующего запуска';
 
 /// 运行中切档**要不要提示**（纯函数，便于单测）。
 ///
