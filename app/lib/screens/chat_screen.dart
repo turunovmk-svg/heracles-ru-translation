@@ -102,6 +102,30 @@ import 'package:heracles/i18n/l10n.dart';
 /// ```
 ///
 /// 核心逻辑全部在 Kotlin（`15-前端选型与通道协议.md` §2 的硬约束）。
+String? _localizedToolResult(String? result, bool? ok) {
+  if (result == null) return null;
+  final text = result.trim();
+  if (text.isEmpty) return result;
+  dynamic decoded;
+  try {
+    decoded = jsonDecode(text);
+  } catch (_) {
+    decoded = null;
+  }
+  if (decoded is Map) {
+    final structuredFailure = decoded['ok'] == false ||
+        decoded['success'] == false ||
+        decoded['status'] == 'error' ||
+        decoded['status'] == 'failed';
+    if (structuredFailure) {
+      final detail = decoded['error'] ?? decoded['message'] ?? decoded['reason'];
+      return FriendlyError.format(detail?.toString() ?? text).message;
+    }
+  }
+  if (ok != true) return FriendlyError.format(text).message;
+  return result;
+}
+
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
     super.key,
@@ -3900,9 +3924,7 @@ class _ChatScreenState extends State<ChatScreen> {
               tool: e.tool ?? '',
               detail: msg,
               args: e.args ?? const <String, String>{},
-              result: e.ok == true
-                    ? e.result
-                    : FriendlyError.format(e.result ?? 'Ошибка выполнения инструмента').message,
+              result: _localizedToolResult(e.result ?? 'Ошибка выполнения инструмента', e.ok),
             );
             final nextSteps = <SubAgentStepLog>[...prev.steps, step];
             if (nextSteps.length > 60) {
