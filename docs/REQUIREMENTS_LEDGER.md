@@ -1,31 +1,31 @@
-# Актуальный статус требований — 2026-12-25, CI #632 и native compile fix
+# Актуальный статус требований — 2026-12-25, dynamic-error localization
 
 Этот блок имеет приоритет над историческими дополнениями ниже.
 
 - PR #1 открыт/draft/unmerged; `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, не изменён.
-- Code/test SHA: `ce84586d140236950981548bb7d362356dbbbe10`.
-- CI #632 на code/test SHA `ce84586d140236950981548bb7d362356dbbbe10`: Dart Core & Backend Tests и Flutter Analyze/widget/regression этапы прошли; debug APK build упал из-за HTTP 429 Too Many Requests от Maven Central при скачивании Kotlin Gradle plugin BOM, поэтому APK upload был пропущен. CI [#633 / 51833848734](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833848734) на текущем HEAD `774db108a00143d7405645fb259687d4ac20f7be`: Dart Core & Backend Tests прошёл, debug APK build ещё выполняется; итоговый APK/checksum пока не подтверждены.
-- FIX-01: `SandboxBridge.kt` — `SandboxException.code` имеет тип `Int`; устранён вызов `isNotBlank()` у integer и добавлен targeted regression guard.
-- LOC-01: onboarding title helper вызывает `tr(text)`; добавлен тест шести заголовков. Не оборачивать аргументы helper повторным `tr()`.
-- TEST-01: CI #628 провалил два widget-теста на промежуточном изменении двойного перевода; источник восстановлен.
-- TEST-02: CI #630 выявил слишком широкую проверку в regression-тесте; исправлено сужением до точного ошибочного выражения. Подтверждение ожидается в #632.
-- LOC-02: проверка простых словарных пар: 1 623 записи / 1 559 уникальных ключей; 0 конфликтующих дублей и 0 распознанных mismatch именованных placeholders. Не полный Dart parse.
-- LOC-03/04: дополнительный выборочный проход по Flutter screens/widgets/services и notification/accessibility sinks не подтвердил новых непереведённых CJK UI-литералов в просмотренных областях; полный аудит динамических сообщений и всех пользовательских путей остаётся открытым.
-- CI-01: debug APK artifact ID и checksums для текущего SHA отсутствуют до завершения CI.
-- Readiness: **72% provisional**, не повышать до полного аудита и успешного exact-head CI.
+- Code/test SHA: `805630a3eafccc409e411b054de12bed81750385`.
+- FIX-01: Kotlin compile blocker в `SandboxBridge.kt` исправлен; regression guard сужен до конкретного некорректного выражения.
+- LOC-01: dynamic errors из `trUserMessage()` для install/write/backup теперь нормализуются до интерполяции; regression tests проверяют отсутствие сырого английского и смешанного текста.
+- TEST-01: CJK regex в regression-тесте исправлен после CI #635; не использовать результат #635 как текущий. Источник ошибки теста был неверно экранированный диапазон, не runtime-код.
+- CI [#633 / 51833848734](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833848734) зелёный на старом SHA `774db108a00143d7405645fb259687d4ac20f7be`; debug APK artifact ID `17866339389`, APK SHA-256 `d34b382684bd72f114a460a8ba753d39fca9a51c6870338eddbefbb2d154c95a`, ZIP SHA-256 `73b944ef0b9fc143183b2fb208529359bf7b178aaeaefbb4f38ac25ebfed4526`.
+- CI [#638 / 51835049837](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51835049837) выполняется на code/test SHA `805630a3eafccc409e411b054de12bed81750385`; итог, debug APK и checksum для этого SHA пока не подтверждены.
+- LOC-02: статические проверки source coverage включают onboarding, dynamic services, voice/skills, settings, terminal/preview, background, browser, native bridge, notification/error sinks. Остаток — полный runtime-путь и неохваченные прямые UI-литералы.
+- LOC-03: словари — 1 623 распознанных записи / 1 559 уникальных ключей, 0 конфликтующих дублей и 0 распознанных placeholder mismatch (regex-оценка, не полный парсер).
+- Readiness: **72% provisional**, не повышать до полного аудита и зелёного exact-head CI.
 - SAFE-01: merge/release/deploy не выполнялись; APK не устанавливался; физических тестов нет.
 
 ## Приоритетный остаток работ
-1. Завершить CI #632 и исправить любые оставшиеся failures.
-2. Подтвердить APK artifact ID, archive digest и APK SHA-256.
-3. Обновить журнал/реестр и получить CI на конечном documentation HEAD.
-4. Продолжить аудит прямых английских/CJK UI-строк в экранах и виджетах.
-5. Проследить dynamic errors/messages/results, tool outputs, notifications и background/native callbacks до UI.
-6. Усилить dictionary, placeholder, missing-key и fallback checks.
-7. Исправлять найденные дефекты пакетами code + regression tests и повторно сканировать.
-8. Получить зелёный полный CI на финальном HEAD, затем пересчитать readiness.
-9. Соблюдать запреты на merge, main changes, release/deploy и физические тесты без разрешения.
 
+1. Завершить CI #638 и исправить любые failures.
+2. Получить полный CI на конечном documentation HEAD.
+3. Зафиксировать debug APK artifact ID, archive digest и APK SHA-256 на актуальном code/test SHA.
+4. Продолжить аудит динамических errors/messages/results и фоновых progress sinks.
+5. Проверить прямые английские/CJK UI строки в оставшихся Flutter экранах, widgets, services и native bridges.
+6. Уточнить coverage словарей, placeholders, fallback и missing-key тестов.
+7. Повторно сканировать исправленные области, затем пересчитать readiness по подтверждённым данным.
+8. Соблюдать запреты на merge, изменения `main`, release/deploy и физические тесты без разрешения.
+
+---
 ---
 
 # Requirements Ledger — Heracles RU Translationи compile fix

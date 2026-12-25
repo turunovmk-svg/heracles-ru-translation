@@ -1,30 +1,29 @@
-# Текущая авторитетная контрольная точка — 2026-12-25, CI #632 и compile fix
+# Текущая авторитетная контрольная точка — 2026-12-25, dynamic-error localization
 
 Этот блок — единственный источник текущего статуса. Исторические записи ниже сохранены для аудита, но не описывают актуальный HEAD.
 
 - Репозиторий: `turunovmk-svg/heracles-ru-translation`; ветка `fix/russian-locale-actually-applied`.
 - PR #1: https://github.com/turunovmk-svg/heracles-ru-translation/pull/1 — открыт, draft, не слит. `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, не изменён.
-- Последний code/test SHA: `ce84586d140236950981548bb7d362356dbbbe10`.
-- В `SandboxBridge.kt` исправлен Kotlin compile blocker: `SandboxException.code` — `Int`; ошибочный `isNotBlank()` удалён, используется nullable integer code. В `russian_source_coverage_test.dart` есть targeted guard для точного выражения.
-- Onboarding: `_pageTitle` уже вызывает `tr(text)`; заголовки оставлены исходными ключами, чтобы избежать двойного перевода. Добавлен тест, проверяющий русские значения шести шагов и использование shared helper.
-- CI #628 на промежуточном SHA `bedf29ad0ab222605c79043ea33428361f8acb92` провалил два onboarding widget-теста после временного двойного `tr()`; источник возвращён к корректному helper path.
-- CI #630 на `f25a8332b7ceb8a46b42ec1cc71d3ea2f5c8c38a` провалил localization regression из-за слишком широкой проверки `isNotBlank()` во всём Kotlin-файле (в файле есть другие допустимые применения). Проверка сужена до ошибочного `?.code?.takeIf { it.isNotBlank() }`.
-- CI #627/#629 на более ранних SHA подтвердили Kotlin compile failure в `SandboxBridge.kt:75`; исправление уже присутствует в текущем code/test SHA.
-- CI [#632 / 51833753612](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833753612) на code/test SHA `ce84586d140236950981548bb7d362356dbbbe10` прошёл Dart Core & Backend и Flutter Analyze/widget/regression этапы, но debug APK build завершился ошибкой внешней зависимости: Maven Central ответил HTTP 429 Too Many Requests при скачивании Kotlin Gradle plugin BOM; APK upload пропущен. Это сетевой/репозиторный сбой, не доказательство ошибки локализационного кода. CI [#633 / 51833848734](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833848734) запущен на HEAD `774db108a00143d7405645fb259687d4ac20f7be`: Dart Core & Backend Tests успешен, debug APK build всё ещё in_progress, финал не подтверждён.
-- Дополнительный выборочный аудит screens/widgets/services: в просмотренных областях прямые CJK-фрагменты без `tr()` в основном оказались комментариями, диагностикой или legacy/protocol markers; проверены agent files, automation/chat/group chat/MCP/settings/skills/sandbox/voice/onboarding/tutorial/browser/workspace/tool cards и dynamic error helpers. В `robot_access_screen.dart` multiline `tr()` key присутствует в `ru_screens.dart`. Native notifications, AgentWatchdog, AutomationScheduler и accessibility island strings в проверенных sink-ах русские. Это выборочный grep, не полный AST/runtime sink audit.
-- Словари: 1 623 распознанных простых литеральных записи, 1 559 уникальных ключей, 0 конфликтующих дублей с разными значениями и 0 распознанных mismatch именованных placeholders. Ограничение: regex, не полный Dart-парсер.
-- Readiness: **72% provisional**, без повышения; полный аудит пользовательских строк и зелёный exact-head CI ещё не подтверждены.
+- Последний code/test SHA: `805630a3eafccc409e411b054de12bed81750385`. В этом пакете нормализуются динамические error-параметры трёх веток `trUserMessage()`: установка навыка, запись в каталог навыков и разбор резервной копии. Неизвестные английские/смешанные подробности больше не подставляются как сырой текст в русское сообщение; исходные значения остаются доступными для диагностики на уровне вызывающего кода.
+- Добавлены regression-проверки для чисто английских и смешанных error details. Исправлена CJK regex в тесте, чтобы она проверяла диапазон Unicode, а не буквальные символы `\\u...`.
+- Предыдущий CI [#633 / 51833848734](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833848734) успешно прошёл на старом code/test SHA `774db108a00143d7405645fb259687d4ac20f7be`, включая Kotlin/Flutter analyze, widget/regression tests и сборку debug APK. Артефакт [heracles-ru-debug-apk, ID 17866339389](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833848734/artifacts/17866339389); APK SHA-256 `d34b382684bd72f114a460a8ba753d39fca9a51c6870338eddbefbb2d154c95a`; ZIP SHA-256 `73b944ef0b9fc143183b2fb208529359bf7b178aaeaefbb4f38ac25ebfed4526`. Это не артефакт текущего SHA.
+- CI [#638 / 51835049837](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51835049837) запущен на code/test SHA `805630a3eafccc409e411b054de12bed81750385`; итог и APK ещё не подтверждены. #635 завершился ошибкой из-за неверно экранированного CJK regex в новой тестовой проверке; regex исправлен в последующих коммитах. Промежуточные #634/#636/#637 не считать доказательством для текущего SHA.
+- Дополнительный выборочный аудит native Android подтвердил, что найденные CJK-строки в просмотренных Kotlin-файлах относятся к комментариям/диагностике; notification title/body в `AgentWatchdog`, `ApprovalNotifier` и `MeetingService` сформированы по-русски. `MeetingService` получает прогресс от Flutter через `tr()`; технические имена инструментов в background progress сохраняются как идентификаторы, а не переводятся.
+- Статический аудит тестов охватывает literal `tr()` keys, прямые китайские литералы в проверяемых UI sinks, динамические service errors, native error sinks, уведомления, onboarding, voice, automation, terminal, preview, browser, workspace и settings. Это не полное AST/runtime покрытие каждого UI пути.
+- Словари: 1 623 распознанных простых литеральных записи, 1 559 уникальных ключей, 0 конфликтующих дублей с разными значениями и 0 распознанных mismatch именованных placeholders. Ограничение: regex-анализ, не полный Dart-парсер.
+- Readiness: **72% provisional**, без повышения. Полный аудит пользовательских строк и зелёный exact-head CI не подтверждены.
 - Ограничения: не менять `main`, не сливать PR, не делать release/deploy, не устанавливать APK и не запускать физические тесты без разрешения.
 
 ## Единственная актуальная точка продолжения
 
-1. Дождаться CI #632 на текущем code/test SHA; исправить ошибки и повторить.
-2. Подтвердить Kotlin compilation и debug APK build; записать artifact ID, SHA-256 архива и SHA-256 APK, если доступны.
-3. Синхронизировать документационный HEAD и получить полный CI на финальном HEAD.
-4. Продолжить аудит английских/CJK прямых UI-литералов, динамических error/message/result sinks, уведомлений, native bridge и фоновых путей.
-5. Усилить проверки словарей, placeholders и fallback; каждый подтверждённый дефект исправлять пакетом code + regression test.
-6. Повторно сканировать исправленные области и пересчитать readiness только по доказательствам.
+1. Дождаться CI #638 на code/test SHA `805630a3eafccc409e411b054de12bed81750385`; исправить любые ошибки и повторить.
+2. Получить полный зелёный CI на конечном HEAD после синхронизации документации.
+3. Подтвердить artifact ID и SHA-256 для APK, собранного на актуальном code/test SHA.
+4. Продолжить аудит динамических message/result sinks, background progress, native bridges и прямых английских/CJK UI-литералов, отделяя тексты от протокольных имён и пользовательских данных.
+5. Усилить словарные, placeholder, missing-key и fallback checks; исправлять дефекты связными пакетами code + regression test.
+6. Выполнить повторный скан исправленных областей и пересчитать readiness только по доказательствам.
 
+---
 ---
 
 # Статус локализации Heracles RUка — 2026-12-25, CI #630 и native compile fix
