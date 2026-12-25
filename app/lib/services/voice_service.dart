@@ -1084,7 +1084,7 @@ class VoiceModelController extends ChangeNotifier {
                 phase: VoiceModelPhase.downloading,
                 received: base + received,
                 total: totalBytes,
-                note: '正在下载 ${f.name}',
+                note: '${tr('正在下载')} ${f.name}',
               ),
             );
           },
