@@ -800,7 +800,7 @@ class FilePreviewBody extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Text(
-          data.error!,
+          FriendlyError.format(data.error!).message,
           style: TextStyle(fontSize: kBodySize, color: h.accent),
         ),
       );
