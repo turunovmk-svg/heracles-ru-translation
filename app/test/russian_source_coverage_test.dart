@@ -560,6 +560,46 @@ void main() {
   });
 
 
+  test('critical service outputs contain no executable Chinese strings', () {
+    final paths = <String>[
+      'lib/services/agent_background_client.dart',
+      'lib/services/attachment_text.dart',
+      'lib/services/automation_schedule_math.dart',
+      'lib/services/automation_wiring.dart',
+      'lib/services/background_protection.dart',
+      'lib/services/config_backup_service.dart',
+      'lib/services/custom_mode_store.dart',
+      'lib/services/device_extra_capabilities.dart',
+      'lib/services/foreground_ticker.dart',
+      'lib/services/group_chat_store.dart',
+      'lib/services/history_rows_loader.dart',
+      'lib/services/image_input.dart',
+      'lib/services/jev_service.dart',
+      'lib/services/run_request_compose.dart',
+      'lib/services/search_config_service.dart',
+      'lib/services/skill_installer.dart',
+      'lib/services/streaming_buffer_store.dart',
+      'lib/services/usage_math.dart',
+      'lib/services/voice_cloud_asr.dart',
+      'lib/services/voice_input.dart',
+      'lib/services/voice_tts.dart',
+    ];
+    for (final path in paths) {
+      final source = File(path)
+          .readAsStringSync()
+          .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');
+      final executable = source
+          .split('\n')
+          .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+          .join('\n');
+      expect(
+        RegExp(r'[\u3400-\u9fff]').hasMatch(executable),
+        isFalse,
+        reason: '$path contains untranslated executable Chinese text',
+      );
+    }
+  });
+
   test('native workspace, shell and skill bridge messages are Russian', () {
     final paths = <String>[
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceFs.kt',
