@@ -16,6 +16,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import '../models/settings.dart';
 import '../theme/app_theme.dart';
 import 'h_ui/h_ui.dart';
@@ -345,7 +346,7 @@ class _ProviderTestButtonState extends State<ProviderTestButton> {
             res.body.length > 100 ? res.body.substring(0, 100) : res.body;
         setState(() {
           _ok = false;
-          _result = tr('❌ HTTP {status}：{snippet}', args: {'status': res.statusCode, 'snippet': trUserMessage(snippet)});
+          _result = tr('❌ HTTP {status}：{snippet}', args: {'status': res.statusCode, 'snippet': FriendlyError.format(snippet).message});
         });
       }
     } catch (e) {
@@ -355,7 +356,7 @@ class _ProviderTestButtonState extends State<ProviderTestButton> {
           : e.toString();
       final hint = _isTransientHandshakeError(detail)
           ? tr('TLS 握手被中断（若开着 VPN/代理，建议切节点或给该域名直连后重试）')
-          : trUserMessage(detail.split('\n').first);
+          : FriendlyError.format(detail.split('\n').first).message;
       setState(() {
         _ok = false;
         _result = tr('❌ 连不上：{hint}', args: {'hint': hint});
