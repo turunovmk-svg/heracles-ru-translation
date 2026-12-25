@@ -1,4 +1,35 @@
-# Актуальный статус требований — 2026-12-25, CI #625 и аудит ресурсов
+# Актуальный статус требований — 2026-12-25, CI #630 и compile fix
+
+Этот блок имеет приоритет над историческими дополнениями ниже. Исторические результаты не подтверждают текущий HEAD.
+
+- PR #1 открыт/draft/unmerged; `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, не изменён.
+- Code/test SHA: `f25a8332b7ceb8a46b42ec1cc71d3ea2f5c8c38a`.
+- CI [#630 / 51833525865](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51833525865) запущен на указанном code/test SHA; ещё выполнялся на момент записи. APK/checksum не подтверждены.
+- FIX-01: `SandboxBridge.kt` — удалён вызов `isNotBlank()` у integer `SandboxException.code`; добавлен static regression guard.
+- LOC-01: onboarding title helper уже применяет `tr(text)`; добавлен тест для всех шести русских переводов и проверки использования helper. Заголовки не оборачивать повторно в `tr()`.
+- LOC-02: статическая проверка простых словарных пар: 1 623 записи, 1 559 уникальных ключей, 0 конфликтующих дублей с разными значениями, 0 распознанных mismatch именованных placeholders; ограничение regex extraction остаётся.
+- LOC-03: широкий проход по Flutter screens/widgets/services и native notifications/resources не выявил подтверждённых прямых CJK UI literals в большинстве проверенных строк; полного AST/runtime sink аудита нет.
+- LOC-04: динамические ошибки и фоновые сообщения частично покрыты существующими regression tests; весь поток ошибок до user-visible sinks ещё нужно закрыть.
+- TEST-01: CI #628 на промежуточном SHA провалил два onboarding widget-теста из-за двойного `tr()`; source correction уже отменена в `d63df644e72087f5da9e79c267ab4af039b0779e`. Повторное подтверждение на исправленном HEAD ожидается.
+- TEST-02: CI #627 обнаружил Kotlin compilation failure `SandboxBridge.kt:75` (`isNotBlank` для Int); исправление в `f25a8332b7ceb8a46b42ec1cc71d3ea2f5c8c38a`, ожидается exact-head CI.
+- CI-01: debug APK artifact and checksums for current code SHA are not yet available.
+- Readiness: **72% provisional**, не повышать до полного аудита и успешного exact-head CI.
+- SAFE-01: PR открыт/draft; merge/release/deploy не выполнялись; APK не устанавливался; физических тестов нет.
+
+## Приоритетный остаток работ
+1. Завершить CI #630 на code/test SHA и исправить возможные ошибки.
+2. Зафиксировать debug APK artifact ID, archive digest и APK SHA-256, если сборка успешна.
+3. Синхронизировать docs и получить CI на финальном documentation HEAD.
+4. Продолжить поиск прямых английских/CJK UI literals в экранах, виджетах и onboarding.
+5. Проследить динамические errors/messages/results, agent/tool outputs, notifications и background/native callbacks до UI.
+6. Усилить проверки словарей, duplicates, placeholders, missing translations и fallback.
+7. Исправлять дефекты пакетами code + regression test и повторно сканировать.
+8. Получить зелёный полный CI на конечном HEAD; затем пересчитать readiness.
+9. Соблюдать ограничения: не merge, не менять `main`, не release/deploy, не устанавливать APK и не проводить физические тесты без разрешения.
+
+---
+
+# Requirements Ledger — Heracles RU Translationи аудит ресурсов
 
 Этот блок имеет приоритет над историческими дополнениями ниже. Исторические SHA/CI не подтверждают текущий HEAD.
 
