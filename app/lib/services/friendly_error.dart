@@ -144,13 +144,12 @@ class FriendlyError {
       );
     }
 
-    // В RU-only сборке неизвестный китайский текст провайдера нельзя отдавать в UI:
-    // динамический `tr(firstLine)` не имеет гарантированной словарной записи.
-    // Сохраняем исходную диагностику для zh/en, но пользователю RU показываем
-    // локализованный нейтральный fallback вместо «Перевод отсутствует».
-    final containsCjk = RegExp(r'[\u3400-\u9fff]').hasMatch(firstLine);
+    // Неизвестная ошибка провайдера не гарантированно есть в словаре.
+    // В RU-only UI нельзя выводить ни сырой китайский, ни сырой английский
+    // текст; сохраняем оригинал на уровне вызывающей диагностики, а здесь
+    // показываем нейтральный русский fallback.
     final useRussianFallback =
-        firstLine.isEmpty || (appLocale.value.languageCode == 'ru' && containsCjk);
+        firstLine.isEmpty || appLocale.value.languageCode == 'ru';
     return FriendlyErrorInfo(
       message: useRussianFallback ? tr('发生未知错误，请重试') : firstLine,
       action: ErrorRecoveryAction.retry,

@@ -53,6 +53,15 @@ void main() {
       expect(RegExp(r'[\u3400-\u9fff]').hasMatch(error.message), isFalse);
     });
 
+    test('unknown English provider errors use a Russian fallback in RU mode', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format('Unexpected upstream response: ECONNRESET');
+      expect(error.action, ErrorRecoveryAction.retry);
+      expect(error.message, 'Произошла неизвестная ошибка. Повторите попытку.');
+      expect(error.message, isNot(contains('Unexpected upstream response')));
+      expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(error.message), isFalse);
+    });
+
     test('enWidgets dictionary is populated for custom_mode and sub_agent_bar', () {
       setAppLocale('en');
       expect(tr('无法读取任务详情，请重新打开会话。'),
