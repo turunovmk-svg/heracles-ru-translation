@@ -114,6 +114,7 @@ void main() {
     expect(text, contains('402'));
     expect(text, contains('tokenrhythm.studio'));
     expect(text, isNot(contains('подключение')));
+    expect(text, isNot(contains('сеть')));
     expect(text, isNot(contains('время ожидания')));
   });
   test('⑦ 空消息 ⇒ 明说没给原因（不冒充"网络失败"）', () {
