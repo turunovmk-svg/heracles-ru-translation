@@ -165,7 +165,7 @@ class _CodePreviewEditorViewState extends State<CodePreviewEditorView> {
           'text': nextText,
         });
         if (raw['ok'] == false) {
-          err = raw['error']?.toString() ?? '保存失败';
+          err = trUserMessage(raw['error']?.toString() ?? 'Не удалось сохранить файл');
         }
       } catch (_) {
         // 桌面测试或直接可读写的路径兜底
@@ -173,7 +173,7 @@ class _CodePreviewEditorViewState extends State<CodePreviewEditorView> {
         if (f.parent.existsSync()) {
           await f.writeAsString(nextText);
         } else {
-          err = '写入通道不可用';
+          err = 'Канал записи недоступен';
         }
       }
       if (!mounted) return;
