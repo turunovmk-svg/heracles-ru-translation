@@ -5817,7 +5817,7 @@ class _ChatScreenState extends State<ChatScreen> {
         editingFeatureId: _customModeEditingFeatureId,
       );
       await _runAgentInner(
-        '$directive\n\n用户定制需求：${parsed.freeText}',
+        '$directive\n\nПользовательские требования: ${parsed.freeText}',
         displayText: parsed.freeText,
       );
       return;
