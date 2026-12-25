@@ -179,7 +179,7 @@ class SessionStore {
     });
     final error = errorOf(result);
     if (error != null || result['lines'] is! List) {
-      throw StateError(error ?? '无法确认汇总是否已写入');
+      throw StateError(error ?? 'Не удалось подтвердить, что сводка была сохранена.');
     }
     final lines = (result['lines'] as List).cast<String>().toList();
     return compute(_summaryText, (tree, lines));
@@ -196,7 +196,7 @@ class SessionStore {
       }
       final text = entry['text'];
       if (text is String && text.isNotEmpty) return text;
-      throw StateError('原汇总内容损坏，请核查聊天记录');
+      throw StateError('Исходная сводка повреждена. Проверьте историю чата.');
     }
     return null;
   }
@@ -488,7 +488,7 @@ class SessionStore {
       return m.copyWith(title: _titleOf(title));
     }).toList();
     if (!found) {
-      lastError = '会话不存在：$sessionId';
+      lastError = 'Сессия не найдена: $sessionId';
       return false;
     }
     return _writeIndex(updated);
@@ -506,7 +506,7 @@ class SessionStore {
     final list = await listSessions();
     final remaining = list.where((m) => m.id != sessionId).toList();
     if (remaining.length == list.length) {
-      lastError = '会话不存在：$sessionId';
+      lastError = 'Сессия не найдена: $sessionId';
       return false;
     }
     final ok = await _writeIndex(remaining);
@@ -519,7 +519,7 @@ class SessionStore {
     try {
       messagesFile = messagesPath(sessionId);
     } on ArgumentError catch (e) {
-      lastError = '会话索引已更新，但会话 id 非法，消息文件未删除：$e';
+      lastError = 'Индекс сессий обновлён, но идентификатор сессии недопустим; файл сообщений не удалён: $e';
     }
     if (messagesFile.isNotEmpty) {
       final del = await _ch.call('fs.delete', <String, Object?>{
@@ -528,7 +528,7 @@ class SessionStore {
       });
       final delErr = errorOf(del);
       if (delErr != null && !delErr.contains('不存在')) {
-        lastError = '会话索引已更新，但消息文件删不掉：$delErr '
+        lastError = 'Индекс сессий обновлён, но не удалось удалить файл сообщений: $delErr '
             '（残留文件：$messagesFile）';
       }
     }
@@ -607,7 +607,7 @@ class SessionStore {
       return m.copyWith(starred: now);
     }).toList();
     if (!found) {
-      lastError = '会话不存在：$sessionId';
+      lastError = 'Сессия не найдена: $sessionId';
       return false;
     }
     await _writeIndex(updated);
@@ -626,7 +626,7 @@ class SessionStore {
       return m.copyWith(archived: now);
     }).toList();
     if (!found) {
-      lastError = '会话不存在：$sessionId';
+      lastError = 'Сессия не найдена: $sessionId';
       return false;
     }
     await _writeIndex(updated);
@@ -680,14 +680,14 @@ class SessionStore {
     if (err != null) {
       // 索引还不存在 = 这个工作区还没有会话。**这是正常状态，不是错误。**
       if (err.contains('不存在')) return const _IndexRead(<Object?>[]);
-      lastError = '读取会话索引失败：$err';
+      lastError = 'Не удалось прочитать индекс сессий: $err';
       return _IndexRead(const <Object?>[], error: lastError);
     }
     if (raw['truncated'] == true) {
       // 索引被 1MB 文本上限截断 ⇒ 解析出来必然是不完整 JSON。
       // 绝不能拿它去 `_writeIndex`（那会把后面的会话全删掉）。如实失败。
       final chars = (raw['text'] as String?)?.length ?? 0;
-      lastError = '会话索引超过通道 1MB 文本上限，无法完整读取'
+      lastError = 'Индекс сессий превышает лимит канала в 1 МБ; полное чтение невозможно'
           '（读回 $chars 字符）。'
           '这通常意味着会话数量异常多，请手动清理 sessions.json。';
       return _IndexRead(const <Object?>[], error: lastError);
@@ -697,13 +697,13 @@ class SessionStore {
     try {
       final decoded = jsonDecode(text);
       if (decoded is! List) {
-        lastError = '会话索引格式不对（期望 JSON 数组，实际是 '
+        lastError = 'Неверный формат индекса сессий (ожидался массив JSON, получено '
             '${decoded.runtimeType}）。文件：$indexPath';
         return _IndexRead(const <Object?>[], error: lastError);
       }
       return _IndexRead(decoded);
     } catch (e) {
-      lastError = '会话索引不是合法 JSON：${_humanize(e)}。文件：$indexPath';
+      lastError = 'Индекс сессий содержит некорректный JSON: ${_humanize(e)}. Файл: $indexPath';
       return _IndexRead(const <Object?>[], error: lastError);
     }
   }
@@ -719,7 +719,7 @@ class SessionStore {
     });
     final err = errorOf(raw);
     if (err != null) {
-      lastError = '写入会话索引失败：$err';
+      lastError = 'Не удалось записать индекс сессий: $err';
       return false;
     }
     return true;
@@ -812,7 +812,7 @@ class SessionStore {
     try {
       path = messagesPath(sessionId);
     } on ArgumentError catch (e) {
-      lastError = '会话 id 非法，拒绝读取会话记录：$e';
+      lastError = 'Недопустимый идентификатор сессии; чтение истории отклонено: $e';
       return _systemErrorRow(lastError!);
     }
 
@@ -1075,7 +1075,7 @@ class SessionStore {
       out.add(<String, dynamic>{
         'role': 'system',
         'text': appendNoShowSuffix
-            ? '${lastError!}后面的消息没有显示。'
+            ? '${lastError!} Последующие сообщения не отображены.'
             : lastError!,
         'ts': 0,
       });
@@ -1147,13 +1147,13 @@ class SessionStore {
     try {
       path = messagesPath(sessionId);
     } on ArgumentError catch (e) {
-      lastError = '会话 id 非法，拒绝写入会话记录：$e';
+      lastError = 'Недопустимый идентификатор сессии; запись истории отклонена: $e';
       return false;
     }
 
     if (_appending) {
       // 检测到并发：如实失败比悄悄丢一行好
-      lastError = '同一个会话的上一次追加还没写完（并发调用 appendMessage）。'
+      lastError = 'Предыдущее добавление в эту сессию ещё не завершено (параллельный вызов appendMessage).'
           '会话是 append-only 的，并发读改写会丢行 ⇒ 已拒绝本次写入。'
           '调用方必须把同一会话的 append 串行化。';
       return false;
@@ -1163,13 +1163,13 @@ class SessionStore {
       // ---- 先序列化（失败就不用碰磁盘）----
       final entry = _normalizeEntry(message);
       if (entry == null) {
-        lastError = '这一行消息缺少 role（或含不可编码对象），未写入。'
+        lastError = 'В строке сообщения отсутствует role или есть несериализуемый объект; запись не выполнена.'
             '`.jsonl` 每行都必须有 role，否则读方不知道该怎么画。';
         return false;
       }
       final line = _encodeLine(entry);
       if (line == null) {
-        lastError = '这一行消息无法编码成 JSON（可能含 NaN/Infinity 或循环引用），未写入。';
+        lastError = 'Не удалось сериализовать строку сообщения в JSON (возможны NaN/Infinity или циклическая ссылка); запись не выполнена.';
         return false;
       }
 
@@ -1251,13 +1251,13 @@ class SessionStore {
     var existing = '';
     if (err != null) {
       if (!err.contains('不存在')) {
-        lastError = '读取会话记录失败，未追加：$err';
+        lastError = 'Не удалось прочитать историю; сообщение не добавлено: $err';
         return false;
       }
       // 文件还不存在 ⇒ 本次写就是"建文件 + 第一行"，合法
     } else {
       if (raw['truncated'] == true) {
-        lastError = '会话记录已超过通道 1 MB 文本上限，读不全'
+        lastError = 'История превышает лимит канала в 1 МБ; прочитать её полностью невозможно'
             '（当前 APK 还没有 fs.appendText 快速追加）。'
             '**本次没有写入** —— 在"只读到前半截"的状态下拼新行再写回，'
             '会把没读到的那部分永久删掉。\n'
@@ -1274,7 +1274,7 @@ class SessionStore {
 
     // 防线：既有内容必须是新内容的**前缀**
     if (!updated.startsWith(existing)) {
-      lastError = '内部断言失败：拼接结果不是"旧内容 + 新行"，已放弃写入（会丢用户数据）。';
+      lastError = 'Внутренняя проверка не пройдена: результат не равен «старое содержимое + новая строка»; запись отменена во избежание потери данных.';
       return false;
     }
 
@@ -1284,7 +1284,7 @@ class SessionStore {
     });
     final werr = errorOf(w);
     if (werr != null) {
-      lastError = '写入会话记录失败（${_humanize(werr)}）。会话文件位置：$path';
+      lastError = 'Не удалось записать историю (${_humanize(werr)}). Файл сессии: $path';
       return false;
     }
     return true;
@@ -1329,7 +1329,7 @@ class SessionStore {
     try {
       probe = messagesPath(newId);
     } on ArgumentError catch (e) {
-      lastError = '会话 id 非法，拒绝创建分支：$e';
+      lastError = 'Недопустимый идентификатор сессии; создание ветки отклонено: $e';
       return null;
     }
     final id = newId;
@@ -1360,7 +1360,7 @@ class SessionStore {
     });
     final err = errorOf(raw);
     if (err != null) {
-      lastError = '分支会话的消息写入失败：$err';
+      lastError = 'Не удалось записать сообщения в ветку сессии: $err';
       return null;
     }
     return id;
