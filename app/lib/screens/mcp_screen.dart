@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/mcp_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import '../theme/elastic_switch.dart';
@@ -62,7 +63,7 @@ class _McpScreenState extends State<McpScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = FriendlyError.format(trUserMessage(e.toString())).message;
         _loading = false;
       });
     }
