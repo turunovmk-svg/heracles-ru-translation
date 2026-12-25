@@ -288,6 +288,28 @@ void main() {
     expect(bots, contains('Доброе утро! Heracles на связи.'));
   });
 
+  test('long session paging notices are localized in Russian', () {
+    setAppLocale('ru');
+    expect(
+      tr(
+        '（会话记录超过通道 1MB 上限：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上，可继续加载。）',
+        args: {'count': 200},
+      ),
+      'Показаны последние 200 записей истории, чтобы снизить расход памяти. Более ранние сообщения сохранены на диске и доступны для загрузки.',
+    );
+    expect(
+      tr('（通道不支持尾部读取且记录超过 1MB：当前显示的是前 1MB 的末尾，**最新消息可能未显示**；请升级 App。）'),
+      contains('последние сообщения могут отсутствовать'),
+    );
+    expect(
+      tr(
+        '（通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上。）',
+        args: {'count': 200},
+      ),
+      contains('последние 200 записей'),
+    );
+  });
+
   test('skill installer outcomes and voice download notes stay Russian', () {
     setAppLocale('ru');
     expect(
