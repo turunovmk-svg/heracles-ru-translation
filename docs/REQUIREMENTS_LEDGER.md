@@ -66,3 +66,9 @@
 - Source-coverage test теперь использует raw Dart strings для буквальных маркеров $e; старые analyze failures на SHA 6a05c40df2fabfe30992c774a4283a73674c99c7 предшествуют исправлению.
 - Latest code/test SHA перед этим документальным коммитом: 581366d4b8d87983bdf5efceb90381abd4211330. Exact-head CI для него обязателен; текущие активные runs относятся к более ранним SHA.
 - LOC-04 остаётся частично закрытым до завершения аудита остальных сервисных сообщений и подтверждения точного CI. Readiness остаётся 72% provisional.
+
+
+## Follow-up — source-coverage expectation fix
+
+- The robot-access source-coverage assertions were aligned with the new safe formatting wrapper in code/test SHA c54f006b970435c22f5c987e3683744bbb23393e.
+- CI #387's localization failure is from an older SHA and stale expectations; it is not evidence against the current code. The correction still requires exact-head CI.
