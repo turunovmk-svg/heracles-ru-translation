@@ -239,7 +239,7 @@ class DeviceSettingsCapability implements SettingsCapability {
         if (active == null) return const CapabilityFailure('Нет активного поставщика');
         if (model.isEmpty) return const CapabilityFailure('Название модели не может быть пустым');
         await ctrl.setProviderModel(active.id, model);
-        return CapabilitySuccess('已将当前模型切换为 $model');
+        return CapabilitySuccess('Текущая модель изменена: $model');
       case 'image_gen_enabled':
         final v = _parseBool(value);
         if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');

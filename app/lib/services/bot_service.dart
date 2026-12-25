@@ -920,12 +920,12 @@ class BotService extends ChangeNotifier {
     final hh = now.hour.toString().padLeft(2, '0');
     final mm = now.minute.toString().padLeft(2, '0');
     final period = switch (now.hour) {
-      >= 5 && < 9 => '清晨',
-      >= 9 && < 12 => '上午',
-      >= 12 && < 14 => '中午',
-      >= 14 && < 18 => '下午',
-      >= 18 && < 22 => '晚上',
-      _ => '夜深',
+      >= 5 && < 9 => 'раннее утро',
+      >= 9 && < 12 => 'утро',
+      >= 12 && < 14 => 'полдень',
+      >= 14 && < 18 => 'день',
+      >= 18 && < 22 => 'вечер',
+      _ => 'поздняя ночь',
     };
     final buf = StringBuffer()
       ..writeln(
