@@ -572,6 +572,13 @@ void main() {
   });
 
 
+  test('decision and workspace file errors are formatted before display', () {
+    final decision = File('lib/widgets/decision_panel.dart').readAsStringSync();
+    expect(decision, contains('FriendlyError.format(jev.lastError!).message'));
+    final workspace = File('lib/widgets/workspace_files_sheet.dart').readAsStringSync();
+    expect(workspace, contains('FriendlyError.format(err).message'));
+  });
+
   test('chat-plus, GitHub clone and cron errors use the shared Russian formatter', () {
     final plus = File('lib/widgets/chat_plus_sheet.dart').readAsStringSync();
     expect(plus, contains('FriendlyError.format(e.toString()).message'));

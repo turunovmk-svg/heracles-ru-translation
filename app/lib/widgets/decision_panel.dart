@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:heracles/i18n/l10n.dart';
 import '../models/jev.dart';
 import '../services/jev_service.dart';
+import '../services/friendly_error.dart';
 import '../services/voice_input.dart';
 import '../services/settings_controller.dart';
 import '../theme/app_theme.dart';
@@ -131,7 +132,7 @@ class _DecisionPanelState extends State<DecisionPanel> {
                   if (jev.lastError != null)
                     _ErrorCard(
                       h: h,
-                      message: jev.lastError!,
+                      message: FriendlyError.format(jev.lastError!).message,
                       onDismiss: jev.dismissError,
                       onOpenConfig: widget.onOpenConfig,
                     ),

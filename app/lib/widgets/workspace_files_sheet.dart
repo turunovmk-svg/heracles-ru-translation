@@ -158,7 +158,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
       if (err != null) {
         setState(() {
           _loading = false;
-          _error = err;
+          _error = FriendlyError.format(err).message;
         });
         return;
       }
