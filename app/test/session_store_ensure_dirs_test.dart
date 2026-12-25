@@ -136,7 +136,10 @@ void main() {
 
   test('ошибки путей и результат списка сессий отображаются по-русски', () async {
     expect(
-      () => SessionStore(workspaceRoot: '   ', channel: DeviceChannelClient(channel: channel)),
+      () => SessionStore(
+        workspaceRoot: '   ',
+        channel: DeviceChannelClient(channel: channel),
+      ),
       throwsA(
         isA<ArgumentError>().having(
           (error) => error.toString(),
@@ -163,7 +166,7 @@ void main() {
 
     final result = await store.listSessionsResult();
     expect(result, isA<CapabilitySuccess>());
-    expect(result.message, contains('Сессий: 0.'));
-    expect(result.message, contains('Пока нет ни одной сессии.'));
+    expect(result.text, contains('Сессий: 0.'));
+    expect(result.text, contains('Пока нет ни одной сессии.'));
   });
 }
