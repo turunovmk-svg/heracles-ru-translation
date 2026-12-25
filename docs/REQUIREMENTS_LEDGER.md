@@ -145,13 +145,24 @@
 - LOC-02/LOC-03/LOC-04/LOC-06 остаются частичными до завершения динамических sink-путей, полного runtime/source-coverage, проверки placeholders/терминологии и exact-head CI.
 - Readiness остаётся **72% provisional**. Не повышать до выполнения критериев ниже.
 
+### Актуальный checkpoint — 2026-12-25, dynamic UI/native sinks
+
+- Последний code/test SHA перед этим docs-коммитом: `f73d20286dbea634c545e6613e6aefbcc4c98f28`; actual branch HEAD после docs-коммита требует отдельной проверки.
+- PR #1 остаётся open/Draft/unmerged; base `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`.
+- Новые изменения: добавлен пропущенный импорт `FriendlyError` в `automation_task_sheet.dart`; native `DeviceChannel.kt` и `DeviceShell.kt` перестали включать сырые `e.message` в пользовательский текст; `github_connect_sheet.dart` форматирует причину отказа через `FriendlyError.format()`. Добавлены source-coverage assertions. Код/тесты: `12baab59ec766a23d64396040bac25876cb2f03c`, `94a10ea3ba180c38f3683c88e171c173978d80ee`, `1f79b5eed560b38b5fff4476412cb2b524379df7`, `f9eaa74063f5cd8dcc9e02f9311866f39a6b778f`, `f789214820ea7b320ac50b4714bffb4f752af50a`, `c6c5cf488bb502b00d15659fbb6a07f25de419ba`, `f73d20286dbea634c545e6613e6aefbcc4c98f28`.
+- CI #586 на SHA `f5123dd02a566251d1ee9a5019454a85757126f5` падал в Flutter Analyze из-за отсутствующего импорта; исправлено.
+- CI #587 на SHA `12baab59ec766a23d64396040bac25876cb2f03c`: Dart Core & Backend Tests success; Flutter test stages passed before debug APK build, которая была in progress при последней проверке. Не exact-head для последующих native/GitHub changes.
+- CI #593 на SHA `f73d20286dbea634c545e6613e6aefbcc4c98f28` был in progress; результат и артефакт ещё не подтверждены.
+- Readiness **72% provisional**. LOC-02/03/04/06, exact-head CI и artifact/checksum остаются незакрытыми.
+
 ### Оставшиеся требования — приоритет
 
-1. **CI/TEST:** подтвердить green exact-head Dart core/backend, Flutter Analyze, localization/source-coverage/widget/regression tests и debug APK; при падении исправить первопричину и перезапустить. Зафиксировать artifact ID + SHA-256.
-2. **LOC-04 — динамические ошибки:** пройти все result/error/message/exception/failureReason/tool-result/approval/sub-agent/memory/sandbox/MCP/JEV/GitHub/bot sinks; не терять диагностические коды/URL/пути и не отдавать неизвестные CJK/английские строки как обычный UI.
-3. **LOC-02/03 — остаточные строки:** повторно проверить все Dart screens/widgets/services, Kotlin bridge/services, Android resources, notifications, background entrypoints и onboarding/tutorial; каждое совпадение классифицировать как UI, legacy-compatibility, protocol, log/comment или legal text.
-4. **LOCALE/MIGRATION:** проверить все системные подписи, сохраняемые в preferences/registry/history; переводить только известные системные labels, не менять пользовательские данные и технические идентификаторы.
-5. **DICT/PLACEHOLDERS:** подтвердить отсутствие конфликтов одинаковых ключей, CJK в русских значениях, несовпадения `{placeholder}`, неучтённых literal `tr()` keys и ошибок fallback.
-6. **OSS/LICENSES:** подтвердить воспроизводимость генератора и сгенерированного файла; не менять тексты upstream-лицензий.
-7. **DOCS/READINESS:** обновить обе canonical docs одним согласованным checkpoint и пересчитать готовность только по подтверждённым критериям.
-8. **BLOCKERS:** физические тесты/установка APK, merge PR, release/deploy запрещены без явного разрешения пользователя.
+1. **CI/TEST:** получить green exact-head Dart core/backend, Flutter Analyze, localization/source-coverage/widget/regression tests и debug APK; исправить каждую первопричину failure.
+2. **ARTIFACT:** зафиксировать artifact ID и SHA-256 ZIP для успешного exact-head run; APK не устанавливать.
+3. **LOC-04:** завершить аудит динамических error/result/message/failureReason/tool-result/approval/sub-agent/background/native callback sinks; не показывать сырой неизвестный текст как обычный русский UI.
+4. **LOC-02/03:** повторно проверить все Dart screens/widgets/services, Kotlin bridges/services, Android resources, notifications, background entrypoints и tutorial/onboarding; классифицировать совпадения.
+5. **LOCALE/MIGRATION:** проверить сохранённые системные подписи и старые значения, не переписывая пользовательские данные.
+6. **DICT/PLACEHOLDERS:** проверить дубли ключей, CJK в русских значениях, literal `tr()` coverage, placeholder consistency и fallback.
+7. **OSS/LICENSES:** подтвердить воспроизводимость генератора и сохранность upstream license texts.
+8. **DOCS/READINESS:** поддерживать один актуальный checkpoint и пересчитать готовность только по подтверждённым критериям.
+9. **BLOCKERS:** физические тесты/установка APK, merge PR, release/deploy запрещены без явного разрешения пользователя.
