@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 
 import '../i18n/l10n.dart';
 import '../services/wireless_adb_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import '../widgets/h_text_field.dart';
@@ -124,7 +125,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
           ? (r.output.isEmpty ? tr('成功') : r.output)
           : (r.error.isEmpty
                 ? tr('失败')
-                : '${r.error}${r.output.isEmpty ? '' : '\n${r.output}'}');
+                : '${FriendlyError.format(r.error).message}${r.output.isEmpty ? '' : '\n${r.output}'}');
     });
     await _refresh();
   }
@@ -134,7 +135,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
     final r = await open();
     if (!mounted) return;
     if (!r.ok) {
-      showIosToast(context, trUserMessage(r.error.isEmpty ? tr('打不开系统设置页') : r.error));
+      showIosToast(context, FriendlyError.format(r.error.isEmpty ? tr('打不开系统设置页') : r.error).message);
     }
   }
 
@@ -143,7 +144,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
     final r = await _svc.startPairingNotification();
     if (!mounted) return;
     if (!r.ok) {
-      showIosToast(context, trUserMessage(r.error.isEmpty ? tr('没能发出配对通知') : r.error));
+      showIosToast(context, FriendlyError.format(r.error.isEmpty ? tr('没能发出配对通知') : r.error).message);
       return;
     }
     setState(() => _notificationActive = true);
