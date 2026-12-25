@@ -6,6 +6,7 @@ import 'package:heracles_backend/sub_agent.dart' as hsr;
 
 import '../i18n/l10n.dart';
 import '../services/sub_agent_controller.dart';
+import '../services/friendly_error.dart';
 import '../theme/cupertino_kit.dart';
 
 class SubAgentBar extends StatefulWidget {
@@ -167,7 +168,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
       if (mounted) {
         showIosToast(
           context,
-          tr('操作失败 {err}', args: {'err': '$e'}),
+          tr('操作失败 {err}', args: {'err': FriendlyError.format(e.toString()).message}),
         );
       }
     } finally {
