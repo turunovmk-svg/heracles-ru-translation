@@ -135,7 +135,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
       if (st.termuxInstalled) {
         showIosToast(context, tr('沙箱 2.0（含内嵌 Termux）已激活'));
       } else if (st.termuxError.isNotEmpty) {
-        showIosToast(context, tr('Alpine 已就绪；{error}', args: {'error': st.termuxError}));
+        showIosToast(context, tr('Alpine 已就绪；{error}', args: {'error': trUserMessage(st.termuxError)}));
       } else {
         showIosToast(context, tr('沙箱已激活'));
       }
@@ -439,7 +439,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     setState(() => _installingGitSsh = false);
                     showIosToast(
                       context,
-                      res.ok ? res.message : tr('安装失败：{error}', args: {'error': res.message}),
+                      res.ok ? trUserMessage(res.message) : tr('安装失败：{error}', args: {'error': trUserMessage(res.message)}),
                     );
                   },
           ),
@@ -928,7 +928,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
       context,
       r.ok
           ? (r.alreadyReady ? tr('编译环境已就绪') : tr('编译环境已装好'))
-          : tr('失败：{error}', args: {'error': r.message}),
+          : tr('失败：{error}', args: {'error': trUserMessage(r.message)}),
     );
   }
 
@@ -991,9 +991,9 @@ class _SandboxScreenState extends State<SandboxScreen> {
   /// 失败项转人话：优先点名"哪一项没删掉 + 为什么"。
   String _resetFailureText(SandboxBuildSuiteResetResult r) {
     if (r.failed.isNotEmpty) {
-      return r.failed.take(2).map((f) => '${f.path}（${f.reason}）').join('；');
+      return r.failed.take(2).map((f) => '${f.path}（${trUserMessage(f.reason)}）').join('；');
     }
-    return r.message.isEmpty ? tr('后端未返回原因') : r.message;
+    return r.message.isEmpty ? tr('后端未返回原因') : trUserMessage(r.message);
   }
 
   /// 构建触发重置沙箱操作的危险操作卡片。
