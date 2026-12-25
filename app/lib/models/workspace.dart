@@ -118,7 +118,9 @@ class HWorkspace {
   /// 宿主登记表的顺序决定，默认工作区可能被新登记的外部目录挤到中间甚至底部。
   /// 识别口径放在这里（单一真相），排序见 [sortWorkspacesForDisplay]。
   bool get isDefault =>
-      path.endsWith('/app-workspace') || name == '默认工作区';
+      path.endsWith('/app-workspace') ||
+      name == 'Рабочая область по умолчанию' ||
+      name == '默认工作区';
   /// **POSIX 级可写**（2026-10-10 新增）。
   ///
   /// 分区存储下，SAF 授权给的是 `content://` 权限 ——
