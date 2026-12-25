@@ -1142,4 +1142,14 @@ void main() {
     expect(sandbox, contains('safeSandboxError(e, "Не удалось выполнить операцию песочницы")'));
   });
 
+
+  test('agent bridge platform and memory errors are formatted before return', () {
+    final bridge = File('lib/services/agent_bridge.dart').readAsStringSync();
+    expect(bridge, contains('FriendlyError.format(e.message ?? e.code).message'));
+    expect(bridge, isNot(contains('throw AgentBridgeException(e.message ?? e.code)')));
+    expect(bridge, isNot(contains('error: e.message);')));
+    expect(bridge, isNot(contains('MemoryWriteResult.failure(e.message)')));
+    expect(bridge, contains('FriendlyError.format(e.toString()).message'));
+  });
+
 }

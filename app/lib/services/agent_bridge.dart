@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:heracles_backend/heracles_backend.dart' as hb;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../i18n/l10n.dart';
 import '../models/attachment.dart';
 import '../models/jev.dart';
 import '../models/message.dart';
@@ -16,6 +17,7 @@ import '../models/settings.dart';
 import '../models/workspace.dart';
 import '../background/agent_runtime.dart';
 import 'agent_background_client.dart';
+import 'friendly_error.dart';
 import 'local_agent.dart';
 import 'automation_schedule_math.dart';
 import 'device_capabilities.dart';
@@ -1663,7 +1665,7 @@ class AgentBridge {
       if (recovered != null) return recovered;
       throw const AgentBridgeException(hb.ContractFolderPicker.timeoutMessage);
     } on PlatformException catch (e) {
-      throw AgentBridgeException(e.message ?? e.code);
+      throw AgentBridgeException(FriendlyError.format(e.message ?? e.code).message);
     } on MissingPluginException {
       throw const AgentBridgeException('Связь с платформой ещё не готова');
     } finally {
@@ -1744,7 +1746,7 @@ class AgentBridge {
       );
       return m?.cast<String, dynamic>();
     } on PlatformException catch (e) {
-      throw AgentBridgeException(e.message ?? e.code);
+      throw AgentBridgeException(FriendlyError.format(e.message ?? e.code).message);
     } on MissingPluginException {
       throw const AgentBridgeException('Связь с платформой ещё не готова');
     }
@@ -2590,7 +2592,7 @@ class AgentBridge {
     } on MissingPluginException {
       return (ok: false, error: 'Текущая платформа не поддерживает выполнение чата в фоне');
     } on PlatformException catch (e) {
-      return (ok: false, error: e.message ?? e.code);
+      return (ok: false, error: FriendlyError.format(e.message ?? e.code).message);
     }
   }
 
@@ -2728,7 +2730,7 @@ class AgentBridge {
   /// 更早的实现（供对照）：
   /// ```dart
   /// } on PlatformException catch (e) {
-  ///   throw AgentBridgeException(e.message ?? e.code);
+  ///   throw AgentBridgeException(FriendlyError.format(e.message ?? e.code).message);
   /// } on MissingPluginException {
   ///   throw const AgentBridgeException('桥接未就绪 —— 请确认已重新构建 APK（不是热重载）');
   /// }
@@ -2893,7 +2895,7 @@ class AgentBridge {
     } on MissingPluginException {
       return (success: false, message: 'Платформа не реализует этот метод');
     } on PlatformException catch (e) {
-      return (success: false, message: e.message ?? 'Вызов не выполнен');
+      return (success: false, message: FriendlyError.format(e.message ?? 'Вызов не выполнен').message);
     }
   }
 
@@ -2916,7 +2918,7 @@ class AgentBridge {
     } on MissingPluginException {
       return (success: false, message: 'Платформа не реализует этот метод');
     } on PlatformException catch (e) {
-      return (success: false, message: e.message ?? 'Вызов не выполнен');
+      return (success: false, message: FriendlyError.format(e.message ?? 'Вызов не выполнен').message);
     }
   }
 
@@ -3184,9 +3186,9 @@ class AgentBridge {
         error: null,
       );
     } on MemoryServiceError catch (e) {
-      return (entries: const <MemoryEntry>[], error: e.message);
+      return (entries: const <MemoryEntry>[], error: FriendlyError.format(e.message).message);
     } catch (e) {
-      return (entries: const <MemoryEntry>[], error: 'Не удалось прочитать память: $e');
+      return (entries: const <MemoryEntry>[], error: 'Не удалось прочитать память: ${FriendlyError.format(e.toString()).message}');
     }
   }
 
@@ -3376,9 +3378,9 @@ class AgentBridge {
       final out = await op();
       return MemoryWriteResult(ok: true, bytes: out.bytes);
     } on MemoryServiceError catch (e) {
-      return MemoryWriteResult.failure(e.message);
+      return MemoryWriteResult.failure(FriendlyError.format(e.message).message);
     } catch (e) {
-      return MemoryWriteResult.failure('Не удалось записать память: $e');
+      return MemoryWriteResult.failure('Не удалось записать память: ${FriendlyError.format(e.toString()).message}');
     }
   }
 
@@ -3465,7 +3467,7 @@ class AgentBridge {
     } on MissingPluginException {
       return const PermissionLaunchResult.notSupported();
     } on PlatformException catch (e) {
-      return PermissionLaunchResult.notSupported(e.message);
+      return PermissionLaunchResult.notSupported(FriendlyError.format(e.message ?? 'Не удалось запросить разрешение').message);
     }
   }
 
@@ -3728,9 +3730,9 @@ class AgentBridge {
     } on FormatException {
       throw const AgentBridgeException('Ответ не является корректным JSON — проверьте правильность Base URL');
     } on SocketException catch (e) {
-      throw AgentBridgeException('Не удалось подключиться: ${e.message}');
+      throw AgentBridgeException(FriendlyError.format('Не удалось подключиться: ${e.message}').message);
     } on HttpException catch (e) {
-      throw AgentBridgeException('Ошибка запроса: ${e.message}');
+      throw AgentBridgeException(FriendlyError.format('Ошибка запроса: ${e.message}').message);
     }
   }
 
@@ -3872,7 +3874,7 @@ class AgentBridge {
       });
       return _maps(list);
     } on PlatformException catch (e) {
-      throw AgentBridgeException(e.message ?? e.code);
+      throw AgentBridgeException(FriendlyError.format(e.message ?? e.code).message);
     } on MissingPluginException {
       throw const AgentBridgeException('Связь с платформой ещё не готова');
     }
