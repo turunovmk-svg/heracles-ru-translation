@@ -964,10 +964,11 @@ class SessionStore {
     lastLoadHasEarlier = true;
     lastLoadTruncatedAtHead = truncated;
     lastError = truncated
-        ? '通道不支持尾部读取（旧宿主），且会话超过通道 1MB 上限：'
-            '当前只拿到前 1MB，**最新消息可能未显示**。请升级 App 后重新打开会话。'
-        : '通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 '
-            '${ContractSession.tailLoadLines} 条；更早的消息仍在磁盘上。';
+        ? tr('通道不支持尾部读取（旧宿主），且会话超过通道 1MB 上限：当前只拿到前 1MB，**最新消息可能未显示**。请升级 App 后重新打开会话。')
+        : tr(
+            '通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上。',
+            args: {'count': ContractSession.tailLoadLines},
+          );
     return _parseAndWindow(
       full,
       want: ContractSession.tailLoadLines,
