@@ -1560,7 +1560,7 @@ class _Room extends State<MeetingRoom> {
                                 ),
                               ),
                               subtitle: Text(
-                                '${e.usage}/${e.budget} tokens · ${e.elapsed ~/ 1000}s',
+                                '${e.usage}/${e.budget} токенов · ${e.elapsed ~/ 1000} с',
                                 style: TextStyle(
                                   fontSize: kBodySize,
                                   color: h.textFaint,
@@ -1590,7 +1590,7 @@ class _Room extends State<MeetingRoom> {
                                           ),
                                         ),
                                         Text(
-                                          '${r["estimated"] == true ? "≈" : ""}${r["total"]} tokens · ↑${r["input"] ?? "—"} ↓${r["output"] ?? "—"} · cache ${r["cached"]}',
+                                          '${r["estimated"] == true ? "≈" : ""}${r["total"]} токенов · ввод ${r["input"] ?? "—"} · вывод ${r["output"] ?? "—"} · кэш ${r["cached"]}',
                                           style: TextStyle(
                                             fontSize: kBodySize,
                                             color: h.textFaint,
@@ -1639,7 +1639,7 @@ class _Room extends State<MeetingRoom> {
                                           ? tr("思考中")
                                           : e.speaker == m.id
                                           ? tr("发言中")
-                                          : s["failed"][m.id] ?? "${tr("剩余发言")} ${e.quotas[m.id]}"} · ${s["costs"][m.id] ?? 0} tokens',
+                                          : s["failed"][m.id] ?? "${tr("剩余发言")} ${e.quotas[m.id]}"} · ${s["costs"][m.id] ?? 0} токенов',
                                       style: TextStyle(
                                         fontSize: kBodySize,
                                         color: h.textFaint,
