@@ -153,11 +153,11 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   static String _humanError(Object e) {
     final s = e.toString();
     // 通道未实现/未接通是"能力缺失"，不是用户操作错误
-    if (s.contains('未知方法') || s.contains('MethodNotFound')) {
+    if (s.contains('未知方法') || s.contains('MethodNotFound') || s.toLowerCase().contains('метод не поддерживается')) {
       return 'Эта версия не поддерживает управление окружением (канал envProfile не реализован)';
     }
     final safe = FriendlyError.format(s).message;
-    if (s.contains('不存在') || s.contains('not found')) {
+    if (s.contains('不存在') || s.toLowerCase().contains('не найден') || s.toLowerCase().contains('не существует') || s.contains('not found')) {
       return 'Служба окружения недоступна: $safe';
     }
     return 'Не удалось прочитать сведения об окружении: $safe';
