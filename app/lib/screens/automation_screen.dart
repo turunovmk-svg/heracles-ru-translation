@@ -178,7 +178,7 @@ class _AutomationScreenState extends State<AutomationScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = tr('保存失败：{error}', args: {'error': e});
+        _error = tr('保存失败：{error}', args: {'error': trUserMessage(e.toString())});
       });
     }
   }
