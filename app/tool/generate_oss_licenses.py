@@ -286,7 +286,7 @@ def main():
         dict(name='Stellar-API', version='1.0.3', group='platform',
              origin='原生', kind='MPL-2.0 / Apache-2.0', note='Канал расширенных прав устройства (Stellar)',
              text='Stellar-API (com.github.roro2239.Stellar-API 1.0.3)\n'
-                  'Указание в README о лицензии: изменённая часть проекта распространяется по Mozilla Public License 2.0 (MPL-2.0);'
+                  'Указание в README о лицензии: изменённая часть проекта распространяется по Mozilla Public License 2.0 (MPL-2.0); '
                   'исходный код Shizuku сохраняет лицензию Apache License 2.0.\n'
                   'Полный текст MPL-2.0: https://www.mozilla.org/en-US/MPL/2.0/\n'
                   'Примечание: файл LICENSE, на который ссылается README исходного репозитория, недоступен по ссылке; сведения приведены согласно README.\n\n'
