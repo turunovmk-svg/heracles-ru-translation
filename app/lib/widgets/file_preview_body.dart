@@ -1583,7 +1583,7 @@ FilePdfExportEligibility evaluatePdfExportEligibility(
     return const FilePdfExportEligibility(
       eligible: false,
       mode: PdfExportMode.unsupported,
-      reason: '文件路径为空',
+      reason: 'Путь к файлу не указан',
     );
   }
   final kind = data?.kind ?? classifyPreviewFile(target);
@@ -1604,13 +1604,13 @@ FilePdfExportEligibility evaluatePdfExportEligibility(
       const FilePdfExportEligibility(
         eligible: false,
         mode: PdfExportMode.unsupported,
-        reason: '复杂版式文件暂不支持原排版导出 PDF，可直接分享原文件',
+        reason: 'Экспорт в PDF с сохранением сложной исходной вёрстки пока не поддерживается. Можно поделиться исходным файлом.',
       ),
     PreviewFileKind.image || PreviewFileKind.binary =>
       const FilePdfExportEligibility(
         eligible: false,
         mode: PdfExportMode.unsupported,
-        reason: '当前文件类型不支持按文本导出 PDF，可直接分享原文件',
+        reason: 'Для этого типа файла экспорт в PDF как текста не поддерживается. Можно поделиться исходным файлом.',
       ),
   };
 }
@@ -1626,7 +1626,7 @@ Future<ShareFileResult> runPreviewShareAction({
     displayName: displayName,
   );
   if (!res.ok && !res.isCancelled) {
-    onToast?.call(trUserMessage(res.error ?? '分享失败'));
+    onToast?.call(trUserMessage(res.error ?? 'Не удалось поделиться файлом'));
   }
   return res;
 }
@@ -1640,7 +1640,7 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
 }) async {
   final eligibility = evaluatePdfExportEligibility(data, path);
   if (!eligibility.eligible) {
-    onToast?.call(trUserMessage(eligibility.reason ?? '当前文件不支持导出 PDF'));
+    onToast?.call(trUserMessage(eligibility.reason ?? 'Экспорт этого файла в PDF не поддерживается'));
     return null;
   }
   final sourceRef = (data?.path ?? path).trim();
@@ -1650,7 +1650,7 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
   );
   if (!prep.ok || prep.opId == null || prep.opId!.isEmpty) {
     if (!prep.isCancelled) {
-      onToast?.call(trUserMessage(prep.error ?? '生成 PDF 失败'));
+      onToast?.call(trUserMessage(prep.error ?? 'Не удалось создать PDF'));
     }
     return null;
   }
@@ -1662,7 +1662,7 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
     final savedName = (saved.savedName ?? prep.fileName ?? name).trim();
     onToast?.call(tr('已保存：{name}', args: {'name': savedName}));
   } else {
-    onToast?.call(trUserMessage(saved.error ?? '保存 PDF 失败'));
+    onToast?.call(trUserMessage(saved.error ?? 'Не удалось сохранить PDF'));
   }
   return saved;
 }
