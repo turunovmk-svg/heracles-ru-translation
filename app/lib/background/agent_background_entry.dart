@@ -44,6 +44,7 @@ import 'package:flutter/widgets.dart';
 import 'agent_runtime.dart';
 import '../models/settings.dart';
 import '../services/agent_bridge.dart';
+import '../services/friendly_error.dart';
 import '../services/local_agent.dart';
 import '../services/perf_baseline_telemetry.dart';
 import '../services/sub_agent_controller.dart';
@@ -799,7 +800,7 @@ Future<BackgroundTaskOutcome> _runTaskOnce(
     }
     return BackgroundTaskOutcome(ok: true, result: r.finalText, sessionId: r.sessionId);
   } catch (e) {
-    return BackgroundTaskOutcome(ok: false, error: 'Ошибка фонового выполнения: $e');
+    return BackgroundTaskOutcome(ok: false, error: 'Ошибка фонового выполнения: ${FriendlyError.format(e.toString()).message}');
   } finally {
     if (cancelToken != null) cancelToken.activeHandle = null;
     await sub?.cancel();
