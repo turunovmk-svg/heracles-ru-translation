@@ -96,7 +96,7 @@ object ShizukuManager {
     fun requestPermission() {
         if (!isAvailable()) return
         if (Shizuku.isPreV11()) {
-            throw IllegalStateException("Shizuku 版本过旧（pre-v11），请升级 Shizuku App")
+            throw IllegalStateException("Версия Shizuku устарела (ниже v11). Обновите приложение Shizuku.")
         }
         Shizuku.requestPermission(REQUEST_CODE)
     }
@@ -104,7 +104,7 @@ object ShizukuManager {
     /** 经 Shizuku binder 拿 IShizukuService（每次现取 —— binder 可能死亡重建） */
     private fun service(): IShizukuService {
         val binder: IBinder = Shizuku.getBinder()
-            ?: throw IllegalStateException("Shizuku binder 不可用（未启动或已断开）")
+            ?: throw IllegalStateException("Shizuku binder недоступен (служба не запущена или соединение разорвано)")
         val wrapped = ShizukuBinderWrapper(binder)
         return IShizukuService.Stub.asInterface(wrapped)
     }
@@ -122,7 +122,7 @@ object ShizukuManager {
         onResult: (success: Boolean, output: String) -> Unit,
     ) {
         if (!isAvailable()) {
-            onResult(false, "Shizuku 未安装或未运行 —— 请先安装并启动 Shizuku")
+            onResult(false, "Shizuku не установлен или не запущен. Сначала установите и запустите Shizuku.")
             return
         }
         if (hasPermission()) {
@@ -140,7 +140,7 @@ object ShizukuManager {
                 if (grantResult == PackageManager.PERMISSION_GRANTED) {
                     runCommand(command, onResult)
                 } else {
-                    onResult(false, "Shizuku 授权被拒绝")
+                    onResult(false, "В разрешении Shizuku отказано")
                 }
             }
         }
@@ -175,7 +175,7 @@ object ShizukuManager {
         onResult: (success: Boolean, output: String) -> Unit,
     ) {
         if (!isAvailable()) {
-            onResult(false, "Shizuku 未安装或未运行")
+            onResult(false, "Shizuku не установлен или не запущен")
             return
         }
         val listener = object : Shizuku.OnRequestPermissionResultListener {
@@ -186,7 +186,7 @@ object ShizukuManager {
                 if (grantResult == PackageManager.PERMISSION_GRANTED) {
                     runCommand(command, onResult)
                 } else {
-                    onResult(false, "Shizuku 授权被拒绝")
+                    onResult(false, "В разрешении Shizuku отказано")
                 }
             }
         }
