@@ -345,8 +345,8 @@ class SessionStore {
         sid.contains('\u0000');
     if (illegal) {
       throw ArgumentError(
-        '会话 id 非法（空串 / 含路径分隔符 / 含 `..` / NUL / 绝对路径）：'
-        '`$sessionId` —— 拒绝拼文件路径（防目录穿越）。',
+        'Недопустимый идентификатор сессии (пустой, содержит разделитель пути, `..`, NUL или является абсолютным): '
+        '`$sessionId`. Формирование пути отклонено во избежание выхода за пределы каталога.',
       );
     }
     return sid;
@@ -355,11 +355,11 @@ class SessionStore {
   /// 规范化工作区根路径格式并校验其为绝对路径。
   static String _normalizeRoot(String raw) {
     final t = raw.trim().replaceAll('\\', '/');
-    if (t.isEmpty) throw ArgumentError('workspaceRoot 不能为空');
+    if (t.isEmpty) throw ArgumentError('Путь к рабочей области не может быть пустым.');
     if (!t.startsWith('/')) {
       throw ArgumentError(
-        'workspaceRoot 必须是设备上的绝对路径（收到 `$raw`）。'
-        'SAF 工作区请传 `picker.folder` 返回的 path。',
+        'Путь к рабочей области должен быть абсолютным (получено: `$raw`). '
+        'Для SAF передайте путь, возвращённый `picker.folder`.',
       );
     }
     final cleaned = t.replaceAll(RegExp('/{2,}'), '/');
@@ -408,13 +408,13 @@ class SessionStore {
     final read = await _readIndex();
     if (read.error != null) return CapabilityFailure(read.error!);
     final list = _sorted(read.items);
-    final buf = StringBuffer('会话 ${list.length} 个：');
+    final buf = StringBuffer('Сессий: ${list.length}.');
     if (list.isEmpty) {
-      buf.write('（还没有会话）');
+      buf.write(' Пока нет ни одной сессии.');
     } else {
       for (final m in list) {
         buf.write('\n- ${m.id}  ${m.title}'
-            '${m.starred ? " [收藏]" : ""}${m.archived ? " [归档]" : ""}');
+            '${m.starred ? " [избранное]" : ""}${m.archived ? " [архив]" : ""}');
       }
     }
     return CapabilitySuccess(
@@ -1154,8 +1154,8 @@ class SessionStore {
     if (_appending) {
       // 检测到并发：如实失败比悄悄丢一行好
       lastError = 'Предыдущее добавление в эту сессию ещё не завершено (параллельный вызов appendMessage).'
-          '会话是 append-only 的，并发读改写会丢行 ⇒ 已拒绝本次写入。'
-          '调用方必须把同一会话的 append 串行化。';
+          'История ведётся только добавлением; параллельная запись может потерять строки, поэтому операция отклонена. '
+          'Последовательные добавления одной сессии должен обеспечивать вызывающий код.';
       return false;
     }
     _appending = true;
@@ -1164,7 +1164,7 @@ class SessionStore {
       final entry = _normalizeEntry(message);
       if (entry == null) {
         lastError = 'В строке сообщения отсутствует role или есть несериализуемый объект; запись не выполнена.'
-            '`.jsonl` 每行都必须有 role，否则读方不知道该怎么画。';
+            'Каждая строка `.jsonl` должна содержать role, чтобы интерфейс мог её отобразить.';
         return false;
       }
       final line = _encodeLine(entry);
@@ -1258,11 +1258,11 @@ class SessionStore {
     } else {
       if (raw['truncated'] == true) {
         lastError = 'История превышает лимит канала в 1 МБ; прочитать её полностью невозможно'
-            '（当前 APK 还没有 fs.appendText 快速追加）。'
-            '**本次没有写入** —— 在"只读到前半截"的状态下拼新行再写回，'
-            '会把没读到的那部分永久删掉。\n'
-            '请升级 App，或先把旧会话归档/裁短。\n'
-            '文件：$path';
+            '(в этой версии нет быстрого добавления через fs.appendText). '
+            'Запись отменена: перезапись неполного содержимого могла бы безвозвратно удалить конец истории. '
+            ''
+            'Обновите приложение или сначала архивируйте/сократите старую сессию.\n'
+            'Файл: $path';
         return false;
       }
       existing = (raw['text'] as String?) ?? '';
