@@ -4849,14 +4849,14 @@ class _ImageGenSettingsPageState extends State<ImageGenSettingsPage> {
             const SizedBox(height: HSpace.md),
             HTextField(
               controller: _urlCtrl,
-              label: 'Base URL',
+              label: 'Базовый URL',
               hint: 'https://api.example.com/v1',
               keyboardType: TextInputType.url,
             ),
             const SizedBox(height: HSpace.md),
             HTextField(
               controller: _keyCtrl,
-              label: 'API Key',
+              label: 'API-ключ',
               hint: 'sk-...',
               obscureText: true,
             ),
@@ -5115,14 +5115,14 @@ class _VideoGenSettingsPageState extends State<VideoGenSettingsPage> {
             const SizedBox(height: HSpace.md),
             HTextField(
               controller: _urlCtrl,
-              label: 'Base URL',
+              label: 'Базовый URL',
               hint: 'https://api.example.com/v1',
               keyboardType: TextInputType.url,
             ),
             const SizedBox(height: HSpace.md),
             HTextField(
               controller: _keyCtrl,
-              label: 'API Key',
+              label: 'API-ключ',
               hint: 'sk-...',
               obscureText: true,
             ),
@@ -5390,14 +5390,14 @@ class _CloudTtsSettingsPageState extends State<CloudTtsSettingsPage> {
             const SizedBox(height: HSpace.md),
             HTextField(
               controller: _urlCtrl,
-              label: 'Base URL',
+              label: 'Базовый URL',
               hint: 'https://api.example.com/v1',
               keyboardType: TextInputType.url,
             ),
             const SizedBox(height: HSpace.md),
             HTextField(
               controller: _keyCtrl,
-              label: 'API Key',
+              label: 'API-ключ',
               hint: 'sk-...',
               obscureText: true,
             ),
@@ -5836,7 +5836,7 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
             hint: tr('例如：我的 DeepSeek'),
           ),
           _Field(
-            label: 'Base URL',
+            label: 'Базовый URL',
             controller: _baseUrl,
             hint: 'https://api.deepseek.com/v1',
             keyboard: TextInputType.url,
@@ -5910,7 +5910,7 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
           //   「要模型名干嘛？下面不是加入了嘛？」）——
           //   模型从**模型目录**选（目录第一项 = 实际发送用的 model）。
           _Field(
-            label: 'API Key',
+            label: 'API-ключ',
             controller: _apiKey,
             hint: 'sk-...',
             obscure: _obscure,
