@@ -307,7 +307,7 @@ class AppUpdateService {
         final partFile = File(tmpPath);
         if (!partFile.existsSync() || !_isValidApkFile(partFile)) {
           if (partFile.existsSync()) partFile.deleteSync();
-          throw const FileSystemException('安装包校验失败（可能返回了网页而非 APK）');
+          throw const FileSystemException('Проверка установочного файла не пройдена: вместо APK могла быть загружена веб-страница');
         }
         final targetFile = File(targetPath);
         if (targetFile.existsSync()) targetFile.deleteSync();
@@ -320,7 +320,7 @@ class AppUpdateService {
         lastError = e;
       }
     }
-    throw lastError ?? const FileSystemException('安装包下载失败');
+    throw lastError ?? const FileSystemException('Не удалось загрузить установочный файл');
   }
 
   /// 生成「主线路 + 自动备用线路」候选列表（Gitee ↔ GitHub 互为兜底）。
@@ -424,11 +424,11 @@ class AppUpdateService {
     if (error is FileSystemException) {
       // Known download failures originate from Chinese literals above; map them
       // to dictionary keys instead of leaking the source language into RU UI.
-      if (error.message == '安装包校验失败（可能返回了网页而非 APK）') {
-        return tr('安装包校验失败（可能返回了网页而非 APK）');
+      if (error.message == 'Проверка установочного файла не пройдена: вместо APK могла быть загружена веб-страница') {
+        return tr('Проверка установочного файла не пройдена: вместо APK могла быть загружена веб-страница');
       }
-      if (error.message == '安装包下载失败') {
-        return tr('安装包下载失败');
+      if (error.message == 'Не удалось загрузить установочный файл') {
+        return tr('Не удалось загрузить установочный файл');
       }
       return trUserMessage(error.message);
     }
