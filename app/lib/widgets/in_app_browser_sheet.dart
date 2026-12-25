@@ -167,9 +167,20 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
   Future<String> _evalJs(String script) async {
     final ch = _channel;
     if (ch == null) return '';
-    final res = await ch.invokeMethod<dynamic>('evalJs', {'script': script});
-    return res?.toString() ?? '';
+    try {
+      final res = await ch.invokeMethod<dynamic>('evalJs', {'script': script});
+      return res?.toString() ?? '';
+    } on PlatformException {
+      return _nativeScriptError;
+    }
   }
+
+  static const String _nativeScriptError = '__HERACLES_NATIVE_SCRIPT_ERROR__';
+
+  bool _isNativeScriptError(String result) => result == _nativeScriptError;
+
+  CapabilityFailure _scriptFailure() =>
+      const CapabilityFailure('Не удалось выполнить действие в браузере');
 
   @override
   Future<CapabilityResult> navigate(String url) async {
@@ -184,6 +195,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
     final res = await _evalJs(
       '(function(){var el=document.querySelector($sel);if(!el)return "NOT_FOUND";el.click();return "OK";})()',
     );
+    if (_isNativeScriptError(res)) return _scriptFailure();
     if (res.contains('NOT_FOUND')) {
       return CapabilityFailure('Элемент не найден: $selector');
     }
@@ -197,6 +209,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
     final res = await _evalJs(
       '(function(){var el=document.querySelector($sel);if(!el)return "NOT_FOUND";el.focus();el.value=$val;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));return "OK";})()',
     );
+    if (_isNativeScriptError(res)) return _scriptFailure();
     if (res.contains('NOT_FOUND')) {
       return CapabilityFailure('Поле ввода не найдено: $selector');
     }
@@ -206,13 +219,15 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
   @override
   Future<CapabilityResult> scroll(String direction) async {
     final dy = direction.toLowerCase() == 'up' ? -600 : 600;
-    await _evalJs('window.scrollBy(0, $dy); "OK";');
+    final result = await _evalJs('window.scrollBy(0, $dy); "OK";');
+    if (_isNativeScriptError(result)) return _scriptFailure();
     return CapabilitySuccess('Прокрутка: $direction');
   }
 
   @override
   Future<CapabilityResult> readDom() async {
     final html = await _evalJs('(document.body&&document.body.innerText||"").slice(0,4000)');
+    if (_isNativeScriptError(html)) return _scriptFailure();
     return CapabilitySuccess(html.isEmpty ? '(На странице нет видимого текста)' : html);
   }
 

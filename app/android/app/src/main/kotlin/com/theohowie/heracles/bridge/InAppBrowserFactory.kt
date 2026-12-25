@@ -266,7 +266,7 @@ private class InAppBrowserPlatformView(
                                     result.success(value ?: "")
                                 }
                             }.onFailure { e ->
-                                result.success("ERR:${e.message}")
+                                result.success("__HERACLES_NATIVE_SCRIPT_ERROR__")
                             }
                         }
                     }

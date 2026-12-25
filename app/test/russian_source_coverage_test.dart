@@ -1028,4 +1028,19 @@ void main() {
     );
   });
 
+
+  test('native browser script errors do not expose exception details', () {
+    final native = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/InAppBrowserFactory.kt',
+    ).readAsStringSync();
+    final browser = File('lib/widgets/in_app_browser_sheet.dart').readAsStringSync();
+    expect(native, contains('result.success("__HERACLES_NATIVE_SCRIPT_ERROR__")'));
+    expect(native, isNot(contains(r'result.success("ERR:${e.message}")')));
+    expect(browser, contains("static const String _nativeScriptError = '__HERACLES_NATIVE_SCRIPT_ERROR__'"));
+    expect(browser, contains('Не удалось выполнить действие в браузере'));
+    expect(browser, contains('if (_isNativeScriptError(res)) return _scriptFailure();'));
+    expect(browser, contains('if (_isNativeScriptError(result)) return _scriptFailure();'));
+    expect(browser, contains('if (_isNativeScriptError(html)) return _scriptFailure();'));
+  });
+
 }
