@@ -107,7 +107,7 @@ class _McpScreenState extends State<McpScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
-      setState(() => _error = trUserMessage(r.error ?? tr('保存失败')));
+      setState(() => _error = FriendlyError.format(r.error ?? tr('保存失败')).message);
       return;
     }
     await _reload();
@@ -173,7 +173,7 @@ class _McpScreenState extends State<McpScreen> {
     final r = await _service.deleteServer(cfg.name);
     if (!mounted) return;
     if (!r.ok) {
-      setState(() => _error = trUserMessage(r.error ?? tr('删除失败')));
+      setState(() => _error = FriendlyError.format(r.error ?? tr('删除失败')).message);
       return;
     }
     await _reload();
@@ -332,7 +332,7 @@ class _McpEditorSheetBodyState extends State<_McpEditorSheetBody> {
     if (!r.ok) {
       setState(() {
         _saving = false;
-        _error = trUserMessage(r.error ?? tr('保存失败'));
+        _error = FriendlyError.format(r.error ?? tr('保存失败')).message;
       });
       return;
     }
