@@ -132,3 +132,26 @@
 - LOC-02/LOC-03/LOC-04/LOC-06 остаются частичными до завершения полного аудита Dart UI/services, Kotlin/resources, уведомлений/фоновых путей, словарных дублей и placeholders.
 - Readiness: **72% provisional**, без повышения. PR #1 открыт/draft; `main` не изменён. Запреты на merge/release/deploy/установку APK/физические тесты сохраняются.
 - Приоритет: получить exact-head CI, исправить любые падения, затем продолжить аудит и регрессионные тесты оставшихся динамических пользовательских сообщений.
+
+
+## Актуальная контрольная точка — 2026-12-25, аудит локализации
+
+- Предыдущий code/test SHA: `88f8ff761e2632aa7efe5010c92e908a1cabd141`; docs checkpoint commit создаётся после него. Проверять статус workflow по фактическому HEAD PR, а не переносить результаты со старых SHA.
+- PR #1 остаётся open/draft/unmerged; base/main SHA `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, main не изменён.
+- Исправлены новые найденные hard-coded пользовательские строки: tutorial, подписи workbench, approval descriptions/toast, нативная инструкция разрешений, ошибки/route labels shell, метаданные лицензий и русское имя встроенной рабочей области. Добавлена совместимость со старым именем workspace и legacy output-step marker.
+- Динамические error sinks в search settings, file preview и automation wiring теперь используют `FriendlyError.format()`; расширены regression/source-coverage assertions. В лицензиях переведены только поля происхождения/примечания и вручную добавленное пояснение о лицензии Stellar; текст самих upstream-лицензий оставлен без изменения.
+- Повторный скан Dart screens/widgets/services, прочих Dart, native Kotlin и Android XML не показал новых явных исполняемых CJK UI-строк в проверенных областях; оставшиеся CJK-попадания относятся преимущественно к комментариям, логам, regex/парсингу старых сообщений и compatibility markers. Это сильнее предыдущей выборочной проверки, но не считается доказательством полного runtime-покрытия.
+- CI на SHA `88f8ff761e2632aa7efe5010c92e908a1cabd141`: run [51822393206](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51822393206), на момент записи выполнялся/ожидал; артефакт и итоговый checksum не подтверждены. Промежуточный run `51821923261` на SHA `00cc664f6681557fe4e881fcea43063dd818f9f4` падал из-за старого тестового ожидания tutorial; в следующих коммитах tutorial переведён напрямую. Нужен зелёный exact-head CI на актуальном HEAD, включая docs commit.
+- LOC-02/LOC-03/LOC-04/LOC-06 остаются частичными до завершения динамических sink-путей, полного runtime/source-coverage, проверки placeholders/терминологии и exact-head CI.
+- Readiness остаётся **72% provisional**. Не повышать до выполнения критериев ниже.
+
+### Оставшиеся требования — приоритет
+
+1. **CI/TEST:** подтвердить green exact-head Dart core/backend, Flutter Analyze, localization/source-coverage/widget/regression tests и debug APK; при падении исправить первопричину и перезапустить. Зафиксировать artifact ID + SHA-256.
+2. **LOC-04 — динамические ошибки:** пройти все result/error/message/exception/failureReason/tool-result/approval/sub-agent/memory/sandbox/MCP/JEV/GitHub/bot sinks; не терять диагностические коды/URL/пути и не отдавать неизвестные CJK/английские строки как обычный UI.
+3. **LOC-02/03 — остаточные строки:** повторно проверить все Dart screens/widgets/services, Kotlin bridge/services, Android resources, notifications, background entrypoints и onboarding/tutorial; каждое совпадение классифицировать как UI, legacy-compatibility, protocol, log/comment или legal text.
+4. **LOCALE/MIGRATION:** проверить все системные подписи, сохраняемые в preferences/registry/history; переводить только известные системные labels, не менять пользовательские данные и технические идентификаторы.
+5. **DICT/PLACEHOLDERS:** подтвердить отсутствие конфликтов одинаковых ключей, CJK в русских значениях, несовпадения `{placeholder}`, неучтённых literal `tr()` keys и ошибок fallback.
+6. **OSS/LICENSES:** подтвердить воспроизводимость генератора и сгенерированного файла; не менять тексты upstream-лицензий.
+7. **DOCS/READINESS:** обновить обе canonical docs одним согласованным checkpoint и пересчитать готовность только по подтверждённым критериям.
+8. **BLOCKERS:** физические тесты/установка APK, merge PR, release/deploy запрещены без явного разрешения пользователя.
