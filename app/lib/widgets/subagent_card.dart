@@ -15,6 +15,19 @@ import 'package:flutter/material.dart';
 
 import '../i18n/l10n.dart';
 import '../theme/app_theme.dart';
+
+String _safeSubAgentSummary(String value) {
+  final text = value.trim();
+  if (text.isEmpty) return text;
+  final hasCjk = RegExp(r'[\u3400-\u9fff]').hasMatch(text);
+  final hasCyrillic = RegExp(r'[\u0400-\u04ff]').hasMatch(text);
+  final hasLatin = RegExp(r'[A-Za-z]').hasMatch(text);
+  if (hasCjk || (!hasCyrillic && hasLatin)) {
+    return 'Сводка недоступна на русском языке';
+  }
+  return text;
+}
+
 import '../theme/cupertino_kit.dart';
 import 'h_ui/h_ui.dart';
 import 'tool_call_card.dart' show MarkdownLite;
@@ -1235,7 +1248,7 @@ class _SubAgentDetailBodyState extends State<_SubAgentDetailBody> {
   Widget _buildContent(BuildContext context, SubAgentRunItem item) {
     final h = Hue.of(context);
     final bodyText = item.summary.isNotEmpty
-        ? item.summary
+        ? _safeSubAgentSummary(item.summary)
         : (item.streamText.isNotEmpty
             ? item.streamText
             : (item.running ? tr('子代理正在执行…') : tr('（无输出）')));
