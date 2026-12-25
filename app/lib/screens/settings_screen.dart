@@ -1345,7 +1345,7 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
       final r = await AgentBridge().requestPermissionDetailed(kind);
       if (!mounted) return;
       if (!r.ok) {
-        showIosToast(context, r.error ?? tr('没能打开系统授权界面'));
+        showIosToast(context, trUserMessage(r.error ?? tr('没能打开系统授权界面')));
         return;
       }
       if (r.action == PermissionAction.settingsOpened) {
@@ -1387,7 +1387,7 @@ class _DevicePermissionPageState extends State<DevicePermissionPage>
     if (!mounted) return;
     setState(() {
       _shizukuOk = r.success;
-      _shizukuMsg = r.message;
+      _shizukuMsg = trUserMessage(r.message);
     });
     await _refresh();
     if (!mounted) return;
@@ -2856,7 +2856,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     } else {
       injection.add(
         Text(
-          budget?.message ?? 'Ожидает подключения серверной части B1',
+          trUserMessage(budget?.message ?? 'Ожидает подключения серверной части B1'),
           style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
         ),
       );
@@ -3022,7 +3022,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
       case MemoryLoadStatus.unavailable:
         return [
           Text(
-            snap.message ?? tr('暂不可用'),
+            trUserMessage(snap.message ?? tr('暂不可用')),
             style: TextStyle(fontSize: kBodySize, height: 1.55, color: h.textFaint),
           ),
         ];
@@ -5649,10 +5649,10 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
       );
     } on AgentBridgeException catch (e) {
       if (!mounted) return;
-      if (!autoTriggered) setState(() => _modelsError = e.message);
+      if (!autoTriggered) setState(() => _modelsError = trUserMessage(e.message));
     } catch (e) {
       if (!mounted) return;
-      if (!autoTriggered) setState(() => _modelsError = '$e');
+      if (!autoTriggered) setState(() => _modelsError = trUserMessage('$e'));
     } finally {
       if (mounted) setState(() => _loadingModels = false);
     }
