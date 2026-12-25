@@ -209,8 +209,8 @@ void main() {
 
     final note =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-go-note')));
-    expect(note.data, contains('安装失败'));
-    expect(note.data, contains('网络不可达'));
+    expect(note.data, contains('Установка не выполнены'));
+    expect(note.data, isNot(matches(RegExp(r'[\u3400-\u9fff]'))));
     expect(note.data, isNot(contains('已安装')), reason: '失败绝不许写成已安装');
     // 失败后仍不在「已安装环境」列表里
     expect(find.byKey(const Key('sandbox-env-go-status')), findsNothing);
@@ -300,7 +300,7 @@ void main() {
     expect(remove.onPressed, isNull, reason: '未实现的隔离档不许给卸载按钮');
   });
 
-  testWidgets('★★ 自由出网 + high 风险：风险标 + riskNote 原样（含"策略级，非硬隔离"）',
+  testWidgets('★★ 自由出网 + high 风险：风险说明翻译成俄语并保留安全边界',
       (tester) async {
     final fake = _FakeSandbox(
       profile: _profile(
@@ -315,7 +315,10 @@ void main() {
     expect(find.byKey(const Key('sandbox-env-risk-badge')), findsOneWidget);
     final note = tester
         .widget<Text>(find.byKey(const Key('sandbox-env-risk-note')));
-    expect(note.data, contains('策略级，非硬隔离'));
+    expect(note.data, contains('политик'));
+    expect(note.data, contains('жёсткой изоляции'));
+    expect(note.data, isNot(matches(RegExp(r'[\u3400-\u9fff]'))));
+    expect(note.data, contains('prompt injection'));
     final net =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-network')));
     expect(net.data, contains('自由出网'));
@@ -333,6 +336,29 @@ void main() {
         reason: '降级时不许出现可点的安装假开关');
     expect(find.byKey(const Key('sandbox-env-node-remove')), findsNothing,
         reason: '降级时不许出现可点的卸载假开关');
+  });
+
+  testWidgets('★ 未知中文动态错误不会原样泄漏到俄语 UI', (tester) async {
+    final fake = _FakeSandbox(
+      profile: _profile(),
+      installResults: const <String, SandboxEnvInstallResult>{
+        'go': SandboxEnvInstallResult(
+          ok: false,
+          name: 'go',
+          error: '未知错误：下载失败',
+          registryWarning: '镜像源不可用',
+        ),
+      },
+    );
+    await tester.pumpWidget(_wrap(SandboxEnvSection(service: fake)));
+    await tester.pumpAndSettle();
+    await _installViaSheet(tester, 'go');
+
+    final note = tester.widget<Text>(
+      find.byKey(const Key('sandbox-env-go-note')),
+    );
+    expect(note.data, isNot(matches(RegExp(r'[\u3400-\u9fff]'))));
+    expect(note.data, contains('Операция не выполнена'));
   });
 
   testWidgets('★ 项目认不出 ⇒ 显示「认不出项目类型」，不猜命令', (tester) async {
