@@ -634,7 +634,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
 
     final buf = StringBuffer();
     final shown = path.trim().isEmpty ? '.' : path.trim();
-    buf.writeln('工作区目录：`$shown`${recursive ? "（递归）" : ""}');
+    buf.writeln('Каталог рабочей области: `$shown`${recursive ? "(рекурсивно)" : ""}');
     if (entries.isEmpty) {
       buf.writeln('(Пустой каталог)');
     } else {
@@ -645,8 +645,8 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (truncated) {
       buf.writeln();
       buf.writeln(
-        '⚠️ 已截断：最多返回 $limit 项（另有未列出的条目）。'
-        '需要更精确的结果请用 find_files 按模式查找。',
+        '⚠️ Результат обрезан: показано не более $limit элементов; есть и другие записи.'
+        'Для более точного поиска используйте `find_files` с шаблоном.',
       );
     }
     return CapabilitySuccess(
@@ -719,19 +719,19 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (statErr != null) return CapabilityFailure(statErr);
     if (stat['exists'] != true) {
       return CapabilityFailure(
-        '文件不存在：`${path.trim()}`。先用 list_files / find_files 确认路径。',
+        'Файл не найден: `${path.trim()}`. Сначала проверьте путь с помощью `list_files` или `find_files`.',
         isRetryable: true,
       );
     }
     if (stat['isDir'] == true) {
-      return CapabilityFailure('`${path.trim()}` 是目录，不是文件。列目录请用 list_files。');
+      return CapabilityFailure('`${path.trim()}` — каталог, а не файл. Для просмотра каталога используйте `list_files`.');
     }
     final size = _asInt(stat['size']) ?? 0;
     if (size > _Limits.maxReadFileBytes) {
       return CapabilityFailure(
         '文件太大（${_formatSize(size)}，上限 '
         '${_formatSize(_Limits.maxReadFileBytes)}）：`${path.trim()}`。'
-        '请用 find_files / grep_files 定位，或换一个更小的文件。',
+        'Найдите нужный фрагмент через `find_files` или `grep_files` либо выберите файл поменьше.',
       );
     }
 
@@ -744,9 +744,9 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final lines = const LineSplitter().convert(r.text);
     if (lines.isEmpty) {
       return CapabilitySuccess(
-        '（文件为空，或该区间没有内容）—— `$shown`\n'
+        '(Файл пуст или в этом диапазоне нет содержимого) — `$shown`\n'
         '⚠️ 通道不返回总行数，所以无法区分"文件是空的"与"起始行 $offset 超出了末尾"。'
-        '要确认的话用 offset=1 从头读。',
+        'Чтобы проверить, начните чтение с `offset=1`.',
         metadata: <String, dynamic>{'lines': 0, 'truncated': r.truncated},
       );
     }
@@ -848,7 +848,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     } on MissingPluginException {
       return const CapabilityFailure('Текущая среда не поддерживает чтение двоичных данных: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('读取二进制失败：${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось прочитать двоичные данные: ${e.message ?? e.code}');
     }
   }
 
@@ -868,7 +868,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
       return const CapabilityFailure('Нет данных для записи (0 байт). Создание пустого файла отклонено.');
     }
     if (bytes.length > maxBytes) {
-      return CapabilityFailure('写入过大（${bytes.length} 字节，上限 $maxBytes）——请拆分');
+      return CapabilityFailure('Объём записи слишком велик (${bytes.length} байт, лимит $maxBytes). Разделите данные на части.');
     }
     final existed = await exists(path);
     try {
@@ -888,7 +888,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     } on MissingPluginException {
       return const CapabilityFailure('Текущая среда не поддерживает запись двоичных данных: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('写入二进制失败：${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось записать двоичные данные: ${e.message ?? e.code}');
     }
   }
 
@@ -1019,7 +1019,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (werr != null) return CapabilityFailure(werr);
 
     return CapabilitySuccess(
-      '已修改 `$path`（1 处替换，${_lineDelta(original, updated)}）。',
+      'Файл `$path` изменён (замена в одном месте; ${_lineDelta(original, updated)}).',
       metadata: <String, dynamic>{
         'replacements': 1,
         'bytesBefore': utf8.encode(original).length,
@@ -1077,8 +1077,8 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final b = const LineSplitter().convert(before).length;
     final a = const LineSplitter().convert(after).length;
     final d = a - b;
-    if (d == 0) return '行数不变（$a 行）';
-    return d > 0 ? '新增 $d 行（$b→$a 行）' : '删除 ${-d} 行（$b→$a 行）';
+    if (d == 0) return 'Число строк не изменилось ($a).';
+    return d > 0 ? 'Добавлено строк: $d ($b → $a).' : 'Удалено строк: ${-d} ($b → $a).';
   }
 
   // ------------------------------------------------------------ applyPatch
@@ -1293,7 +1293,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (abs == null) return _fail();
     if (abs == _root) {
       // 与 backend 一致：拒绝删工作区根本身（删除不可恢复）
-      return const CapabilityFailure('拒绝删除工作区根目录本身。要清理内容请指定具体的子目录或文件。');
+      return const CapabilityFailure('Нельзя удалить корневой каталог рабочей области. Для очистки укажите конкретную папку или файл.');
     }
 
     final raw = await _ch.call('fs.delete', <String, Object?>{
@@ -1306,9 +1306,9 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final err = errorOf(raw);
     if (err != null) return CapabilityFailure(err);
     if (raw['existed'] == false) {
-      return CapabilityFailure('路径不存在：`${path.trim()}`（没有可删除的东西）。');
+      return CapabilityFailure('Путь не существует: `${path.trim()}`. Удалять нечего.');
     }
-    return CapabilitySuccess('已删除 `${path.trim()}`${recursive ? "（递归）" : ""}。');
+    return CapabilitySuccess('Удалено: `${path.trim()}`${recursive ? " (рекурсивно)" : ""}.');
   }
 
   // --------------------------------------------------------- move / copy
@@ -1364,7 +1364,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
   }) async {
     if (pattern.trim().isEmpty) {
       return const CapabilityFailure(
-        '`pattern` 不能为空。例：`**/*.dart`。',
+        'Параметр `pattern` не должен быть пустым. Пример: `**/*.dart`.',
         isRetryable: true,
       );
     }
@@ -1402,7 +1402,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
       '${truncated ? "（已截断）" : ""}：',
     );
     if (hits.isEmpty) {
-      buf.writeln('（没有匹配。模式区分大小写；`**` 匹配任意层目录。）');
+      buf.writeln('(Совпадений нет. Шаблон чувствителен к регистру; `**` соответствует каталогам любой глубины.)');
     } else {
       for (final h in hits) {
         buf.writeln(h);
@@ -1858,7 +1858,7 @@ class DeviceShellCapability implements ShellCapability {
       return CapabilityFailure(
         '${text.trimRight()}\n\n'
         '⚠️ 设备上没有可用的 shell 通道（EXIT_NO_SHELL = ${_Limits.exitNoShell}），'
-        '命令**根本没有执行**。\n'
+        'Команда **вообще не запускалась**.\n'
         '这不是命令写错了，也不是超时：需要先在 App 里启动 Stellar 或 Shizuku 服务'
         '（设备权限页可以看状态），然后重试。',
         isRetryable: false,
@@ -1900,7 +1900,7 @@ class DeviceShellCapability implements ShellCapability {
       buf.write(stderr);
     }
     if (buf.isEmpty) {
-      buf.write(timedOut ? '（超时，无输出）' : '（无输出）');
+      buf.write(timedOut ? '(Время ожидания истекло, вывода нет)' : '(Нет вывода)');
     }
     if (channelError != null && channelError.trim().isNotEmpty) {
       buf.writeln();
@@ -1909,9 +1909,9 @@ class DeviceShellCapability implements ShellCapability {
     if (truncated) {
       buf.writeln();
       buf.writeln(
-        '⚠️ 输出已截断：stdout / stderr 各自上限 1MB。'
+        '⚠️ Вывод обрезан: лимит для stdout и stderr — по 1 МБ на каждый поток.'
         '${truncatedNote?.trim().isNotEmpty == true ? truncatedNote!.trim() : ""}'
-        '需要看完整输出请把命令改成输出到文件，再用 read_file 分段读。',
+        'Чтобы получить полный вывод, перенаправьте его в файл и прочитайте частями через `read_file`.',
       );
     }
     if (durationMs != null && durationMs >= 0) {
@@ -2001,7 +2001,7 @@ class DeviceSkillsCapability implements SkillsCapability {
     final root = await SkillsService.globalHome();
     if (root == null || root.trim().isEmpty) {
       return const CapabilityFailure(
-        '宿主没有返回全局技能目录，装不了技能（请确认 App 版本支持技能页）。',
+        'Хост не вернул общий каталог навыков, поэтому установка невозможна. Проверьте, поддерживает ли ваша версия приложения экран навыков.',
       );
     }
     // 与「技能页手动安装」同样的标准形态：一个 SKILL.md 走 parseSkillPackage。
@@ -2020,7 +2020,7 @@ class DeviceSkillsCapability implements SkillsCapability {
       return CapabilityFailure(outcome.message);
     }
     return CapabilitySuccess(
-      '已装上「${outcome.installedName ?? name}」',
+      'Установлено: «${outcome.installedName ?? name}»',
       metadata: <String, Object?>{
         'path': outcome.installedDir ?? '',
         'name': outcome.installedName ?? name,
@@ -2202,7 +2202,7 @@ class ChannelSandboxCapability implements SandboxCapability {
       return _userws = const _UserWorkspaceMount.saf();
     }
     if (_userwsTried) {
-      return _userws ?? _UserWorkspaceMount.failed('挂载状态未知（未注册成功）');
+      return _userws ?? _UserWorkspaceMount.failed('Состояние подключения неизвестно: регистрация не выполнена');
     }
     _userwsTried = true;
 
@@ -2227,7 +2227,7 @@ class ChannelSandboxCapability implements SandboxCapability {
       );
       if (!r.ok) {
         return _userws = _UserWorkspaceMount.failed(
-          r.error.trim().isEmpty ? '挂载注册失败（宿主未给出原因）' : r.error,
+          r.error.trim().isEmpty ? 'Не удалось зарегистрировать подключение: хост не указал причину' : r.error,
         );
       }
       return _userws = _UserWorkspaceMount.mounted();
@@ -2377,7 +2377,7 @@ class ChannelSandboxCapability implements SandboxCapability {
         ]).timeout(timeout + const Duration(seconds: 30));
       } on TimeoutException {
         return CapabilityFailure(
-          '沙箱命令超时（${timeout.inSeconds}s）—— 已在沙箱侧取消',
+          'Время ожидания команды в песочнице истекло (${timeout.inSeconds} с); выполнение отменено в песочнице',
           isRetryable: true,
         );
       } on _SandboxRunFailure catch (e) {
@@ -2778,7 +2778,7 @@ class DeviceWebCapability implements WebCapability {
     final trimmed = text.trim();
     final buf = StringBuffer();
     if (trimmed.isEmpty) {
-      buf.writeln('（页面抓到了，但抽不出文本内容 —— 可能是纯脚本页面或空页。）');
+      buf.writeln('(Страница загружена, но текст извлечь не удалось. Возможно, это пустая страница или страница только со скриптами.)');
       buf.writeln('URL：${uri.toString()}');
       buf.writeln(
         'Content-Type：${fetched.contentType.isEmpty ? "未知" : fetched.contentType}',
