@@ -112,7 +112,7 @@ void main() {
     expect(trUserMessage('Operation failed'), 'Operation failed');
   });
 
-  test('voice settings localize dynamic service errors at UI sinks', () {
+  test('voice and skill screens localize dynamic service errors at UI sinks', () {
     final voiceSettings = File('lib/screens/voice_settings_screen.dart')
         .readAsStringSync();
     for (final sink in <String>[
