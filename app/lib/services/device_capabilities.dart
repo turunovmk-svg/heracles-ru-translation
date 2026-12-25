@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:heracles_backend/heracles_backend.dart';
+import '../i18n/l10n.dart';
 
 import 'agent_docs_service.dart';
 import 'memory_service.dart';
@@ -158,7 +159,7 @@ class DeviceChannelClient {
     } catch (e) {
       return <String, Object?>{
         'ok': false,
-        'error': 'Ошибка вызова метода канала устройства $method ($kDeviceBridgeBugHint）：$e',
+        'error': 'Ошибка вызова метода канала устройства $method ($kDeviceBridgeBugHint）：${trUserMessage(e.toString())}',
       };
     }
 
@@ -1458,7 +1459,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
       re = RegExp(pattern);
     } catch (e) {
       return CapabilityFailure(
-        'Не удалось скомпилировать регулярное выражение `$pattern`（${_humanize(e)}）。Проверьте скобки и экранирование.',
+        'Не удалось скомпилировать регулярное выражение `$pattern`（${trUserMessage(_humanize(e))}）。Проверьте скобки и экранирование.',
         isRetryable: true,
       );
     }
@@ -3281,7 +3282,7 @@ class ScopedMemoryCapability extends MemoryCapability {
     // 不变量 I4：Глобальная память对 agent 只读（能力层再挡一次，纵深防御）。
     if (scope == MemoryScope.global) {
       return const CapabilityFailure(
-        'Глобальная памятьпамять доступна только для чтения: модель не может записывать в неё напрямую. Чтобы предложить сохранить сведения между рабочими областями, '
+        'Глобальная память доступна только для чтения: модель не может записывать в неё напрямую. Чтобы предложить сохранить сведения между рабочими областями, '
         'вызовите propose_global_memory; предложение будет ждать подтверждения пользователя.',
         isRetryable: false,
       );
@@ -3317,7 +3318,7 @@ class ScopedMemoryCapability extends MemoryCapability {
             e.code != MemoryErrorCode.secretRejected,
       );
     } catch (e) {
-      return CapabilityFailure('Не удалось записать долгосрочную память: $e', isRetryable: true);
+      return CapabilityFailure('Не удалось записать долгосрочную память: ${trUserMessage(e.toString())}', isRetryable: true);
     }
   }
 
@@ -3341,7 +3342,7 @@ class ScopedMemoryCapability extends MemoryCapability {
     } on MemoryServiceError catch (e) {
       return CapabilityFailure(e.message, isRetryable: true);
     } catch (e) {
-      return CapabilityFailure('Не удалось предложить запись в глобальную память: $e', isRetryable: true);
+      return CapabilityFailure('Не удалось предложить запись в глобальную память: ${trUserMessage(e.toString())}', isRetryable: true);
     }
   }
 
