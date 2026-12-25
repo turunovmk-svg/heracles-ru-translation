@@ -89,15 +89,15 @@ Future<ImagePrepareResult> prepareImageParts(
       final raw = await File(a.path).readAsBytes();
       final prepared = await _prepareImageBytes(raw);
       if (prepared == null) {
-        notes.add('图片「${a.name}」读不出来或格式不支持，已跳过。');
+        notes.add('Изображение «${a.name}» не удалось прочитать или его формат не поддерживается; пропущено.');
         continue;
       }
       if (prepared.bytes.length > kMaxImageBytes) {
         final mb = (prepared.bytes.length / 1024 / 1024).toStringAsFixed(1);
         notes.add(
-          '图片「${a.name}」压缩后仍有 $mb MB，'
-          '超过 ${(kMaxImageBytes / 1024 / 1024).toStringAsFixed(0)} MB 上限，已跳过。'
-          '（建议先裁掉无关部分，或截图时只截关键区域）',
+          'Изображение «${a.name}» после сжатия всё ещё занимает $mb МБ; '
+          'превышен лимит ${(kMaxImageBytes / 1024 / 1024).toStringAsFixed(0)} МБ, изображение пропущено.'
+          '(обрежьте ненужные части или снимайте только нужную область экрана)',
         );
         continue;
       }
@@ -106,7 +106,7 @@ Future<ImagePrepareResult> prepareImageParts(
         mimeType: prepared.mimeType,
       ));
     } catch (e) {
-      notes.add('图片「${a.name}」处理失败：${e.runtimeType}。');
+      notes.add('Не удалось обработать изображение «${a.name}» (${e.runtimeType}).');
     }
   }
 
@@ -236,11 +236,11 @@ bool modelSupportsVision(String modelName) =>
 
 /// 调试/诊断用：把结果摘要成一行。
 String describeImagePrepare(ImagePrepareResult r, String modelName) {
-  if (r.images.isEmpty && r.notes.isEmpty) return '无图片附件';
+  if (r.images.isEmpty && r.notes.isEmpty) return 'Нет вложений-изображений';
   if (!modelSupportsVision(modelName)) {
-    return '当前模型「$modelName」不支持看图，未发送图片';
+    return 'Текущая модель «$modelName» не поддерживает изображения; они не отправлены';
   }
-  final buf = StringBuffer('发送 ${r.images.length} 张图');
-  if (r.notes.isNotEmpty) buf.write('（${r.notes.length} 条被跳过）');
+  final buf = StringBuffer('Отправлено изображений: ${r.images.length}');
+  if (r.notes.isNotEmpty) buf.write(' (пропущено: ${r.notes.length})');
   return buf.toString();
 }
