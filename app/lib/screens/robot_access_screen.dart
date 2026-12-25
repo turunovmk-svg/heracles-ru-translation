@@ -768,14 +768,14 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
           HTextField(
             key: const Key('feishu-app-id'),
             controller: _appIdCtrl,
-            label: 'App ID',
+            label: 'ID приложения',
             hint: 'cli_xxxxxxxxxx',
           ),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('feishu-app-secret'),
             controller: _secretCtrl,
-            label: 'App Secret',
+            label: 'Секрет приложения',
             hint: tr('飞书开放平台应用密钥'),
             obscureText: true,
           ),
@@ -907,14 +907,14 @@ class _QqOfficialSheetBodyState extends State<_QqOfficialSheetBody> {
         HTextField(
           key: const Key('qq-official-app-id'),
           controller: _appIdCtrl,
-          label: 'AppID',
+          label: 'ID приложения',
           hint: tr('QQ 开放平台机器人 AppID'),
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('qq-official-secret'),
           controller: _secretCtrl,
-          label: 'ClientSecret',
+          label: 'Секрет клиента',
           hint: tr('QQ 开放平台机器人密钥'),
           obscureText: true,
         ),
@@ -1141,7 +1141,7 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
           HTextField(
             key: const Key('wechat-claw-token'),
             controller: _tokenCtrl,
-            label: 'Bot Token',
+            label: 'Токен бота',
             hint: 'ilink_bot_token',
             obscureText: true,
           ),
@@ -1289,7 +1289,7 @@ class _OneBotSheetBodyState extends State<_OneBotSheetBody> {
         HTextField(
           key: const Key('onebot-token'),
           controller: _tokenCtrl,
-          label: 'Access Token',
+          label: 'Токен доступа',
           hint: tr('必填（Bearer 鉴权）'),
           obscureText: true,
         ),
