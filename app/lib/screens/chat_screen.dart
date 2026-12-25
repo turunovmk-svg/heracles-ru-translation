@@ -1667,7 +1667,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = tr('读取工作区失败：{error}', args: {'error': trUserMessage(e.toString())});
+        _error = tr('读取工作区失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
       });
     }
   }
@@ -1794,7 +1794,7 @@ class _ChatScreenState extends State<ChatScreen> {
       await _showPickWorkspaceFailure({
         'ok': false,
         'reasonCode': 'pick_failed',
-        'error': '$e',
+        'error': FriendlyError.format(e.toString()).message,
         'suggest': [
           {
             'action': 'pick_subfolder',
@@ -2095,7 +2095,7 @@ class _ChatScreenState extends State<ChatScreen> {
       await _reload();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = '$e');
+      setState(() => _error = FriendlyError.format(e.toString()).message);
     }
   }
 
@@ -2191,7 +2191,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
     if (!mounted) return;
     if (!res.ok) {
-      showIosToast(context, trUserMessage(res.error ?? tr('同步失败')));
+      showIosToast(context, FriendlyError.format(res.error ?? tr('同步失败')).message);
       return;
     }
     await _reload();
@@ -2458,7 +2458,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         _loadingHistory = false;
         _anchoringSessionBottom = false;
-        _error = tr('读取会话记录失败：{error}', args: {'error': trUserMessage(e.toString())});
+        _error = tr('读取会话记录失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
       });
     }
   }
@@ -3218,7 +3218,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _addPickedAttachments(picked));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = source == 'camera' ? tr('拍照失败：{error}', args: {'error': trUserMessage(e.toString())}) : tr('选择文件失败：{error}', args: {'error': trUserMessage(e.toString())}));
+      setState(() => _error = source == 'camera' ? tr('拍照失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}) : tr('选择文件失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
     }
   }
 
@@ -5620,7 +5620,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _scrollToBottom(force: true);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = tr('建立分支失败：{error}', args: {'error': trUserMessage(e.toString())}));
+      setState(() => _error = tr('建立分支失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
     }
   }
 
@@ -5667,7 +5667,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       _followBottomIfNeeded();
     } catch (e) {
-      if (mounted) setState(() => _error = tr('压缩失败：{error}', args: {'error': trUserMessage(e.toString())}));
+      if (mounted) setState(() => _error = tr('压缩失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -6810,7 +6810,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _reportRunFailure(e.message, origin);
     } catch (e) {
       if (!mounted) return;
-      _reportRunFailure('$e', origin);
+      _reportRunFailure(FriendlyError.format(e.toString()).message, origin);
     } finally {
       // ★★ 收尾必须**无条件**执行 ★★
       //
