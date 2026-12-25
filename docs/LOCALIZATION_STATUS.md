@@ -12,6 +12,7 @@
 - Следующий связный исправляющий пакет сохранён в коммите `635d20fbb4973edad75e1bb4a2f1c8dd7365c9d1`; в нём синхронизированы пять повторяющихся ключей словаря и поправлена source-coverage проверка onboarding. Результат нового CI ещё не получен.
 - Run [#317 / 51772968122](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51772968122) на SHA `379a8111e842b7e15f6f0ad69c00bd8aff10bd35`: Flutter analyze **success**, localization checks **success**, core/backend job **success**. Widget/regression suite failed on one assertion in `app_update_service_test.dart`: expected the previous generic wording `Не удалось выполнить операцию.`, while the canonical dictionary now returns `Операция не выполнена`. APK build/upload did not run; no artifact.
 - Исправление теста обновления приведено к каноническому словарному fallback `Операция не выполнена`; оно будет перепроверено на следующем CI.
+- Изменение теста сохранено в коммите `fe87496d2c63323381ad4536c79f0e1a14efe083`; нужно проверить новый workflow на итоговом HEAD.
 - Не сливать PR, не выпускать релиз, не развёртывать и не устанавливать APK; ручные тесты на устройстве — только по отдельному разрешению.
 
 ## Последний подтверждённый CI
