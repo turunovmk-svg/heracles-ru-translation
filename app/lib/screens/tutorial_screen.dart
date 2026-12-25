@@ -171,7 +171,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                         ),
                         const SizedBox(height: HSpace.xl),
                         Text(
-                          tr(page.title),
+                          page.title,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 21,
@@ -182,7 +182,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                         ),
                         const SizedBox(height: HSpace.md),
                         Text(
-                          tr(page.body),
+                          page.body,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: kBodySize,
