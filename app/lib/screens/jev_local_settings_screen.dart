@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/jev.dart';
 import '../services/jev_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import '../theme/pressable.dart';
@@ -214,7 +215,7 @@ class JevLocalSettingsScreen extends StatelessWidget {
         if (state.phase == JevDownloadPhase.error && state.error != null) ...[
           const SizedBox(height: HSpace.sm),
           Text(
-            state.error!,
+            FriendlyError.format(state.error!).message,
             style: const TextStyle(
               fontSize: kBodySize,
               color: Color(0xFFDC2626),
