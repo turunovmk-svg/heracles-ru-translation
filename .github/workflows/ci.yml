@@ -8,8 +8,10 @@ on:
   pull_request:
     branches: [main, master]
 
+# Keep each commit's CI evidence independent. A new push must not cancel
+# a running validation of an earlier commit; the latest commit gets its own run.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
