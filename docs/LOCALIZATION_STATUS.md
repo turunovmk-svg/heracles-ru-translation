@@ -237,3 +237,16 @@
 - Проверены выборочно `custom_mode_screen.dart`, `sandbox_screen.dart`, `skills_screen.dart`, `tutorial_screen.dart`, `voice_call_screen.dart`, несколько экранов и виджетов: большинство статических надписей обёрнуто в `tr()`; отдельные строки в комментариях/причинах тестов не являются UI. Это выборочная проверка, не доказательство полного покрытия.
 - Readiness остаётся **72% provisional**. Не повышать её до закрытия полного сканирования UI/сервисов/нативных сообщений и зелёного exact-head CI.
 - PR #1 остаётся open/draft/unmerged; base `main` — `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. Не выполнять merge, release, deploy, установку APK или тесты физического устройства.
+
+
+## Следующий крупный пакет — Dart device capabilities и Android bridge (2026-12-25)
+
+- Code/test SHA после пакета: `d36eb3039701ec11b8ccb6dceb9ae716d3ee46c9`.
+- В `app/lib/services/device_capabilities.dart` переведены оставшиеся пользовательские/tool-result строки для канала устройства, путей и файлов, чтения/записи/патчей, glob/grep, shell, веб-загрузки и SSRF-отказов, уведомлений и памяти. Повторный скан файла показал **0 исполняемых строк с китайскими символами**; оставшиеся совпадения — комментарии.
+- В Android bridge переведены сообщения ошибок файловой системы и доступа к файлам в `DeviceFs.kt`, сообщения установки/удаления навыков в `SkillsBridge.kt`, shell-ошибки в `DeviceShell.kt`, видимый текст уведомления и выбора файла/папки в `DeviceChannel.kt`, статусы встреч в `MeetingService.kt`, уведомления фоновых задач и инструкции производителя в `AgentChatService.kt`, сообщения сборки в `AgentBuildService.kt`, ошибки истории в `AgentSummaryHistory.kt`, а также ошибки и шаблоны памяти в `MemoryStore.kt`.
+- Генерируемые `AGENTS.md` / `SOUL.md` шаблоны в `DeviceFs.kt` теперь русские. Технические коды, имена методов, URL, пути и параметры протоколов сохранены.
+- В `app/test/russian_source_coverage_test.dart` добавлен guard, который проверяет отсутствие китайского в исполняемых строках `device_capabilities.dart` и в выбранных нативных bridge-файлах, а также проверяет ключевые тексты уведомлений. Source test был скорректирован так, чтобы не считать китайские комментарии доказательством непереведённого UI.
+- CI #400 / run ID `51813219284` завершился **success** на более раннем SHA `e84ac693caa4680eb5ce3e2fd0745bd432d65448`: Dart Core & Backend Tests, Flutter Analyze, localization/forced locale, core widget/regression tests, сборка debug APK и загрузка артефакта прошли. Артефакт `heracles-ru-debug-apk`, ID `17859129876`, SHA-256 ZIP-архива `c03c3f3afe2c85631710a79135f1efdd052e2412934b52938960308d9a1e10d3`. Он **не подтверждает** нативные и Dart изменения, внесённые после SHA `e84ac...`.
+- На актуальном SHA `d36eb3039701ec11b8ccb6dceb9ae716d3ee46c9` новый workflow run не найден. CI-запуск #400 не является exact-head доказательством. После последних изменений нужно получить запуск CI на актуальном HEAD и исправить любые падения.
+- PR #1 остаётся open/draft/unmerged; `main` не изменён (`fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca)). Никаких release/deploy/установки APK или физических тестов не было.
+- Readiness остаётся **72% provisional**: переведённые области выросли, но полный аудит всех Flutter, Kotlin, ресурсов, уведомлений, динамических sink-путей и словарей ещё не завершён.
