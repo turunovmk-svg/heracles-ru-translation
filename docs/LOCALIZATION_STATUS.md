@@ -74,3 +74,10 @@
 5. Пересчитать готовность по закрытым критериям, а не по числу коммитов. PR не сливать без разрешения.
 ## Оценка
 Остаётся **72% предварительно** до завершения измеримого аудита. Процент не повышается, пока не определён и не закрыт остаток по полному покрытию пользовательских строк; это не утверждение, что покрытие локализации равно 72%.
+
+## 2026-12-25 — Sandbox environment dynamic-message audit
+- Fixed the raw `riskNote` UI sink in `app/lib/widgets/sandbox_env_section.dart`: known warning phrases are translated while preserving the key security boundary that enforcement is policy-level, not hard isolation; unknown residual Chinese text falls back to a Russian warning rather than being shown verbatim.
+- `tierNote`, install/uninstall failure details, registry warnings and environment-service exceptions are now passed through `trUserMessage()` before display, preventing unknown Chinese diagnostics from leaking into the Russian UI.
+- Updated `sandbox_env_section_test.dart` to assert semantic Russian risk text and no CJK leakage for dynamic failures. This change has not yet been validated by CI on its resulting exact HEAD.
+- CI #327 on `f80aa4c5e0a60acdc273a370d8d05617c8785a94` was still in progress at the last poll: localization/analyze, widget/regression and core/backend tests passed; APK build step remained active and no artifact was published. Its status is stale and must be rechecked after this patch.
+- Readiness remains **72% provisional**; no merge, release, deployment, APK installation or physical-device test performed.
