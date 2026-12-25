@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/screens/tutorial_screen.dart';
+import 'package:heracles/models/settings.dart';
 
 /// Static regression guard: literal Chinese keys passed to tr() must have
 /// Russian entries across all Dart application source, including services and
@@ -74,6 +75,42 @@ void main() {
     }
     expect(source, contains("tr('第 3 步 · 连接模型')"));
   });
+  test('onboarding appearance labels are Russian and contain no Han characters', () {
+    setAppLocale('ru');
+    for (final value in AppAppearance.values) {
+      expect(value.label, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))),
+          reason: 'Untranslated appearance label: ${value.name}');
+      expect(value.label, isNotEmpty);
+    }
+    for (final style in AppThemeStyle.values) {
+      expect(style.label, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))),
+          reason: 'Untranslated theme label: ${style.name}');
+      expect(style.description, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))),
+          reason: 'Untranslated theme description: ${style.name}');
+      expect(style.label, isNotEmpty);
+      expect(style.description, isNotEmpty);
+    }
+
+    final onboardingLabels = <String, String>{
+      '深浅': 'Светлая/тёмная тема',
+      '浅色': 'Светлая',
+      '深色': 'Тёмная',
+      '跟随系统': 'Как в системе',
+      '主题': 'Тема',
+      '上一步': 'Назад',
+      '下一步': 'Далее',
+      '未配置 API Key': 'API-ключ не настроен',
+      '添加第三方模型提供商': 'Добавить стороннего поставщика моделей',
+    };
+    for (final entry in onboardingLabels.entries) {
+      final translated = tr(entry.key);
+      expect(translated, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))),
+          reason: 'Onboarding label leaked Han characters: ${entry.key}');
+      expect(translated, isNot('Перевод отсутствует'),
+          reason: 'Missing onboarding translation: ${entry.key}');
+    }
+  });
+
   test('literal tr() keys across all app source resolve to Russian', () {
     setAppLocale('ru');
     // Scan the complete application source tree so new tr() calls in services,
