@@ -117,7 +117,8 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
       });
       final registryWarning = r.registryWarning;
       if (registryWarning != null && registryWarning.isNotEmpty && mounted) {
-        setState(() => _notes[name] = '${_notes[name]}（$registryWarning）');
+        setState(() => _notes[name] =
+            '${_notes[name]}（${trUserMessage(registryWarning)}）');
       }
       // 成功/失败都重查一次真实状态（不乐观改 UI）
       await _load();
@@ -133,7 +134,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   static String _resultText(SandboxEnvInstallResult r,
       {required String name, required bool install}) {
     if (!r.ok) {
-      final why = r.error ?? r.message ?? 'Причина не указана';
+      final why = trUserMessage(r.error ?? r.message ?? 'Причина не указана');
       return '${install ? 'Установка' : 'Удаление'} не выполнены: $why';
     }
     final ver = r.verifiedVersion == null
@@ -152,10 +153,34 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
     if (s.contains('未知方法') || s.contains('MethodNotFound')) {
       return 'Эта версия не поддерживает управление окружением (канал envProfile не реализован)';
     }
+    final safe = trUserMessage(s);
     if (s.contains('不存在') || s.contains('not found')) {
-      return 'Служба окружения недоступна: $s';
+      return 'Служба окружения недоступна: $safe';
     }
-    return 'Не удалось прочитать сведения об окружении: $s';
+    return 'Не удалось прочитать сведения об окружении: $safe';
+  }
+
+  /// Переводит известные части предупреждения, сохраняя смысл риска.
+  /// Если остаётся непереведённый китайский текст, не показывает его пользователю.
+  static String _riskNoteText(String source) {
+    final text = source
+        .replaceAll('允许自由出网', 'Разрешён свободный доступ в сеть')
+        .replaceAll(
+          'Agent 可能被提示注入外带数据',
+          'агент может подвергнуться prompt injection, что может привести к утечке данных',
+        )
+        .replaceAll(
+          '强制力为策略级（代理环境变量 + 包管理器配置 + DNS 约束），非硬隔离',
+          'Ограничения действуют на уровне политик (переменные окружения прокси, настройки пакетного менеджера и ограничения DNS), а не жёсткой изоляции',
+        )
+        .replaceAll(
+          '强制力为策略级，非硬隔离',
+          'Ограничения действуют на уровне политик, а не жёсткой изоляции',
+        );
+    if (RegExp(r'[\u3400-\u9fff]').hasMatch(text)) {
+      return 'Предупреждение: ограничения действуют на уровне политик, а не жёсткой изоляции. Дополнительные сведения о рисках не удалось перевести.';
+    }
+    return text;
   }
 
   /// 已安装的配方（**只列真实的**；未知名字不画成长假开关）。
@@ -360,7 +385,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
         if (!implemented && (p.tierNote ?? '').isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2, left: 76),
-            child: Text(p.tierNote!,
+            child: Text(trUserMessage(p.tierNote!),
                 key: const Key('sandbox-env-tier-note'),
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.4, color: h.textFaint)),
@@ -406,7 +431,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
         Padding(
           padding: const EdgeInsets.only(top: 2, left: 76),
           child: Text(
-            p.riskNote,
+            _riskNoteText(p.riskNote),
             key: const Key('sandbox-env-risk-note'),
             style:
                 TextStyle(fontSize: kBodySize, height: 1.4, color: h.textFaint),
