@@ -730,7 +730,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
         if (_sandboxError != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(HSpace.lg, HSpace.sm, HSpace.lg, 0),
-            child: Text(tr('激活失败：{error}', args: {'error': _sandboxError!}),
+            child: Text(tr('激活失败：{error}', args: {'error': trUserMessage(_sandboxError!)}),
                 style: TextStyle(fontSize: kBodySize, color: HColors.errorOn(h.dark))),
           ),
       ],
@@ -1178,13 +1178,13 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
       if (!mounted || !sheetCtx.mounted) return;
       setSheet(() {
         _fetchingModels = false;
-        _modelsError = e.message;
+        _modelsError = trUserMessage(e.message);
       });
     } catch (e) {
       if (!mounted || !sheetCtx.mounted) return;
       setSheet(() {
         _fetchingModels = false;
-        _modelsError = '$e';
+        _modelsError = trUserMessage('$e');
       });
     }
   }
