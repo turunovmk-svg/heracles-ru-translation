@@ -202,7 +202,7 @@ class MemoryMigrationResult {
       final e = raw['error'];
       return MemoryMigrationResult(
         ok: false,
-        error: e is String && e.trim().isNotEmpty ? e : '记忆迁移失败（未给出原因）',
+        error: e is String && e.trim().isNotEmpty ? e : 'Не удалось перенести память: причина не указана',
       );
     }
     final reason = '${raw['reason'] ?? ''}';
@@ -274,7 +274,7 @@ Future<MemoryMigrationResult> migrateLegacyMemory({
     final raw = await ch.call('memory.migrate');
     return MemoryMigrationResult.fromChannel(raw);
   } catch (e) {
-    return MemoryMigrationResult(ok: false, error: '调用记忆迁移失败：$e');
+    return MemoryMigrationResult(ok: false, error: 'Не удалось запустить перенос памяти');
   }
 }
 
@@ -372,7 +372,7 @@ class GlobalMemory {
   @Deprecated('memory.append 已永久只读；用 addEntry / ScopedMemoryService.userAdd')
   Future<MemoryWriteResult> appendResult(String note) async {
     if (note.trim().isEmpty) {
-      return const MemoryWriteResult.failure('要记住的内容是空的');
+      return const MemoryWriteResult.failure('Нечего сохранять: содержимое пусто');
     }
     final raw = await _channel.call('memory.append', <String, Object?>{
       'note': note,
@@ -504,14 +504,14 @@ class GlobalMemory {
       return entries.map((e) => e.text).join('\n');
     }
     final buf = StringBuffer();
-    buf.writeln('【与当前任务相关的记忆】');
+    buf.writeln('[Память, связанная с текущей задачей]');
     for (final pair in matched) {
       final e = pair[1] as MemoryEntry;
       buf.writeln('- (${e.kind}) ${e.text}');
     }
     if (rest.isNotEmpty) {
       buf.writeln();
-      buf.writeln('【其余记忆（摘要）】');
+      buf.writeln('[Остальная память (сводка)]');
       for (final pair in rest) {
         final e = pair[1] as MemoryEntry;
         final t = e.text.length <= 40 ? e.text : '${e.text.substring(0, 40)}…';
@@ -547,10 +547,10 @@ class GlobalMemory {
   Future<MemoryWriteResult> addEntry(String text,
       {String kind = 'other', String source = 'user'}) async {
     final t = text.trim();
-    if (t.isEmpty) return const MemoryWriteResult.failure('内容为空');
+    if (t.isEmpty) return const MemoryWriteResult.failure('Содержимое пусто');
     if (_secretPattern.hasMatch(t)) {
       return const MemoryWriteResult.failure(
-          '内容疑似包含密钥/令牌，拒绝写入长期记忆（明文存储，泄露风险）');
+          'Содержимое похоже на ключ или токен. Запись в долговременную память запрещена: данные хранятся открытым текстом и могут утечь.');
     }
     return _runUser(
       () => _svc.userAdd(globalAddress, t, kind: kind),
@@ -563,9 +563,9 @@ class GlobalMemory {
   /// 那条路径在 `memory.append` 永久只读之后会**丢掉整份全局记忆**。
   Future<MemoryWriteResult> updateEntry(String id, String text) async {
     final t = text.trim();
-    if (t.isEmpty) return const MemoryWriteResult.failure('内容为空');
+    if (t.isEmpty) return const MemoryWriteResult.failure('Содержимое пусто');
     if (_secretPattern.hasMatch(t)) {
-      return const MemoryWriteResult.failure('内容疑似包含密钥/令牌，拒绝写入');
+      return const MemoryWriteResult.failure('Содержимое похоже на ключ или токен; запись запрещена');
     }
     return _runUser(() => _svc.userUpdate(globalAddress, id, t));
   }
@@ -588,7 +588,7 @@ class GlobalMemory {
     } on MemoryServiceError catch (e) {
       return MemoryWriteResult.failure(e.message);
     } catch (e) {
-      return MemoryWriteResult.failure('记忆写入失败：$e');
+      return MemoryWriteResult.failure('Не удалось записать память');
     }
   }
 
