@@ -1070,7 +1070,7 @@ void main() {
     expect(update, contains('FriendlyError.format(e.toString()).message'));
     expect(backup, contains('FriendlyError.format(e.toString()).message'));
     expect(capabilities, contains('FriendlyError.format(e.message ?? e.code).message'));
-    expect(capabilities, isNot(contains('${e.message ?? e.code}')));
+    expect(capabilities, isNot(contains(r'${e.message ?? e.code}')));
     expect(voice, contains('FriendlyError.format(e.message ?? e.type.name).message'));
     expect(voice, contains('FriendlyError.format(e.toString()).message'));
   });
@@ -1084,11 +1084,11 @@ void main() {
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/WirelessAdbBridge.kt',
     ).readAsStringSync();
     expect(voice, contains('Не удалось открыть микрофон. Проверьте разрешение на запись звука.'));
-    expect(voice, isNot(contains('Не удалось открыть микрофон (${e.javaClass.simpleName}:')));
+    expect(voice, isNot(contains(r'Не удалось открыть микрофон (${e.javaClass.simpleName}:')));
     expect(adb, contains('Не удалось выполнить команду беспроводного ADB'));
     expect(adb, contains('Не удалось открыть системные настройки'));
     expect(adb, contains('ExecOut(-1, "Не удалось запустить adb", false)'));
-    expect(adb, isNot(contains('Ошибка вызова беспроводного ADB: ${e.javaClass.simpleName}')));
+    expect(adb, isNot(contains(r'Ошибка вызова беспроводного ADB: ${e.javaClass.simpleName}')));
   });
 
 
@@ -1103,13 +1103,13 @@ void main() {
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/SandboxBridge.kt',
     ).readAsStringSync();
     expect(health, contains('failure("Не удалось прочитать данные о состоянии устройства")'));
-    expect(health, isNot(contains('e.javaClass.simpleName}: ${e.message}')));
+    expect(health, isNot(contains(r'e.javaClass.simpleName}: ${e.message}')));
     expect(termux, contains('Не удалось запустить Termux. Проверьте, установлен ли Termux и доступна ли среда.'));
-    expect(termux, isNot(contains('Не удалось запустить Termux: ${e.message}')));
+    expect(termux, isNot(contains(r'Не удалось запустить Termux: ${e.message}')));
     expect(sandbox, contains('private fun safeSandboxError(cause: Throwable, fallback: String)'));
     expect(sandbox, contains('failure(safeSandboxError(e, "Не удалось выполнить операцию песочницы"))'));
     expect(sandbox, isNot(contains('e.message ?: e.javaClass.simpleName')));
-    expect(sandbox, isNot(contains('${e.javaClass.simpleName}: ${e.message}')));
+    expect(sandbox, isNot(contains(r'${e.javaClass.simpleName}: ${e.message}')));
   });
 
 
