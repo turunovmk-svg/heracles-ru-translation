@@ -10,7 +10,7 @@
 // ⇒ 本文件钉住：已安装列表只出现**真装了的**；未安装的只在「+ 安装环境」
 //    弹层里；右侧「移除」真调卸载。
 //
-// 另钉住：成功/失败/未校验版本、container 档位未实现、高风险文案原样、
+// 另钉住：成功/失败/未校验版本、container 档位未实现、高风险文案的俄语安全语义、
 // 通道未实现降级、项目认不出。断言抓缺陷（不是"有文字就算过"）。
 
 import 'package:flutter/material.dart';
@@ -209,7 +209,7 @@ void main() {
 
     final note =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-go-note')));
-    expect(note.data, contains('Установка не выполнены'));
+    expect(note.data, contains('Не удалось установить'));
     expect(note.data, isNot(matches(RegExp(r'[\u3400-\u9fff]'))));
     expect(note.data, isNot(contains('已安装')), reason: '失败绝不许写成已安装');
     // 失败后仍不在「已安装环境」列表里
