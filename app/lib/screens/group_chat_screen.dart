@@ -661,7 +661,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
       target: _inputCtrl,
       toast: (m) {
         if (!mounted) return;
-        showHToast(context, m);
+        showHToast(context, trUserMessage(m));
       },
     );
   }
