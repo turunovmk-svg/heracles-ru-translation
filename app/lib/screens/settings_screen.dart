@@ -620,7 +620,7 @@ class _PhoneControlSettingsPageState extends State<PhoneControlSettingsPage>
       final r = await AgentBridge().requestPermissionDetailed(key);
       if (!mounted) return;
       if (!r.ok) {
-        showIosToast(context, r.error ?? tr('没能打开系统授权界面'));
+        showIosToast(context, trUserMessage(r.error ?? tr('没能打开系统授权界面')));
       }
     } finally {
       if (mounted) {
@@ -881,7 +881,7 @@ class _ShellRouteEntryState extends State<_ShellRouteEntry> {
     final body = [
       if (stdout.isNotEmpty) stdout,
       if (stderr.isNotEmpty) stderr,
-      if (stdout.isEmpty && stderr.isEmpty && error != null) error,
+      if (stdout.isEmpty && stderr.isEmpty && error != null) trUserMessage(error),
       if (code != null) 'exit=$code',
     ].join('\n');
     final h = Hue.of(context);
@@ -2650,7 +2650,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (err != null) {
-      showIosToast(context, err);
+      showIosToast(context, trUserMessage(err));
       return;
     }
     await _load();
@@ -2715,7 +2715,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
-      showIosToast(context, r.error ?? 'Не удалось очистить');
+      showIosToast(context, trUserMessage(r.error ?? 'Не удалось очистить'));
       return;
     }
     await _load();
@@ -2738,7 +2738,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
-      showIosToast(context, r.error ?? tr('删除失败'));
+      showIosToast(context, trUserMessage(r.error ?? tr('删除失败')));
       return;
     }
     await _load();
@@ -2780,7 +2780,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
-      showIosToast(context, r.error ?? (promote ? tr('晋升失败') : tr('操作失败')));
+      showIosToast(context, trUserMessage(r.error ?? (promote ? tr('晋升失败') : tr('操作失败'))));
       return;
     }
     await _load();
@@ -3008,7 +3008,7 @@ class _GlobalMemoryPageState extends State<GlobalMemoryPage> {
           if (snap.message != null) const SizedBox(height: 4),
           if (snap.message != null)
             Text(
-              snap.message!,
+              trUserMessage(snap.message!),
               style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
             ),
           const SizedBox(height: 6),
@@ -3433,7 +3433,7 @@ class _MemoryEditorSheetState extends State<_MemoryEditorSheet> {
     if (!r.ok) {
       setState(() {
         _saving = false;
-        _error = r.error ?? tr('保存失败');
+        _error = trUserMessage(r.error ?? tr('保存失败'));
       });
       return;
     }
@@ -4049,7 +4049,7 @@ class BackupSettingsPage extends StatelessWidget {
                               includeApiKeys: includeKeys,
                             );
                             if (!res.ok && context.mounted) {
-                              showIosToast(context, res.error ?? tr('分享失败'));
+                              showIosToast(context, trUserMessage(res.error ?? tr('分享失败')));
                             }
                           },
                         ),
