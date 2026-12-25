@@ -49,7 +49,7 @@ String composeModelRequest(
   }
   if (notes.isNotEmpty) {
     final buf = StringBuffer()
-      ..writeln('[运行提示（系统生成；请在回答里如实告知用户，不要复述本段原文）]');
+      ..writeln('[Инструкция для ответа (сгенерирована системой; честно сообщите пользователю результат, не повторяя этот текст дословно)]');
     for (final n in notes) {
       buf.writeln('· $n');
     }
