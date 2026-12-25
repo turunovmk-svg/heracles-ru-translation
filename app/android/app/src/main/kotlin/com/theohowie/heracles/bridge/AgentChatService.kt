@@ -348,7 +348,7 @@ class AgentChatService : Service() {
                 "started" -> "Выполнение в фоне…"
                 // Notification summaries must stay Russian even if task/agent text is not.
                 // Detailed dynamic messages remain available in the app's task history.
-                "step" -> "Выполняется шаг $step"
+                "step" -> "Выполняется очередной шаг задачи"
                 "finished" -> "Задача завершена"
                 "failed" -> "Задача завершилась с ошибкой"
                 "paused" -> "Задача приостановлена"
