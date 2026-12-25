@@ -25,6 +25,7 @@ import 'package:flutter/material.dart';
 
 import '../i18n/l10n.dart';
 import '../services/sandbox_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import 'bw_approval.dart';
@@ -134,7 +135,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   static String _resultText(SandboxEnvInstallResult r,
       {required String name, required bool install}) {
     if (!r.ok) {
-      final why = trUserMessage(r.error ?? r.message ?? 'Причина не указана');
+      final why = FriendlyError.format(r.error ?? r.message ?? 'Причина не указана').message;
       final operation =
           install ? 'Не удалось установить' : 'Не удалось удалить';
       return '$operation: $why';
@@ -155,7 +156,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
     if (s.contains('未知方法') || s.contains('MethodNotFound')) {
       return 'Эта версия не поддерживает управление окружением (канал envProfile не реализован)';
     }
-    final safe = trUserMessage(s);
+    final safe = FriendlyError.format(s).message;
     if (s.contains('不存在') || s.contains('not found')) {
       return 'Служба окружения недоступна: $safe';
     }
