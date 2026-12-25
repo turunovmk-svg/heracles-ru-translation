@@ -122,11 +122,11 @@ class AgentChatService : Service() {
                 // 把回调挂在实例上会随销毁丢失 ⇒ 恢复任务永远发不出去。
                 pendingRestore = t
                 ensureBackgroundEngine()
-                // 恢复中：保持前台服务（通知文案说明是"恢复"）
+                // 恢复中：保持前台服务（通知文案说明是"Продолжить"）
                 runCatching {
                     startForeground(
                         NOTIFICATION_ID,
-                        buildNotification("正在恢复被系统中断的任务…"),
+                        buildNotification("Восстановление задачи, прерванной системой…"),
                     )
                 }
                 return START_STICKY
@@ -144,17 +144,17 @@ class AgentChatService : Service() {
         when (intent.action) {
             ACTION_PAUSE -> {
                 val withChildren = subAgentCount > 0
-                runCatching { startForeground(NOTIFICATION_ID, buildNotification("正在暂停…")) }
+                runCatching { startForeground(NOTIFICATION_ID, buildNotification("Приостановка…")) }
                 backgroundEngine?.call("pauseTask", null) { res ->
                     if (!withChildren && instance === this && running) {
                         val paused = (res as? Map<*, *>)?.get("ok") == true
-                        update(this, if (paused) "已暂停" else "暂停失败，请打开会话查看")
+                        update(this, if (paused) "Приостановлено" else "Не удалось приостановить; откройте сеанс для подробностей")
                     }
                 }
                 if (withChildren) {
                     subAgentCommand(mapOf("action" to "pauseAll")) { res ->
                         if ((res as? Map<*, *>)?.get("ok") != true) {
-                            update(this, "部分子任务未能暂停，请打开会话查看")
+                            update(this, "Не удалось приостановить некоторые подзадачи; откройте сеанс для подробностей")
                         }
                     }
                 }
@@ -164,7 +164,7 @@ class AgentChatService : Service() {
                 backgroundEngine?.call("cancelTask", null) { res ->
                     android.util.Log.i("HERC-BGENGINE", "通知栏停止结果：$res")
                 }
-                runCatching { startForeground(NOTIFICATION_ID, buildNotification("正在停止…")) }
+                runCatching { startForeground(NOTIFICATION_ID, buildNotification("Остановка…")) }
             }
             ACTION_RESUME -> {
                 // ★ 2026-12-02：恢复提醒/通知栏"继续"点进来时，服务可能是**刚被启动**
@@ -177,7 +177,7 @@ class AgentChatService : Service() {
                     runCatching {
                         startForeground(
                             NOTIFICATION_ID,
-                            buildNotification("正在恢复被系统中断的任务…"),
+                            buildNotification("Восстановление задачи, прерванной системой…"),
                         )
                     }
                 } else {
@@ -270,7 +270,7 @@ class AgentChatService : Service() {
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "任务执行中",
+                "Выполнение задачи",
                 // LOW：状态提示，不该响铃/震动（完成时才提醒 —— 见 MainActivity 的完成通知）
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
@@ -290,7 +290,7 @@ class AgentChatService : Service() {
         )
         return Notification.Builder(this, CHANNEL_ID)
             .setContentTitle("Heracles выполняет задачу")
-            .setContentText(text.ifBlank { "正在处理…" })
+            .setContentText(text.ifBlank { "Обработка…" })
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentIntent(open)
             .setOngoing(true)
@@ -300,13 +300,13 @@ class AgentChatService : Service() {
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             // ★ 2026-12-02（Phase 3）：暂停 / 停止 不依赖 Flutter 页面 ——
             //   用户不打开 App 也能控制后台任务（PendingIntent → Service）。
-            .addAction(0, if (subAgentCount > 0) "全部暂停" else "暂停", serviceAction(ACTION_PAUSE, 3))
+            .addAction(0, if (subAgentCount > 0) "Приостановить всё" else "Пауза", serviceAction(ACTION_PAUSE, 3))
             .apply {
                 // HSR resumes individual tasks from their cards, where a user
                 // can reconcile uncertain writes before granting permission.
-                if (subAgentCount == 0) addAction(0, "恢复", serviceAction(ACTION_RESUME, 4))
+                if (subAgentCount == 0) addAction(0, "Продолжить", serviceAction(ACTION_RESUME, 4))
             }
-            .addAction(0, "停止", serviceAction(ACTION_STOP, 5))
+            .addAction(0, "Остановить", serviceAction(ACTION_STOP, 5))
             .build()
     }
 
@@ -345,16 +345,16 @@ class AgentChatService : Service() {
             )
             // 通知栏跟着真实步骤走（Phase 3 的最小形态：只更新文案）
             val text = when (kind) {
-                "started" -> "后台执行中…"
-                "step" -> if (msg.isNotEmpty()) "正在：$msg" else "执行第 $step 步"
-                "finished" -> "任务完成"
-                "failed" -> "任务失败：$msg"
-                "paused" -> "任务已暂停"
-                "cancelled" -> "任务已取消"
+                "started" -> "Выполнение в фоне…"
+                "step" -> if (msg.isNotEmpty()) "Выполняется: $msg" else "Шаг $step"
+                "finished" -> "Задача завершена"
+                "failed" -> "Ошибка задачи: $msg"
+                "paused" -> "Задача приостановлена"
+                "cancelled" -> "Задача отменена"
                 // ★ 2026-12-02：网络中断不是失败 —— 如实说"在等网络重试"
-                "network_wait" -> if (msg.isNotEmpty()) msg else "网络中断，等待重试…"
-                "network_retry" -> "正在重试…"
-                "needs_review" -> "有操作需要你确认"
+                "network_wait" -> if (msg.isNotEmpty()) msg else "Соединение потеряно; ожидание повтора…"
+                "network_retry" -> "Повторная попытка…"
+                "needs_review" -> "Требуется подтверждение действия"
                 else -> null
             }
             if (text != null) runCatching { update(this, text) }
@@ -392,7 +392,7 @@ class AgentChatService : Service() {
                     runCatching {
                         taskStore.markWaitingForUnlock(
                             t.taskId,
-                            "任务需要屏幕操作，等你解锁后继续",
+                            "Для задачи требуется управление экраном. Разблокируйте устройство, чтобы продолжить.",
                         )
                     }
                     UnlockGate.registerUnlockListener(this) {
@@ -406,7 +406,7 @@ class AgentChatService : Service() {
                     runCatching {
                         startForeground(
                             NOTIFICATION_ID,
-                            buildNotification("任务需要屏幕操作，解锁后继续"),
+                            buildNotification("Для задачи требуется управление экраном. Разблокируйте устройство, чтобы продолжить."),
                         )
                     }
                     return@ensureStarted
@@ -493,7 +493,7 @@ class AgentChatService : Service() {
             val previous = subAgentCount
             work.children = count
             if (subAgentCount > 0) {
-                update(service, "Heracles 正在后台处理 ${subAgentCount} 个子任务")
+                update(service, "Heracles выполняет в фоне подзадач: ${subAgentCount}")
             } else if (previous > 0) {
                 stopAfterReply(service)
             }
@@ -688,7 +688,7 @@ class AgentChatService : Service() {
                 }
                 context.startForegroundService(
                     Intent(context, AgentChatService::class.java)
-                        .putExtra(EXTRA_TEXT, "正在处理你的请求…")
+                        .putExtra(EXTRA_TEXT, "Обработка вашего запроса…")
                         .putExtra(EXTRA_SESSION_ID, sid)
                 )
                 true
@@ -785,7 +785,7 @@ class AgentChatService : Service() {
          * 认不出厂商 ⇒ 返回通用文案（**不编造具体路径**）。
          */
         fun autostartGuide(): Pair<String, String> = oemGuide("autostart")
-            ?: ("通用" to "设置 → 电池 → 找到 Heracles → 允许后台运行/不受限制（不同机型路径不同）")
+            ?: ("Универсально" to "Откройте Настройки → Батарея → Heracles и разрешите фоновую работу/снимите ограничения (путь зависит от устройства)")
 
         /**
          * **MIUI 保活三件套引导**（2026-11-02，V0.4 配套；`docs/INTERFACE.md` §N18.2）。
@@ -819,16 +819,16 @@ class AgentChatService : Service() {
             val brand = brandKey()
             return when {
                 brand.contains("xiaomi") || brand.contains("redmi") ->
-                    "小米/Redmi" to "设置 → 应用设置 → 应用管理 → Heracles → 自启动（允许）"
+                    "Xiaomi/Redmi" to "Настройки → Приложения → Управление приложениями → Heracles → Автозапуск (разрешить)"
                 brand.contains("huawei") || brand.contains("honor") ->
-                    "华为/荣耀" to "设置 → 应用 → 应用启动管理 → Heracles → 手动管理（允许自启动）"
+                    "Huawei/Honor" to "Настройки → Приложения → Запуск приложений → Heracles → Вручную (разрешить автозапуск)"
                 brand.contains("oppo") || brand.contains("realme") ->
-                    "OPPO/realme" to "设置 → 电池 → 应用耗电管理 → Heracles → 允许后台运行"
+                    "OPPO/realme" to "Настройки → Батарея → Расход заряда приложениями → Heracles → Разрешить работу в фоне"
                 brand.contains("vivo") || brand.contains("iqoo") ->
-                    "vivo/iQOO" to "设置 → 电池 → 后台耗电管理 → Heracles → 允许后台高耗电"
+                    "vivo/iQOO" to "Настройки → Батарея → Фоновое энергопотребление → Heracles → Разрешить высокий расход в фоне"
                 brand.contains("samsung") ->
-                    "三星" to "设置 → 电池 → 后台使用限制 → 把 Heracles 加入「永不休眠」"
-                else -> "通用" to "设置 → 电池 → 找到 Heracles → 允许后台运行/不受限制（不同机型路径不同）"
+                    "Samsung" to "Настройки → Батарея → Ограничения фоновой работы → добавьте Heracles в список «Никогда не переводить в сон»"
+                else -> "Универсально" to "Откройте Настройки → Батарея → Heracles и разрешите фоновую работу/снимите ограничения (путь зависит от устройства)"
             }
         }
 
@@ -840,21 +840,21 @@ class AgentChatService : Service() {
          */
         private fun backgroundPopupGuide(): Pair<String, String> =
             if (isXiaomi()) {
-                "小米/Redmi" to "设置 → 应用设置 → 应用管理 → Heracles → 其他权限 → 后台弹出界面（允许）"
+                "Xiaomi/Redmi" to "Настройки → Приложения → Управление приложениями → Heracles → Другие разрешения → Всплывающие окна в фоне (разрешить)"
             } else {
-                "通用" to "本品牌没有公开统一的「后台弹出界面」入口；" +
-                    "请到 系统设置 → 应用 → Heracles → 权限/其他权限 里查找" +
-                    "（找不到说明该品牌不需要此开关）"
+                "Универсально" to "У этого производителя нет единого публичного раздела «Всплывающие окна в фоне»; " +
+                    "ищите его в Настройки → Приложения → Heracles → Разрешения/Другие разрешения" +
+                    "(если пункта нет, производитель не требует этот переключатель)"
             }
 
         /** 「锁屏显示」引导 —— 同上，只有小米公开了统一入口。 */
         private fun lockScreenShowGuide(): Pair<String, String> =
             if (isXiaomi()) {
-                "小米/Redmi" to "设置 → 应用设置 → 应用管理 → Heracles → 其他权限 → 锁屏显示（允许）"
+                "Xiaomi/Redmi" to "Настройки → Приложения → Управление приложениями → Heracles → Другие разрешения → Отображение на экране блокировки (разрешить)"
             } else {
-                "通用" to "本品牌没有公开统一的「锁屏显示」入口；" +
-                    "请到 系统设置 → 应用 → Heracles → 权限/其他权限 里查找" +
-                    "（多数品牌无需此开关）"
+                "Универсально" to "У этого производителя нет единого публичного раздела «Отображение на экране блокировки»; " +
+                    "ищите его в Настройки → Приложения → Heracles → Разрешения/Другие разрешения" +
+                    "(большинству устройств этот переключатель не требуется)"
             }
 
         /**
@@ -874,7 +874,7 @@ class AgentChatService : Service() {
             var note: String? = null
 
             val fs = runCatching { running }.getOrElse {
-                note = "无法读取前台服务状态（${it.javaClass.simpleName}）"
+                note = "Не удалось получить состояние фоновой службы (${it.javaClass.simpleName})"
                 false
             }
 
@@ -882,13 +882,13 @@ class AgentChatService : Service() {
                 val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
                 pm.isIgnoringBatteryOptimizations(context.packageName)
             }.getOrElse {
-                note = "无法读取电池优化状态（${it.javaClass.simpleName}）"
+                note = "Не удалось получить состояние оптимизации батареи (${it.javaClass.simpleName})"
                 false
             }
 
             if (battery && isXiaomi() && note == null) {
-                note = "MIUI 口径提醒：省电策略里的「无限制」≠ 系统电池优化白名单，" +
-                    "两者是不同开关；本状态只反映后者。"
+                note = "Важно для MIUI: режим «Без ограничений» в энергосбережении не равен системному исключению из оптимизации батареи, " +
+                    "это разные параметры; данный статус отражает только системное исключение из оптимизации батареи."
             }
 
             val (brand, path) = autostartGuideByBrand()
