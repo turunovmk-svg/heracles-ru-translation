@@ -74,7 +74,8 @@ class WorkspaceRegistry(private val context: Context) {
          * 用户的工作区不该被这些占着。
          */
         const val APP_WORKSPACE_DIR = "app-workspace"
-        const val APP_WORKSPACE_NAME = "默认工作区"
+        const val APP_WORKSPACE_NAME = "Рабочая область по умолчанию"
+        private const val LEGACY_APP_WORKSPACE_NAME = "默认工作区"
     }
 
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -93,7 +94,9 @@ class WorkspaceRegistry(private val context: Context) {
             val dirName = File(path).name
             out += Entry(
                 path = path,
-                name = o.optString("name").ifBlank { dirName },
+                name = o.optString("name").let { storedName ->
+                    if (storedName == LEGACY_APP_WORKSPACE_NAME) APP_WORKSPACE_NAME else storedName
+                }.ifBlank { dirName },
                 treeUri = o.optString("treeUri"),
             )
         }
