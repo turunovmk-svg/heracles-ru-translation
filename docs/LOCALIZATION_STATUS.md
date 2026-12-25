@@ -7,9 +7,8 @@
 - Рабочая ветка: `fix/russian-locale-actually-applied`
 - PR: [#1](https://github.com/turunovmk-svg/heracles-ru-translation/pull/1), открыт, draft, не слит.
 - `main`: `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, не изменён.
-- Последний проверенный CI — run [#313 / 51772295624](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51772295624) на родительском SHA `478ea440f3de5b1877f4cd85b6b2d2afbf4358cb`: backend/core job **success**, Flutter job **failure** на `flutter analyze`. Единственная ошибка уровня error: `app/lib/screens/onboarding_wizard.dart:391:58` — nullable `r.message` передавался в `trUserMessage(String)`. Проверки локализации, widget/regression tests, сборка APK и загрузка артефакта были пропущены после ошибки анализа; артефактов нет.
-- Исправление сделано в `301ad28ade6c2d6202243c08313ce65ff4cec262`: `trUserMessage(r.message ?? '语音模型初始化失败')`. Проверено по содержимому ветки; точный CI для этого коммита пока отсутствует — API-authored commit не запустил workflow. GitHub connector не предоставляет workflow-dispatch action; не считать это исправление прошедшим CI.
-- Run #284 (`51771020917`) и #311 (`51772205743`) — исторические запуски, не являются доказательством для актуального кода. Старый зелёный run #274 (`51769124463`) относится только к SHA `b676acf7a94b8ad995555a886bd3c97243d2afc7`; его артефакт не относится к текущей ветке.
+- Run [#315 / 51772628701](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51772628701) на SHA `41bf9a953363f0b1d8a4c625f489bffd7f8fef40`: Flutter analyze **success**, локализационные тесты **failure** (3 теста), core/backend job **success**. Локализационные тесты выявили конфликтующие дубликаты пяти ключей между `ru_common.dart` и `ru_screens.dart`, несоответствие перевода `操作失败` и устаревшую проверку строки `r.message` в source-coverage тесте. Widget/regression tests и сборка APK были пропущены; артефактов нет.
+- Следующий пакет устраняет эти три причины: согласованы канонические переводы дубликатов, исправлено ожидание для `操作失败`, обновлена проверка nullable fallback в onboarding. Результат пока не подтверждён CI.
 - Не сливать PR, не выпускать релиз, не развёртывать и не устанавливать APK; ручные тесты на устройстве — только по отдельному разрешению.
 
 ## Последний подтверждённый CI
