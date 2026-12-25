@@ -569,6 +569,12 @@ void main() {
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/MeetingService.kt',
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/AgentBuildService.kt',
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/AgentSummaryHistory.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/McpConfigBridge.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/ShizukuManager.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceHealth.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/WirelessPairingService.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/IslandOverlay.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/FileSharePdfBridge.kt',
     ];
     for (final path in paths) {
       final source = File(path)
@@ -589,6 +595,16 @@ void main() {
     ).readAsStringSync();
     expect(deviceChannel, contains('Heracles ждёт подтверждения действия.'));
     expect(deviceChannel, isNot(contains('模型在等你确认一个操作')));
+    final folderPicker = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/FolderPickerBridge.kt',
+    ).readAsStringSync();
+    expect(folderPicker, contains('Heracles может читать и записывать только в настоящую папку рабочей области.'));
+    expect(folderPicker, isNot(contains('请选择「内部存储」里的一个子文件夹')));
+    final camera = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/CameraBridge.kt',
+    ).readAsStringSync();
+    expect(camera, contains('Не удалось открыть камеру. Проверьте разрешение'));
+    expect(camera, isNot(contains('无法打开相机')));
     final agentChat = File(
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/AgentChatService.kt',
     ).readAsStringSync();
