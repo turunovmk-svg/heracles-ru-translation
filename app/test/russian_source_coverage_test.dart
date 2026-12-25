@@ -685,11 +685,11 @@ void main() {
     expect(robot, contains('FriendlyError.format(trUserMessage(r.message)).message'));
     expect(voice, contains('FriendlyError.format(trUserMessage(state.error!)).message'));
     expect(voice, contains('FriendlyError.format(trUserMessage(_voice.prepareError!)).message'));
-    expect(onboarding, contains("FriendlyError.format(trUserMessage('$e')).message"));
+    expect(onboarding, contains(r"FriendlyError.format(trUserMessage('$e')).message"));
     expect(onboarding, contains("FriendlyError.format(trUserMessage(st.termuxError)).message"));
-    expect(search, contains("FriendlyError.format(trUserMessage('$e')).message"));
+    expect(search, contains(r"FriendlyError.format(trUserMessage('$e')).message"));
     expect(settings, contains("FriendlyError.format(trUserMessage(e.message)).message"));
-    expect(settings, contains("FriendlyError.format(trUserMessage('$e')).message"));
+    expect(settings, contains(r"FriendlyError.format(trUserMessage('$e')).message"));
   });
 
 }
