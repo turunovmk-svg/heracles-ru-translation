@@ -74,7 +74,7 @@ String _withoutDartInterpolations(String value) {
     expect(trUserMessage('当前文件不支持导出 PDF'), 'Экспорт PDF для этого файла не поддерживается');
     expect(trUserMessage('生成 PDF 失败'), 'Не удалось создать PDF');
     expect(trUserMessage('保存 PDF 失败'), 'Не удалось сохранить PDF');
-    expect(filePreview, contains("tr('已显示前 {shown} 页（共 {total} 页}'"));
+    expect(filePreview, contains("tr('已显示前 {shown} 页（共 {total} 页）'"));
     expect(filePreview, contains("tr('已保存：{name}'"));
   });
 
