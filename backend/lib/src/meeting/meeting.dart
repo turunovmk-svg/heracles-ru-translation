@@ -28,7 +28,7 @@ const meetingPhases = [
   'RECONSIDERATION',
   'RESOLUTION',
 ];
-const phaseLabels = ['独立思考', '观点陈述', '交叉讨论', '观点复审', '总结与决策'];
+const phaseLabels = ['Самостоятельный анализ', 'Изложение позиций', 'Перекрёстное обсуждение', 'Повторная оценка позиций', 'Итоги и решение'];
 
 class MeetingRequest {
   MeetingRequest(
@@ -281,7 +281,7 @@ class MeetingOrchestrator {
         reserve <= 0 ||
         reserve >= 1 ||
         timeout < 1) {
-      throw ArgumentError('会议参数无效');
+      throw ArgumentError('Недопустимые параметры встречи');
     }
     return {
       'id': meetingId(),
@@ -402,7 +402,7 @@ class MeetingOrchestrator {
         _cancel();
         state['status'] = 'PAUSED';
       }
-      state['error'] = '保存失败，请检查存储空间后重试';
+      state['error'] = 'Не удалось сохранить данные. Проверьте свободное место и повторите попытку.';
       notify?.call({'type': 'meeting.error'});
     });
     notify?.call(event);
@@ -460,7 +460,7 @@ class MeetingOrchestrator {
     state.remove('queue');
     thinking.clear();
     if (live.isNotEmpty && speaker.isNotEmpty) {
-      _message('speech', '$live [已打断]', agent: speaker, interrupted: true);
+      _message('speech', '$live [Прервано]', agent: speaker, interrupted: true);
     }
     live = '';
     speaker = '';
@@ -529,7 +529,7 @@ class MeetingOrchestrator {
         if (_valid(e)) {
           _cancel();
           state['status'] = 'PAUSED';
-          _finishLocal('会议超时');
+          _finishLocal('Встреча завершилась по тайм-ауту');
         }
       },
     );
@@ -709,7 +709,7 @@ class MeetingOrchestrator {
         speaker = '';
         if (!RegExp(r'^\s*([\[{]|\x60)').hasMatch(result) ||
             !['minutes', 'summary'].contains(kind)) {
-          _message('speech', '$result [已打断]', agent: id, interrupted: true);
+          _message('speech', '$result [Прервано]', agent: id, interrupted: true);
         }
         break;
       }
@@ -735,12 +735,12 @@ class MeetingOrchestrator {
       ).firstMatch(o['conclusion']);
       if (fragment != null) {
         try {
-          return '${jsonDecode(fragment[1]!)}（仅提取到结论）';
+          return '${jsonDecode(fragment[1]!)} (извлечён только вывод)';
         } on FormatException {
-          return '未能提取结构化观点';
+          return 'Не удалось извлечь структурированную позицию';
         }
       }
-      return '未能提取结构化观点';
+      return 'Не удалось извлечь структурированную позицию';
     }
     return [
       o['conclusion'],
@@ -750,7 +750,7 @@ class MeetingOrchestrator {
               ? '${entry.value.replaceAll("_", " ")}: ${o[entry.value]}'
               : '${entry.key}：${o[entry.value]}',
       if (o['weak_justification'] == true)
-        state['english'] == true ? 'Insufficient justification' : '修改依据不足',
+        'Недостаточно обоснований для изменения позиции',
     ].join('\n');
   }
 
