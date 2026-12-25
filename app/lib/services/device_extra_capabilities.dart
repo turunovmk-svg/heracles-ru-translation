@@ -119,7 +119,7 @@ class DeviceEcosystemCapability implements EcosystemCapability {
   Future<CapabilityResult> toggleSkill(String name, bool enabled) async {
     final r = await _skills.setSkillEnabled(name, enabled);
     return r.ok
-        ? CapabilitySuccess('已${enabled ? '启用' : '停用'}技能：$name')
+        ? CapabilitySuccess('Навык $name ${enabled ? 'включён' : 'отключён'}')
         : CapabilityFailure(r.error ?? 'Не удалось изменить состояние навыка');
   }
 
@@ -127,7 +127,7 @@ class DeviceEcosystemCapability implements EcosystemCapability {
   Future<CapabilityResult> removeSkill(String name) async {
     final r = await _skills.removeSkill(name);
     return r.ok
-        ? CapabilitySuccess('已卸载技能：$name')
+        ? CapabilitySuccess('Навык удалён: $name')
         : CapabilityFailure(r.error ?? 'Не удалось удалить навык');
   }
 
@@ -147,7 +147,7 @@ class DeviceEcosystemCapability implements EcosystemCapability {
   Future<CapabilityResult> disconnectMcp(String name) async {
     final r = await _mcp.deleteServer(name);
     return r.ok
-        ? CapabilitySuccess('已断开 MCP 服务器：$name')
+        ? CapabilitySuccess('Соединение с MCP-сервером разорвано: $name')
         : CapabilityFailure(r.error ?? 'Не удалось отключить MCP-сервер');
   }
 
@@ -158,8 +158,8 @@ class DeviceEcosystemCapability implements EcosystemCapability {
     final login = connected ? await gh.readLogin() : '';
     return CapabilitySuccess(
       connected
-          ? 'GitHub: 已连接${login.isNotEmpty ? ' ($login)' : ''}'
-          : 'GitHub: 未连接',
+          ? 'GitHub: подключён${login.isNotEmpty ? ' ($login)' : ''}'
+          : 'GitHub: не подключён',
     );
   }
 
@@ -241,35 +241,35 @@ class DeviceSessionMemoryCapability implements SessionMemoryCapability {
   Future<CapabilityResult> renameSession(String sessionId, String title) async {
     final ok = await _store.renameSession(sessionId, title);
     return ok
-        ? CapabilitySuccess('已将会话 $sessionId 重命名为：$title')
-        : CapabilityFailure('重命名会话失败：$sessionId');
+        ? CapabilitySuccess('Сеанс $sessionId переименован: $title')
+        : CapabilityFailure('Не удалось переименовать сеанс: $sessionId');
   }
 
   @override
   Future<CapabilityResult> archiveSession(String sessionId) async {
     final ok = await _store.toggleArchive(sessionId);
     return ok
-        ? CapabilitySuccess('已切换会话归档状态：$sessionId')
-        : CapabilityFailure('归档会话失败：$sessionId');
+        ? CapabilitySuccess('Изменён статус архивации сеанса: $sessionId')
+        : CapabilityFailure('Не удалось изменить архивный статус сеанса: $sessionId');
   }
 
   @override
   Future<CapabilityResult> forkSession(String sessionId) async =>
-      const CapabilityFailure('会话分叉尚未挂载至后台执行面');
+      const CapabilityFailure('Создание ответвления сеанса пока не подключено к фоновому исполнительному контуру');
 
   @override
   Future<CapabilityResult> compactNow() async =>
-      const CapabilityFailure('请通过会话顶栏触发显式上下文压缩');
+      const CapabilityFailure('Запустите сжатие контекста через верхнюю панель сеанса');
 
   @override
   Future<CapabilityResult> listMemories() async =>
-      const CapabilityFailure('请通过全局记忆页或 read_file(MEMORY.md) 查看');
+      const CapabilityFailure('Просмотрите глобальную память на соответствующей странице или через read_file(MEMORY.md)');
 
   @override
   Future<CapabilityResult> deleteMemory(String memoryId) async =>
-      const CapabilityFailure('请通过全局记忆页手动删除');
+      const CapabilityFailure('Удалите запись вручную на странице глобальной памяти');
 
   @override
   Future<CapabilityResult> upsertArtifact(String name, String content) async =>
-      const CapabilityFailure('请用 write_file 写入工作区并预览');
+      const CapabilityFailure('Запишите данные в рабочую область через write_file и откройте предпросмотр');
 }
