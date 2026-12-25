@@ -1246,5 +1246,23 @@ void main() {
     }
     expect(violations, isEmpty,
         reason: 'Native notification localization issues:\n${violations.join('\n')}');
+    final bridge = File('lib/services/agent_bridge.dart').readAsStringSync();
+    expect(bridge, contains("return 'Откройте Heracles, чтобы ответить на вопрос модели.';"));
+    expect(bridge, contains("return 'Откройте Heracles, чтобы проверить запрос и подтвердить или отклонить действие.';"));
+    expect(bridge, isNot(contains(r"return '$clipped")));
+
+    final buildProgress = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/BuildTaskProgress.kt',
+    ).readAsStringSync();
+    expect(buildProgress, contains(r"title.any { it in '\u3400'..'\u9fff' }"));
+    expect(buildProgress, contains('Выполняется этап сборки…'));
+    expect(buildProgress, isNot(contains('AgentBuildService.progress(context, text)')));
+
+    final backgroundChat = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/AgentChatService.kt',
+    ).readAsStringSync();
+    expect(backgroundChat, contains('"step" -> "Выполняется очередной шаг задачи"'));
+    expect(backgroundChat, isNot(contains(r'"step" -> "Выполняется шаг $step"')));
+
   });
 }
