@@ -580,6 +580,9 @@ void main() {
   });
 
   test('chat-plus, GitHub clone and cron errors use the shared Russian formatter', () {
+    final githubConnect = File('lib/widgets/github_connect_sheet.dart').readAsStringSync();
+    expect(githubConnect, contains('FriendlyError.format(r.reason).message'));
+    expect(githubConnect, isNot(contains('_error = r.reason;')));
     final plus = File('lib/widgets/chat_plus_sheet.dart').readAsStringSync();
     expect(plus, contains('FriendlyError.format(e.toString()).message'));
     expect(plus, contains('FriendlyError.format(snap.error!).message'));
