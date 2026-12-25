@@ -872,17 +872,17 @@ abstract final class JevCloudClient {
       case 413:
         parts.add('413 = превышен лимит тела запроса (на платформе ≤1 МиБ). Сократите вопрос и повторите попытку.');
       case 429:
-        parts.add('429 = 限流 —— 稍等再试。');
+        parts.add('429 = превышен лимит запросов; подождите и повторите попытку.');
       case 422:
         if (modelsCatalogReadable) {
-          parts.add('鉴权通过、模型目录可读，422 多半是模型权限/参数/上游限制。');
+          parts.add('Авторизация прошла, каталог моделей доступен; код 422 обычно означает ограничение доступа к модели, параметров или вышестоящего сервиса.');
         } else {
-          parts.add('422 一般是参数/上游限制：1–16 道题、请求体 ≤1MiB、'
-              '模型固定 NeoHorse-Jev-4B。');
+          parts.add('422 обычно означает ограничение параметров или вышестоящего сервиса: 1–16 вопросов, тело запроса ≤1 МиБ, '
+              'модель фиксирована: NeoHorse-Jev-4B.');
         }
         if (attempts > 1 || retriedAfter422) {
-          parts.add('首次 422 已用仍叫 recommend 的题精简重试一次'
-              '（未改用文档示例的 stop 键）。');
+          parts.add('После первого 422 выполнена одна повторная попытка с сокращённым вопросом, сохранившим ключ recommend '
+              '(ключ stop из примера документации не использовался).');
         }
     }
     return _joinHints(parts);
@@ -915,37 +915,37 @@ abstract final class JevCloudClient {
     final trace = (d.traceId == null || d.traceId!.isEmpty)
         ? ''
         : '（traceId: ${d.traceId}）';
-    final retried = d.attempts > 1 ? '（422 重试一次后仍失败）' : '';
+    final retried = d.attempts > 1 ? ' (после одной повторной попытки с кодом 422 ошибка сохранилась)' : '';
     final msg = d.serverMessage?.trim() ?? '';
     if (msg.isNotEmpty) {
-      return '决策服务出错（HTTP ${code ?? '—'}$codeTag）：$msg$trace$retried';
+      return 'Ошибка сервиса принятия решений (HTTP ${code ?? '—'}$codeTag): $msg$trace$retried';
     }
     switch (code) {
       case 401:
       case 403:
-        return '决策服务拒绝了密钥（$code$codeTag）—— 401 多为密钥无效，'
-            '403 多为账号还没拿到该模型的权限/灰度，检查 JEV 配置里的 API 密钥。$trace';
+        return 'Сервис принятия решений отклонил ключ ($code$codeTag): 401 обычно означает неверный ключ, '
+            '403 обычно означает отсутствие доступа к модели или её тестовой версии. Проверьте API-ключ JEV. $trace';
       case 404:
-        return '接口地址不对（404$codeTag）—— 推荐地址是 '
+        return 'Неверный адрес API (404$codeTag). Рекомендуемый адрес: '
             'https://tokenrhythm.studio/v1/decision; либо укажите /v1, и приложение дополнит путь.';
       case 413:
-        return '请求体太大（413$codeTag）—— 平台限制 ≤1MiB，问题缩短后再试。$trace';
+        return 'Слишком большое тело запроса (413$codeTag): лимит платформы ≤1 МиБ. Сократите вопрос и повторите попытку. $trace';
       case 422:
-        return '决策服务拒绝了报文（422$codeTag）—— 参数/上游限制：1–16 道题、'
-            '请求体 ≤1MiB、模型固定 NeoHorse-Jev-4B；已自动重试一次。$trace';
+        return 'Сервис принятия решений отклонил запрос (422$codeTag): ограничения параметров или вышестоящего сервиса — 1–16 вопросов, '
+            'тело запроса ≤1 МиБ, модель фиксирована: NeoHorse-Jev-4B; выполнена одна повторная попытка. $trace';
       case 429:
-        return '决策服务限流了（429$codeTag）—— 稍等再试。$trace';
+        return 'Сервис принятия решений ограничил частоту запросов (429$codeTag). Подождите и повторите попытку. $trace';
     }
-    if (code != null) return '决策服务出错（HTTP $code$codeTag）。$trace';
+    if (code != null) return 'Ошибка сервиса принятия решений (HTTP $code$codeTag). $trace';
     return switch (d.transportError) {
       'connectionTimeout' ||
       'receiveTimeout' ||
-      'sendTimeout' => '决策服务超时 —— 检查网络或换个接口地址。',
-      'connectionError' => '连不上决策服务 —— 检查接口地址与网络。',
-      'badCertificate' => '决策服务证书校验失败 —— 检查网络代理或接口地址。',
-      'cancel' => '决策请求已取消。',
-      null => '决策请求失败。',
-      final t => '决策请求失败：$t',
+      'sendTimeout' => 'Превышено время ожидания сервиса принятия решений. Проверьте сеть или измените адрес API.',
+      'connectionError' => 'Не удаётся подключиться к сервису принятия решений. Проверьте адрес API и сеть.',
+      'badCertificate' => 'Не удалось проверить сертификат сервиса принятия решений. Проверьте прокси или адрес API.',
+      'cancel' => 'Запрос на принятие решения отменён.',
+      null => 'Не удалось выполнить запрос на принятие решения.',
+      final t => 'Ошибка запроса на принятие решения: $t',
     };
   }
 }
@@ -978,11 +978,11 @@ abstract final class JevReasoner {
       return null;
     }
     final prompt =
-        '用户在纠结一件事：「$question」\n'
-        '决策结论是：${recommended ? '推荐' : '不推荐'}'
-        '（置信度 ${(confidence * 100).round()}%）。\n'
-        '请用一到两句话给出理由，像朋友一样直接、具体，结合这件事本身；'
-        '不要重复结论，不要提「决策」或「模型」，只输出理由本身。';
+        'Пользователь размышляет над вопросом: «$question»\n'
+        'Вывод: ${recommended ? 'рекомендуется' : 'не рекомендуется'}'
+        '(уверенность ${(confidence * 100).round()}%).\n'
+        'Объясните причину в одном-двух предложениях, прямо и конкретно, как друг, с учётом самой ситуации; '
+        'не повторяйте вывод, не упоминайте «решение» или «модель», выведите только обоснование.';
     final dio = Dio(
       BaseOptions(
         connectTimeout: const Duration(seconds: 10),
@@ -1253,7 +1253,7 @@ class JevController extends ChangeNotifier {
     if (dir == null) {
       downloads[spec.source] = JevDownloadState(
         phase: JevDownloadPhase.error,
-        error: '拿不到本机存储目录（宿主未返回 deviceProfile）。',
+        error: 'Не удалось получить каталог локального хранилища: хост не вернул deviceProfile.',
       );
       notifyListeners();
       return;
@@ -1266,7 +1266,7 @@ class JevController extends ChangeNotifier {
     downloads[spec.source] = JevDownloadState(
       phase: JevDownloadPhase.downloading,
       total: spec.approxBytes,
-      note: '正在下载权重',
+      note: 'Загрузка весов модели',
     );
     notifyListeners();
 
@@ -1290,7 +1290,7 @@ class JevController extends ChangeNotifier {
             phase: JevDownloadPhase.downloading,
             received: received,
             total: total > 0 ? total : spec.approxBytes,
-            note: '正在下载权重',
+            note: 'Загрузка весов модели',
           );
           notifyListeners();
         },
@@ -1300,7 +1300,7 @@ class JevController extends ChangeNotifier {
         phase: JevDownloadPhase.downloading,
         received: spec.approxBytes,
         total: spec.approxBytes,
-        note: '正在下载配置文件',
+        note: 'Загрузка файла конфигурации',
       );
       notifyListeners();
       await _downloadConfigFiles(dio, spec, dir, token);
@@ -1321,13 +1321,13 @@ class JevController extends ChangeNotifier {
       } else {
         downloads[spec.source] = JevDownloadState(
           phase: JevDownloadPhase.error,
-          error: '下载失败：${e.message ?? e.type.name}',
+          error: 'Не удалось загрузить данные модели (${e.type.name})',
         );
       }
     } catch (e) {
       downloads[spec.source] = JevDownloadState(
         phase: JevDownloadPhase.error,
-        error: '下载失败：$e',
+        error: 'Не удалось загрузить данные модели',
       );
     } finally {
       _cancelTokens.remove(spec.source);
@@ -1359,7 +1359,7 @@ class JevController extends ChangeNotifier {
         if (token.isCancelled) rethrow;
       }
     }
-    throw lastError ?? StateError('下载失败');
+    throw lastError ?? StateError('Не удалось загрузить данные модели');
   }
 
   /// 从配置仓库拉取文件清单并下载所有小体积 tokenizer 与配置文件。
@@ -1377,7 +1377,7 @@ class JevController extends ChangeNotifier {
           cancelToken: token,
         );
         final siblings = (resp.data as Map?)?['siblings'];
-        if (siblings is! List) throw StateError('配置清单格式不对');
+        if (siblings is! List) throw StateError('Неверный формат списка конфигурации');
         for (final s in siblings) {
           if (s is! Map) continue;
           final name = s['rfilename'] as String?;
@@ -1400,12 +1400,12 @@ class JevController extends ChangeNotifier {
         if (token.isCancelled) rethrow;
       }
     }
-    throw lastError ?? StateError('配置文件下载失败');
+    throw lastError ?? StateError('Не удалось загрузить файл конфигурации');
   }
 
   /// 取消指定档位正在进行的本地模型下载。
   void cancelDownload(JevSource source) {
-    _cancelTokens[source]?.cancel('用户取消');
+    _cancelTokens[source]?.cancel('Пользователь отменил операцию');
   }
 
   /// 删除指定档位的本地模型目录并重置其下载状态。
@@ -1448,7 +1448,7 @@ class JevController extends ChangeNotifier {
       switch (config.source) {
         case JevSource.cloud:
           if (!config.cloudReady) {
-            throw JevException('云端接口地址是空的：先去 JEV 配置里恢复预置地址，或填上接口地址。');
+            throw JevException('Адрес облачного API не указан. Восстановите предустановленный адрес в настройках JEV или укажите адрес вручную.');
           }
           final key = await JevStore.readCloudKey();
           final r = await JevCloudClient.decide(
@@ -1461,7 +1461,7 @@ class JevController extends ChangeNotifier {
           lastDiagnostics = r.diagnostics;
           yesProb = r.yesProb;
           thought = r.thought;
-          engineLabel = r.model.isEmpty ? '云端' : '云端 · ${r.model}';
+          engineLabel = r.model.isEmpty ? 'Облако' : 'Облако · ${r.model}';
         case JevSource.local08 || JevSource.local2b:
           final spec = jevSpecFor(config.source)!;
           final dir = modelDirFor(spec) ?? '';
@@ -1472,10 +1472,10 @@ class JevController extends ChangeNotifier {
           if (p == null) {
             throw JevException(
               isDownloaded(config.source)
-                  ? '本地模型已下载好，但本地推理引擎还没接入（决策模型需要'
-                        '双向注意力＋选项读出的专用引擎，在后端接入中）。'
-                        '先切到云端就能体验决策。'
-                  : '本地模型还没下载：先去 JEV 配置里下载 ${spec.displayName}。',
+                  ? 'Локальная модель уже загружена, но локальный движок инференса ещё не подключён (модели принятия решений требуется '
+                        'специализированный движок с двунаправленным вниманием и чтением вариантов; подключение к backend выполняется).'
+                        'Переключитесь на облачный режим, чтобы использовать принятие решений.'
+                  : 'Локальная модель ещё не загружена. Сначала загрузите ${spec.displayName} в настройках JEV.',
             );
           }
           yesProb = p;
@@ -1507,7 +1507,7 @@ class JevController extends ChangeNotifier {
       lastDiagnostics = e.diagnostics;
       return null;
     } catch (e) {
-      lastError = '决策失败：$e';
+      lastError = 'Не удалось выполнить решение';
       return null;
     } finally {
       busy = false;
