@@ -136,9 +136,11 @@
 
 - Exact-head CI [#359 / 51789107285](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51789107285) завершился **success** на PR-head `68618adbb9fe03c958906993d798861b664b5753`.
 - Успешны оба job: `Dart Core & Backend Tests` и `Flutter Analyze, Widget Tests & Debug APK`. Flutter job завершил analyze, проверки принудительной русской локали, localization checks, widget/regression tests, debug APK build, checksum и upload.
-- Артефакт `heracles-ru-debug-apk`, ID `1785` (см. Actions run для точного ID), размер архива 113,743,860 байт; SHA-256 архива `a7ae0de836e0f57db0020b1deda1e040634b146d179bb749aa71d1e6b3535b49`. Это checksum ZIP-архива, не отдельного APK. Артефакт не устанавливался.
+- Артефакт `heracles-ru-debug-apk`, ID `17850471091`, размер архива 113,743,860 байт; SHA-256 архива `a7ae0de836e0f57db0020b1deda1e040634b146d179bb749aa71d1e6b3535b49`. Это checksum ZIP-архива, не отдельного APK. Артефакт не устанавливался.
 - В `session_store.dart` пользовательские ошибки направляются через `trUserMessage()`, а регрессионный тест подтверждает, что неизвестный китайский текст получает нейтральный русский fallback без CJK-утечки. Внутренние sentinels не переводились вслепую.
 - В `chat_screen.dart` все шесть динамических исключений, передаваемых в UI как `args: {'error': e}`, заменены на `args: {'error': trUserMessage(e.toString())}`; source-coverage test предотвращает возврат этих сырых интерполяций.
 - Последний кодовый HEAD, подтверждённый полным CI: `68618adbb9fe03c958906993d798861b664b5753`. Документационный коммит после него потребует отдельного exact-head CI.
 - PR #1 остаётся open/draft/unmerged; `main` остаётся `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. Нет merge, release, deployment, установки APK или теста физического устройства.
 - Readiness остаётся **72% provisional** до завершения оставшегося аудита экранов, динамических sink-путей и словарей.
+
+- Продолжение целевого аудита выявило ещё один динамический UI-sink в JEV diagnostics: `serverMessage` отображался как «message» без обработки и мог вывести неизвестный китайский ответ сервера. Исправлено в `jev_settings_screen.dart` через `trUserMessage()`; source-coverage regression test проверяет границу и нейтральный русский fallback. Это исправление пока не проверено CI.

@@ -213,7 +213,7 @@ List<String> jevDiagnosticLines(JevTestReport r) {
     'Код HTTP: $statusText',
     'Время: ${(d.elapsedMs / 1000).toStringAsFixed(1)} с',
     'code：${d.serverCode ?? '—'}',
-    'message：${d.serverMessage ?? '—'}',
+    'message：${trUserMessage(d.serverMessage ?? '—')}',
     'traceId：${d.traceId ?? tr('（无）')}',
   ];
 }

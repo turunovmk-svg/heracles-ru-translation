@@ -623,4 +623,19 @@ void main() {
     }
   });
 
+
+  test('JEV server diagnostic messages are sanitized before Russian UI display', () {
+    setAppLocale('ru');
+    final source = File('lib/screens/jev_settings_screen.dart').readAsStringSync();
+    expect(source, contains("trUserMessage(d.serverMessage ?? '—')"));
+    expect(source, isNot(contains("'message：${d.serverMessage ?? '—'}'")));
+    expect(
+      trUserMessage('未知的服务器错误内容'),
+      'Операция не выполнена',
+    );
+    expect(RegExp(r'[\\u3400-\\u9fff]').hasMatch(
+      trUserMessage('未知的服务器错误内容'),
+    ), isFalse);
+  });
+
 }
