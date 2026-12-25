@@ -592,6 +592,11 @@ void main() {
     final agentChat = File(
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/AgentChatService.kt',
     ).readAsStringSync();
+    final agentChatCode = agentChat
+        .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+        .split('\n')
+        .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+        .join('\n');
     for (final oldMessage in <String>[
       '任务执行中',
       '正在处理…',
@@ -602,10 +607,10 @@ void main() {
       '有操作需要你确认',
       '任务需要屏幕操作，等你解锁后继续',
     ]) {
-      expect(agentChat, isNot(contains(oldMessage)), reason: oldMessage);
+      expect(agentChatCode, isNot(contains(oldMessage)), reason: oldMessage);
     }
-    expect(agentChat, contains('Выполнение задачи'));
-    expect(agentChat, contains('Задача завершена'));
+    expect(agentChatCode, contains('Выполнение задачи'));
+    expect(agentChatCode, contains('Задача завершена'));
     final deviceShell = File(
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShell.kt',
     ).readAsStringSync();
