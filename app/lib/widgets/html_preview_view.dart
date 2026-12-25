@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../i18n/l10n.dart';
 import '../theme/app_theme.dart';
 
 /// 判断文件名或路径是否为 HTML 文件（`.html` / `.htm`）。
