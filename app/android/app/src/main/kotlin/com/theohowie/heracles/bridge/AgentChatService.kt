@@ -346,13 +346,14 @@ class AgentChatService : Service() {
             // 通知栏跟着真实步骤走（Phase 3 的最小形态：只更新文案）
             val text = when (kind) {
                 "started" -> "Выполнение в фоне…"
-                "step" -> if (msg.isNotEmpty()) "Выполняется: $msg" else "Шаг $step"
+                // Notification summaries must stay Russian even if task/agent text is not.
+                // Detailed dynamic messages remain available in the app's task history.
+                "step" -> "Выполняется шаг $step"
                 "finished" -> "Задача завершена"
-                "failed" -> "Ошибка задачи: $msg"
+                "failed" -> "Задача завершилась с ошибкой"
                 "paused" -> "Задача приостановлена"
                 "cancelled" -> "Задача отменена"
-                // ★ 2026-12-02：网络中断不是失败 —— 如实说"在等网络重试"
-                "network_wait" -> if (msg.isNotEmpty()) msg else "Соединение потеряно; ожидание повтора…"
+                "network_wait" -> "Соединение потеряно; ожидание повтора…"
                 "network_retry" -> "Повторная попытка…"
                 "needs_review" -> "Требуется подтверждение действия"
                 else -> null
