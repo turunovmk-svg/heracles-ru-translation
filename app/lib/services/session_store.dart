@@ -528,8 +528,8 @@ class SessionStore {
       });
       final delErr = errorOf(del);
       if (delErr != null && !delErr.contains('不存在')) {
-        lastError = 'Индекс сессий обновлён, но не удалось удалить файл сообщений: $delErr '
-            '（残留文件：$messagesFile）';
+        lastError = 'Индекс сессий обновлён, но не удалось удалить файл сообщений: ${trUserMessage(delErr)} '
+            '(остаточный файл: $messagesFile)';
       }
     }
     // 2026-10-29（记忆三作用域）：**会话删除 ⇒ 私有记忆一起删**
@@ -555,11 +555,11 @@ class SessionStore {
       final err = errorOf(del);
       if (err != null && !err.contains('不存在')) {
         lastError = '${lastError == null ? "" : "$lastError；"}'
-            '会话记忆文件删不掉：$err（残留：$path）';
+            'Не удалось удалить файл памяти сессии: ${trUserMessage(err)} (остаточный файл: $path)';
       }
     } catch (e) {
       lastError = '${lastError == null ? "" : "$lastError；"}'
-          '会话记忆文件删除异常：$e';
+          'Ошибка удаления файла памяти сессии: ${trUserMessage(e.toString())}';
     }
     await _removeSessionFromMemoryIndex(sessionId);
   }
@@ -680,7 +680,7 @@ class SessionStore {
     if (err != null) {
       // 索引还不存在 = 这个工作区还没有会话。**这是正常状态，不是错误。**
       if (err.contains('不存在')) return const _IndexRead(<Object?>[]);
-      lastError = 'Не удалось прочитать индекс сессий: $err';
+      lastError = 'Не удалось прочитать индекс сессий: ${trUserMessage(err)}';
       return _IndexRead(const <Object?>[], error: lastError);
     }
     if (raw['truncated'] == true) {
@@ -689,7 +689,7 @@ class SessionStore {
       final chars = (raw['text'] as String?)?.length ?? 0;
       lastError = 'Индекс сессий превышает лимит канала в 1 МБ; полное чтение невозможно'
           '（读回 $chars 字符）。'
-          '这通常意味着会话数量异常多，请手动清理 sessions.json。';
+          'Обычно это означает слишком большое число сессий. Очистите sessions.json вручную.';
       return _IndexRead(const <Object?>[], error: lastError);
     }
     final text = ((raw['text'] as String?) ?? '').trim();
@@ -698,12 +698,12 @@ class SessionStore {
       final decoded = jsonDecode(text);
       if (decoded is! List) {
         lastError = 'Неверный формат индекса сессий (ожидался массив JSON, получено '
-            '${decoded.runtimeType}）。文件：$indexPath';
+            '${decoded.runtimeType}). Файл: $indexPath';
         return _IndexRead(const <Object?>[], error: lastError);
       }
       return _IndexRead(decoded);
     } catch (e) {
-      lastError = 'Индекс сессий содержит некорректный JSON: ${_humanize(e)}. Файл: $indexPath';
+      lastError = 'Индекс сессий содержит некорректный JSON: ${trUserMessage(_humanize(e))}. Файл: $indexPath';
       return _IndexRead(const <Object?>[], error: lastError);
     }
   }
@@ -719,7 +719,7 @@ class SessionStore {
     });
     final err = errorOf(raw);
     if (err != null) {
-      lastError = 'Не удалось записать индекс сессий: $err';
+      lastError = 'Не удалось записать индекс сессий: ${trUserMessage(err)}';
       return false;
     }
     return true;
@@ -849,14 +849,14 @@ class SessionStore {
         final ferr = errorOf(full);
         if (ferr != null) {
           if (ferr.contains('不存在')) return <Map<String, dynamic>>[];
-          lastError = ferr;
+          lastError = trUserMessage(ferr);
           return _systemErrorRow(lastError!);
         }
         // 向下统一解析 + 窗口逻辑（want > 0 会自己截）
         return _parseAndWindow(full, want: want, skip: skip);
       }
       if (err.contains('不存在')) return <Map<String, dynamic>>[];
-      lastError = err;
+      lastError = trUserMessage(err);
       return _systemErrorRow(lastError!);
     }
 
@@ -894,7 +894,7 @@ class SessionStore {
     final ferr = errorOf(full);
     if (ferr != null) {
       if (ferr.contains('不存在')) return <Map<String, dynamic>>[];
-      lastError = ferr;
+      lastError = trUserMessage(ferr);
       return _systemErrorRow(lastError!);
     }
     if (full['truncated'] == true) {
@@ -940,7 +940,7 @@ class SessionStore {
     }
     if (err.contains('不存在')) return <Map<String, dynamic>>[];
     if (!err.contains('未知方法')) {
-      lastError = err;
+      lastError = trUserMessage(err);
       return _systemErrorRow(lastError!);
     }
 
@@ -957,7 +957,7 @@ class SessionStore {
     final ferr = errorOf(full);
     if (ferr != null) {
       if (ferr.contains('不存在')) return <Map<String, dynamic>>[];
-      lastError = ferr;
+      lastError = trUserMessage(ferr);
       return _systemErrorRow(lastError!);
     }
     final truncated = full['truncated'] == true;
@@ -1190,7 +1190,7 @@ class SessionStore {
         if (!ok) _reportAppendFailure(sessionId);
         return ok;
       }
-      lastError = appended.error;
+      lastError = trUserMessage(appended.error ?? '');
       _reportAppendFailure(sessionId);
       return false;
     } finally {
@@ -1251,7 +1251,7 @@ class SessionStore {
     var existing = '';
     if (err != null) {
       if (!err.contains('不存在')) {
-        lastError = 'Не удалось прочитать историю; сообщение не добавлено: $err';
+        lastError = 'Не удалось прочитать историю; сообщение не добавлено: ${trUserMessage(err)}';
         return false;
       }
       // 文件还不存在 ⇒ 本次写就是"建文件 + 第一行"，合法
@@ -1284,7 +1284,7 @@ class SessionStore {
     });
     final werr = errorOf(w);
     if (werr != null) {
-      lastError = 'Не удалось записать историю (${_humanize(werr)}). Файл сессии: $path';
+      lastError = 'Не удалось записать историю (${trUserMessage(_humanize(werr))}). Файл сессии: $path';
       return false;
     }
     return true;
@@ -1360,7 +1360,7 @@ class SessionStore {
     });
     final err = errorOf(raw);
     if (err != null) {
-      lastError = 'Не удалось записать сообщения в ветку сессии: $err';
+      lastError = 'Не удалось записать сообщения в ветку сессии: ${trUserMessage(err)}';
       return null;
     }
     return id;
