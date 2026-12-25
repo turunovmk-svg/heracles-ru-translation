@@ -79,7 +79,7 @@ class RemoteDelegation {
           'arguments': arguments,
         });
     if (result?['ok'] != true) {
-      throw StateError(result?['error']?.toString() ?? '子代理服务未就绪');
+      throw StateError(result?['error']?.toString() ?? 'Сервис дочерних агентов не готов');
     }
     return result!;
   }
@@ -94,7 +94,7 @@ class RemoteDelegation {
           'cancelled': cancelled,
         });
     if (result?['ok'] != true) {
-      throw StateError(result?['error']?.toString() ?? '子任务派发失败');
+      throw StateError(result?['error']?.toString() ?? 'Не удалось назначить подзадачу');
     }
   }
 }
@@ -124,7 +124,7 @@ class SubAgentHost {
       return existing;
     }
     final dir = await _channel.invokeMethod<String>('subAgent.directory');
-    if (dir == null || dir.isEmpty) throw StateError('缺少私有存储目录');
+    if (dir == null || dir.isEmpty) throw StateError('Не указан каталог приватного хранилища');
     final store = hsr.SubAgentStore(dir);
     final session = hsr.DelegationSession(
       store: store,
@@ -145,9 +145,9 @@ class SubAgentHost {
           'root_task_id': tree,
           'ts': DateTime.now().millisecondsSinceEpoch,
         });
-        if (!saved) throw StateError(sessions.lastError ?? '保存汇总失败');
+        if (!saved) throw StateError(sessions.lastError ?? 'Не удалось сохранить сводку');
       },
-      onError: (error, stack) => debugPrint('子任务异常 ${error.runtimeType}'),
+      onError: (error, stack) => debugPrint('Ошибка подзадачи: ${error.runtimeType}'),
     );
     _sessions[key] = session;
     return session;
@@ -175,7 +175,7 @@ class SubAgentHost {
       const Duration(milliseconds: 750),
       (_) => unawaited(
         _notify().catchError((Object e) {
-          debugPrint('更新子任务通知失败 ${e.runtimeType}');
+          debugPrint('Не удалось обновить уведомление о подзадаче: ${e.runtimeType}');
         }),
       ),
     );
@@ -240,7 +240,7 @@ class SubAgentHost {
         (info != null &&
             (provider.id != info['provider_key'] ||
                 provider.model != info['model_id']))) {
-      throw StateError('请启用子代理并切换回原模型后恢复');
+      throw StateError('Включите дочерних агентов и вернитесь к исходной модели, чтобы продолжить');
     }
     final config = _modelConfig(provider, provider.model);
     final caps = buildDeviceCapabilities(
@@ -271,7 +271,7 @@ class SubAgentHost {
       info: info,
     );
     if (session.current != null && session.current!.root != root) {
-      throw StateError('当前会话已有活动任务');
+      throw StateError('В этом сеансе уже есть активная задача');
     }
     await session.recover(
       root,
@@ -350,7 +350,7 @@ class SubAgentHost {
             await runtime.intervene(id, 'update_subtask', {
               'task_id': agent['task_id'],
               'new_objective': args['text'],
-              'reason': args['reason'] ?? '用户修改',
+              'reason': args['reason'] ?? 'Изменено пользователем',
             });
           case 'pause':
           case 'resume':
@@ -360,7 +360,7 @@ class SubAgentHost {
             // ticket. Otherwise the service can stop before the next tick.
             await _notify();
           default:
-            throw ArgumentError('未知操作');
+            throw ArgumentError('Неизвестная операция');
         }
         return {'ok': true};
       }
@@ -368,7 +368,7 @@ class SubAgentHost {
         await _recover(args);
         return {'ok': true};
       }
-      return {'ok': false, 'offline': true, 'error': '请先恢复中断任务'};
+      return {'ok': false, 'offline': true, 'error': 'Сначала возобновите прерванную задачу'};
     } catch (e) {
       return {'ok': false, 'error': e.toString()};
     }
@@ -386,7 +386,7 @@ class SubAgentController {
     String? workspace,
   }) async {
     final path = await _channel.invokeMethod<String>('subAgent.directory');
-    if (path == null || path.isEmpty) throw StateError('无私有存储目录');
+    if (path == null || path.isEmpty) throw StateError('Не указан каталог приватного хранилища');
     return SubAgentController(
       sid,
       hsr.SubAgentStore(path),
@@ -401,7 +401,7 @@ class SubAgentController {
     String action,
     String id,
     String? text, {
-    String reason = '用户修改',
+    String reason = 'Изменено пользователем',
   }) async {
     final response = await _channel
         .invokeMapMethod<String, dynamic>('subAgent.command', {
@@ -426,7 +426,7 @@ class SubAgentController {
       return;
     }
     if (response?['ok'] != true) {
-      throw StateError(response?['error']?.toString() ?? '操作失败');
+      throw StateError(response?['error']?.toString() ?? 'Не удалось выполнить операцию');
     }
   }
 
@@ -453,7 +453,7 @@ class SubAgentController {
     await getTaskTree(rootTaskId);
     final bus = hsr.EventBus(
       store,
-      onError: (error, stack) => debugPrint('任务事件读取失败 ${error.runtimeType}'),
+      onError: (error, stack) => debugPrint('Не удалось прочитать событие задачи: ${error.runtimeType}'),
     );
     try {
       yield* bus.watchTaskTree(rootTaskId, after: after);

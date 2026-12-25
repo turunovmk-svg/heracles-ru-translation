@@ -36,6 +36,32 @@ String _withoutDartInterpolations(String value) {
     result.write(value[index++]);
   }
   return result.toString();
+  test('settings, goal, sub-agent and bot service copy stays Russian', () {
+    final settings = File('lib/services/device_settings_capability.dart').readAsStringSync();
+    final goals = File('lib/services/goal_service.dart').readAsStringSync();
+    final subAgents = File('lib/services/sub_agent_controller.dart').readAsStringSync();
+    final bots = File('lib/services/bot_service.dart').readAsStringSync();
+    for (final phrase in <String>[
+      '当前运行环境没有挂载实时设置控制器',
+      '已将外观切换为',
+      '轮次预算用尽，等你决定',
+      '面向用户的解释、步骤、判据、证据和阻塞原因必须用俄语',
+      '子代理服务未就绪',
+      '请启用子代理并切换回原模型后恢复',
+      '早上好，Heracles 在线待命中',
+      '请先在 Heracles 设置中配置可用的模型与 API Key',
+      '该操作需要你确认后才能继续',
+    ]) {
+      expect(settings.contains(phrase), isFalse, reason: phrase);
+      expect(goals.contains(phrase), isFalse, reason: phrase);
+      expect(subAgents.contains(phrase), isFalse, reason: phrase);
+      expect(bots.contains(phrase), isFalse, reason: phrase);
+    }
+    expect(settings, contains('В текущем окружении не подключён контроллер настроек'));
+    expect(goals, contains('Все объяснения для пользователя'));
+    expect(subAgents, contains('Сервис дочерних агентов не готов'));
+    expect(bots, contains('Доброе утро! Heracles на связи.'));
+  });
 }
 
 void main() {
