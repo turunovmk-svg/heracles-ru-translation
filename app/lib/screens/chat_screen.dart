@@ -2191,7 +2191,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
     if (!mounted) return;
     if (!res.ok) {
-      showIosToast(context, res.error ?? tr('同步失败'));
+      showIosToast(context, trUserMessage(res.error ?? tr('同步失败')));
       return;
     }
     await _reload();
