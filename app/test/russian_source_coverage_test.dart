@@ -173,6 +173,11 @@ void main() {
         r"tr('读取失败：{error}', args: {'error': trUserMessage(error!)})",
         r"tr('出错了：{error}', args: {'error': trUserMessage(_error!)})",
       ],
+      'lib/services/automation_runner.dart': [
+        r"FriendlyError.format(out.error ?? 'Выполнение не удалось (исполнитель не указал причину)').message",
+        r"FriendlyError.format(e.toString()).message",
+        r"Не удалось сохранить список задач автоматизации: ${FriendlyError.format(e.toString()).message}",
+      ],
       'lib/screens/automation_screen.dart': [
         r"args: {'error': FriendlyError.format(e.toString()).message}",
         r"tr('失败：{error}', args: {'error': trUserMessage(err)})",
