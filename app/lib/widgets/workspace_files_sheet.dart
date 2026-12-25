@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../i18n/l10n.dart';
 
 import '../services/device_capabilities.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import 'bw_approval.dart';
@@ -181,7 +182,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Не удалось прочитать каталог: $e';
+        _error = 'Не удалось прочитать каталог: ${FriendlyError.format(e.toString()).message}';
       });
     }
   }
