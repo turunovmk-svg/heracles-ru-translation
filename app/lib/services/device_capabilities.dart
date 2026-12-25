@@ -1798,7 +1798,6 @@ class DeviceShellCapability implements ShellCapability {
       final err = errorOf(raw);
       if (err != null) return CapabilityFailure(err);
       return const CapabilityFailure(
-        '设备通道的 exec.run 没有返回退出码（code 字段缺失）—— '
         'Ответ канала exec.run имеет неверный формат: отсутствует код завершения. Сообщите об этом разработчику.',
       );
     }
