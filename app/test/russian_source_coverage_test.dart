@@ -819,7 +819,7 @@ void main() {
   test('screens sanitize raw exceptions before displaying dynamic errors', () {
     final expected = <String, List<String>>{
       'lib/screens/mcp_screen.dart': [
-        'FriendlyError.format(FriendlyError.format(e.toString()).message).message',
+        'FriendlyError.format(trUserMessage(e.toString())).message',
       ],
       'lib/screens/onboarding_wizard.dart': [
         r"FriendlyError.format(trUserMessage('$e')).message",
