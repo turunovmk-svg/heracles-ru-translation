@@ -173,6 +173,9 @@ void main() {
         r"tr('读取失败：{error}', args: {'error': trUserMessage(error!)})",
         r"tr('出错了：{error}', args: {'error': trUserMessage(_error!)})",
       ],
+      'lib/background/agent_background_entry.dart': [
+        r"error: 'Ошибка фонового выполнения: ${FriendlyError.format(e.toString()).message}'",
+      ],
       'lib/services/automation_runner.dart': [
         r"FriendlyError.format(out.error ?? 'Выполнение не удалось (исполнитель не указал причину)').message",
         r"FriendlyError.format(e.toString()).message",
