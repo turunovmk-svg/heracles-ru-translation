@@ -400,7 +400,7 @@ void main() {
     lateChunk.complete();
     await Future.wait([run, next]);
     final i = e.messages.indexWhere((m) => m['interrupted']);
-    expect(e.messages[i]['text'], '半截 [已打断]');
+    expect(e.messages[i]['text'], '半截 [Прервано]');
     expect(e.messages[i + 1]['kind'], 'owner');
     expect(e.messages[i + 2]['agent'], 'a2');
     expect(jsonEncode(e.messages), isNot(contains('过期')));
