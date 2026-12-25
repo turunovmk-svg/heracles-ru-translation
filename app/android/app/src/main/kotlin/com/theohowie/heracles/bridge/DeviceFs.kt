@@ -1302,7 +1302,7 @@ class DeviceFs(
                 openStream = {
                     try {
                         context.contentResolver.openInputStream(uri)
-                            ?: throw SourceAccessException("source_unreadable", "Не удалось открыть исходный файл流")
+                            ?: throw SourceAccessException("source_unreadable", "Не удалось открыть поток исходного файла")
                     } catch (e: SecurityException) {
                         throw SourceAccessException("permission_revoked", "Разрешение на доступ к файлу истекло; выдайте его повторно")
                     }
