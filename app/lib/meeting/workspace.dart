@@ -175,6 +175,20 @@ Map<String, String> get _statuses => {
   'REJECTED': tr('已驳回'),
 };
 
+String _recommendedTasksFromMinutes(String minutes) {
+  const markers = ['【Рекомендуемые задачи】', '【建议任务】'];
+  var start = -1;
+  var marker = '';
+  for (final candidate in markers) {
+    final index = minutes.lastIndexOf(candidate);
+    if (index > start) {
+      start = index;
+      marker = candidate;
+    }
+  }
+  return start < 0 ? minutes.trim() : minutes.substring(start + marker.length).trim();
+}
+
 class MeetingWorkspace extends StatefulWidget {
   const MeetingWorkspace(this.settings, this.rooms, {super.key});
   final SettingsController settings;
@@ -1203,7 +1217,7 @@ class _Room extends State<MeetingRoom> {
   Future<void> editDraft(BuildContext ctx, String minutes) async {
     final id = widget.data['id'] as String;
     final initial =
-        await widget.store.draft(id) ?? minutes.split('【建议任务】').last.trim();
+        await widget.store.draft(id) ?? _recommendedTasksFromMinutes(minutes);
     if (!ctx.mounted) return;
     final ctrl = TextEditingController(text: initial);
     final save = await _showMeetingSheet<bool>(
