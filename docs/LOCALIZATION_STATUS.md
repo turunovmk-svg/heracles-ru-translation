@@ -208,3 +208,11 @@
 - The branch has many parallel Actions runs because each commit gets its own SHA-specific workflow group. Older failures #373–#380 belong to earlier commits and include defects corrected later; they must not be used as status for the latest commit. Obtain a new exact-head run and only accept success when both jobs finish successfully on the matching SHA.
 - PR #1 remains open/draft/unmerged; `main` remains `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`. No merge, release, deployment, APK installation, or physical-device test.
 - Readiness remains **72% provisional**. Next action is exact-head CI; then inspect all failures, fix immediately, continue service-result audit and dictionary/placeholder review.
+
+
+## Follow-up — source-coverage expectation corrected
+
+- Latest code/test SHA: `c54f006b970435c22f5c987e3683744bbb23393e`.
+- CI #387 / `51811863140` failed the localization/source-coverage step because its older test expected robot-access errors to call `trUserMessage(r.message)` directly. The implementation now wraps those errors with `FriendlyError.format()`; updated both corresponding assertions in `c54f006b970435c22f5c987e3683744bbb23393e`.
+- This was a stale test expectation, not a production-code regression. The corrected test commit has not yet been confirmed by CI. Run #392 on older SHA `9cddd0f4a5821e6462bf922fc0b3bb9b4054b670` is still in progress and does not include this correction.
+- Latest branch HEAD will be newer after this note; wait for its own exact-head run before claiming success.
