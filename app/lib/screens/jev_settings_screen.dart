@@ -187,7 +187,7 @@ String jevOutcomeHeadline(JevTestReport r) {
   final reason = r.failureMessage?.trim() ?? '';
   if (status == null) {
     if (label.isNotEmpty) return tr('连接失败：{label}', args: {'label': label});
-    return reason.isEmpty ? tr('连接失败') : tr('连接失败：{reason}', args: {'reason': reason});
+    return reason.isEmpty ? tr('连接失败') : tr('连接失败：{reason}', args: {'reason': trUserMessage(reason)});
   }
   final head = tr('连接失败（HTTP {status}）', args: {'status': status});
   return label.isEmpty ? head : '$head：$label';
@@ -200,14 +200,14 @@ List<String> jevDiagnosticLines(JevTestReport r) {
   if (d == null) {
     return [
       'URL запроса: ${r.endpoint.trim().isEmpty ? '—' : r.endpoint}',
-      'HTTP 码：—（请求没有发出：${r.failureMessage ?? tr('本地前置检查未通过')}）',
+      'HTTP 码：—（请求没有发出：${trUserMessage(r.failureMessage ?? tr('本地前置检查未通过'))}）',
       'traceId: (нет)',
     ];
   }
   final transport = d.transportError;
   final statusText = d.httpStatus != null
       ? '${d.httpStatus}'
-      : '— (HTTP-ответ не получен${transport == null ? '' : ': $transport'})';
+      : '— (HTTP-ответ не получен${transport == null ? '' : ': ${trUserMessage(transport)}'})';
   return [
     'URL запроса: ${d.resolvedEndpoint.trim().isEmpty ? '—' : d.resolvedEndpoint}',
     'Код HTTP: $statusText',
@@ -406,10 +406,10 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
       showIosToast(context, tr('找到 {count} 个模型，点一下填入', args: {'count': models.length}));
     } on JevException catch (e) {
       if (!mounted) return;
-      setState(() => _modelsError = e.message);
+      setState(() => _modelsError = trUserMessage(e.message));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _modelsError = '$e');
+      setState(() => _modelsError = trUserMessage('$e'));
     } finally {
       if (mounted) setState(() => _loadingModels = false);
     }
