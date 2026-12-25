@@ -176,8 +176,8 @@ void main() {
     expect(find.text('Шаг 2 · Выбор оформления'), findsOneWidget);
 
     // 结构 = 设置页「外观」原样：深浅 + 主题；「显示」组按用户要求删掉
-    expect(find.text('深浅'), findsOneWidget);
-    expect(find.text('主题'), findsOneWidget);
+    expect(find.text('Светлая / тёмная'), findsOneWidget);
+    expect(find.text('Тема'), findsOneWidget);
     expect(find.text('显示'), findsNothing,
         reason: '「显示」组（字号/图标/玻璃）引导阶段不需要 —— 用户要求删掉');
     expect(find.text('界面字号'), findsNothing);
@@ -193,7 +193,7 @@ void main() {
       );
       expect(card, findsOneWidget, reason: '「${v.name}」必须有带图例的卡');
     }
-    expect(find.text('跟随系统'), findsWidgets);
+    expect(find.text('Как в системе'), findsWidgets);
   });
 
   testWidgets('第 3 步：六项权限都在，且点一项会真的发系统申请', (tester) async {
