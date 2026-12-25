@@ -3,7 +3,7 @@
 Этот блок имеет приоритет над историческими дополнениями ниже. Исторические SHA/CI не подтверждают текущий HEAD.
 
 - PR #1 открыт/draft/unmerged; `main` = `fe84a266b19a91a18ac9601a9ce77fdc2fcf75ca`, проверен напрямую и не изменён.
-- Текущий PR HEAD: `adb98af777670a3523f60558f81dd8d4fe366636`.
+- Последний code/test SHA: `adb98af777670a3523f60558f81dd8d4fe366636`; документальные коммиты: `31d74982da97f00dc2053c7613a4125f87260fde` и `7f4fc60263be7bcf84a2e96953c4a38d291ae3ff`. Последний известный PR HEAD: `7f4fc60263be7bcf84a2e96953c4a38d291ae3ff`.
 - CI [#625 / 51832231319](https://github.com/turunovmk-svg/heracles-ru-translation/actions/runs/51832231319) привязан к этому SHA. Dart Core & Backend Tests, Flutter Analyze, localization/source-coverage checks и core widget/regression tests прошли; debug APK build ещё выполнялся при последнем опросе. Артефакт APK и checksum пока не подтверждены.
 - Исправлено: удалён неиспользуемый импорт локализации в `app/lib/services/agent_bridge.dart`, который ломал Analyze в CI #624 на предыдущем SHA.
 - Аудит словарей: 1 623 простых литеральных записи / 1 559 уникальных ключей; конфликтующих дублей с разными значениями — 0; mismatch именованных placeholders в распознанных парах — 0. Ограничение: regex-извлечение не разбирает все варианты Dart-синтаксиса.
