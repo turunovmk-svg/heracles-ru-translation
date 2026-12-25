@@ -4,7 +4,7 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main, master, fix/russian-locale-actually-applied]
   pull_request:
     branches: [main, master]
 
