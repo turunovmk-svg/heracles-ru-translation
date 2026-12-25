@@ -645,19 +645,19 @@ void main() {
         'FriendlyError.format(trUserMessage(e.toString())).message',
       ],
       'lib/screens/onboarding_wizard.dart': [
-        "FriendlyError.format(trUserMessage('$e')).message",
+        r"FriendlyError.format(trUserMessage('$e')).message",
       ],
       'lib/screens/robot_access_screen.dart': [
-        "FriendlyError.format(trUserMessage('$e')).message",
+        r"FriendlyError.format(trUserMessage('$e')).message",
       ],
       'lib/screens/search_settings_screen.dart': [
         'FriendlyError.format(trUserMessage(e.toString())).message',
       ],
       'lib/screens/settings_screen.dart': [
-        "FriendlyError.format(trUserMessage('$e')).message",
+        r"FriendlyError.format(trUserMessage('$e')).message",
       ],
       'lib/screens/jev_settings_screen.dart': [
-        "failureMessage: FriendlyError.format(trUserMessage('$e')).message",
+        r"failureMessage: FriendlyError.format(trUserMessage('$e')).message",
       ],
     };
     for (final entry in expected.entries) {
@@ -674,12 +674,12 @@ void main() {
     final settings = File('lib/screens/settings_screen.dart').readAsStringSync();
     final jev = File('lib/screens/jev_settings_screen.dart').readAsStringSync();
     expect(mcp, isNot(contains('_error = e.toString();')));
-    expect(onboarding, isNot(contains("_sandboxError = '$e';")));
-    expect(robot, isNot(contains("_qrStatus = '$e';")));
+    expect(onboarding, isNot(contains(r"_sandboxError = '$e';")));
+    expect(robot, isNot(contains(r"_qrStatus = '$e';")));
     expect(search, isNot(contains('_readError = e.toString();')));
-    expect(settings, isNot(contains("_memoryFileError = '$e';")));
-    expect(settings, isNot(contains("MemoryScopeSnapshot.error('$e')")));
-    expect(jev, isNot(contains("failureMessage: '$e'")));
+    expect(settings, isNot(contains(r"_memoryFileError = '$e';")));
+    expect(settings, isNot(contains(r"MemoryScopeSnapshot.error('$e')")));
+    expect(jev, isNot(contains(r"failureMessage: '$e'")));
   });
 
 }
