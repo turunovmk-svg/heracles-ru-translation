@@ -709,7 +709,7 @@ class MemoryStore(private val context: Context) {
         val dir = memoryDirOrNull()
             ?: throw StoreException(
                 "E_STORE_IO",
-                "Не удалось найти приватный каталог приложения (возможно, внешнее хранилище отключено)—— 长期记忆暂不可用",
+                "Не удалось найти приватный каталог приложения (возможно, внешнее хранилище отключено); долговременная память временно недоступна",
             )
         if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) {
             throw StoreException("E_STORE_IO", "Не удалось создать каталог памяти: ${dir.absolutePath}")
@@ -880,7 +880,7 @@ class MemoryStore(private val context: Context) {
         val gf = globalFile(dir)
         val before = fold(readTextOrEmpty(gf))
         if (replaceId != null && !before.entries.containsKey(replaceId)) {
-            throw StoreException("E_NOT_FOUND", "条目不存在：$replaceId")
+            throw StoreException("E_NOT_FOUND", "Запись не найдена: $replaceId")
         }
         val line = entryJsonString(entry)
         val newLineBytes = line.toByteArray(Charsets.UTF_8).size.toLong()
