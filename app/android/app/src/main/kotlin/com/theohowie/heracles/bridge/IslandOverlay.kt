@@ -47,7 +47,7 @@ object IslandOverlay {
     private var expandedBox: View? = null
     private var root: LinearLayout? = null
 
-    private var text: String = "Heracles · 执行中"
+    private var text: String = "Heracles · выполняет задачу"
     private var expanded = false
     private var sessionId: String = ""
     private var workspacePath: String = ""
@@ -86,7 +86,7 @@ object IslandOverlay {
         }
         this.sessionId = sessionId
         this.workspacePath = workspacePath
-        this.text = text.ifBlank { "Heracles · 执行中" }
+        this.text = text.ifBlank { "Heracles · выполняет задачу" }
         main.post { ensureView(context) }
         android.util.Log.i("HeraclesIsland", "overlay.show queued text=${this.text.take(30)}")
         return true
@@ -95,7 +95,7 @@ object IslandOverlay {
     /** 更新悬浮窗小岛的展示文案并触发界面重绘。 */
     fun update(text: String): Boolean {
         val ctx = appContext ?: return false
-        this.text = text.ifBlank { "Heracles · 执行中" }
+        this.text = text.ifBlank { "Heracles · выполняет задачу" }
         // 排障/验收用：把岛上真实渲染的文案写进 logcat（截图很难抢到某一瞬间）。
         android.util.Log.i("HeraclesIsland", "overlay.update <<${this.text.replace('\n', '｜')}>>")
         main.post {
@@ -215,7 +215,7 @@ object IslandOverlay {
         )
         headerRow.addView(
             TextView(ctx).apply {
-                text = "收起"
+                text = "Свернуть"
                 textSize = 11f
                 setTextColor(IslandSkin.COLOR_TEXT_DIM)
                 setPadding(dp(ctx, 8), dp(ctx, 2), 0, dp(ctx, 2))
@@ -243,7 +243,7 @@ object IslandOverlay {
 
         expandedLayout.addView(
             TextView(ctx).apply {
-                text = "返回 Heracles"
+                text = "Вернуться в Heracles"
                 textSize = 11f
                 gravity = Gravity.CENTER
                 setTextColor(IslandSkin.COLOR_TEXT_DIM)
