@@ -4027,7 +4027,7 @@ class _ChatScreenState extends State<ChatScreen> {
           _appendPendingRaw(e.index ?? -1);
           _messages.add(HBlocked(
             id: _nextId(),
-            reason: e.reason ?? tr('已拦截'),
+            reason: FriendlyError.format(e.reason ?? tr('已拦截')).message,
             // ★ tool 可能为 null（Unparseable 分支）
             tool: e.tool,
             args: e.args,
