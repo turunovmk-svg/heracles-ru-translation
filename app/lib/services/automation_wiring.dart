@@ -31,7 +31,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
-import '../i18n/l10n.dart';
 import 'friendly_error.dart';
 import '../models/settings.dart';
 import 'agent_bridge.dart';
