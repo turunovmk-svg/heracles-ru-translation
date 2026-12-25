@@ -180,7 +180,7 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
     } else {
       setState(() {
         _phase = _Phase.failed;
-        _error = (result as GitHubAuthFailure).reason;
+        _error = FriendlyError.format((result as GitHubAuthFailure).reason).message;
       });
     }
   }
