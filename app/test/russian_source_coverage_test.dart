@@ -1091,4 +1091,25 @@ void main() {
     expect(adb, isNot(contains('Ошибка вызова беспроводного ADB: ${e.javaClass.simpleName}')));
   });
 
+
+  test('native device health, Termux, and sandbox errors avoid raw exception text', () {
+    final health = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceHealth.kt',
+    ).readAsStringSync();
+    final termux = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/EmbeddedTermuxRuntime.kt',
+    ).readAsStringSync();
+    final sandbox = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/SandboxBridge.kt',
+    ).readAsStringSync();
+    expect(health, contains('failure("Не удалось прочитать данные о состоянии устройства")'));
+    expect(health, isNot(contains('e.javaClass.simpleName}: ${e.message}')));
+    expect(termux, contains('Не удалось запустить Termux. Проверьте, установлен ли Termux и доступна ли среда.'));
+    expect(termux, isNot(contains('Не удалось запустить Termux: ${e.message}')));
+    expect(sandbox, contains('private fun safeSandboxError(cause: Throwable, fallback: String)'));
+    expect(sandbox, contains('failure(safeSandboxError(e, "Не удалось выполнить операцию песочницы"))'));
+    expect(sandbox, isNot(contains('e.message ?: e.javaClass.simpleName')));
+    expect(sandbox, isNot(contains('${e.javaClass.simpleName}: ${e.message}')));
+  });
+
 }

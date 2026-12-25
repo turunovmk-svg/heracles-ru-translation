@@ -71,6 +71,11 @@ import kotlinx.coroutines.withContext
  * ⚠️ 流式输出走 `sandbox/output` 回调通道（`{id, stream, chunk}`），
  * 由彼此独立的 MethodChannel 发送——避免把大输出塞进 `result.success`。
  */
+private fun safeSandboxError(cause: Throwable, fallback: String): String {
+    val code = (cause as? SandboxException)?.code?.takeIf { it.isNotBlank() }
+    return if (code == null) fallback else "$fallback (код: $code)"
+}
+
 class SandboxBridge(
     private val context: Context,
     private val scope: CoroutineScope,
@@ -391,7 +396,7 @@ class SandboxBridge(
         try {
             dispatch(call, result)
         } catch (e: Throwable) {
-            reply(result, failure("Внутренняя ошибка моста песочницы: ${e.javaClass.simpleName}: ${e.message}"))
+            reply(result, failure(safeSandboxError(e, "Внутренняя ошибка моста песочницы. Повторите попытку.")))
         }
     }
 
@@ -491,7 +496,7 @@ class SandboxBridge(
                     reply(result, runCatching { mounts.register(entry) }
                         .fold(
                             onSuccess = { mapOf("ok" to true) },
-                            onFailure = { e -> failure((e as? SandboxException)?.message ?: e.message.orEmpty()) },
+                            onFailure = { e -> failure(safeSandboxError(e, "Не удалось зарегистрировать подключение песочницы")) },
                         ))
                 }
             }
@@ -543,7 +548,7 @@ class SandboxBridge(
                                 "channels" to channelsMaps(),
                             )
                         },
-                        onFailure = { e -> failure(e.message ?: e.javaClass.simpleName) },
+                        onFailure = { e -> failure(safeSandboxError(e, "Не удалось выполнить операцию песочницы")) },
                     ))
                 }
             }
@@ -753,7 +758,7 @@ class SandboxBridge(
                             mapOf(
                                 "ok" to false,
                                 "name" to name,
-                                "error" to "Ошибка установки: ${e.message ?: e.javaClass.simpleName}",
+                                "error" to safeSandboxError(e, "Не удалось установить компонент песочницы"),
                             )
                         }
                     }
@@ -827,7 +832,7 @@ class SandboxBridge(
                                     }
                                 }
                             }.getOrElse { e ->
-                                mapOf("ok" to false, "error" to "Ошибка удаления: ${e.message ?: e.javaClass.simpleName}")
+                                mapOf("ok" to false, "error" to safeSandboxError(e, "Не удалось удалить компонент песочницы"))
                             }
                         }
                         reply(result, out)
@@ -971,7 +976,7 @@ class SandboxBridge(
                 mainHandler.post {
                     outputChannel?.invokeMethod(
                         "error",
-                        mapOf("id" to id, "code" to e.code, "message" to e.message.orEmpty()),
+                        mapOf("id" to id, "code" to e.code, "message" to safeSandboxError(e, "Выполнение команды песочницы завершилось ошибкой")),
                     )
                 }
             } catch (e: Throwable) {
@@ -979,7 +984,7 @@ class SandboxBridge(
                     outputChannel?.invokeMethod(
                         "error",
                         mapOf("id" to id, "code" to SandboxException.CODE_INTERNAL,
-                            "message" to "${e.javaClass.simpleName}: ${e.message}"),
+                            "message" to "Не удалось выполнить команду песочницы"),
                     )
                 }
             }
