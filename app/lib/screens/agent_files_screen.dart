@@ -310,7 +310,7 @@ class _AgentFilesScreenState extends State<AgentFilesScreen> {
       final err = errorOf(raw);
       // ★ 关键区分：`fs.readText` 对"文件不存在"也回 ok:false（`文件不存在：<path>`）。
       //   那不是错误 —— 是"还没创建"，UI 必须引导创建而不是报错。
-      final missing = err != null && err.contains('文件不存在');
+      final missing = err != null && (err.contains('Файл не найден') || err.contains('文件不存在'));
       setState(() {
         _missing[doc.name] = missing;
         _errors[doc.name] = missing ? null : err;
