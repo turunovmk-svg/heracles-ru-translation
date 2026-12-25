@@ -633,6 +633,8 @@ void main() {
     final paths = <String>[
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceFs.kt',
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShell.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DevicePermissionChecker.kt',
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShellManager.kt',
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/SkillsBridge.kt',
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/MemoryStore.kt',
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/MeetingService.kt',
