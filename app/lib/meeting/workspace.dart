@@ -1289,7 +1289,7 @@ class _Room extends State<MeetingRoom> {
   Widget card(BuildContext ctx, Hue h, MeetingRow m) {
     final raw = m['text'] as String;
     final text = isEnglish && m['interrupted'] == true
-        ? raw.replaceFirst(RegExp(r'\[已打断\]$'), '[Interrupted]')
+        ? raw.replaceFirst(RegExp(r'\[已打断\]$'), '[Прервано]')
         : raw;
     final who = name(m['agent']);
     switch (m['kind']) {
