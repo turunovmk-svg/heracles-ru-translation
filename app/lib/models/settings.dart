@@ -33,7 +33,8 @@ enum PermissionMode {
 /// 界面语言
 enum AppLanguage {
   zh('中文'),
-  en('English');
+  en('English'),
+  ru('Русский');
 
   const AppLanguage(this.label);
   final String label;
@@ -678,8 +679,8 @@ class AppSettings {
   const AppSettings({
     this.permission = PermissionMode.workspaceAuto,
     this.confirmMode = ConfirmMode.ask,
-    this.language = AppLanguage.zh,
-    this.modelOutputLanguage = AppLanguage.zh,
+    this.language = AppLanguage.ru,
+    this.modelOutputLanguage = AppLanguage.ru,
     this.appearance = AppAppearance.system,
     this.themeStyle = AppThemeStyle.bw,
     this.fontSize = 15,

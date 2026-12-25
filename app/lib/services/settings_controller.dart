@@ -273,11 +273,11 @@ class SettingsController extends ValueNotifier<AppSettings> {
           PermissionMode.workspaceAuto),
       confirmMode: ConfirmMode.fromWire(_prefs.getString(_kConfirmMode)),
       language: _enumOf(
-          AppLanguage.values, _prefs.getString(_kLanguage), AppLanguage.zh),
+          AppLanguage.values, _prefs.getString(_kLanguage), AppLanguage.ru),
       modelOutputLanguage: _enumOf(
           AppLanguage.values,
           _prefs.getString(_kModelOutputLanguage),
-          AppLanguage.zh),
+          AppLanguage.ru),
       appearance: _enumOf(AppAppearance.values,
           _prefs.getString(_kAppearance), AppAppearance.system),
       themeStyle: _enumOf(AppThemeStyle.values,
