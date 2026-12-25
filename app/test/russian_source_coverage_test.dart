@@ -112,6 +112,20 @@ void main() {
     expect(trUserMessage('Operation failed'), 'Operation failed');
   });
 
+  test('voice settings localize dynamic service errors at UI sinks', () {
+    final voiceSettings = File('lib/screens/voice_settings_screen.dart')
+        .readAsStringSync();
+    for (final sink in <String>[
+      'trUserMessage(error)',
+      'trUserMessage(state.error!)',
+      'trUserMessage(_voice.prepareError!)',
+      'trUserMessage(result.failures.first)',
+      "trUserMessage(result.message ?? tr('未知原因'))",
+    ]) {
+      expect(voiceSettings, contains(sink), reason: sink);
+    }
+  });
+
   test('visible UI sinks do not contain raw Chinese literals', () {
     // Scan every Dart source file under lib: visible strings can be rendered
     // by feature modules, dialogs, services, and shared components outside the
