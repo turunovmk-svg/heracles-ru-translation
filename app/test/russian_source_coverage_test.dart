@@ -754,6 +754,11 @@ void main() {
     expect(deviceChannel, contains('Heracles ждёт подтверждения действия.'));
     expect(deviceChannel, contains(r'Внутренняя ошибка канала устройства (${e.javaClass.simpleName})'));
     expect(deviceChannel, isNot(contains(r'${e.message}')));
+    final deviceShell = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/DeviceShell.kt',
+    ).readAsStringSync();
+    expect(deviceShell, contains(r'${e.javaClass.simpleName}'));
+    expect(deviceShell, isNot(contains(r'${e.message}')));
     expect(deviceChannel, isNot(contains('模型在等你确认一个操作')));
     final folderPicker = File(
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/FolderPickerBridge.kt',
