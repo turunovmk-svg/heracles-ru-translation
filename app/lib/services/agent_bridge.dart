@@ -8,7 +8,6 @@ import 'package:flutter/widgets.dart';
 import 'package:heracles_backend/heracles_backend.dart' as hb;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../i18n/l10n.dart';
 import '../models/attachment.dart';
 import '../models/jev.dart';
 import '../models/message.dart';
