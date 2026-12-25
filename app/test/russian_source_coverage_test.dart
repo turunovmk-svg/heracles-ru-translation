@@ -688,6 +688,9 @@ void main() {
     final model = File('lib/models/workspace.dart').readAsStringSync();
     expect(model, contains("name == 'Рабочая область по умолчанию'"));
     expect(model, contains("name == '默认工作区'"));
+    final bot = File('lib/services/bot_service.dart').readAsStringSync();
+    expect(bot, contains("name == 'Рабочая область по умолчанию'"));
+    expect(bot, contains("name == '默认工作区'"));
   });
 
   test('native workspace, shell and skill bridge messages are Russian', () {
