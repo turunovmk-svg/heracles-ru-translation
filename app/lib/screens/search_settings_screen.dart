@@ -110,7 +110,7 @@ class _SearchSettingsScreenState extends State<SearchSettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _saveMessage = tr('清除失败：{error}', args: {'error': '$e'});
+        _saveMessage = tr('清除失败：{error}', args: {'error': trUserMessage('$e')});
         _saving = false;
       });
     }
