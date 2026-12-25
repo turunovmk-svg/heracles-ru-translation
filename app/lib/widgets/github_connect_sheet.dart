@@ -52,7 +52,6 @@ import 'package:heracles_backend/heracles_backend.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/friendly_error.dart';
-import '../services/friendly_error.dart';
 import '../services/github_auth.dart';
 import '../services/github_config.dart';
 import '../theme/app_theme.dart';
