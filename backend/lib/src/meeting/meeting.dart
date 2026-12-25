@@ -30,6 +30,17 @@ const meetingPhases = [
 ];
 const phaseLabels = ['Самостоятельный анализ', 'Изложение позиций', 'Перекрёстное обсуждение', 'Повторная оценка позиций', 'Итоги и решение'];
 
+String _minuteHeadingRu(String heading) => switch (heading) {
+  '纪要' || 'Протокол' => 'Протокол',
+  '共识' || 'Консенсус' => 'Консенсус',
+  '分歧与少数意见' || 'Разногласия и особые мнения' => 'Разногласия и особые мнения',
+  '分歧' || 'Разногласия' => 'Разногласия',
+  '待决事项' || 'Нерешённые вопросы' => 'Нерешённые вопросы',
+  '决议建议' || 'Рекомендация по решению' => 'Рекомендация по решению',
+  '建议任务' || 'Рекомендуемые задачи' => 'Рекомендуемые задачи',
+  _ => heading,
+};
+
 class MeetingRequest {
   MeetingRequest(
     this.member,
@@ -1178,7 +1189,7 @@ class MeetingOrchestrator {
           final summary = await _report(
             e,
             'summary',
-            '${_record()}\n概括本议程的共识、分歧、观点变化和风险。',
+            '${_record()}\nКратко подведи итог по этой повестке: консенсус, разногласия, изменение позиций и риски.',
             300,
           );
           if (!_valid(e)) return;
@@ -1225,9 +1236,9 @@ class MeetingOrchestrator {
           ((budget - usage - _estimate(_prefix(host)) - 230) * .75).floor(),
         );
         final request =
-            'Owner 最新意见：${_history.where((m) => m["kind"] == "owner").lastOrNull?["text"] ?? ""}\n${_clip(context, room)}\n分别用【纪要】【共识】【分歧与少数意见】【待决事项】【决议建议】【建议任务】输出。每项写具体内容，不能只列成员编号。核对背景事实，保留异议。';
+            'Последнее мнение владельца: ${_history.where((m) => m["kind"] == "owner").lastOrNull?["text"] ?? ""}\n${_clip(context, room)}\nВыведи разделы 【Протокол】【Консенсус】【Разногласия и особые мнения】【Нерешённые вопросы】【Рекомендация по решению】【Рекомендуемые задачи】. В каждом разделе укажи конкретное содержание, не ограничивайся номерами участников. Проверь факты из контекста и сохрани особые мнения.';
         final result = await _report(e, 'minutes', request, 1500);
-        if (_valid(e)) _finishLocal(result == null ? '主持人未返回纪要' : null, result);
+        if (_valid(e)) _finishLocal(result == null ? 'Ведущий не вернул протокол' : null, result);
     }
     await _writes;
   }
@@ -1246,10 +1257,10 @@ class MeetingOrchestrator {
     if (RegExp(r'^\s*([\[{]|\x60\x60\x60)').hasMatch(raw)) raw = '';
     final normalized = raw.replaceAllMapped(
       RegExp(
-        r'^\s*(?:#+\s*|\*\*)?(纪要|共识|分歧与少数意见|分歧|待决事项|决议建议|建议任务)(?:\*\*)?\s*[:：]\s*',
+        r'^\s*(?:#+\s*|\*\*)?(纪要|共识|分歧与少数意见|分歧|待决事项|决议建议|建议任务|Протокол|Консенсус|Разногласия и особые мнения|Разногласия|Нерешённые вопросы|Рекомендация по решению|Рекомендуемые задачи)(?:\*\*)?\s*[:：]\s*',
         multiLine: true,
       ),
-      (m) => '【${m[1]}】',
+      (m) => '【${_minuteHeadingRu(m[1]!)}】',
     );
     for (final match in RegExp(r'【([^】]+)】([^【]*)').allMatches(normalized)) {
       final value = match[2]!.trim();
@@ -1277,7 +1288,7 @@ class MeetingOrchestrator {
         s != null &&
         s.trim().isNotEmpty &&
         !RegExp(
-          r'^(无|暂无|没有|无异议|无分歧|无共识|无风险|none|null|n/a|\[\])[。.!！]?$',
+          r'^(无|暂无|没有|无异议|无分歧|无共识|无风险|нет|пока нет|не подтверждено|нет разногласий|нет консенсуса|нет рисков|none|null|n/a|\[\])[。.!！]?$',
           caseSensitive: false,
         ).hasMatch(s.trim()) &&
         !identifiersOnly(s);
@@ -1287,7 +1298,7 @@ class MeetingOrchestrator {
       final rows = latest.values.where((o) => o['index'] == i).toList();
       for (final o in rows) {
         if (meaningful(o['risks'])) {
-          risks.add('议程 ${i + 1} · ${names[o["agent"]]}：${o["risks"]}');
+          risks.add('Пункт повестки ${i + 1} · ${names[o["agent"]]}: ${o["risks"]}');
         }
       }
       if (rows.length != members.length ||
@@ -1310,20 +1321,20 @@ class MeetingOrchestrator {
           )
           .reduce((a, b) => a.intersection(b));
       for (final point in common) {
-        consensus.add('议程 ${i + 1} · $point');
+        consensus.add('Пункт повестки ${i + 1} · $point');
       }
     }
     final objections = latest.values
         .where((o) => meaningful(o['disagreements']))
         .map(
           (o) =>
-              '议程 ${o["index"] + 1} · ${names[o["agent"]]}：${o["disagreements"]}',
+              'Пункт повестки ${o["index"] + 1} · ${names[o["agent"]]}: ${o["disagreements"]}',
         )
         .toSet();
     final trace = latest.values
         .map(
           (o) =>
-              '议程 ${o["index"] + 1} · ${names[o["agent"]]}：${_clip(opinionText(o).split("\n").first, 100)}${o["opinion_changed"] == true ? "（已修改）" : ""}${o["weak_justification"] == true ? "（修改依据不足）" : ""}',
+              'Пункт повестки ${o["index"] + 1} · ${names[o["agent"]]}: ${_clip(opinionText(o).split("\n").first, 100)}${o["opinion_changed"] == true ? " (позиция изменена)" : ""}${o["weak_justification"] == true ? " (недостаточно оснований для изменения)" : ""}',
         )
         .join('\n');
     final plain =
@@ -1334,27 +1345,27 @@ class MeetingOrchestrator {
         ? raw
         : null;
     final sections = {
-      '纪要':
-          fields['纪要'] ??
+      'Протокол':
+          fields['Протокол'] ?? fields['纪要'] ??
           plain ??
-          (trace.isEmpty ? state['title'] : '主持人未提供有效纪要，请核对复审记录。\n$trace'),
-      '共识': consensus.isEmpty ? '未确认共识' : consensus.join('\n'),
-      '分歧与少数意见': [
+          (trace.isEmpty ? state['title'] : 'Ведущий не подготовил корректный протокол. Проверьте записи повторной оценки.\n$trace'),
+      'Консенсус': consensus.isEmpty ? 'Консенсус не подтверждён' : consensus.join('\n'),
+      'Разногласия и особые мнения': [
         if (objections.isNotEmpty)
           ...objections
         else
-          fields['分歧与少数意见'] ?? fields['分歧'] ?? '未提取到，详见复审记录',
+          fields['Разногласия и особые мнения'] ?? fields['Разногласия'] ?? fields['分歧与少数意见'] ?? fields['分歧'] ?? 'Не удалось извлечь; см. записи повторной оценки',
       ].join('\n'),
-      if (risks.isNotEmpty) '风险': risks.join('\n'),
-      if (trace.isNotEmpty) '复审记录': trace,
-      '待决事项': [
+      if (risks.isNotEmpty) 'Риски': risks.join('\n'),
+      if (trace.isNotEmpty) 'Записи повторной оценки': trace,
+      'Нерешённые вопросы': [
         if (fields['共识'] != null &&
             !consensus.any((v) => v.endsWith(' · ${fields["共识"]}')))
-          '主持人归纳（待核实）：${fields["共识"]}',
-        fields['待决事项'] ?? '请 Owner 核对各议题的保留意见',
+          'Вывод ведущего (требует проверки): ${fields["Консенсус"] ?? fields["共识"]}',
+        fields['Нерешённые вопросы'] ?? fields['待决事项'] ?? 'Владелец должен проверить оставшиеся замечания по каждому пункту повестки',
       ].join('\n'),
-      '决议建议': fields['决议建议'] ?? '尚无明确建议',
-      '建议任务': fields['建议任务'] ?? '暂无明确任务',
+      'Рекомендация по решению': fields['Рекомендация по решению'] ?? fields['决议建议'] ?? 'Чёткая рекомендация пока отсутствует',
+      'Рекомендуемые задачи': fields['Рекомендуемые задачи'] ?? fields['建议任务'] ?? 'Конкретные задачи пока не определены',
     };
     return sections.entries.map((e) => '【${e.key}】${e.value}').join('\n');
   }
