@@ -51,6 +51,7 @@ import 'package:flutter/services.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../services/friendly_error.dart';
 import '../services/github_auth.dart';
 import '../services/github_config.dart';
 import '../theme/app_theme.dart';
@@ -139,7 +140,7 @@ class _GitHubConnectSheetState extends State<_GitHubConnectSheet> {
     if (r is GitHubAuthFailure) {
       setState(() {
         _phase = _Phase.failed;
-        _error = r.reason;
+        _error = FriendlyError.format(r.reason).message;
       });
       return;
     }
