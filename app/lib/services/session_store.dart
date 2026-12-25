@@ -60,6 +60,7 @@ import 'package:flutter/foundation.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
 import 'device_capabilities.dart';
+import '../i18n/l10n.dart';
 
 // ============================================================================
 // 数据模型
@@ -931,8 +932,10 @@ class SessionStore {
         skip: skip,
         hasEarlier: hasEarlier,
         truncatedAtHead: hasEarlier,
-        pagingText: '（会话记录超过通道 1MB 上限：仅为省内存加载了最近 '
-            '${ContractSession.tailLoadLines} 条；更早的消息仍在磁盘上，可继续加载。）',
+        pagingText: tr(
+          '（会话记录超过通道 1MB 上限：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上，可继续加载。）',
+          args: {'count': ContractSession.tailLoadLines},
+        ),
       );
     }
     if (err.contains('不存在')) return <Map<String, dynamic>>[];
@@ -972,10 +975,11 @@ class SessionStore {
       hasEarlier: true,
       truncatedAtHead: truncated,
       pagingText: truncated
-          ? '（通道不支持尾部读取且记录超过 1MB：当前显示的是前 1MB 的末尾，'
-              '**最新消息可能未显示**；请升级 App。）'
-          : '（通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 '
-              '${ContractSession.tailLoadLines} 条；更早的消息仍在磁盘上。）',
+          ? tr('（通道不支持尾部读取且记录超过 1MB：当前显示的是前 1MB 的末尾，**最新消息可能未显示**；请升级 App。）')
+          : tr(
+              '（通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上。）',
+              args: {'count': ContractSession.tailLoadLines},
+            ),
       appendNoShowSuffix: false,
     );
   }
