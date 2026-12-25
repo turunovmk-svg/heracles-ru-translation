@@ -285,7 +285,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     if (!mounted) return;
                     setState(() => _snapshotBusy = false);
                     if (res == null || !res.ok) {
-                      showIosToast(context, res?.error ?? tr('创建快照失败'));
+                      showIosToast(context, trUserMessage(res?.error ?? tr('创建快照失败')));
                       return;
                     }
                     final next = [res.name, ..._snapshots.where((s) => s != res.name)];
@@ -453,7 +453,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     final res = await _service.ensureSshKey();
                     if (!mounted) return;
                     if (!res.ok || res.publicKey == null) {
-                      showIosToast(context, res.error ?? tr('生成公钥失败'));
+                      showIosToast(context, trUserMessage(res.error ?? tr('生成公钥失败')));
                       return;
                     }
                     await Clipboard.setData(
