@@ -158,7 +158,7 @@ void main() {
       expect(settingsScreen, contains(sink), reason: sink);
     }
     for (final sink in <String>[
-      'trUserMessage(e.toString())',
+      'FriendlyError.format(e.toString()).message',
       'trUserMessage(r.error ?? tr(\'未知原因\'))',
       'trUserMessage(snap.error ?? tr(\'未知原因\'))',
       'trUserMessage(e)',
@@ -816,7 +816,7 @@ void main() {
   test('screens sanitize raw exceptions before displaying dynamic errors', () {
     final expected = <String, List<String>>{
       'lib/screens/mcp_screen.dart': [
-        'FriendlyError.format(trUserMessage(e.toString())).message',
+        'FriendlyError.format(FriendlyError.format(e.toString()).message).message',
       ],
       'lib/screens/onboarding_wizard.dart': [
         r"FriendlyError.format(trUserMessage('$e')).message",
@@ -825,7 +825,7 @@ void main() {
         r"FriendlyError.format(trUserMessage('$e')).message",
       ],
       'lib/screens/search_settings_screen.dart': [
-        'FriendlyError.format(trUserMessage(e.toString())).message',
+        'FriendlyError.format(FriendlyError.format(e.toString()).message).message',
       ],
       'lib/screens/settings_screen.dart': [
         r"FriendlyError.format(trUserMessage('$e')).message",
