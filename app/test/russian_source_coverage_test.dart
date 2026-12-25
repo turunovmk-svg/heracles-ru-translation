@@ -183,6 +183,9 @@ void main() {
         r"trUserMessage(transport)",
         r"_modelsError = trUserMessage(e.message)",
       ],
+      'lib/screens/group_chat_screen.dart': [
+        r"showHToast(context, trUserMessage(m));",
+      ],
       'lib/screens/robot_access_screen.dart': [
         r"r.ok ? tr('已发送') : trUserMessage(r.message)",
         r"r.ok ? tr('连接成功') : trUserMessage(r.message)",
