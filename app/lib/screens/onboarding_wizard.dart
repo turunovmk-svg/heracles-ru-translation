@@ -184,7 +184,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
         _sandboxReady = st.installed;
         _termuxReady = st.termuxInstalled;
         if (!st.termuxInstalled && st.termuxError.isNotEmpty) {
-          _sandboxError = st.termuxError;
+          _sandboxError = FriendlyError.format(trUserMessage(st.termuxError)).message;
         }
       });
       await _loadSandbox();
