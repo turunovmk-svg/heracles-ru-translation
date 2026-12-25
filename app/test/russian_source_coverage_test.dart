@@ -572,6 +572,19 @@ void main() {
   });
 
 
+  test('chat-plus, GitHub clone and cron errors use the shared Russian formatter', () {
+    final plus = File('lib/widgets/chat_plus_sheet.dart').readAsStringSync();
+    expect(plus, contains('FriendlyError.format(e.toString()).message'));
+    expect(plus, contains('FriendlyError.format(snap.error!).message'));
+    expect(plus, isNot(contains("_filesError = '$e';")));
+    expect(plus, isNot(contains("_skillsError = '$e';")));
+    expect(plus, isNot(contains("_mcpsError = '$e';")));
+    final git = File('lib/widgets/github_repo_sheet.dart').readAsStringSync();
+    expect(git, contains('FriendlyError.format(r.reason).message'));
+    final automation = File('lib/widgets/automation_task_sheet.dart').readAsStringSync();
+    expect(automation, contains('FriendlyError.format(e.message.toString()).message'));
+  });
+
   test('remaining dynamic preview and automation failures are localized', () {
     final preview = File('lib/widgets/file_preview_body.dart').readAsStringSync();
     expect(preview, contains('FriendlyError.format(data.error!).message'));

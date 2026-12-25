@@ -204,7 +204,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
           return;
         }
       } on FormatException catch (e) {
-        setState(() => _error = e.message);
+        setState(() => _error = FriendlyError.format(e.message.toString()).message);
         return;
       }
       cronExpr = expr;

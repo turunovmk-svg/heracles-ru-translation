@@ -42,6 +42,7 @@ import 'package:flutter/material.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
 import '../services/git_service.dart';
+import '../services/friendly_error.dart';
 import '../services/github_auth.dart';
 import '../services/github_config.dart';
 import '../theme/app_theme.dart';
@@ -248,7 +249,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
         debugPrint('GITREPO| clone failed: ${r.reason}');
         if (mounted) {
           // 错误已经内联显示在列表上方（_cloneError），不再弹气泡
-          setState(() => _cloneError = r.reason);
+          setState(() => _cloneError = FriendlyError.format(r.reason).message);
         }
       }
     } finally {
