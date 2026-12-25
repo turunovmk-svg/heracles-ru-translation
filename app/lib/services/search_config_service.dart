@@ -164,8 +164,8 @@ class SearchConfigService {
       key = await _store.read(ContractSearch.apiKeyKey);
     } catch (e) {
       throw SearchConfigException(
-        '读取搜索服务配置失败（存储不可用）：${_reasonOf(e)}。'
-        '这不是"未配置"——请检查系统安全存储/权限，或重装应用。',
+        'Не удалось прочитать настройки поиска: хранилище недоступно (${_reasonOf(e)}).'
+        'Это не означает «не настроено». Проверьте системное защищённое хранилище и разрешения либо переустановите приложение.',
       );
     }
     if ((key ?? '').trim().isNotEmpty) {
@@ -215,8 +215,8 @@ class SearchConfigService {
       await _store.write(ContractSearch.endpointKey, trimmed);
     } catch (e) {
       return SearchSaveResult.failed(
-        '保存搜索服务配置失败（存储不可用）：${_reasonOf(e)}。'
-        '配置未生效，请稍后重试。',
+        'Не удалось сохранить настройки поиска: хранилище недоступно (${_reasonOf(e)}).'
+        'Настройки не применены. Повторите попытку позже.',
       );
     }
     _lastEndpoint = trimmed;
@@ -232,7 +232,7 @@ class SearchConfigService {
       await _store.delete(ContractSearch.apiKeyKey);
       await _store.delete(ContractSearch.endpointKey);
     } catch (e) {
-      throw SearchConfigException('清除搜索服务配置失败：${_reasonOf(e)}。');
+      throw SearchConfigException('Не удалось очистить настройки поиска: ${_reasonOf(e)}.');
     }
     _lastEndpoint = '';
   }
@@ -275,23 +275,23 @@ class SearchConfigService {
   ///   Key 字段，塞进 URL 就会随日志/错误文案一起被打印出去。
   static String? endpointRejection(String raw) {
     final t = raw.trim();
-    if (t.isEmpty) return '搜索服务地址不能为空。';
+    if (t.isEmpty) return 'Укажите адрес службы поиска.';
     final uri = Uri.tryParse(t);
-    if (uri == null) return '搜索服务地址不是合法的 URL（无法解析）。';
+    if (uri == null) return 'Адрес службы поиска не является корректным URL и не может быть разобран.';
     final scheme = uri.scheme.toLowerCase();
     if (scheme != 'http' && scheme != 'https') {
-      final shown = uri.scheme.isEmpty ? '空' : uri.scheme;
-      return '搜索服务地址必须以 http:// 或 https:// 开头'
-          '（当前 scheme 是「$shown」）。';
+      final shown = uri.scheme.isEmpty ? 'пусто' : uri.scheme;
+      return 'Адрес службы поиска должен начинаться с http:// или https://'
+          '(текущая схема: «$shown»).';
     }
     if (!uri.hasAuthority || uri.host.isEmpty) {
-      return '搜索服务地址缺少主机名（形如 https://api.example.com/search）。';
+      return 'В адресе службы поиска отсутствует имя хоста (например, https://api.example.com/search).';
     }
     if (uri.host.contains('%')) {
-      return '搜索服务地址的主机名不合法（不能含空格或转义字符）。';
+      return 'Имя хоста в адресе службы поиска недопустимо: пробелы и управляющие символы запрещены.';
     }
     if (uri.userInfo.isNotEmpty) {
-      return '不要把账号密码写进 URL（当前版本仅支持免鉴权搜索服务）。';
+      return 'Не помещайте имя пользователя и пароль в URL: текущая версия поддерживает только службы поиска без авторизации.';
     }
     return null;
   }
@@ -346,7 +346,7 @@ class SearchConfigService {
   String toString() {
     final ep = _lastEndpoint;
     return 'SearchConfigService(endpoint: '
-        '${ep.isEmpty ? '未配置' : redactEndpoint(ep)})';
+        '${ep.isEmpty ? 'не настроено' : redactEndpoint(ep)})';
   }
 
   /// 把异常压成**类型名**（就这么多，故意不带 message）。
