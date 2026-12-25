@@ -206,7 +206,11 @@ class AutomationWiring {
         // 不许"跑完就算成功" —— 那会把超时/取消记成成功。
         final reason = r.failureReason;
         if (reason != null && reason.trim().isNotEmpty) {
-          return AutomationExecOutcome(ok: false, error: reason, durationMs: elapsed);
+          return AutomationExecOutcome(
+            ok: false,
+            error: FriendlyError.format(reason).message,
+            durationMs: elapsed,
+          );
         }
         if (r.cancelled) {
           return AutomationExecOutcome(ok: false, error: 'Задача отменена', durationMs: elapsed);
