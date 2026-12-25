@@ -21,6 +21,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:heracles/i18n/l10n.dart';
 
 import '../services/bot_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/adaptive_layout.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
@@ -724,7 +725,7 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
       if (!mounted) return;
       setState(() {
         _qrLoading = false;
-        _qrStatus = '$e';
+        _qrStatus = FriendlyError.format(trUserMessage('$e')).message;
       });
     }
   }
