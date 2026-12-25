@@ -501,7 +501,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         if (error != null) ...[
           const SizedBox(height: HSpace.sm),
           Text(
-            error,
+            trUserMessage(error),
             key: const Key('voice-streaming-error'),
             style: const TextStyle(
               fontSize: kBodySize,
@@ -616,7 +616,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         if (state.phase == VoiceModelPhase.error && state.error != null) ...[
           const SizedBox(height: HSpace.sm),
           Text(
-            state.error!,
+            trUserMessage(state.error!),
             style: const TextStyle(
               fontSize: kBodySize,
               color: Color(0xFFDC2626),
@@ -627,7 +627,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
         if (_voice.prepareError != null) ...[
           const SizedBox(height: HSpace.sm),
           Text(
-            _voice.prepareError!,
+            trUserMessage(_voice.prepareError!),
             style: const TextStyle(
               fontSize: kBodySize,
               color: Color(0xFFDC2626),
@@ -735,7 +735,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       _busy = false;
       _actionNote = result.ok
           ? tr('已卸载 · 已释放 {size}', args: {'size': voiceFormatBytes(result.freedBytes)})
-           : tr('已卸载，但有 {count} 项删除失败：{error}', args: {'count': result.failures.length, 'error': result.failures.first});
+           : tr('已卸载，但有 {count} 项删除失败：{error}', args: {'count': result.failures.length, 'error': trUserMessage(result.failures.first)});
     });
   }
 
@@ -748,7 +748,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       _busy = false;
       _actionNote = result.ok
           ? tr('已重新安装 · 流式识别可用')
-          : tr('安装失败：{error}', args: {'error': result.message ?? tr('未知原因')});
+          : tr('安装失败：{error}', args: {'error': trUserMessage(result.message ?? tr('未知原因'))});
     });
   }
 
