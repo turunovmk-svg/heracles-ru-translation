@@ -5446,7 +5446,7 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
       protocol: ProviderProtocol.openaiChat,
     ),
     (
-      name: '通义千问',
+      name: 'Qwen',
       baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
       protocol: ProviderProtocol.openaiChat,
     ),
@@ -5466,7 +5466,7 @@ class _ProviderEditPageState extends State<ProviderEditPage> {
       protocol: ProviderProtocol.openaiChat,
     ),
     (
-      name: '智谱',
+      name: 'Zhipu AI',
       baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
       protocol: ProviderProtocol.openaiChat,
     ),

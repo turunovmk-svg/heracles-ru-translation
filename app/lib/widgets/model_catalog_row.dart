@@ -113,14 +113,15 @@ class ModelCatalogRow extends StatelessWidget {
                       child: _num(
                         h,
                         contextLength,
-                        '上下文窗口，如 1M / 128K / 131072'
-                            '（默认 $contextPlaceholder）',
+                        tr('上下文窗口，如 1M / 128K / 131072（默认 {placeholder}）',
+                            args: {'placeholder': contextPlaceholder}),
                       ),
                     ),
                     const SizedBox(width: HSpace.sm),
                     Expanded(
                       child: _num(h, maxOutput,
-                          '最大输出，如 32K / 32768（默认 $maxOutputPlaceholder）'),
+                          tr('最大输出，如 32K / 32768（默认 {placeholder}）',
+                              args: {'placeholder': maxOutputPlaceholder})),
                     ),
                   ],
                 ),

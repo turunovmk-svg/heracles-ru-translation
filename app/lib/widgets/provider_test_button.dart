@@ -244,7 +244,7 @@ class _ProviderTestButtonState extends State<ProviderTestButton> {
     if (baseUrl.isEmpty || model.isEmpty) {
       setState(() {
         _ok = false;
-        _result = '先填 Base URL 和模型名';
+        _result = tr('先填 Base URL 和模型名');
       });
       return;
     }
@@ -325,25 +325,27 @@ class _ProviderTestButtonState extends State<ProviderTestButton> {
           _ok = true;
           _result = echo.isEmpty
               ? tr('✅ 连接成功（HTTP 200）')
-              : '✅ 连接成功，模型回：${echo.substring(0, echo.length.clamp(0, 60))}';
+              : tr('✅ 连接成功，模型回：{echo}', args: {
+                  'echo': echo.substring(0, echo.length.clamp(0, 60)),
+                });
         });
         widget.onSuccess?.call();
       } else if (res.statusCode == 401 || res.statusCode == 403) {
         setState(() {
           _ok = false;
-          _result = '❌ API Key 不对或无权限（${res.statusCode}）';
+          _result = tr('❌ API Key 不对或无权限（{status}）', args: {'status': res.statusCode});
         });
       } else if (res.statusCode == 404) {
         setState(() {
           _ok = false;
-          _result = '❌ 路径不对（404）—— 请检查 Base URL 与协议类型';
+          _result = tr('❌ 路径不对（404）—— 请检查 Base URL 与协议类型');
         });
       } else {
         final snippet =
             res.body.length > 100 ? res.body.substring(0, 100) : res.body;
         setState(() {
           _ok = false;
-          _result = '❌ HTTP ${res.statusCode}：$snippet';
+          _result = tr('❌ HTTP {status}：{snippet}', args: {'status': res.statusCode, 'snippet': trUserMessage(snippet)});
         });
       }
     } catch (e) {
@@ -352,11 +354,11 @@ class _ProviderTestButtonState extends State<ProviderTestButton> {
           ? (e.error?.toString() ?? e.message ?? e.toString())
           : e.toString();
       final hint = _isTransientHandshakeError(detail)
-          ? 'TLS 握手被中断（若开着 VPN/代理，建议切节点或给该域名直连后重试）'
-          : detail.split('\n').first;
+          ? tr('TLS 握手被中断（若开着 VPN/代理，建议切节点或给该域名直连后重试）')
+          : trUserMessage(detail.split('\n').first);
       setState(() {
         _ok = false;
-        _result = '❌ 连不上：$hint';
+        _result = tr('❌ 连不上：{hint}', args: {'hint': hint});
       });
     } finally {
       if (mounted) setState(() => _testing = false);

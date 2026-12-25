@@ -265,6 +265,42 @@ void main() {
     );
   });
 
+  test('provider test results and model catalog hints use Russian translations', () {
+    setAppLocale('ru');
+    expect(
+      tr('上下文窗口，如 1M / 128K / 131072（默认 {placeholder}）',
+          args: {'placeholder': 'Авто'}),
+      'Контекстное окно, например 1M / 128K / 131072 (по умолчанию Авто)',
+    );
+    expect(
+      tr('最大输出，如 32K / 32768（默认 {placeholder}）',
+          args: {'placeholder': '16384'}),
+      'Максимальный вывод, например 32K / 32768 (по умолчанию 16384)',
+    );
+    final providerTest = File('lib/widgets/provider_test_button.dart')
+        .readAsStringSync();
+    for (final sink in <String>[
+      "tr('先填 Base URL 和模型名')",
+      "tr('✅ 连接成功，模型回：{echo}', args: {",
+      "tr('❌ API Key 不对或无权限（{status}）', args: {'status': res.statusCode})",
+      "tr('❌ 路径不对（404）—— 请检查 Base URL 与协议类型')",
+      "tr('❌ HTTP {status}：{snippet}', args: {'status': res.statusCode, 'snippet': trUserMessage(snippet)})",
+      "tr('TLS 握手被中断（若开着 VPN/代理，建议切节点或给该域名直连后重试）')",
+      "tr('❌ 连不上：{hint}', args: {'hint': hint})",
+    ]) {
+      expect(providerTest, contains(sink), reason: sink);
+    }
+    final modelCatalog = File('lib/widgets/model_catalog_row.dart')
+        .readAsStringSync();
+    expect(modelCatalog, contains("tr('上下文窗口，如 1M / 128K / 131072（默认 {placeholder}）'"));
+    expect(modelCatalog, contains("tr('最大输出，如 32K / 32768（默认 {placeholder}）'"));
+    final settings = File('lib/screens/settings_screen.dart').readAsStringSync();
+    expect(settings, contains("name: 'Qwen'"));
+    expect(settings, contains("name: 'Zhipu AI'"));
+    expect(settings, isNot(contains('通义千问')));
+    expect(settings, isNot(contains('智谱')));
+  });
+
   test('critical agent and background user-facing copy stays Russian', () {
     final localAgent = File('lib/services/local_agent.dart')
         .readAsStringSync()
