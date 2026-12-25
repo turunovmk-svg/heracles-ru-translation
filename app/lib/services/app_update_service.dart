@@ -104,6 +104,16 @@ class AppUpdateService {
     return false;
   }
 
+  /// Release notes are written by upstream maintainers and may not be Russian.
+  /// Do not leak CJK source text into the Russian-only interface; keep non-CJK
+  /// notes unchanged so English/Russian release notes remain useful.
+  static String _localizeReleaseNotes(String body) {
+    if (RegExp(r'[\u3400-\u9fff]').hasMatch(body)) {
+      return tr('更新说明暂不可用俄语翻译');
+    }
+    return body;
+  }
+
   /// 解析 Gitee / GitHub Releases API 返回的 JSON。
   static AppUpdateInfo? parseReleaseJson(
     Map<String, dynamic> json, {
@@ -145,7 +155,7 @@ class AppUpdateService {
       version: cleanVersion,
       tagName: tag,
       title: name.isEmpty ? tag : name,
-      notes: body,
+      notes: _localizeReleaseNotes(body),
       downloadUrl: downloadUrl,
       source: source,
     );

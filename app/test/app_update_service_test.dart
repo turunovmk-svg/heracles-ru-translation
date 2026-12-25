@@ -62,7 +62,17 @@ void main() {
       expect(info, isNotNull);
       expect(info!.version, '1.0.11');
       expect(info.tagName, 'v1.0.11');
-      expect(info.notes, contains('自动更新弹窗'));
+      expect(info.notes, 'Описание изменений доступно только на исходном языке.');
+
+      final englishNotes = AppUpdateService.parseReleaseJson(
+        {
+          'tag_name': 'v1.0.12',
+          'body': 'Includes stability improvements.',
+        },
+        source: 'GitHub',
+        fallbackPageUrl: AppUpdateService.kGithubReleasesPage,
+      );
+      expect(englishNotes?.notes, 'Includes stability improvements.');
       expect(info.downloadUrl, endsWith('Heracles-v1.0.11-arm64.apk'));
       expect(info.source, 'Gitee');
     });
