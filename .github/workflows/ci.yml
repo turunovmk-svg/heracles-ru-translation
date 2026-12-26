@@ -11,8 +11,8 @@ on:
 # Validate the latest branch head instead of queueing a full matrix for every
 # rapid localization fix. A newer push supersedes stale queued/running checks.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.sha }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   backend-and-core:
