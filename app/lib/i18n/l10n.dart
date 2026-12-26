@@ -133,8 +133,8 @@ String tr(String zh, {Map<String, Object>? args}) {
 /// китайские ключи, так и уже переведённый результат tr().
 String trIfNeeded(String text) {
   if (_dictRu.containsKey(text)) return tr(text);
-  final hasCjk = RegExp(r'[\\u3400-\\u9fff]').hasMatch(text);
-  final hasCyrillic = RegExp(r'[\\u0400-\\u04ff]').hasMatch(text);
+  final hasCjk = RegExp(r'[\u3400-\u9fff]').hasMatch(text);
+  final hasCyrillic = RegExp(r'[\u0400-\u04ff]').hasMatch(text);
   if (hasCjk && !hasCyrillic) return tr(text);
   return text;
 }
