@@ -551,7 +551,7 @@ void main() {
     expect(settings, contains('В текущем окружении не подключён контроллер настроек'));
     expect(goals, contains('Все объяснения для пользователя'));
     expect(subAgents, contains('Сервис дочерних агентов не готов'));
-    expect(subAgentBar, contains(r"RegExp(r'[\u3400-\u9fff]').hasMatch(key) return tr(key)"));
+    expect(subAgentBar, contains(r"RegExp(r'[\u3400-\u9fff]').hasMatch(key)) return tr(key)"));
     expect(bots, contains('Доброе утро! Heracles на связи.'));
   });
 
