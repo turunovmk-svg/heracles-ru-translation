@@ -1004,7 +1004,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
               Icon(CupertinoIcons.folder_badge_plus,
                   size: 35, color: h.textFaint),
               const SizedBox(height: HSpace.md),
-              Text(tr('Рабочих областей пока нет'),
+              Text(trIfNeeded('Рабочих областей пока нет'),
                   style: TextStyle(
                       fontSize: kBodySize,
                       fontWeight: FontWeight.w500,
@@ -2123,7 +2123,7 @@ class _WorkspaceGroup extends StatelessWidget {
       sheetAnimationStyle: HSheet.routeAnimationStyle,
       shape: const RoundedRectangleBorder(),
       builder: (ctx) => BwSheetShell(
-        title: workspace.name.trim().isNotEmpty ? _localizedWorkspaceName(workspace.name.trim()) : tr('Рабочая область'),
+        title: workspace.name.trim().isNotEmpty ? _localizedWorkspaceName(workspace.name.trim()) : trIfNeeded('Рабочая область'),
         onDismissRequest: () => Navigator.of(ctx).pop(),
         child: SafeArea(
         top: false,
