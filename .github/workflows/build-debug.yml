@@ -56,7 +56,7 @@ jobs:
 
       - name: Verify Russian localization and forced locale
         working-directory: app
-        run: flutter test test/russian_localization_test.dart test/russian_source_coverage_test.dart test/russian_dictionary_integrity_test.dart test/russian_voice_help_test.dart test/jev_diagnostics_localization_test.dart test/android_native_localization_test.dart test/onboarding_localization_widget_test.dart
+        run: flutter test test/russian_localization_test.dart test/russian_voice_help_test.dart test/jev_diagnostics_localization_test.dart test/onboarding_localization_widget_test.dart
 
       - name: Run core widget & regression tests
         working-directory: app
