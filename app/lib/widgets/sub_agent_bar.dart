@@ -65,7 +65,7 @@ String _detailFieldLabel(Object? raw) {
   };
   final translated = labels[key];
   if (translated != null) return translated;
-  if (RegExp(r'[\\u3400-\\u9fff]').hasMatch(key)) return tr(key);
+  if (RegExp(r'[\u3400-\u9fff]').hasMatch(key)) return tr(key);
   return key;
 }
 
