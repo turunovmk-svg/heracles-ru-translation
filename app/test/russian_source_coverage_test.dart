@@ -354,6 +354,8 @@ void main() {
       RegExp(r"\b(?:Tab|NavigationRailDestination|NavigationDestination|BottomNavigationBarItem)\s*\([^)]*?\b(?:text|label|tooltip)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:CupertinoButton|CupertinoNavigationBar|CupertinoSliverNavigationBar|CupertinoTabBar|CupertinoTabView)\s*\([^)]*?\b(?:title|previousPageTitle|label)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:showDialog|showCupertinoDialog|showModalBottomSheet|showCupertinoModalPopup)\s*\([^)]*?\b(?:barrierLabel|routeSettings)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      // Broad property audit catches feature-specific widgets whose labels bypass shared text primitives.
+      RegExp(r"\b(?:title|subtitle|label|description|message|hint|placeholder|emptyLabel|confirmLabel|cancelLabel|errorText|helperText|tooltip|semanticsLabel|buttonLabel|header|footer|caption)\s*:\s*(?:const\s*)?" + literal),
     ];
     final bypassed = <String>[];
 
