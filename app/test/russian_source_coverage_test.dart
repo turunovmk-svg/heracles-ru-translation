@@ -330,6 +330,12 @@ void main() {
       // bypass the localization wrapper just because it uses a shared widget.
       RegExp(r"\bHTextField\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bHDropdown\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHTextField\s*\([^)]*?\berrorText\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHDropdown\s*\([^)]*?\b(?:sheetTitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:HRadioOptionCard|HCheckOptionCard)\s*\([^)]*?\b(?:title|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHSlider\s*\([^)]*?\b(?:label|valueText)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHSegmentedBar\s*\([^)]*?\blabels\s*:\s*\[[^\]]*?" + literal, dotAll: true),
+      RegExp(r"\b(?:HDateField|HTimeField)\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:_SectionLabel|SectionLabel|_groupLabel|groupLabel)\s*\(\s*(?:const\s*)?" + literal),
       RegExp(r"\b(?:CupertinoActionSheetAction|PopupMenuItem|DropdownMenuItem|MenuItemButton|MenuItem|NavigationRailDestination|FilterChip|ChoiceChip|ActionChip|InputChip)\s*\([^)]*?\b(?:label|text)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:showCupertinoModalPopup|showCupertinoDialog)\s*\([^)]*?\b(?:title|message)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
