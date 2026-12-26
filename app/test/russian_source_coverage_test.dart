@@ -128,7 +128,10 @@ void main() {
     expect(source, contains("(id: 'researcher', label: '调研员')"));
     expect(source, contains("(id: 'coder', label: '实现员')"));
     expect(source, contains("(id: 'reviewer', label: '审查员')"));
-    expect(source, contains('tr(role.label)'));
+    expect(trIfNeeded('调研员'), 'Исследователь');
+    expect(trIfNeeded('实现员'), 'Разработчик');
+    expect(trIfNeeded('审查员'), 'Рецензент');
+    expect(source, contains('trIfNeeded(role.label)'));
     expect(source, isNot(contains("label: tr('调研员')")));
     expect(source, isNot(contains("label: tr('实现员')")));
     expect(source, isNot(contains("label: tr('审查员')")));
