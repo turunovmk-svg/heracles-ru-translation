@@ -178,7 +178,6 @@ void main() {
       r'''\btr\s*\(\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*)+)''',
     );
     final literalPart = RegExp(r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')''');
-    final cjk = RegExp(r'[\u3400-\u9fff]');
     final missing = <String>{};
 
     for (final file in files) {
