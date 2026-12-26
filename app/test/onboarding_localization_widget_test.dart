@@ -153,6 +153,25 @@ void main() {
           isEmpty,
           reason: 'Untranslated visible text in provider editor: ${sheetUntranslated.join(' | ')}',
         );
+        final fieldDecorations = tester.widgetList<InputDecorator>(
+          find.byType(InputDecorator),
+        );
+        final untranslatedFieldText = fieldDecorations
+            .expand((field) => <String>[
+                  field.decoration.labelText ?? '',
+                  field.decoration.hintText ?? '',
+                  field.decoration.helperText ?? '',
+                  field.decoration.errorText ?? '',
+                ])
+            .where((text) => cjk.hasMatch(text) ||
+                text.contains('Недоступный текст') ||
+                text.contains('Перевод отсутствует'))
+            .toList();
+        expect(
+          untranslatedFieldText,
+          isEmpty,
+          reason: 'Untranslated field decoration in provider editor: ${untranslatedFieldText.join(' | ')}',
+        );
         Navigator.of(tester.element(find.byKey(const Key('onboarding-provider-name')))).pop();
         await tester.pumpAndSettle();
       }
