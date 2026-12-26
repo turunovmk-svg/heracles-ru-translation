@@ -32,7 +32,7 @@ void main() {
       expect(backgroundTaskStatusLabel('waiting_for_unlock'), 'Ожидание разблокировки');
       // 等待解锁也算"活动"（用户可以停止它），但它不是可点「继续」的状态
       expect(backgroundTaskIsActive('waiting_for_unlock'), isTrue);
-      expect(backgroundTaskStatusLabel('needs_review'), '待确认');
+      expect(backgroundTaskStatusLabel('needs_review'), 'Требуется подтверждение');
     });
 
     test('未知状态原样显示，空值说"状态未知"（不编）', () {
@@ -47,6 +47,20 @@ void main() {
       expect(backgroundTaskIsActive('completed'), isFalse);
       expect(backgroundTaskIsActive('cancelled'), isFalse);
       expect(backgroundTaskIsActive('failed'), isFalse);
+    });
+  });
+
+  group('подписи фоновых задач остаются на русском', () {
+    test('системные ошибки и названия инструментов локализуются, результаты модели сохраняются', () {
+      final error = backgroundTaskDetailLabel(
+        result: '',
+        error: '上次中断前的操作可能已经生效',
+        message: '',
+      );
+      expect(error, 'Сообщение недоступно на русском языке');
+      expect(error, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))));
+      expect(backgroundTaskDetailLabel(result: '', error: '', message: 'write_file'), 'Изменение кода файла');
+      expect(backgroundTaskDetailLabel(result: 'Task completed', error: '', message: ''), 'Task completed');
     });
   });
 
