@@ -1555,4 +1555,37 @@ void main() {
     expect(sheet, isNot(contains('backend не передал данные кэша')));
   });
 
+  test('tr() source keys must not be pretranslated Russian copy', () {
+    final roots = <Directory>[Directory('lib')];
+    final files = <File>[];
+    for (final root in roots) {
+      if (!root.existsSync()) continue;
+      files.addAll(root
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.dart')));
+    }
+    final cyrillic = RegExp(r'[\\u0400-\\u04ff]');
+    final singleQuoted = RegExp(r"\\btr\\s*\\(\\s*'((?:\\\\.|[^'\\\\])*)'");
+    final doubleQuoted = RegExp(r'\\btr\\s*\\(\\s*"((?:\\\\.|[^"\\\\])*)"');
+    final invalid = <String>[];
+    for (final file in files) {
+      final source = file.readAsStringSync()
+          .replaceAll(RegExp(r'/\\*[\\s\\S]*?\\*/'), '')
+          .split('\\n')
+          .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+          .join('\\n');
+      for (final match in <RegExp>[singleQuoted, doubleQuoted]
+          .expand((pattern) => pattern.allMatches(source))) {
+        final key = match.group(1)!;
+        if (cyrillic.hasMatch(key)) {
+          final line = source.substring(0, match.start).split('\\n').length;
+          invalid.add('${file.path}:$line: tr() receives already-Russian text: $key');
+        }
+      }
+    }
+    expect(invalid, isEmpty,
+        reason: invalid.take(40).join('\\n'));
+  });
+
 }
