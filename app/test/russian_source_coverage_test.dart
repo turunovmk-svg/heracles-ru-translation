@@ -341,7 +341,7 @@ void main() {
       RegExp(r"\b(?:SettingsCard|SettingsRow)\s*\([^)]*?\b(?:title|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bSettingsThemeCard\s*\([^)]*?\b(?:label|description)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       // Shared option/approval cards also own their text rendering.
-      RegExp(r"\b(?:HOptionCard|BwOptionCard)\s*\([^)]*?\b(?:title|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:HRadioOptionCard|HCheckOptionCard|HOptionCard|BwOptionCard)\s*\([^)]*?\b(?:title|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bBwActionCard\s*\([^)]*?\b(?:label|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bSemantics\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:HButton|Button|TextButton|ElevatedButton|OutlinedButton|BottomNavigationBarItem|NavigationDestination|Tab)\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
