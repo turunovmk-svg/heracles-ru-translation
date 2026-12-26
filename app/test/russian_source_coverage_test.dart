@@ -331,6 +331,11 @@ void main() {
       // bypass the localization wrapper just because it uses a shared widget.
       RegExp(r"\bHTextField\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bHDropdown\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHTextField\s*\([^)]*?\berrorText\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHDropdown\s*\([^)]*?\bsheetTitle\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHSlider\s*\([^)]*?\b(?:label|valueText)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHSegmentedBar\s*\([^)]*?\blabels\s*:\s*\[[^\]]*?" + literal, dotAll: true),
+      RegExp(r"\b(?:HDateField|HTimeField)\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       // Shared settings components render their string parameters as visible UI.
       RegExp(r"\bSettingsSectionLabel\s*\(\s*(?:const\s*)?" + literal),
       RegExp(r"\bSettingsPill\s*\(\s*(?:const\s*)?" + literal),
