@@ -189,12 +189,12 @@ void main() {
     }
 
     final literalRuns = <RegExp>[
-      RegExp(r"\btr\s*\(\s*((?:'(?:\\.|[^'\\])*'\s*)+)"),
-      RegExp(r'\btr\s*\(\s*((?:"(?:\\.|[^"\\])*"\s*)+)'),
+      RegExp(r"\btr\s*\(\s*((?:'[^']*'\s*)+)"),
+      RegExp(r'\btr\s*\(\s*((?:"[^"]*"\s*)+)'),
     ];
     final literalParts = <RegExp>[
-      RegExp(r"'((?:\\.|[^'\\])*)'"),
-      RegExp(r'"((?:\\.|[^"\\])*)"'),
+      RegExp(r"'([^']*)'"),
+      RegExp(r'"([^"]*)"'),
     ];
     final missing = <String>{};
     final alreadyRussianKeys = <String>{};
