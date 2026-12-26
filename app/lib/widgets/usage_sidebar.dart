@@ -178,7 +178,7 @@ class UsageSidebar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: HSpace.xs),
             child: Text(
-              'Backend не передал данные кэша — это не 0%',
+              'Серверная часть не передала данные о кэше — это не 0%',
               style: TextStyle(fontSize: kBodySize, color: h.textFaint),
             ),
           ),
