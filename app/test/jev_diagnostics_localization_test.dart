@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/models/jev.dart';
 import 'package:heracles/screens/jev_settings_screen.dart';
+import 'package:heracles/services/jev_service.dart';
 
 void main() {
   setUp(() => setAppLocale('ru'));
