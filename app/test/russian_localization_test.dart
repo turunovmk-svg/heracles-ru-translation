@@ -93,6 +93,23 @@ void main() {
       expect(description, isNot(contains('中文')));
     });
 
+    test('all sub-agent detail group headings resolve to Russian', () {
+      const headings = <String, String>{
+        '资源消耗': 'Использование ресурсов',
+        '版本': 'Версия',
+        '历史执行': 'История выполнения',
+        '前置任务': 'Предшествующие задачи',
+        '步骤': 'Шаги',
+        '消息': 'Сообщения',
+        '工具': 'Инструменты',
+        '交付物': 'Артефакты',
+      };
+      for (final entry in headings.entries) {
+        expect(tr(entry.key), entry.value, reason: entry.key);
+        expect(tr(entry.key), isNot('Недоступный текст'), reason: entry.key);
+      }
+    });
+
     test('known common Chinese source string resolves to Russian', () {
       expect(tr('取消'), 'Отмена');
       expect(tr('保存'), 'Сохранить');
