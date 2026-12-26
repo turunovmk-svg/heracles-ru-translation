@@ -553,7 +553,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                 PopupMenuItem(value: 'message', child: Text(tr('发送指令'))),
                 PopupMenuItem(value: 'update', child: Text(tr('修改目标'))),
                 if (state.active)
-                  PopupMenuItem(value: 'pause', child: Text(tr('暂停')))
+                  PopupMenuItem(value: 'pause', child: const Text('Приостановить'))
                 else
                   PopupMenuItem(value: 'resume', child: Text(tr('恢复'))),
                 PopupMenuItem(value: 'cancel', child: Text(tr('取消任务'))),
