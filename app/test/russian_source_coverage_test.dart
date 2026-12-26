@@ -1261,118 +1261,55 @@ void main() {
   test('all native Kotlin UI sinks avoid raw Chinese literals', () {
     final root = Directory('android/app/src/main/kotlin');
     expect(root.existsSync(), isTrue);
-    final files = root.listSync(recursive: true).whereType<File>().where((file) => file.path.endsWith('.kt'));
-    final cjk = RegExp(r'[\u3400-\u9fff]');
-    final literal = r'"((?:\\.|[^"\\])*)"';
-    final sinks = <RegExp>[
-      RegExp(r'\b(?:setTitle|setMessage|setText|setContentTitle|setContentText|setTicker|setSubText|setBigText|setAccessibilityPaneTitle|announceForAccessibility)\s*\(\s*' + literal, dotAll: true),
-      RegExp(r'\bToast\s*\.\s*makeText\s*\([^,]+,\s*' + literal, dotAll: true),
-      RegExp(r'\b(?:contentDescription|accessibilityPaneTitle)\s*=\s*' + literal),
-      RegExp(r'\b(?:TextView|Button|TextInputLayout)\s*\([^)]*?\b(?:text|hint|contentDescription)\s*=\s*' + literal, dotAll: true),
-    ];
-    final violations = <String>[];
-    for (final file in files) {
-      final source = file.readAsStringSync().replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '').split('\n').map((line) => line.replaceFirst(RegExp(r'//.*
-    final nativeRoot = Directory('android/app/src/main/kotlin');
-    expect(nativeRoot.existsSync(), isTrue,
-        reason: 'Android native source directory must be present for this audit');
-    final files = nativeRoot
+    final files = root
         .listSync(recursive: true)
         .whereType<File>()
         .where((file) => file.path.endsWith('.kt'));
     final cjk = RegExp(r'[\u3400-\u9fff]');
-    final uiCalls = RegExp(
-      r'\.setContent(?:Title|Text)\s*\(\s*"((?:\\.|[^"\\])*)"',
-    );
+    final literal = r'"((?:\\.|[^"\\])*)"';
+    final sinks = <RegExp>[
+      RegExp(
+        r'\b(?:setTitle|setMessage|setText|setContentTitle|setContentText|setTicker|setSubText|setBigText|setAccessibilityPaneTitle|announceForAccessibility)\s*\(\s*' +
+            literal,
+        dotAll: true,
+      ),
+      RegExp(
+        r'\bToast\s*\.\s*makeText\s*\([^,]+,\s*' + literal,
+        dotAll: true,
+      ),
+      RegExp(r'\b(?:contentDescription|accessibilityPaneTitle)\s*=\s*' + literal),
+      RegExp(
+        r'\b(?:TextView|Button|TextInputLayout)\s*\([^)]*?\b(?:text|hint|contentDescription)\s*=\s*' +
+            literal,
+        dotAll: true,
+      ),
+    ];
     final violations = <String>[];
     for (final file in files) {
-      final source = file.readAsStringSync();
-      if (source.contains('Перевод отсутствует')) {
-        violations.add('${file.path}: contains missing-translation fallback');
-      }
-      for (final match in uiCalls.allMatches(source)) {
-        final value = match.group(1)!;
-        if (cjk.hasMatch(value)) {
-          violations.add('${file.path}: untranslated notification text: $value');
-        }
-      }
-    }
-    expect(violations, isEmpty,
-        reason: 'Native notification localization issues:\n${violations.join('\n')}');
-    final bridge = File('lib/services/agent_bridge.dart').readAsStringSync();
-    expect(bridge, contains("return 'Откройте Heracles, чтобы ответить на вопрос модели.';"));
-    expect(bridge, contains("return 'Откройте Heracles, чтобы проверить запрос и подтвердить или отклонить действие.';"));
-    expect(bridge, isNot(contains(r"return '$clipped")));
-
-    final buildProgress = File(
-      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/BuildTaskProgress.kt',
-    ).readAsStringSync();
-    expect(buildProgress, contains('val safeTitle = if (title.any')); 
-    expect(buildProgress, contains('val safeText = if (text.any'));
-    expect(buildProgress, contains('Выполняется этап сборки…'));
-    expect(buildProgress, isNot(contains('AgentBuildService.progress(context, text)')));
-
-    final backgroundChat = File(
-      'android/app/src/main/kotlin/com/theohowie/heracles/bridge/AgentChatService.kt',
-    ).readAsStringSync();
-    expect(backgroundChat, contains('"step" -> "Выполняется очередной шаг задачи"'));
-    expect(backgroundChat, isNot(contains(r'"step" -> "Выполняется шаг $step"')));
-
-  });
-
-  test('provider and integration credential field labels are Russian', () {
-    final settings = File('lib/screens/settings_screen.dart').readAsStringSync();
-    final onboarding = File('lib/screens/onboarding_wizard.dart').readAsStringSync();
-    final voice = File('lib/screens/voice_settings_screen.dart').readAsStringSync();
-    final robots = File('lib/screens/robot_access_screen.dart').readAsStringSync();
-    final mcp = File('lib/screens/mcp_screen.dart').readAsStringSync();
-
-    for (final source in <String>[settings, onboarding]) {
-      expect(source, contains("label: 'Базовый URL'"));
-      expect(source, contains("label: 'API-ключ'"));
-      expect(source, isNot(contains("label: 'Base URL'")));
-      expect(source, isNot(contains("label: 'API Key'")));
-    }
-    for (final source in <String>[onboarding, voice]) {
-      expect(source, contains("label: 'Ключ API DashScope'"));
-      expect(source, contains("label: 'ID приложения'"));
-      expect(source, contains("label: 'Токен доступа'"));
-      expect(source, contains("label: 'ID ресурса'"));
-      expect(source, isNot(contains("label: 'DashScope API Key'")));
-      expect(source, isNot(contains("label: 'Access Token'")));
-    }
-    for (final label in <String>[
-      "label: 'Секрет приложения'",
-      "label: 'Секрет клиента'",
-      "label: 'Токен бота'",
-    ]) {
-      expect(robots, contains(label), reason: label);
-    }
-    expect(robots, isNot(contains("label: 'App Secret'")));
-    expect(robots, isNot(contains("label: 'ClientSecret'")));
-    expect(robots, isNot(contains("label: 'Bot Token'")));
-    expect(mcp, contains("label: 'Команда (stdio)'"));
-    expect(mcp, contains("label: 'URL (HTTP)'"));
-    expect(mcp, isNot(contains("label: 'command（stdio）'")));
-    expect(mcp, isNot(contains("label: 'url（http）'")));
-  });
-
-}), '')).join('\n');
+      final source = file.readAsStringSync()
+          .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+          .split('\n')
+          .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+          .join('\n');
       for (final sink in sinks) {
         for (final match in sink.allMatches(source)) {
           final value = match.group(1)!;
           if (!cjk.hasMatch(value)) continue;
           final line = source.substring(0, match.start).split('\n').length;
-          violations.add(file.path + ':' + line.toString() + ': ' + value);
+          violations.add('\${file.path}:\$line: \$value');
         }
       }
     }
-    expect(violations, isEmpty, reason: 'Native Android UI contains untranslated Chinese literals:\n' + violations.take(60).join('\n'));
+    expect(
+      violations,
+      isEmpty,
+      reason: 'Native Android UI contains untranslated Chinese literals:\n\${violations.take(60).join('\n')}',
+    );
   });
-  test('Android notification UI strings are Russian and contain no missing-translation fallback', () {
+
+  test('Android notification UI is Russian and does not leak fallback text', () {
     final nativeRoot = Directory('android/app/src/main/kotlin');
-    expect(nativeRoot.existsSync(), isTrue,
-        reason: 'Android native source directory must be present for this audit');
+    expect(nativeRoot.existsSync(), isTrue);
     final files = nativeRoot
         .listSync(recursive: true)
         .whereType<File>()
@@ -1385,26 +1322,36 @@ void main() {
     for (final file in files) {
       final source = file.readAsStringSync();
       if (source.contains('Перевод отсутствует')) {
-        violations.add('${file.path}: contains missing-translation fallback');
+        violations.add('\${file.path}: contains missing-translation fallback');
       }
       for (final match in uiCalls.allMatches(source)) {
         final value = match.group(1)!;
         if (cjk.hasMatch(value)) {
-          violations.add('${file.path}: untranslated notification text: $value');
+          violations.add('\${file.path}: untranslated notification text: \$value');
         }
       }
     }
-    expect(violations, isEmpty,
-        reason: 'Native notification localization issues:\n${violations.join('\n')}');
+    expect(
+      violations,
+      isEmpty,
+      reason: 'Native notification localization issues:\n\${violations.join('\n')}',
+    );
+
     final bridge = File('lib/services/agent_bridge.dart').readAsStringSync();
-    expect(bridge, contains("return 'Откройте Heracles, чтобы ответить на вопрос модели.';"));
-    expect(bridge, contains("return 'Откройте Heracles, чтобы проверить запрос и подтвердить или отклонить действие.';"));
+    expect(
+      bridge,
+      contains("return 'Откройте Heracles, чтобы ответить на вопрос модели.';"),
+    );
+    expect(
+      bridge,
+      contains("return 'Откройте Heracles, чтобы проверить запрос и подтвердить или отклонить действие.';"),
+    );
     expect(bridge, isNot(contains(r"return '$clipped")));
 
     final buildProgress = File(
       'android/app/src/main/kotlin/com/theohowie/heracles/bridge/BuildTaskProgress.kt',
     ).readAsStringSync();
-    expect(buildProgress, contains('val safeTitle = if (title.any')); 
+    expect(buildProgress, contains('val safeTitle = if (title.any'));
     expect(buildProgress, contains('val safeText = if (text.any'));
     expect(buildProgress, contains('Выполняется этап сборки…'));
     expect(buildProgress, isNot(contains('AgentBuildService.progress(context, text)')));
@@ -1414,7 +1361,6 @@ void main() {
     ).readAsStringSync();
     expect(backgroundChat, contains('"step" -> "Выполняется очередной шаг задачи"'));
     expect(backgroundChat, isNot(contains(r'"step" -> "Выполняется шаг $step"')));
-
   });
 
   test('provider and integration credential field labels are Russian', () {
@@ -1453,5 +1399,4 @@ void main() {
     expect(mcp, isNot(contains("label: 'command（stdio）'")));
     expect(mcp, isNot(contains("label: 'url（http）'")));
   });
-
 }
