@@ -131,6 +131,8 @@ void main() {
     await tester.tap(lead);
     await tester.pumpAndSettle();
     expect(find.text('Выполняется · Уровень 1 · v1'), findsOneWidget);
+    expect(find.text('Версия'), findsOneWidget);
+    expect(find.text('Инструменты'), findsOneWidget);
     await tester.tap(find.text('Приостановить'));
     await tester.pumpAndSettle();
     expect(controller.commands, ['node0 pause node1']);
