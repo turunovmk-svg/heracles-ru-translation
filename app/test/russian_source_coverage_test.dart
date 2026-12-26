@@ -1600,7 +1600,7 @@ void main() {
     final source = File('lib/widgets/sub_agent_bar.dart').readAsStringSync();
     expect(source, contains(r'Найдены незавершённые действия с возможными побочными эффектами: ${unknown.length}'));
     expect(source, contains('Перед продолжением проверьте их состояние.'));
-    expect(source, isNot(contains("unknown.join('\\n')")));
+    expect(source, isNot(contains("unknown.join('\n')")));
   });
   test('cache usage fallback copy is fully Russian', () {
     final sidebar = File('lib/widgets/usage_sidebar.dart').readAsStringSync();
