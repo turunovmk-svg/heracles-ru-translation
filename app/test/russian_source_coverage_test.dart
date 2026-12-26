@@ -1591,7 +1591,7 @@ void main() {
         final key = match.group(1)!;
         if (cyrillic.hasMatch(key)) {
           final line = source.substring(0, match.start).split('\n').length;
-          invalid.add('\${file.path}:$line: tr() receives already-Russian text: $key');
+          invalid.add('${file.path}:$line: tr() receives already-Russian text: $key');
         }
       }
     }
