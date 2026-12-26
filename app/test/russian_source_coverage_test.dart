@@ -143,6 +143,21 @@ void main() {
     expect(source, isNot(contains('subtitle: tr(presets[i].subtitle)')));
   });
 
+  test('Russian workbench tab tooltips are not looked up as source keys', () {
+    final source = File('lib/widgets/workbench_pane.dart').readAsStringSync();
+    for (final label in <String>[
+      'Файлы',
+      'Браузер',
+      'Терминал',
+      'Git',
+      'Команда',
+    ]) {
+      expect(source, contains(label));
+    }
+    expect(source, contains('tooltip: label,'));
+    expect(source, isNot(contains('tooltip: tr(label)')));
+  });
+
   test('literal tr() keys across all app source resolve to Russian', () {
     setAppLocale('ru');
     // Scan the complete application source tree so new tr() calls in services,
