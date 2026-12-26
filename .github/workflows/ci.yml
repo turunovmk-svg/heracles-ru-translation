@@ -12,7 +12,7 @@ on:
 # events duplicates full test matrices. The PR event validates the localization branch.
 # Keep one concurrency group per ref so new commits supersede stale queued/running checks.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.sha }}-${{ github.sha }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
