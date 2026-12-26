@@ -108,6 +108,22 @@ void main() {
     }
   });
 
+  test('sub-agent role labels are translated exactly once', () {
+    setAppLocale('ru');
+    expect(tr('调研员'), 'Исследователь');
+    expect(tr('实现员'), 'Разработчик');
+    expect(tr('审查员'), 'Рецензент');
+
+    final source = File('lib/screens/settings_screen.dart').readAsStringSync();
+    expect(source, contains("(id: 'researcher', label: '调研员')"));
+    expect(source, contains("(id: 'coder', label: '实现员')"));
+    expect(source, contains("(id: 'reviewer', label: '审查员')"));
+    expect(source, contains('tr(role.label)'));
+    expect(source, isNot(contains("label: tr('调研员')")));
+    expect(source, isNot(contains("label: tr('实现员')")));
+    expect(source, isNot(contains("label: tr('审查员')")));
+  });
+
   test('literal tr() keys across all app source resolve to Russian', () {
     setAppLocale('ru');
     // Scan the complete application source tree so new tr() calls in services,
