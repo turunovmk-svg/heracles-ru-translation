@@ -324,6 +324,12 @@ void main() {
       RegExp(r"\bTextSpan\s*\([^)]*?\btext\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bTooltip\s*\([^)]*?\bmessage\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bInputDecoration\s*\([^)]*?\b(?:labelText|hintText|helperText|errorText)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      // Custom design-system fields do not pass through InputDecoration or Text.
+      // Scan their string-valued labels/hints directly so future UI copy cannot
+      // bypass the localization wrapper just because it uses a shared widget.
+      RegExp(r"\bHTextField\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHDropdown\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:_SectionLabel|SectionLabel|_groupLabel|groupLabel)\s*\(\s*(?:const\s*)?" + literal),
       RegExp(r"\bSemantics\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:HButton|Button|TextButton|ElevatedButton|OutlinedButton|BottomNavigationBarItem|NavigationDestination|Tab)\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:AppBar|HAppBar|AlertDialog|CupertinoAlertDialog|SimpleDialog)\s*\([^)]*?\btitle\s*:\s*(?:const\s*)?" + literal, dotAll: true),
