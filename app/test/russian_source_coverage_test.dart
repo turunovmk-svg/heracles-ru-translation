@@ -530,6 +530,7 @@ void main() {
     final settings = File('lib/services/device_settings_capability.dart').readAsStringSync();
     final goals = File('lib/services/goal_service.dart').readAsStringSync();
     final subAgents = File('lib/services/sub_agent_controller.dart').readAsStringSync();
+    final subAgentBar = File('lib/widgets/sub_agent_bar.dart').readAsStringSync();
     final bots = File('lib/services/bot_service.dart').readAsStringSync();
     for (final phrase in <String>[
       '当前运行环境没有挂载实时设置控制器',
@@ -550,6 +551,7 @@ void main() {
     expect(settings, contains('В текущем окружении не подключён контроллер настроек'));
     expect(goals, contains('Все объяснения для пользователя'));
     expect(subAgents, contains('Сервис дочерних агентов не готов'));
+    expect(subAgentBar, contains(r"RegExp(r'[\u3400-\u9fff]').hasMatch(key) return tr(key)"));
     expect(bots, contains('Доброе утро! Heracles на связи.'));
   });
 
