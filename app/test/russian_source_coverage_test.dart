@@ -233,10 +233,10 @@ void main() {
         .whereType<File>()
         .where((file) => file.path.endsWith('.dart'));
     final literalRun = RegExp(
-      r'''\btrIfNeeded\s*\(\s*((?:"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'))''',
+      r'''\btrIfNeeded\s*\(\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')''',
     );
-    final cjk = RegExp(r'[\\u3400-\\u9fff]');
-    final literalPart = RegExp(r'''("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')''');
+    final cjk = RegExp(r'[\u3400-\u9fff]');
+    final literalPart = RegExp(r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')''');
     final missing = <String>{};
 
     for (final file in files) {
@@ -246,7 +246,7 @@ void main() {
         if (token == null) continue;
         final key = token
             .substring(1, token.length - 1)
-            .replaceAll(r'\\n', '\\n');
+            .replaceAll(r'\n', '\n');
         if (cjk.hasMatch(key) && !hasRussianTranslation(key)) {
           missing.add(key);
         }
@@ -256,8 +256,8 @@ void main() {
     expect(
       missing,
       isEmpty,
-      reason: 'Missing Russian dictionary entries for literal Chinese trIfNeeded keys:\\n'
-          + missing.take(60).join('\\n'),
+      reason: 'Missing Russian dictionary entries for literal Chinese trIfNeeded keys:\n'
+          + missing.take(60).join('\n'),
     );
   });
 
