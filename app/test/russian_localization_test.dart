@@ -86,6 +86,12 @@ void main() {
       expect(isRussian, isTrue);
     });
 
+    test('language names are displayed in Russian UI', () {
+      setAppLocale('ru');
+      expect(tr('English'), 'Английский');
+      expect(tr('Русский'), 'Русский');
+    });
+
     test('language description does not promise a Chinese interface', () {
       final description = tr('中文 / English；未翻译的条目仍显示中文');
       expect(description, contains('Поддерживается русский интерфейс'));
