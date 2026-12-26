@@ -269,7 +269,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (s.developerMode)
                 _HomeRow(
                   title: tr('Agent 档案'),
-                  subtitle: tr('AGENTS.md · SOUL.md · MEMORY.md'),
+                  subtitle: 'AGENTS.md · SOUL.md · MEMORY.md',
                   selected: split && _selectedId == 'agent_files',
                   showChevron: !split,
                   onTap: () => _open(
