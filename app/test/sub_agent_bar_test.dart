@@ -142,10 +142,45 @@ void main() {
     await tester.tap(lead);
     await tester.pumpAndSettle();
     expect(find.text('Выполняется · Уровень 1 · v1'), findsOneWidget);
-    expect(find.textContaining('вызовов инструментов'), findsOneWidget);
-    expect(find.textContaining('Субагент выполняет задачу'), findsOneWidget);
+    final detailList = find.byType(ListView).last;
+    for (final label in [
+      'Использование ресурсов',
+      'Версия',
+      'История выполнения',
+      'Предшествующие задачи',
+      'Шаги',
+      'Сообщения',
+      'Инструменты',
+      'Артефакты',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        160,
+        scrollable: detailList,
+      );
+      expect(find.text(label), findsOneWidget);
+    }
 
-    // Детальная панель показывает только реально реализованные блоки.
+    await tester.scrollUntilVisible(
+      find.text('История выполнения'),
+      160,
+      scrollable: detailList,
+    );
+    await tester.tap(find.text('История выполнения'));
+    await tester.pumpAndSettle();
+    for (final label in [
+      'Идентификатор task-1',
+      'Статус COMPLETED',
+      'Создано now',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.textContaining(label),
+        160,
+        scrollable: detailList,
+      );
+      expect(find.textContaining(label), findsOneWidget);
+    }
+
     Navigator.of(tester.element(find.text('Выполняется · Уровень 1 · v1'))).pop();
     await tester.pumpAndSettle();
     final node1Tile = find.ancestor(of: lead, matching: find.byType(ListTile));
