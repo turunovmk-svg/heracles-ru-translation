@@ -1303,14 +1303,14 @@ void main() {
           final value = match.group(1)!;
           if (!cjk.hasMatch(value)) continue;
           final line = source.substring(0, match.start).split('\n').length;
-          violations.add('\${file.path}:\$line: \$value');
+          violations.add('${file.path}:$line: $value');
         }
       }
     }
     expect(
       violations,
       isEmpty,
-      reason: 'Native Android UI contains untranslated Chinese literals:\n\${violations.take(60).join('\n')}',
+      reason: 'Native Android UI contains untranslated Chinese literals:\n${violations.take(60).join('\n')}',
     );
   });
 
@@ -1329,19 +1329,19 @@ void main() {
     for (final file in files) {
       final source = file.readAsStringSync();
       if (source.contains('Перевод отсутствует')) {
-        violations.add('\${file.path}: contains missing-translation fallback');
+        violations.add('${file.path}: contains missing-translation fallback');
       }
       for (final match in uiCalls.allMatches(source)) {
         final value = match.group(1)!;
         if (cjk.hasMatch(value)) {
-          violations.add('\${file.path}: untranslated notification text: \$value');
+          violations.add('${file.path}: untranslated notification text: $value');
         }
       }
     }
     expect(
       violations,
       isEmpty,
-      reason: 'Native notification localization issues:\n\${violations.join('\n')}',
+      reason: 'Native notification localization issues:\n${violations.join('\n')}',
     );
 
     final bridge = File('lib/services/agent_bridge.dart').readAsStringSync();
@@ -1409,7 +1409,7 @@ void main() {
 
   test('sub-agent recovery dialog never renders raw backend records', () {
     final source = File('lib/widgets/sub_agent_bar.dart').readAsStringSync();
-    expect(source, contains('Найдены незавершённые действия с возможными побочными эффектами: ${unknown.length}'));
+    expect(source, contains(r'Найдены незавершённые действия с возможными побочными эффектами: ${unknown.length}'));
     expect(source, contains('Перед продолжением проверьте их состояние.'));
     expect(source, isNot(contains("unknown.join('\\n')")));
   });
