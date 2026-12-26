@@ -189,12 +189,12 @@ void main() {
     }
 
     final literalRuns = <RegExp>[
-      RegExp(r"\btr\s*\(\s*((?:'[^']*'\s*)+)"),
-      RegExp(r'\btr\s*\(\s*((?:"[^"]*"\s*)+)'),
+      RegExp(r"\btr\s*\(\s*((?:'(?:\\.|[^'\\])*'\s*)+)"),
+      RegExp(r'\btr\s*\(\s*((?:"(?:\\.|[^"\\])*"\s*)+)'),
     ];
     final literalParts = <RegExp>[
-      RegExp(r"'([^']*)'"),
-      RegExp(r'"([^"]*)"'),
+      RegExp(r"'((?:\\.|[^'\\])*)'"),
+      RegExp(r'"((?:\\.|[^"\\])*)"'),
     ];
     final missing = <String>{};
     final alreadyRussianKeys = <String>{};
@@ -211,8 +211,6 @@ void main() {
           final key = pieces.join();
           // Interpolated keys need runtime-specific values and are covered by
           // focused placeholder tests instead of this literal-only scanner.
-          // Every literal tr() key needs a dictionary entry, even if its source
-          // text is already English or Russian; otherwise tr() shows the fallback.
           if (key.contains(String.fromCharCode(36))) continue;
           if (RegExp(r'[\u0400-\u04ff]').hasMatch(key) &&
               !RegExp(r'[\u3400-\u9fff]').hasMatch(key)) {
@@ -223,6 +221,7 @@ void main() {
         }
       }
     }
+
     expect(
       missing,
       isEmpty,
