@@ -968,10 +968,10 @@ class SubAgentGroupCard extends StatefulWidget {
   /// 全部子代理完成后，允许用户手动关闭进度卡。
   final VoidCallback? onDismiss;
 
-  /// 将毫秒耗时格式化为简短的英文时长字符串。
+  /// Форматирует длительность в компактные русские единицы измерения.
   static String fmtDuration(int ms) {
-    if (ms < 1000) return '${ms}ms';
-    return '${(ms / 1000).toStringAsFixed(1)}s';
+    if (ms < 1000) return '${ms} мс';
+    return '${(ms / 1000).toStringAsFixed(1)} с';
   }
 
   /// 创建并绑定进度卡状态对象。
