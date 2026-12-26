@@ -184,7 +184,7 @@ class _AgentRoleBadge extends StatelessWidget {
     final lower = role.trim().toLowerCase();
     final (String label, Color fg, Color bg) = switch (lower) {
       'lead' => (
-          tr('Lead'),
+          tr('主智能体'),
           h.bg,
           h.text,
         ),
