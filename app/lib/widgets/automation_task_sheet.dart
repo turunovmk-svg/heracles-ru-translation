@@ -452,7 +452,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
                             key: const Key('automation-start-date'),
                             controller: _startDate,
                             label: tr('开始日期'),
-                            hint: tr('YYYY-MM-DD'),
+                            hint: 'YYYY-MM-DD',
                             suffix: GestureDetector(
                               key: const Key('automation-start-date-picker'),
                               behavior: HitTestBehavior.opaque,
@@ -475,7 +475,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
                             key: const Key('automation-end-date'),
                             controller: _endDate,
                             label: tr('结束日期'),
-                            hint: tr('YYYY-MM-DD'),
+                            hint: 'YYYY-MM-DD',
                             suffix: GestureDetector(
                               key: const Key('automation-end-date-picker'),
                               behavior: HitTestBehavior.opaque,
@@ -852,7 +852,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
             controller: _dayOfMonth,
             keyboardType: TextInputType.number,
             label: tr('每月几号'),
-            hint: tr('1–31'),
+            hint: '1–31',
           ),
           const SizedBox(height: 12),
         ],
