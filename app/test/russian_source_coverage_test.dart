@@ -463,6 +463,9 @@ void main() {
   test('settings and decision model labels are Russian', () {
     final settings = File('lib/models/settings.dart').readAsStringSync();
     final jev = File('lib/models/jev.dart').readAsStringSync();
+    final groupChat = File('lib/screens/group_chat_screen.dart').readAsStringSync();
+    expect(groupChat, contains("'Главный агент'"));
+    expect(groupChat, isNot(contains("'God'")), reason: 'Visible orchestrator name must be Russian');
     final userFacingLabels = <String>[
       'Ручное подтверждение', 'Автоматически в рабочей области', 'Полный доступ',
       'Китайский', 'Английский', 'Светлая', 'Тёмная', 'Чёрно-белая',
