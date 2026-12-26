@@ -1100,7 +1100,7 @@ class _AnswerActionsState extends State<_AnswerActions> {
       enableDrag: false,
       shape: const RoundedRectangleBorder(),
       builder: (sheetCtx) => BwSheetShell(
-        title: tr('Экспорт и отправка'),
+        title: 'Экспорт и отправка',
         onDismissRequest: () => Navigator.of(sheetCtx).pop(),
         child: SafeArea(
           top: false,
