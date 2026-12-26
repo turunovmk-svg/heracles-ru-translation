@@ -156,6 +156,12 @@ void main() {
     expect(find.text('打开开发者模式'), findsOneWidget);
     expect(find.text('打开无线调试'), findsOneWidget);
     expect(find.text('输入配对码'), findsOneWidget);
+    expect(
+      find.textContaining('Нажмите кнопку ниже, затем откройте'),
+      findsOneWidget,
+      reason: 'Третий шаг должен показывать русскую инструкцию, а не fallback перевода',
+    );
+    expect(find.text('Недоступный текст'), findsNothing);
 
     // 三步之间的左侧连接箭头（末步没有）。
     expect(
