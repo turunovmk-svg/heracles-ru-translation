@@ -95,5 +95,7 @@ jobs:
             test/session_usage_test.dart \
             test/sub_agent_bar_test.dart \
             test/background_tasks_sheet_test.dart \
+            test/sandbox_env_section_test.dart \
+            test/group_chat_screen_test.dart \
             test/app_update_service_test.dart \
             test/widget_test.dart
