@@ -159,8 +159,10 @@ void main() {
       );
     }
 
-    final literalRun = RegExp(r"\btr\s*\(\s*((?:'(?:\\.|[^'\\])*'\s*)+)");
-    final literalPart = RegExp(r"'((?:\\.|[^'\\])*)'");
+    final literalRun = RegExp(
+      r'''\btr\s*\(\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*)+)''',
+    );
+    final literalPart = RegExp(r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')''');
     final cjk = RegExp(r'[\u3400-\u9fff]');
     final missing = <String>{};
 
@@ -170,7 +172,12 @@ void main() {
         final run = match.group(1)!;
         final pieces = literalPart
             .allMatches(run)
-            .map((part) => part.group(1)!.replaceAll(r'\n', '\n'))
+            .map((part) {
+              final token = part.group(1)!;
+              return token
+                  .substring(1, token.length - 1)
+                  .replaceAll(r'\n', '\n');
+            })
             .toList();
         final key = pieces.join();
         // Interpolated keys need runtime-specific values and are covered by
