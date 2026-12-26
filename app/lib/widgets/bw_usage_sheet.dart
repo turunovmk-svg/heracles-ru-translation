@@ -370,7 +370,7 @@ class _CachePage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'Текущий backend не передал данные кэша — это не 0%',
+                'Текущая серверная часть не передала данные о кэше — это не 0%',
                 style: TextStyle(fontSize: kBodySize, color: h.textFaint),
               ),
             ),
