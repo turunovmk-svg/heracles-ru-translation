@@ -1003,13 +1003,13 @@ Future<bool> showBwConfirmSheet(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              tr(title),
+              trIfNeeded(title),
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             if (message != null && message.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                tr(message),
+                trIfNeeded(message),
                 style: TextStyle(fontSize: kBodySize, height: 1.55, color: h.textDim),
               ),
             ],
@@ -1018,12 +1018,12 @@ Future<bool> showBwConfirmSheet(
               children: [
                 if (cancelLabel != null)
                   HButton(
-                    label: tr(cancelLabel),
+                    label: trIfNeeded(cancelLabel),
                     variant: HButtonVariant.secondary,
                     onPressed: () => Navigator.of(sheetCtx).pop(false),
                   ),
                 HButton(
-                  label: tr(confirmLabel),
+                  label: trIfNeeded(confirmLabel),
                   variant: destructive
                       ? HButtonVariant.danger
                       : HButtonVariant.primary,
@@ -1122,7 +1122,7 @@ class _BwTextInputSheetState extends State<_BwTextInputSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                tr(widget.title),
+                trIfNeeded(widget.title),
                 style:
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
@@ -1130,7 +1130,7 @@ class _BwTextInputSheetState extends State<_BwTextInputSheet> {
               HTextField(
                 controller: _ctl,
                 autofocus: true,
-                hint: tr(widget.placeholder),
+                hint: trIfNeeded(widget.placeholder),
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 14),
@@ -1138,7 +1138,7 @@ class _BwTextInputSheetState extends State<_BwTextInputSheet> {
                 children: [
                   if (widget.clearLabel != null)
                     HButton(
-                      label: tr(widget.clearLabel!),
+                      label: trIfNeeded(widget.clearLabel!),
                       variant: HButtonVariant.outlined,
                       onPressed: () => Navigator.of(context).pop(''),
                     ),
@@ -1148,7 +1148,7 @@ class _BwTextInputSheetState extends State<_BwTextInputSheet> {
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   HButton(
-                    label: tr(widget.confirmLabel),
+                    label: trIfNeeded(widget.confirmLabel),
                     variant: HButtonVariant.primary,
                     onPressed: _submit,
                   ),
