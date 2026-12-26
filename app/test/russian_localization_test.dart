@@ -86,6 +86,18 @@ void main() {
       expect(isRussian, isTrue);
     });
 
+    test('already-Russian workspace labels are not passed through source-key translation', () {
+      setAppLocale('ru');
+      expect(trIfNeeded('Рабочих областей пока нет'), 'Рабочих областей пока нет');
+      expect(trIfNeeded('Рабочая область'), 'Рабочая область');
+
+      final source = File('lib/widgets/workspace_drawer.dart').readAsStringSync();
+      expect(source, contains("trIfNeeded('Рабочих областей пока нет')"));
+      expect(source, contains("trIfNeeded('Рабочая область')"));
+      expect(source, isNot(contains("tr('Рабочих областей пока нет')")));
+      expect(source, isNot(contains("tr('Рабочая область')")));
+    });
+
     test('language names are displayed in Russian UI', () {
       setAppLocale('ru');
       expect(tr('English'), 'Английский');
