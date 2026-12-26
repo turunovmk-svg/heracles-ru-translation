@@ -956,7 +956,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
         '会删除沙箱里的 JDK 17、Gradle 和 android.jar{sizePart}。'
         '卸载后沙箱就不能编译 APK 了，下次要用需要重新下载；'
         '源码工作区与手机的其它文件不受影响。',
-        args: {'sizePart': sizeText.isEmpty ? '' : '（约 $sizeText）'},
+        args: {'sizePart': sizeText.isEmpty ? '' : '(примерно $sizeText)'},
       ),
       confirmLabel: tr('卸载'),
       destructive: true,
