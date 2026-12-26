@@ -128,7 +128,7 @@ void main() {
     await tester.ensureVisible(lead);
     await tester.tap(lead);
     await tester.pumpAndSettle();
-    expect(find.text('RUNNING · 第 1 层 · v1'), findsOneWidget);
+    expect(find.text('Выполняется · Уровень 1 · v1'), findsOneWidget);
     await tester.tap(find.text('暂停'));
     await tester.pumpAndSettle();
     expect(controller.commands, ['node0 pause node1']);
@@ -190,7 +190,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       await tester.tap(find.textContaining('子任务'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('待审批 · 3'), findsOneWidget);
+      expect(find.textContaining('Ожидают подтверждения · 3'), findsOneWidget);
       expect(find.text('允许一次'), findsOneWidget);
       await tester.ensureVisible(find.text('允许一次'));
       await tester.tap(find.text('允许一次'));
@@ -220,7 +220,7 @@ void main() {
       controller.frames.add(finished);
       controller.frames.add(finished);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Step 3'), findsOneWidget);
+      expect(find.textContaining('Шагов: 3'), findsOneWidget);
       expect(results, ['done']);
       final instant = {
         'agents': [
