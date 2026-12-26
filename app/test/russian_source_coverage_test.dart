@@ -124,6 +124,15 @@ void main() {
     expect(source, isNot(contains("label: tr('审查员')")));
   });
 
+  test('Russian agent document presets are not translated a second time', () {
+    final source = File('lib/screens/agent_files_screen.dart').readAsStringSync();
+    expect(source, contains("title: 'Общие инженерные правила (рекомендуется)'"));
+    expect(source, contains("title: presets[i].title"));
+    expect(source, contains("subtitle: presets[i].subtitle"));
+    expect(source, isNot(contains('title: tr(presets[i].title)')));
+    expect(source, isNot(contains('subtitle: tr(presets[i].subtitle)')));
+  });
+
   test('literal tr() keys across all app source resolve to Russian', () {
     setAppLocale('ru');
     // Scan the complete application source tree so new tr() calls in services,
