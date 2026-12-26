@@ -25,13 +25,13 @@ void main() {
         for (final match in pattern.allMatches(xml)) {
           final value = match.group(1)!;
           if (cjk.hasMatch(value)) {
-            findings.add('\${file.path}: \${value.trim()}');
+            findings.add('${file.path}: ${value.trim()}');
           }
         }
       }
     }
     expect(findings, isEmpty,
-        reason: 'Untranslated Android XML UI copy:\n\${findings.join('\n')}');
+        reason: 'Untranslated Android XML UI copy:\n${findings.join('\n')}');
   });
 
   test('native Kotlin UI sinks do not contain raw Chinese literals', () {
