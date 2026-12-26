@@ -5,6 +5,10 @@ library;
 
 Map<String, String> get ruScreens => const <String, String>{
       'GitHub 仓库': 'Репозиторий GitHub',
+      'Lead': 'Ведущий',
+      'YYYY-MM-DD': 'ГГГГ-ММ-ДД',
+      '1–31': '1–31',
+      'AGENTS.md · SOUL.md · MEMORY.md': 'Файлы инструкций и памяти: AGENTS.md · SOUL.md · MEMORY.md',
       '流式输出': 'Потоковый вывод',
       '行为': 'Поведение',
       '逐字显示模型回复': 'Показывать ответ модели по токенам',
