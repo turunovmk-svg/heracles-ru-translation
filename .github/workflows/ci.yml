@@ -93,5 +93,6 @@ jobs:
             test/input_bar_overflow_test.dart \
             test/chat_screen_app_workspace_test.dart \
             test/session_usage_test.dart \
+            test/sub_agent_bar_test.dart \
             test/app_update_service_test.dart \
             test/widget_test.dart
