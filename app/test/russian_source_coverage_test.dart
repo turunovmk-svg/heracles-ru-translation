@@ -189,6 +189,14 @@ void main() {
       trUserMessage('Операция завершилась успешно'),
       'Операция завершилась успешно',
     );
+    expect(
+      trUserMessage('Ошибка: SocketException: Connection reset'),
+      'Сообщение недоступно на русском языке',
+    );
+    expect(
+      trUserMessage('Сбой при запуске: invalid configuration'),
+      'Сообщение недоступно на русском языке',
+    );
   });
 
   test('voice and skill screens localize dynamic service errors at UI sinks', () {
