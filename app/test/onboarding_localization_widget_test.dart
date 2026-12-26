@@ -138,6 +138,7 @@ void main() {
       // The model step contains a nested provider editor; checking only the
       // six top-level pages misses untranslated labels inside this real modal.
       if (step == 2) {
+        await tester.ensureVisible(find.byKey(const Key('onboarding-add-provider-btn')));
         await tester.tap(find.byKey(const Key('onboarding-add-provider-btn')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('onboarding-provider-name')), findsOneWidget);
