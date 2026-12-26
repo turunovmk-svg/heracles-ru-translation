@@ -7147,7 +7147,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final openModel =
           friendly.action == ErrorRecoveryAction.openModelSettings;
       final message = RegExp(r'[\u3400-\u9fff]').hasMatch(friendly.message)
-          ? tr(friendly.message)
+          ? trIfNeeded(friendly.message)
           : friendly.message;
       showHBubbleNotice(
         context,
