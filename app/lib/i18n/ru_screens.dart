@@ -440,6 +440,7 @@ Map<String, String> get ruScreens => const <String, String>{
       '正在读取状态…': 'Читаем состояние…',
       '沙箱 2.0 已就绪': 'Песочница 2.0 готова',
       'PRoot 已就绪': 'PRoot готов',
+      'PRoot + Termux': 'PRoot + Termux',
       '未激活': 'Не активировано',
       '未授权': 'Не авторизовано',
       '不可用': 'Недоступно',
