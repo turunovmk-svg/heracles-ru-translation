@@ -245,10 +245,10 @@ void main() {
         .whereType<File>()
         .where((file) => file.path.endsWith('.dart'));
     final literalRun = RegExp(
-      r'''\btrIfNeeded\s*\(\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')''',
+      r"""\btr\s*\(\s*((?:"[^"]*"|'[^']*')\s*)+""",
     );
     final cjk = RegExp(r'[\u3400-\u9fff]');
-    final literalPart = RegExp(r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')''');
+    final literalPart = RegExp(r"""("[^"]*"|'[^']*')""");
     final missing = <String>{};
 
     for (final file in files) {
