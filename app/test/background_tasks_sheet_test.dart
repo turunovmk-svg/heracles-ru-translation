@@ -35,9 +35,11 @@ void main() {
       expect(backgroundTaskStatusLabel('needs_review'), 'Требуется подтверждение');
     });
 
-    test('未知状态原样显示，空值说"状态未知"（不编）', () {
-      expect(backgroundTaskStatusLabel('weird_state'), 'weird_state');
+    test('未知状态也使用俄语文案，不泄漏后端原始值', () {
+      expect(backgroundTaskStatusLabel('weird_state'), 'Неизвестный статус');
+      expect(backgroundTaskStatusLabel('未知状态'), 'Неизвестный статус');
       expect(backgroundTaskStatusLabel(''), 'Неизвестный статус');
+      expect(backgroundTaskStatusLabel('weird_state'), isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))));
     });
 
     test('只有活动状态才显示操作按钮', () {
