@@ -1437,4 +1437,13 @@ void main() {
     expect(source, contains('Перед продолжением проверьте их состояние.'));
     expect(source, isNot(contains("unknown.join('\\n')")));
   });
+  test('cache usage fallback copy is fully Russian', () {
+    final sidebar = File('lib/widgets/usage_sidebar.dart').readAsStringSync();
+    final sheet = File('lib/widgets/bw_usage_sheet.dart').readAsStringSync();
+    expect(sidebar, contains('Серверная часть не передала данные о кэше — это не 0%'));
+    expect(sheet, contains('Текущая серверная часть не передала данные о кэше — это не 0%'));
+    expect(sidebar, isNot(contains('Backend не передал данные кэша')));
+    expect(sheet, isNot(contains('backend не передал данные кэша')));
+  });
+
 }
