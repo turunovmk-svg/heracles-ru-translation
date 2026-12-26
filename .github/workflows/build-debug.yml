@@ -54,6 +54,30 @@ jobs:
         working-directory: app
         run: flutter analyze --no-fatal-infos
 
+      - name: Verify Russian localization and forced locale
+        working-directory: app
+        run: flutter test test/russian_localization_test.dart test/russian_source_coverage_test.dart test/russian_dictionary_integrity_test.dart test/russian_voice_help_test.dart test/android_native_localization_test.dart test/onboarding_localization_widget_test.dart
+
+      - name: Run core widget & regression tests
+        working-directory: app
+        run: |
+          flutter test \
+            test/typography_no_small_text_test.dart \
+            test/friendly_error_i18n_test.dart \
+            test/custom_mode_appendix_a_test.dart \
+            test/onboarding_key_and_confirm_test.dart \
+            test/tablet_adaptive_layout_test.dart \
+            test/p1_default_workspace_bootstrap_test.dart \
+            test/p2_developer_mode_test.dart \
+            test/p4_p12_ux_improvements_test.dart \
+            test/input_bar_overflow_test.dart \
+            test/chat_screen_app_workspace_test.dart \
+            test/session_usage_test.dart \
+            test/sub_agent_bar_test.dart \
+            test/background_tasks_sheet_test.dart \
+            test/app_update_service_test.dart \
+            test/widget_test.dart
+
       - name: Build Debug APK (arm64)
         working-directory: app
         run: flutter build apk --debug --target-platform android-arm64
