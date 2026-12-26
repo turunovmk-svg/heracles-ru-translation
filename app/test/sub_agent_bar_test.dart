@@ -14,7 +14,16 @@ class _Controller extends SubAgentController {
   @override
   Stream<Data> watch() => frames.stream;
   @override
-  Future<Data> details(String id) async => {'版本': <Data>[], '工具': <Data>[]};
+  Future<Data> details(String id) async => {
+        '资源消耗': <Data>[],
+        '版本': <Data>[],
+        '历史执行': <Data>[],
+        '前置任务': <Data>[],
+        '步骤': <Data>[],
+        '消息': <Data>[],
+        '工具': <Data>[],
+        '交付物': <Data>[],
+      };
   @override
   Future<void> command(
     String root,
@@ -133,6 +142,12 @@ void main() {
     expect(find.text('Выполняется · Уровень 1 · v1'), findsOneWidget);
     expect(find.text('Версия'), findsOneWidget);
     expect(find.text('Инструменты'), findsOneWidget);
+    expect(find.text('Использование ресурсов'), findsOneWidget);
+    expect(find.text('История выполнения'), findsOneWidget);
+    expect(find.text('Предшествующие задачи'), findsOneWidget);
+    expect(find.text('Шаги'), findsOneWidget);
+    expect(find.text('Сообщения'), findsOneWidget);
+    expect(find.text('Артефакты'), findsOneWidget);
     await tester.tap(find.text('Приостановить'));
     await tester.pumpAndSettle();
     expect(controller.commands, ['node0 pause node1']);
