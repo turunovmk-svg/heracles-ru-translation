@@ -80,7 +80,7 @@ Future<String?> showGitBranchSheet(
     sheetAnimationStyle: HSheet.routeAnimationStyle,
     shape: const RoundedRectangleBorder(),
     builder: (sheetCtx) => BwSheetShell(
-      title: tr('Выбрать ветку'),
+      title: 'Выбрать ветку',
       onDismissRequest: () => Navigator.of(sheetCtx).pop(),
       child: GitBranchSheet(
         h: Hue.of(context),
