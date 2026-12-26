@@ -1376,7 +1376,7 @@ class BotService extends ChangeNotifier {
       ContractBot.channelQqOfficial => tr('QQ 官方机器人'),
       _ => tr('QQ 机器人'),
     };
-    final scope = tr(msg.chatType == BotChatType.group ? '群聊' : '私聊');
+    final scope = trIfNeeded(msg.chatType == BotChatType.group ? '群聊' : '私聊');
     return '$prefix · $scope';
   }
 
