@@ -127,6 +127,18 @@ String tr(String zh, {Map<String, Object>? args}) {
   return s;
 }
 
+/// Локализует UI-строку, если ей передали исходный ключ словаря, но не переводит
+/// повторно уже русские/технические строки. Общие компоненты используют этот
+/// адаптер, потому что их вызывающие стороны исторически передают как исходные
+/// китайские ключи, так и уже переведённый результат tr().
+String trIfNeeded(String text) {
+  if (_dictRu.containsKey(text)) return tr(text);
+  final hasCjk = RegExp(r'[\\u3400-\\u9fff]').hasMatch(text);
+  final hasCyrillic = RegExp(r'[\\u0400-\\u04ff]').hasMatch(text);
+  if (hasCjk && !hasCyrillic) return tr(text);
+  return text;
+}
+
 /// Переводит пользовательские сообщения, которые приходят из сервисов как строки.
 ///
 /// Сервисные результаты могут содержать динамические значения, поэтому простого
