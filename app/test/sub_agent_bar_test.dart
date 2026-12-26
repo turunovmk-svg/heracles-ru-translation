@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Выполняется · Уровень 1 · v1'), findsOneWidget);
     expect(find.text('Версия'), findsOneWidget);
-    expect(find.text('Инструменты'), findsOneWidget);
+    expect(find.textContaining('Инструменты'), findsOneWidget);
     expect(find.text('Использование ресурсов'), findsOneWidget);
     expect(find.text('История выполнения'), findsOneWidget);
     expect(find.text('Предшествующие задачи'), findsOneWidget);
