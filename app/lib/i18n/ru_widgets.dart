@@ -4,6 +4,7 @@
 library;
 
 Map<String, String> get ruWidgets => const <String, String>{
+      'Lead': 'Руководитель',
       // ---- Подпанель под-агентов / уведомления ----
       '操作失败 {err}': 'Действие не выполнено: {err}',
       '交付物': 'Артефакты',
