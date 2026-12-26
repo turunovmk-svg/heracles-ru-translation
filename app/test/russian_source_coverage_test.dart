@@ -1296,6 +1296,8 @@ void main() {
     }
     for (final source in <String>[onboarding, voice]) {
       expect(source, contains("label: 'Ключ API DashScope'"));
+      expect(source, contains("hint: 'Ключ доступа / токен'"));
+      expect(source, isNot(contains("hint: 'Access Key / Token'")));
       expect(source, contains("label: 'ID приложения'"));
       expect(source, contains("label: 'Токен доступа'"));
       expect(source, contains("label: 'ID ресурса'"));
