@@ -4,12 +4,13 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, master, fix/russian-locale-actually-applied]
+    branches: [main, master]
   pull_request:
     branches: [main, master]
 
-# Validate the latest branch head instead of queueing a full matrix for every
-# rapid localization fix. A newer push supersedes stale queued/running checks.
+# Branch pushes also synchronize the open PR; running both push and pull_request
+# events duplicates full test matrices. The PR event validates the localization branch.
+# Keep one concurrency group per ref so new commits supersede stale queued/running checks.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.sha }}-${{ github.sha }}
   cancel-in-progress: false
