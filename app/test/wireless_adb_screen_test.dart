@@ -153,9 +153,9 @@ void main() {
   testWidgets('引导页按三步展示，底部有断开/自检/执行命令', (tester) async {
     await pumpScreen(tester);
 
-    expect(find.text('打开开发者模式'), findsOneWidget);
-    expect(find.text('打开无线调试'), findsOneWidget);
-    expect(find.text('输入配对码'), findsOneWidget);
+    expect(find.text('Включить режим разработчика'), findsOneWidget);
+    expect(find.text('Открыть беспроводную отладку'), findsOneWidget);
+    expect(find.text('Введите код сопряжения'), findsOneWidget);
     expect(
       find.textContaining('Нажмите кнопку ниже, затем откройте'),
       findsOneWidget,
