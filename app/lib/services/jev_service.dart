@@ -1253,7 +1253,7 @@ class JevController extends ChangeNotifier {
     if (dir == null) {
       downloads[spec.source] = JevDownloadState(
         phase: JevDownloadPhase.error,
-        error: 'Не удалось получить каталог локального хранилища: хост не вернул deviceProfile.',
+        error: 'Не удалось получить каталог локального хранилища: хост не вернул профиль устройства.',
       );
       notifyListeners();
       return;
