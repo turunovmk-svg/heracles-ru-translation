@@ -116,7 +116,9 @@ class WorkbenchPane extends StatelessWidget {
                       key: Key('workbench-tab-${tool.name}'),
                       h: h,
                       icon: icon,
-                      tooltip: tr(label),
+                      // Tab labels are already authored in Russian. Do not
+                      // look them up as source-language keys a second time.
+                      tooltip: label,
                       selected: activeTool == tool,
                       onTap: () => onSelectTool(tool),
                     ),
