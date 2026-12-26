@@ -333,6 +333,11 @@ void main() {
       RegExp(r"\bSemantics\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:HButton|Button|TextButton|ElevatedButton|OutlinedButton|BottomNavigationBarItem|NavigationDestination|Tab)\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:AppBar|HAppBar|AlertDialog|CupertinoAlertDialog|SimpleDialog)\s*\([^)]*?\btitle\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      // Material list rows and selection controls render labels outside Text constructors.
+      RegExp(r"\b(?:ListTile|ExpansionTile|CheckboxListTile|SwitchListTile|RadioListTile)\s*\([^)]*?\b(?:title|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:PopupMenuItem|DropdownMenuItem|MenuItemButton|NavigationRailDestination)\s*\([^)]*?\b(?:child|label)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:ChoiceChip|FilterChip|InputChip|ActionChip|Chip|HChip)\s*\([^)]*?\b(?:label|tooltip|avatarLabel)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:HSectionHeader|HSectionTitle|HEmptyState|HStatusBadge)\s*\([^)]*?\b(?:title|subtitle|label|message)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:showIosToast|showHToast)\s*\([^,]+,\s*" + literal),
     ];
     final bypassed = <String>[];
