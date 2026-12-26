@@ -307,7 +307,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _HomeRow(
                 key: const Key('settings-multi-agent-team-entry'),
                 title: tr('多智能体团队协作'),
-                badge: 'Beta',
+                badge: 'Бета',
                 subtitle: s.multiAgentEnabled ? tr('已开启') : tr('已关闭'),
                 selected: split && _selectedId == 'multi_agent',
                 showChevron: !split,
@@ -7360,7 +7360,7 @@ class MultiAgentTeamSettingsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: h.bg,
       appBar: AppBar(
-        title: Text('${tr('多智能体团队协作')} · Beta'),
+        title: Text('${tr('多智能体团队协作')} · Бета'),
         leading: _iosBackLeading(context),
       ),
       body: ValueListenableBuilder<AppSettings>(
