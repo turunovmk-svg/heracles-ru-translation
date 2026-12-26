@@ -1602,6 +1602,14 @@ void main() {
     expect(source, contains('Перед продолжением проверьте их состояние.'));
     expect(source, isNot(contains("unknown.join('\n')")));
   });
+  test('multi-agent beta badge and heading use Russian terminology', () {
+    final source = File('lib/screens/settings_screen.dart').readAsStringSync();
+    expect(source, contains("badge: 'Бета'"));
+    expect(source, contains(" · Бета')"));
+    expect(source, isNot(contains("badge: 'Beta'")));
+    expect(source, isNot(contains(' · Beta')));
+  });
+
   test('cache usage fallback copy is fully Russian', () {
     final sidebar = File('lib/widgets/usage_sidebar.dart').readAsStringSync();
     final sheet = File('lib/widgets/bw_usage_sheet.dart').readAsStringSync();
