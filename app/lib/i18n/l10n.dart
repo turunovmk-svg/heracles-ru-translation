@@ -103,8 +103,7 @@ Map<String, String> get _dictRu {
 Map<String, String> get _dict {
   final code = appLocale.value.languageCode;
   if (code == 'ru') return _dictRu;
-  if (code == 'en') return _dictEn; // fallback to English if somehow selected
-  return _dictRu; // default to Russian
+  return _dictRu; // default to Russian for any unsupported locale
 }
 
 /// Количество зарегистрированных русских записей (для диагностики/тестов).
@@ -112,8 +111,8 @@ int get russianEntryCount => _dictRu.length;
 
 /// Переводит китайский исходный текст на текущий язык.
 
-/// - Русский режим: ищет в словаре; если не найдено, возвращает русский原版。
-/// - Другие режимы: ищет в словаре; если не найдено, возвращает китайский原版。
+/// - Русский режим: ищет в словаре; если не найдено, возвращает китайский исходник без изменений。
+/// - Другие режимы: ищет в словаре; если не найдено, возвращает китайский исходник без изменений。
 /// - `args` использует заполнители {name}, обе языки заменяют их.
 String tr(String zh, {Map<String, Object>? args}) {
   var s = zh;
