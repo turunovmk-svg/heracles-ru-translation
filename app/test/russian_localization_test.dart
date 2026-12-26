@@ -116,6 +116,19 @@ void main() {
       }
     });
 
+    test('technical UI descriptions use Russian terminology', () {
+      expect(tr('待后端 B1 接入'), 'Ожидает подключения серверной части B1');
+      expect(tr('重置失败：后端尚未支持重置'),
+          'Не удалось сбросить: серверная часть пока не поддерживает сброс');
+      expect(tr('后端未返回原因'), 'Серверная часть не сообщила причину');
+      expect(tr('火山引擎 App ID'), 'ID приложения Volcengine');
+      expect(tr('Skill技能'), 'Навыки');
+      expect(
+        tr('流式识别（内置）：14M 中文 streaming zipformer 已随 App 打包，约 24 MB，无需下载；点麦克风说话时会边说边出字，全程本机离线。'),
+        contains('китайская потоковая модель Zipformer 14M'),
+      );
+    });
+
     test('known common Chinese source string resolves to Russian', () {
       expect(tr('取消'), 'Отмена');
       expect(tr('保存'), 'Сохранить');
