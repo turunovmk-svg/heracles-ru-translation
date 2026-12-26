@@ -481,6 +481,9 @@ void main() {
       // Broad property audit catches feature-specific widgets whose labels bypass shared text primitives.
       RegExp(r"\b(?:title|subtitle|label|description|message|hint|placeholder|emptyLabel|confirmLabel|cancelLabel|errorText|helperText|tooltip|semanticsLabel|buttonLabel|header|footer|caption)\s*:\s*(?:const\s*)?" + literal),
     ];
+    // These source keys are intentionally retained in the role enum and are
+    // translated through trIfNeeded(role.label), verified by the focused role-label test.
+    const reviewedTranslatedKeys = <String>{'调研员', '实现员', '审查员'};
     final bypassed = <String>[];
 
     for (final root in roots) {
@@ -499,7 +502,8 @@ void main() {
           for (final match in sink.allMatches(source)) {
             final value = match.group(1) ?? match.group(2)!;
             final literalText = _withoutDartInterpolations(value);
-            if (cjk.hasMatch(literalText)) {
+            if (cjk.hasMatch(literalText) &&
+                !reviewedTranslatedKeys.contains(literalText)) {
               final line = source.substring(0, match.start).split('\n').length;
               bypassed.add(file.path + ':' + line.toString() + ': ' + literalText);
             }
