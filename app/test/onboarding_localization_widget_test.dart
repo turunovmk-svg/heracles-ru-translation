@@ -88,7 +88,7 @@ void main() {
     const expectedByStep = <String, List<String>>{
       'Шаг 1 · Активация песочницы': <String>[
         'Песочница',
-        'PRoot Alpine + встроенный Termux (совместная активация одним нажатием)',
+        'PRoot Alpine и встроенный Termux полностью готовы',
       ],
       'Шаг 2 · Выбор оформления': <String>[
         'Светлая / тёмная',
