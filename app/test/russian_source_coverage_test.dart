@@ -538,6 +538,51 @@ void main() {
     }
   });
 
+  test('Russian dictionary values are Russian unless explicitly reviewed', () {
+    final dictionaries = <String>[
+      'lib/i18n/ru_common.dart',
+      'lib/i18n/ru_screens.dart',
+      'lib/i18n/ru_widgets.dart',
+      'lib/i18n/ru_meeting.dart',
+    ];
+    final cyrillic = RegExp(r'[\\u0400-\\u04ff]');
+    final latin = RegExp(r'[A-Za-z]');
+    // These are intentionally unchanged brand/product names or format templates,
+    // not untranslated UI copy. Any new English-only value needs explicit review.
+    const approvedEnglishOnlyKeys = <String>{
+      'PRoot + Termux',
+      '飞书 · QQ · 微信 ClawBot',
+      '飞书',
+      '微信 ClawBot',
+      '{weekday} {time}',
+      '{day}.{month} {time}',
+      '❌ HTTP {status}：{snippet}',
+    };
+    final unreviewed = <String>[];
+    for (final path in dictionaries) {
+      final source = File(path).readAsStringSync();
+      final entries = RegExp(
+        r"'((?:\\\\.|[^'\\\\])*)'\\s*:\\s*'((?:\\\\.|[^'\\\\])*)'",
+        dotAll: true,
+      );
+      for (final match in entries.allMatches(source)) {
+        final key = match.group(1)!;
+        final value = match.group(2)!;
+        if (latin.hasMatch(value) &&
+            !cyrillic.hasMatch(value) &&
+            !approvedEnglishOnlyKeys.contains(key)) {
+          unreviewed.add('$path: $key => $value');
+        }
+      }
+    }
+    expect(
+      unreviewed,
+      isEmpty,
+      reason: 'Review English-only Russian dictionary values:\\n'
+          + unreviewed.take(60).join('\\n'),
+    );
+  });
+
   test('provider test results and model catalog hints use Russian translations', () {
     setAppLocale('ru');
     expect(
