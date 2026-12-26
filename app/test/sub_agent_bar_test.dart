@@ -62,9 +62,9 @@ void main() {
         'approvals': <Data>[],
       });
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('子任务'));
+      await tester.tap(find.textContaining('Подзадач:'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('恢复汇总'));
+      await tester.tap(find.text('Возобновить сводку'));
       await tester.pumpAndSettle();
       expect(controller.commands, ['root resume root']);
       controller.frames.add({
@@ -84,7 +84,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(shown, isEmpty);
-      expect(find.text('恢复汇总'), findsNothing);
+      expect(find.text('Возобновить сводку'), findsNothing);
       await controller.frames.close();
     },
   );
@@ -121,7 +121,7 @@ void main() {
       'approvals': <Data>[],
     });
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('子任务'));
+    await tester.tap(find.textContaining('Подзадач:'));
     await tester.pumpAndSettle();
     expect(find.text('coder · job3'), findsOneWidget);
     final lead = find.text('coder · job1');
@@ -129,15 +129,15 @@ void main() {
     await tester.tap(lead);
     await tester.pumpAndSettle();
     expect(find.text('Выполняется · Уровень 1 · v1'), findsOneWidget);
-    await tester.tap(find.text('暂停'));
+    await tester.tap(find.text('Приостановить'));
     await tester.pumpAndSettle();
     expect(controller.commands, ['node0 pause node1']);
-    final toggle = find.textContaining('第 2 层');
+    final toggle = find.textContaining('Уровень 2');
     await tester.ensureVisible(toggle);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(find.text('coder · job3'), findsNothing);
-    expect(find.text('查看失败节点 · job3'), findsOneWidget);
+    expect(find.text('Посмотреть ошибочный узел · job3'), findsOneWidget);
     await controller.frames.close();
   });
   testWidgets(
@@ -188,7 +188,7 @@ void main() {
       controller.frames.add(frame);
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
-      await tester.tap(find.textContaining('子任务'));
+      await tester.tap(find.textContaining('Подзадач:'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Ожидают подтверждения · 3'), findsOneWidget);
       expect(find.text('允许一次'), findsOneWidget);
@@ -199,10 +199,10 @@ void main() {
       await tester.ensureVisible(find.byType(PopupMenuButton<String>));
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('修改目标'));
+      await tester.tap(find.text('Изменить цель'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'updated');
-      await tester.tap(find.text('发送'));
+      await tester.tap(find.text('Отправить'));
       await tester.pumpAndSettle();
       expect(controller.commands.last, 'root update a');
       final finished = {
@@ -257,7 +257,7 @@ void main() {
         'approvals': <Data>[],
       });
       await tester.pumpAndSettle();
-      await tester.tap(find.text('汇总失败，查看保留的结果'));
+      await tester.tap(find.text('Не удалось создать сводку; см. сохранённый результат'));
       await tester.pumpAndSettle();
       expect(find.text('retained summary'), findsOneWidget);
       expect(results, ['done', 'fast']);
