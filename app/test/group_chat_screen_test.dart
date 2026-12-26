@@ -137,7 +137,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('模型擂台（2）'), findsOneWidget);
-    expect(find.text('最大轮次 · 2 轮'), findsOneWidget);
+    expect(find.text('Макс. кругов · 2 раунда'), findsOneWidget);
     expect(find.byKey(const Key('group-more-btn')), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('group-god-input')), '开始辩论');
