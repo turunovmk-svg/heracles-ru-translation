@@ -241,4 +241,104 @@ void main() {
       }
     }
   });
+
+  testWidgets('fresh-install onboarding shows Russian sandbox activation copy',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    installSecureStorageMock();
+    setAppLocale('ru');
+    addTearDown(() => setAppLocale('ru'));
+
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(const MethodChannel('heracles/sandbox'),
+        (call) async {
+      switch (call.method) {
+        case 'status':
+          return <String, Object?>{
+            'ok': true,
+            'installed': false,
+            'termuxInstalled': false,
+            'rootfsSummary': 'bundled-minimal',
+            'prootReady': false,
+            'channels': <Object?>[],
+          };
+        case 'activate':
+          return <String, Object?>{
+            'ok': true,
+            'installed': true,
+            'termuxInstalled': true,
+            'prootReady': true,
+          };
+        default:
+          return <String, Object?>{'ok': true};
+      }
+    });
+    messenger.setMockMethodCallHandler(const MethodChannel('heracles/command'),
+        (call) async {
+      switch (call.method) {
+        case 'devicePermissions':
+          return <String, Object?>{};
+        case 'keepaliveStatus':
+          return <String, Object?>{
+            'foregroundServiceRunning': false,
+            'batteryIgnored': false,
+          };
+        case 'autostartGuide':
+          return <String, Object?>{'brand': 'Xiaomi', 'path': 'Настройки'};
+        default:
+          return null;
+      }
+    });
+    messenger.setMockMethodCallHandler(const MethodChannel('heracles/device'),
+        (call) async => <String, Object?>{'ok': true, 'exempt': false});
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(
+          const MethodChannel('heracles/sandbox'), null);
+      messenger.setMockMethodCallHandler(
+          const MethodChannel('heracles/command'), null);
+      messenger.setMockMethodCallHandler(
+          const MethodChannel('heracles/device'), null);
+    });
+
+    final settings = await SettingsController.load();
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => HueScope(
+        hue: Hue.lightHue,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: OnboardingWizard(settings: settings, onDone: () {}),
+    ));
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('Шаг 1 · Активация песочницы'), findsOneWidget);
+    expect(find.text('Не активировано'), findsOneWidget);
+    expect(
+      find.text(
+        'PRoot Alpine + встроенный Termux (совместная активация одним нажатием)',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Активировать PRoot + Termux одним нажатием'),
+      findsOneWidget,
+    );
+
+    final cjk = RegExp(r'[\\u3400-\\u9fff]');
+    final visibleTexts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((widget) => widget.data ?? widget.textSpan?.toPlainText() ?? '')
+        .toList();
+    expect(
+      visibleTexts.where((text) =>
+          cjk.hasMatch(text) ||
+          text.contains('Недоступный текст') ||
+          text.contains('Перевод отсутствует')),
+      isEmpty,
+      reason: 'Fresh-install sandbox step contains untranslated copy',
+    );
+  });
+
 }
