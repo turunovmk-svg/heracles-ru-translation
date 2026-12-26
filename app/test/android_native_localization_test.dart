@@ -69,4 +69,12 @@ void main() {
     expect(findings, isEmpty,
         reason: 'Untranslated native UI literals:\n${findings.join('\n')}');
   });
+  test('native bridge diagnostics do not mix Russian with English UI terms', () {
+    final source = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/MainActivity.kt',
+    ).readAsStringSync();
+    expect(source, contains('Неизвестный тип мастера настройки: \$kind'));
+    expect(source, isNot(contains('Неизвестный тип onboarding')));
+  });
+
 }
