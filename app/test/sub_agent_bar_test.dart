@@ -142,19 +142,21 @@ void main() {
     await tester.tap(lead);
     await tester.pumpAndSettle();
     expect(find.text('Выполняется · Уровень 1 · v1'), findsOneWidget);
-    expect(find.text('Версия'), findsOneWidget);
-    expect(find.textContaining('Инструменты'), findsOneWidget);
-    expect(find.text('Использование ресурсов'), findsOneWidget);
-    expect(find.text('История выполнения'), findsOneWidget);
-    expect(find.text('Предшествующие задачи'), findsOneWidget);
-    expect(find.text('Шаги'), findsOneWidget);
-    expect(find.text('Сообщения'), findsOneWidget);
-    expect(find.text('Артефакты'), findsOneWidget);
-    await tester.tap(find.text('История выполнения'));
+    expect(find.textContaining('вызовов инструментов'), findsOneWidget);
+    expect(find.textContaining('Подзадача'), findsOneWidget);
+
+    // Детальная панель показывает только реально реализованные блоки.
+    Navigator.of(tester.element(find.text('Выполняется · Уровень 1 · v1'))).pop();
     await tester.pumpAndSettle();
-    expect(find.textContaining('Идентификатор  task-1'), findsOneWidget);
-    expect(find.textContaining('Статус  COMPLETED'), findsOneWidget);
-    expect(find.textContaining('Создано  now'), findsOneWidget);
+    final node1Tile = find.ancestor(of: lead, matching: find.byType(ListTile));
+    final node1Menu = find.descendant(
+      of: node1Tile,
+      matching: find.byType(PopupMenuButton),
+    );
+    expect(node1Menu, findsOneWidget);
+    await tester.tap(node1Menu);
+    await tester.pumpAndSettle();
+    expect(find.text('Приостановить'), findsOneWidget);
     await tester.tap(find.text('Приостановить'));
     await tester.pumpAndSettle();
     expect(controller.commands, ['node0 pause node1']);
