@@ -139,7 +139,7 @@ void main() {
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(find.text('coder · job3'), findsNothing);
-    expect(find.text('Посмотреть ошибочный узел · job3'), findsOneWidget);
+    expect(find.text('Посмотреть узел с ошибкой · job3'), findsOneWidget);
     await controller.frames.close();
   });
   testWidgets(
