@@ -332,6 +332,18 @@ Map<String, String> get enScreens => const <String, String>{
       // ── MCP 页 ───────────────────────────────────────────────────────────
       'MCP 服务器': 'MCP servers',
       '名称': 'Name',
+      'HTTP-заголовки': 'HTTP headers',
+      '环境变量': 'Environment variables',
+      '参数': 'Arguments',
+      '添加 MCP 服务器': 'Add MCP server',
+      '编辑 MCP 服务器': 'Edit MCP server',
+      '还没有 MCP 服务器': 'No MCP servers yet',
+      '例如 demo-mcp': 'e.g. demo-mcp',
+      '可执行命令': 'Executable command',
+      '空格分隔': 'Space-separated',
+      '保存失败': 'Save failed',
+      '删除失败': 'Delete failed',
+      '删除 MCP 服务器？': 'Delete MCP server?',
       '启用': 'Enabled',
       '传输方式': 'Transport',
       '校验规则（后端 validateMcpServer）':

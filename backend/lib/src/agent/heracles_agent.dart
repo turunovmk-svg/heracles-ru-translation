@@ -1807,6 +1807,7 @@ class HeraclesAgent {
                   : McpTransportType.stdio,
               command: m['command'] as String?,
               args: (m['args'] as List?)?.cast<String>(),
+              env: (m['env'] as Map?)?.cast<String, String>(),
               url: m['url'] as String?,
               headers: (m['headers'] as Map?)?.cast<String, String>(),
             ),
