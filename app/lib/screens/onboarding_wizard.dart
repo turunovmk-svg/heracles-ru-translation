@@ -1474,7 +1474,7 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
                   HTextField(
                     key: const Key('onboarding-model'),
                     controller: _modelCtrl,
-                    label: tr('模型'),
+                    label: tr('模型名称'),
                     hint: 'deepseek-chat',
                     suffix: IosTap(
                       key: const Key('onboarding-model-pick'),
@@ -1817,7 +1817,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                     HTextField(
                       key: const Key('onboarding-asr-qwen-model'),
                       controller: _qwenModelCtrl,
-                      label: tr('模型'),
+                      label: tr('模型名称'),
                       hint: kDefaultQwenAsrModel,
                     ),
                     const SizedBox(height: HSpace.sm),
