@@ -141,6 +141,11 @@ String trUserMessage(String source) {
     // foreign text so an unknown status is not mislabeled as a failure.
     final hasCyrillic = RegExp(r'[\u0400-\u04ff]').hasMatch(source);
     final hasLatin = RegExp(r'[A-Za-z]').hasMatch(source);
+    // Mixed Russian/English exception text is still untranslated UI output.
+    // Prefer a safe fallback over leaking fragments such as "Ошибка: SocketException".
+    if (hasCyrillic && hasLatin) {
+      return 'Сообщение недоступно на русском языке';
+    }
     if (hasCyrillic) return source;
     if (hasLatin) return 'Сообщение недоступно на русском языке';
     return source;
