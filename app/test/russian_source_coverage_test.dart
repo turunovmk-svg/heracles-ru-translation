@@ -206,7 +206,7 @@ void main() {
         if (RegExp(r'[\u0400-\u04ff]').hasMatch(key) &&
             !RegExp(r'[\u3400-\u9fff]').hasMatch(key)) {
           final line = source.substring(0, match.start).split('\n').length;
-          alreadyRussianKeys.add('\${file.path}:$line: $key');
+          alreadyRussianKeys.add('${file.path}:$line: $key');
         }
         if (!hasRussianTranslation(key)) missing.add(key);
       }
