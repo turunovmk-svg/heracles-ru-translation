@@ -264,7 +264,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
       round: _running ? _streamingRound : _nextStartRound(),
       senderKind: GroupSenderKind.god,
       senderId: 'god',
-      senderName: 'God',
+      senderName: 'Главный агент',
       content: text,
     );
 
