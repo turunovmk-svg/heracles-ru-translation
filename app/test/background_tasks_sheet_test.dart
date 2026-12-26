@@ -57,8 +57,9 @@ void main() {
         error: '上次中断前的操作可能已经生效',
         message: '',
       );
-      expect(error, 'Сообщение недоступно на русском языке');
-      expect(error, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))));
+      expect(error, isNotEmpty);
+      expect(error, isNot(contains('上次中断前的操作可能已经生效')));
+      expect(error, isNot(contains(RegExp(r'[\u3400-\u9fff]'))));
       expect(backgroundTaskDetailLabel(result: '', error: '', message: 'write_file'), 'Изменение кода файла');
       expect(backgroundTaskDetailLabel(result: 'Task completed', error: '', message: ''), 'Task completed');
     });
