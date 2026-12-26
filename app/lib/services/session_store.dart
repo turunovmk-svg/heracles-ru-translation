@@ -952,7 +952,7 @@ class SessionStore {
         hasEarlier: hasEarlier,
         truncatedAtHead: hasEarlier,
         pagingText: tr(
-          '(История сеанса превышает лимит канала в 1 МБ: для экономии памяти загружены последние {count} сообщений; более ранние сообщения остаются на диске и могут быть загружены отдельно.)',
+          '（会话记录超过通道 1MB 上限：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上，可继续加载。）',
           args: {'count': ContractSession.tailLoadLines},
         ),
       );
@@ -985,7 +985,7 @@ class SessionStore {
     lastError = truncated
         ? tr('通道不支持尾部读取（旧宿主），且会话超过通道 1MB 上限：当前只拿到前 1MB，**最新消息可能未显示**。请升级 App 后重新打开会话。')
         : tr(
-            'Канал не поддерживает чтение с конца (старый хост): для экономии памяти загружены последние {count} сообщений; более ранние сообщения остаются на диске.',
+            '通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上。',
             args: {'count': ContractSession.tailLoadLines},
           );
     return _parseAndWindow(
@@ -997,7 +997,7 @@ class SessionStore {
       pagingText: truncated
           ? tr('（通道不支持尾部读取且记录超过 1MB：当前显示的是前 1MB 的末尾，**最新消息可能未显示**；请升级 App。）')
           : tr(
-              '(Канал не поддерживает чтение с конца (старый хост): для экономии памяти загружены последние {count} сообщений; более ранние сообщения остаются на диске.)',
+              '（通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上。）',
               args: {'count': ContractSession.tailLoadLines},
             ),
       appendNoShowSuffix: false,
