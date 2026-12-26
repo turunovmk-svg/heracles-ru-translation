@@ -329,6 +329,12 @@ void main() {
       // bypass the localization wrapper just because it uses a shared widget.
       RegExp(r"\bHTextField\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bHDropdown\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      // Shared settings components render their string parameters as visible UI.
+      RegExp(r"\bSettingsSectionLabel\s*\(\s*(?:const\s*)?" + literal),
+      RegExp(r"\bSettingsPill\s*\(\s*(?:const\s*)?" + literal),
+      RegExp(r"\b(?:SettingsCard|SettingsRow)\s*\([^)]*?\b(?:title|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bSettingsThemeCard\s*\([^)]*?\b(?:label|description)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:HRadioOptionCard|HCheckOptionCard)\s*\([^)]*?\b(?:title|subtitle|description)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:_SectionLabel|SectionLabel|_groupLabel|groupLabel)\s*\(\s*(?:const\s*)?" + literal),
       RegExp(r"\bSemantics\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:HButton|Button|TextButton|ElevatedButton|OutlinedButton|BottomNavigationBarItem|NavigationDestination|Tab)\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
