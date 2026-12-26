@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Выполняется · Уровень 1 · v1'), findsOneWidget);
     expect(find.textContaining('вызовов инструментов'), findsOneWidget);
-    expect(find.textContaining('Подзадача'), findsOneWidget);
+    expect(find.textContaining('Субагент выполняет задачу'), findsOneWidget);
 
     // Детальная панель показывает только реально реализованные блоки.
     Navigator.of(tester.element(find.text('Выполняется · Уровень 1 · v1'))).pop();
