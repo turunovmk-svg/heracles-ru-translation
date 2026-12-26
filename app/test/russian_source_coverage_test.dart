@@ -1401,4 +1401,11 @@ void main() {
     expect(mcp, isNot(contains("label: 'command（stdio）'")));
     expect(mcp, isNot(contains("label: 'url（http）'")));
   });
+
+  test('sub-agent recovery dialog never renders raw backend records', () {
+    final source = File('lib/widgets/sub_agent_bar.dart').readAsStringSync();
+    expect(source, contains('Найдены незавершённые действия с возможными побочными эффектами: ${unknown.length}'));
+    expect(source, contains('Перед продолжением проверьте их состояние.'));
+    expect(source, isNot(contains("unknown.join('\\n')")));
+  });
 }
