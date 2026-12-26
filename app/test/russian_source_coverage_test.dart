@@ -182,6 +182,7 @@ void main() {
     );
     final literalPart = RegExp(r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')''');
     final missing = <String>{};
+    final alreadyRussianKeys = <String>{};
 
     for (final file in files) {
       final source = file.readAsStringSync();
@@ -202,6 +203,11 @@ void main() {
         // Every literal tr() key needs a dictionary entry, even if its source
         // text is already English or Russian; otherwise tr() shows the fallback.
         if (key.contains(String.fromCharCode(36))) continue;
+        if (RegExp(r'[\u0400-\u04ff]').hasMatch(key) &&
+            !RegExp(r'[\u3400-\u9fff]').hasMatch(key)) {
+          final line = source.substring(0, match.start).split('\n').length;
+          alreadyRussianKeys.add('\${file.path}:$line: $key');
+        }
         if (!hasRussianTranslation(key)) missing.add(key);
       }
     }
@@ -211,6 +217,12 @@ void main() {
       isEmpty,
       reason: 'Missing Russian translations for literal tr() keys:\n'
           + missing.take(60).join('\n'),
+    );
+    expect(
+      alreadyRussianKeys,
+      isEmpty,
+      reason: 'Already-Russian source strings must not be passed to tr():\n'
+          + alreadyRussianKeys.take(60).join('\n'),
     );
   });
 
