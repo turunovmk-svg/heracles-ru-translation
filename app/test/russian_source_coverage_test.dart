@@ -347,6 +347,11 @@ void main() {
       RegExp(r"\b(?:HButton|Button|TextButton|ElevatedButton|OutlinedButton|BottomNavigationBarItem|NavigationDestination|Tab)\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:AppBar|HAppBar|AlertDialog|CupertinoAlertDialog|SimpleDialog)\s*\([^)]*?\btitle\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:showIosToast|showHToast)\s*\([^,]+,\s*" + literal),
+      // Confirmation-sheet helpers accept plain strings, unlike Flutter dialogs.
+      // Catch direct CJK arguments so a new sheet cannot bypass localization.
+      RegExp(r"\b(?:showBwConfirmSheet|showHConfirmSheet|showConfirmSheet|showActionConfirmSheet)\s*\([^)]*?\b(?:title|message|confirmLabel|cancelLabel)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      // Shared sheet builders may render these direct string fields as visible copy.
+      RegExp(r"\b(?:HBottomSheet|HActionSheet|HConfirmSheet)\s*\([^)]*?\b(?:title|description|message|confirmLabel|cancelLabel)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       // Common Material/Cupertino widgets can expose string parameters without
       // routing through Text or InputDecoration. Keep these in the same guard.
       RegExp(r"\b(?:ListTile|ExpansionTile|AboutListTile|RadioListTile|CheckboxListTile|SwitchListTile)\s*\([^)]*?\b(?:title|subtitle|secondary|controlAffinity)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
