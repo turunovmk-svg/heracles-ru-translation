@@ -17,7 +17,9 @@ class _Controller extends SubAgentController {
   Future<Data> details(String id) async => {
         '资源消耗': <Data>[],
         '版本': <Data>[],
-        '历史执行': <Data>[],
+        '历史执行': <Data>[
+          {'id': 'task-1', 'status': 'COMPLETED', 'created_at': 'now'},
+        ],
         '前置任务': <Data>[],
         '步骤': <Data>[],
         '消息': <Data>[],
@@ -148,6 +150,11 @@ void main() {
     expect(find.text('Шаги'), findsOneWidget);
     expect(find.text('Сообщения'), findsOneWidget);
     expect(find.text('Артефакты'), findsOneWidget);
+    await tester.tap(find.text('История выполнения'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Идентификатор  task-1'), findsOneWidget);
+    expect(find.textContaining('Статус  COMPLETED'), findsOneWidget);
+    expect(find.textContaining('Создано  now'), findsOneWidget);
     await tester.tap(find.text('Приостановить'));
     await tester.pumpAndSettle();
     expect(controller.commands, ['node0 pause node1']);
