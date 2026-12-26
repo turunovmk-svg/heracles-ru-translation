@@ -176,6 +176,61 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      if (step == 2) {
+        // Exercise the actual provider editor and model picker, not just the
+        // step-3 landing card. These were previously unverified UI surfaces.
+        await tester.tap(find.byKey(const Key('onboarding-add-provider-btn')));
+        await tester.pumpAndSettle();
+
+        for (final label in <String>[
+          'Название',
+          'Базовый URL',
+          'Модель',
+          'API-ключ',
+          'Сохранить',
+        ]) {
+          expect(find.text(label), findsWidgets,
+              reason: 'Provider editor must show Russian label: $label');
+        }
+
+        var sheetTexts = tester
+            .widgetList<Text>(find.byType(Text))
+            .map((widget) => widget.data ?? widget.textSpan?.toPlainText() ?? '')
+            .toList();
+        expect(
+          sheetTexts.where((text) =>
+              cjk.hasMatch(text) ||
+              text.contains('Недоступный текст') ||
+              text.contains('Перевод отсутствует')),
+          isEmpty,
+          reason: 'Provider editor contains untranslated text',
+        );
+
+        await tester.tap(find.byKey(const Key('onboarding-model-pick')));
+        await tester.pumpAndSettle();
+        expect(find.text('Выбрать модель'), findsOneWidget);
+        expect(find.text('Поиск модели'), findsOneWidget);
+        expect(find.text('Нет доступных моделей'), findsOneWidget);
+
+        sheetTexts = tester
+            .widgetList<Text>(find.byType(Text))
+            .map((widget) => widget.data ?? widget.textSpan?.toPlainText() ?? '')
+            .toList();
+        expect(
+          sheetTexts.where((text) =>
+              cjk.hasMatch(text) ||
+              text.contains('Недоступный текст') ||
+              text.contains('Перевод отсутствует')),
+          isEmpty,
+          reason: 'Model picker contains untranslated text',
+        );
+
+        Navigator.of(tester.element(find.byKey(const Key('onboarding-model-search')))).pop();
+        await tester.pumpAndSettle();
+        Navigator.of(tester.element(find.byKey(const Key('onboarding-provider-name')))).pop();
+        await tester.pumpAndSettle();
+      }
+
       if (step < expectedByStep.length - 1) {
         final next = find.byKey(const Key('onboarding-next'));
         await tester.ensureVisible(next);
