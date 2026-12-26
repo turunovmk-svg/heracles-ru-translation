@@ -343,6 +343,12 @@ void main() {
       RegExp(r"\bSettingsThemeCard\s*\([^)]*?\b(?:label|description)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:HRadioOptionCard|HCheckOptionCard)\s*\([^)]*?\b(?:title|subtitle|description)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:_SectionLabel|SectionLabel|_groupLabel|groupLabel)\s*\(\s*(?:const\s*)?" + literal),
+      RegExp(r"\bSettingsSectionLabel\s*\(\s*(?:const\s*)?" + literal),
+      RegExp(r"\bSettingsRow\s*\([^)]*?\b(?:title|subtitle|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bSettingsCard\s*\([^)]*?\b(?:title|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bSettingsThemeCard\s*\([^)]*?\b(?:label|description)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bshowBwConfirmSheet\s*\([^)]*?\b(?:title|message|confirmLabel)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bHOptionList\s*\([^)]*?\b(?:title|subtitle|label|description)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bSemantics\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:HButton|Button|TextButton|ElevatedButton|OutlinedButton|BottomNavigationBarItem|NavigationDestination|Tab)\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:AppBar|HAppBar|AlertDialog|CupertinoAlertDialog|SimpleDialog)\s*\([^)]*?\btitle\s*:\s*(?:const\s*)?" + literal, dotAll: true),
@@ -395,6 +401,24 @@ void main() {
       reason: 'Wrap raw Chinese UI literals in tr() or add a reviewed exception:\n'
           + bypassed.take(60).join('\n'),
     );
+  });
+
+  test('Russian dictionary values never fall back to Chinese copy', () {
+    final dictionaries = <String>[
+      'lib/i18n/ru_common.dart',
+      'lib/i18n/ru_screens.dart',
+      'lib/i18n/ru_widgets.dart',
+      'lib/i18n/ru_meeting.dart',
+    ];
+    final cjk = RegExp(r'[\\u3400-\\u9fff]');
+    for (final path in dictionaries) {
+      final source = File(path).readAsStringSync();
+      final entries = RegExp(r"'((?:\\\\.|[^'\\\\])*)'\\s*:\\s*'((?:\\\\.|[^'\\\\])*)'", dotAll: true);
+      for (final match in entries.allMatches(source)) {
+        expect(cjk.hasMatch(match.group(2)!), isFalse,
+            reason: '$path contains a non-Russian dictionary value for ${match.group(1)}');
+      }
+    }
   });
 
   test('provider test results and model catalog hints use Russian translations', () {
