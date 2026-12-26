@@ -47,8 +47,10 @@ String backgroundTaskStatusLabel(String status) {
       return tr('等待解锁');
     case 'needs_review':
       return tr('待确认');
+    // Never expose an unrecognized backend status verbatim: older/newer
+    // hosts may send English or Chinese values that are not UI copy.
     default:
-      return status.isEmpty ? tr('状态未知') : status;
+      return tr('状态未知');
   }
 }
 
