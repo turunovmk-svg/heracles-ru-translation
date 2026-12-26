@@ -6566,7 +6566,7 @@ class _AboutPageState extends State<AboutPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _version.isEmpty ? tr('版本 —') : '版本 $_version',
+                      _version.isEmpty ? tr('版本 —') : 'Версия $_version',
                       style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                     ),
                   ],
