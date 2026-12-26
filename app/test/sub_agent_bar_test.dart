@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/services/sub_agent_controller.dart';
 import 'package:heracles/widgets/sub_agent_bar.dart';
 import 'package:heracles_backend/sub_agent.dart';
@@ -26,6 +27,7 @@ class _Controller extends SubAgentController {
 }
 
 void main() {
+  setUp(() => setAppLocale('ru'));
   testWidgets(
     'interrupted root can resume after every child has finished without duplicating a saved message',
     (tester) async {
