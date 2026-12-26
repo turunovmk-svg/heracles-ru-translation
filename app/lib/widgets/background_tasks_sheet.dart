@@ -26,6 +26,7 @@ import 'bw_approval.dart';
 import '../services/agent_background_client.dart';
 import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
+import 'tool_call_card.dart' show friendlyToolName;
 
 /// 状态 → 人话（纯函数，可单测）。未知状态**原样显示**，不编。
 String backgroundTaskStatusLabel(String status) {
@@ -49,6 +50,20 @@ String backgroundTaskStatusLabel(String status) {
     default:
       return status.isEmpty ? tr('状态未知') : status;
   }
+}
+
+/// Локализует системную подпись фоновой задачи, сохраняя результат модели.
+String backgroundTaskDetailLabel({
+  required String result,
+  required String error,
+  required String message,
+}) {
+  if (result.trim().isNotEmpty) return result.trim();
+  if (error.trim().isNotEmpty) return trUserMessage(error.trim());
+  final value = message.trim();
+  if (value.isEmpty) return '';
+  final label = friendlyToolName(value);
+  return label == value ? trUserMessage(value) : label;
 }
 
 /// 是否还"活着"（可以停/继续）。
@@ -220,12 +235,11 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
     // 标题：任务前 24 个字符（单行，超出省略）
     final title = instruction.isEmpty ? tr('（无描述）') : instruction;
     // 副行：状态 · 第 N 步；有结果/错误时优先显示它们（**一句话**，不加解释）
-    final detail = (result.isNotEmpty
-            ? result
-            : error.isNotEmpty
-                ? error
-                : message)
-        .replaceAll('\n', ' ');
+    final detail = backgroundTaskDetailLabel(
+      result: result,
+      error: error,
+      message: message,
+    ).replaceAll('\n', ' ');
     final statusColor = switch (status) {
       'failed' => h.accent,
       'needs_review' => h.accent,
