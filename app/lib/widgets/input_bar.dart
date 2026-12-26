@@ -2233,9 +2233,9 @@ class _RunTierNotice extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                // ★ v0.5.1：切档提示的文案由上层传（常量 kRunTierNoticeText
-                //   仍保持中文原文，作词条 key），这里按词条翻译。
-                tr(text),
+                // The caller may pass a source key or already-localized Russian copy.
+                // trIfNeeded translates known source keys and preserves Russian text.
+                trIfNeeded(text),
                 style: TextStyle(
                   fontSize: kBodySize,
                   height: 1.35,
