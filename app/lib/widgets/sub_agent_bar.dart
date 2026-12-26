@@ -496,7 +496,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: Text(
-        '${_statusLabel(a['status'])} · ${a['model_id']}\\nШагов: ${a['steps']} · ${_actionLabel(a['action'])} · ${a['token_used']} токенов · ${start == null ? 0 : end.difference(start).inSeconds} с',
+        '${_statusLabel(a['status'])} · ${a['model_id']}\nШагов: ${a['steps']} · ${_actionLabel(a['action'])} · ${a['token_used']} токенов · ${start == null ? 0 : end.difference(start).inSeconds} с',
         style: TextStyle(
           color: state == hsr.AgentStatus.failed
               ? color.error
