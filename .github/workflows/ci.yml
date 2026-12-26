@@ -13,7 +13,7 @@ on:
 # Keep one concurrency group per ref so new commits supersede stale queued/running checks.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   backend-and-core:
