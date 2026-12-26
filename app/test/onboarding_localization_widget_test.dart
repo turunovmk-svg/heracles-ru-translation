@@ -326,7 +326,7 @@ void main() {
       findsOneWidget,
     );
 
-    final cjk = RegExp(r'[\\u3400-\\u9fff]');
+    final cjk = RegExp(r'[\u3400-\u9fff]');
     final visibleTexts = tester
         .widgetList<Text>(find.byType(Text))
         .map((widget) => widget.data ?? widget.textSpan?.toPlainText() ?? '')
