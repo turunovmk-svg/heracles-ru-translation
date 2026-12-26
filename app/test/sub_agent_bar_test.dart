@@ -193,9 +193,9 @@ void main() {
       await tester.tap(find.textContaining('Подзадач:'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Ожидают подтверждения · 3'), findsOneWidget);
-      expect(find.text('允许一次'), findsOneWidget);
-      await tester.ensureVisible(find.text('允许一次'));
-      await tester.tap(find.text('允许一次'));
+      expect(find.text('Разрешить один раз'), findsOneWidget);
+      await tester.ensureVisible(find.text('Разрешить один раз'));
+      await tester.tap(find.text('Разрешить один раз'));
       await tester.pumpAndSettle();
       expect(controller.commands, ['root approve q0']);
       await tester.ensureVisible(find.byType(PopupMenuButton<String>));
