@@ -7641,7 +7641,7 @@ class _SubAgentRoleModelsList extends StatelessWidget {
   final SettingsController controller;
 
   // Keep source keys here and translate only at the UI boundary. Storing the
-  // translated label and then calling tr(role.label) again produces the
+  // translated label and then calling trIfNeeded(role.label) again produces the
   // "Недоступный текст" fallback because Russian output is not a dictionary key.
   static const List<({String id, String label})> _roles = [
     (id: 'researcher', label: '调研员'),
@@ -7678,7 +7678,7 @@ class _SubAgentRoleModelsList extends StatelessWidget {
       providers: settings.providers,
       selectedProviderId: curProviderId,
       selectedModelId: curModelId,
-      title: '${tr(roleLabel)} · ${tr('模型')}',
+      title: '${trIfNeeded(roleLabel)} · ${tr('模型')}',
       allowFollowMain: true,
     );
     if (picked == null) return;
@@ -7709,7 +7709,7 @@ class _SubAgentRoleModelsList extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    tr(role.label),
+                    trIfNeeded(role.label),
                     style: TextStyle(fontSize: kBodySize, color: h.text),
                   ),
                   const SizedBox(width: 12),
