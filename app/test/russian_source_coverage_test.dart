@@ -248,7 +248,6 @@ void main() {
     ];
     final cjk = RegExp(r'[\u3400-\u9fff]');
     final missing = <String>{};
-    final missing = <String>{};
 
     for (final file in files) {
       final source = file.readAsStringSync();
