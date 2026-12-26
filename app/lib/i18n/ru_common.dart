@@ -80,7 +80,7 @@ Map<String, String> get ruCommon => const <String, String>{
       // ---- Языки ----
       '语言': 'Язык',
       '中文': 'Китайский',
-      'English': 'English',
+      'English': 'Английский',
       '界面语言': 'Язык интерфейса',
       '模型输出语言': 'Язык ответа модели',
 
