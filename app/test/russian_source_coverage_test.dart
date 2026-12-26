@@ -140,10 +140,9 @@ void main() {
         final key = pieces.join();
         // Interpolated keys need runtime-specific values and are covered by
         // focused placeholder tests instead of this literal-only scanner.
-        // Every literal key must exist in the Russian dictionary, regardless
-        // of source language: tr() returns the missing-translation fallback for
-        // English or Russian literals just as it does for Chinese ones.
-        if (key.contains(r'
+        // Every non-interpolated literal key must have a Russian dictionary entry.
+        if (key.contains(r'$')) continue;
+        if (!hasRussianTranslation(key)) missing.add(key);
       }
     }
 
