@@ -140,7 +140,9 @@ void main() {
         final key = pieces.join();
         // Interpolated keys need runtime-specific values and are covered by
         // focused placeholder tests instead of this literal-only scanner.
-        if (key.contains(r'$') || !cjk.hasMatch(key)) continue;
+        // Every literal tr() key needs a dictionary entry, even if its source
+        // text is already English or Russian; otherwise tr() shows the fallback.
+        if (key.contains(String.fromCharCode(36))) continue;
         if (!hasRussianTranslation(key)) missing.add(key);
       }
     }
