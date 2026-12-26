@@ -1479,7 +1479,7 @@ class _FileTile extends StatelessWidget {
   /// 提取并格式化文件扩展名徽标文本。
   String get _ext {
     final dot = a.name.lastIndexOf('.');
-    if (dot <= 0 || dot == a.name.length - 1) return 'FILE';
+    if (dot <= 0 || dot == a.name.length - 1) return 'ФАЙЛ';
     final e = a.name.substring(dot + 1).toUpperCase();
     return e.length > 4 ? e.substring(0, 4) : e;
   }
