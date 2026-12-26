@@ -44,6 +44,16 @@ String _withoutDartInterpolations(String value) {
 }
 
 void main() {
+  test('shared UI localization preserves already-translated and dynamic text', () {
+    setAppLocale('ru');
+    expect(trIfNeeded('重置沙箱？'), tr('重置沙箱？'));
+    expect(trIfNeeded('Отмена'), 'Отмена');
+    expect(trIfNeeded('Настройки провайдера «模型服务» будут удалены'), 
+        'Настройки провайдера «模型服务» будут удалены');
+    expect(trIfNeeded('https://api.example.com/v1'), 'https://api.example.com/v1');
+    expect(trIfNeeded('未登记的纯中文 UI 文案'), 'Недоступный текст');
+  });
+
   test('onboarding step titles are translated by their shared title helper', () {
     setAppLocale('ru');
     final source = File('lib/screens/onboarding_wizard.dart').readAsStringSync();
