@@ -45,7 +45,7 @@ void main() {
 
   test('P5：FriendlyError 正确翻译常见 API 报错并脱敏 Key', () {
     final e401 = FriendlyError.format('HTTP 401 Unauthorized: invalid_api_key');
-    expect(e401.message, contains('API Key'));
+    expect(e401.message, contains('API-ключ'));
     expect(e401.action, ErrorRecoveryAction.openModelSettings);
 
     final e402 = FriendlyError.format('402 insufficient_quota');
