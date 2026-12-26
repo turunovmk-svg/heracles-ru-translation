@@ -226,6 +226,41 @@ void main() {
     );
   });
 
+  test('literal Chinese trIfNeeded keys have Russian dictionary entries', () {
+    setAppLocale('ru');
+    final files = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'));
+    final literalRun = RegExp(
+      r'''\btrIfNeeded\s*\(\s*((?:"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'))''',
+    );
+    final cjk = RegExp(r'[\\u3400-\\u9fff]');
+    final literalPart = RegExp(r'''("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')''');
+    final missing = <String>{};
+
+    for (final file in files) {
+      final source = file.readAsStringSync();
+      for (final match in literalRun.allMatches(source)) {
+        final token = literalPart.firstMatch(match.group(1)!)?.group(1);
+        if (token == null) continue;
+        final key = token
+            .substring(1, token.length - 1)
+            .replaceAll(r'\\n', '\\n');
+        if (cjk.hasMatch(key) && !hasRussianTranslation(key)) {
+          missing.add(key);
+        }
+      }
+    }
+
+    expect(
+      missing,
+      isEmpty,
+      reason: 'Missing Russian dictionary entries for literal Chinese trIfNeeded keys:\\n'
+          + missing.take(60).join('\\n'),
+    );
+  });
+
   test('dynamic service messages are translated before reaching the UI', () {
     setAppLocale('ru');
     expect(trUserMessage('没有选择任何文件'), 'Файлы не выбраны');
