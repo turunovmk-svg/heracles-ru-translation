@@ -545,7 +545,7 @@ void main() {
       'lib/i18n/ru_widgets.dart',
       'lib/i18n/ru_meeting.dart',
     ];
-    final cyrillic = RegExp(r'[\\u0400-\\u04ff]');
+    final cyrillic = RegExp(r'[\u0400-\u04ff]');
     final latin = RegExp(r'[A-Za-z]');
     // These are intentionally unchanged brand/product names or format templates,
     // not untranslated UI copy. Any new English-only value needs explicit review.
@@ -562,7 +562,7 @@ void main() {
     for (final path in dictionaries) {
       final source = File(path).readAsStringSync();
       final entries = RegExp(
-        r"'((?:\\\\.|[^'\\\\])*)'\\s*:\\s*'((?:\\\\.|[^'\\\\])*)'",
+        r"'((?:\\.|[^'\\])*)'\s*:\s*'((?:\\.|[^'\\])*)'",
         dotAll: true,
       );
       for (final match in entries.allMatches(source)) {
@@ -578,8 +578,8 @@ void main() {
     expect(
       unreviewed,
       isEmpty,
-      reason: 'Review English-only Russian dictionary values:\\n'
-          + unreviewed.take(60).join('\\n'),
+      reason: 'Review English-only Russian dictionary values:\n'
+          + unreviewed.take(60).join('\n'),
     );
   });
 
