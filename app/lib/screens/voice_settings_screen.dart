@@ -294,7 +294,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
             key: const Key('asr-doubao-token'),
             controller: _doubaoTokenCtrl,
             label: 'Токен доступа',
-            hint: 'Access Key / Token',
+            hint: 'Ключ доступа / токен',
             obscureText: true,
           ),
           const SizedBox(height: HSpace.sm),
