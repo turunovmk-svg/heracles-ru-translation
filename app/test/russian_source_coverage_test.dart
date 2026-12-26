@@ -141,11 +141,12 @@ void main() {
         // Interpolated keys need runtime-specific values and are covered by
         // focused placeholder tests instead of this literal-only scanner.
         // Every non-interpolated literal key must have a Russian dictionary entry.
-        if (key.contains(r'$')) continue;
+        if (key.contains(String.fromCharCode(36))) continue;
         if (!hasRussianTranslation(key)) missing.add(key);
       }
     }
 
+    
     expect(
       missing,
       isEmpty,
