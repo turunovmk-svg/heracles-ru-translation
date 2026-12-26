@@ -330,6 +330,10 @@ void main() {
       RegExp(r"\bHTextField\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bHDropdown\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:_SectionLabel|SectionLabel|_groupLabel|groupLabel)\s*\(\s*(?:const\s*)?" + literal),
+      RegExp(r"\b(?:CupertinoActionSheetAction|PopupMenuItem|DropdownMenuItem|MenuItemButton|MenuItem|NavigationRailDestination|FilterChip|ChoiceChip|ActionChip|InputChip)\s*\([^)]*?\b(?:label|text)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:showCupertinoModalPopup|showCupertinoDialog)\s*\([^)]*?\b(?:title|message)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:HOption|HOptionItem|HSegmentedOption|HMenuItem|HActionItem)\s*\([^)]*?\b(?:label|title|subtitle|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:SnackBar|MaterialBanner|ScaffoldMessenger)\s*\([^)]*?\b(?:content|message)\s*:\s*(?:const\s*)?Text\s*\(\s*(?:const\s*)?" + literal, dotAll: true),
       // Shared settings widgets accept plain String values and render their own Text
       // internally, so the Text() sink above cannot see untranslated call-site literals.
       RegExp(r"\bSettingsSectionLabel\s*\(\s*(?:const\s*)?" + literal),
