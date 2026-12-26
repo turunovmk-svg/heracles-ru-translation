@@ -30,6 +30,45 @@ class SubAgentBar extends StatefulWidget {
   State<SubAgentBar> createState() => _SubAgentBarState();
 }
 
+String _detailFieldLabel(Object? raw) {
+  final key = raw?.toString() ?? '';
+  const labels = <String, String>{
+    'id': 'Идентификатор',
+    'agent_id': 'ID агента',
+    'root_agent_id': 'ID корневой задачи',
+    'task_id': 'ID задачи',
+    'status': 'Статус',
+    'created_at': 'Создано',
+    'completed_at': 'Завершено',
+    'updated_at': 'Обновлено',
+    'objective': 'Цель',
+    'result_summary': 'Итог',
+    'submitted_result': 'Переданный результат',
+    'version': 'Версия',
+    'reason': 'Причина',
+    'tool_name': 'Инструмент',
+    'is_side_effect': 'Побочный эффект',
+    'arguments_json': 'Аргументы (JSON)',
+    'output_text': 'Вывод',
+    'error_message': 'Сообщение об ошибке',
+    'title': 'Название',
+    'uri_or_content': 'Ссылка или содержимое',
+    'content': 'Содержимое',
+    'message_type': 'Тип сообщения',
+    'from_agent_id': 'От агента',
+    'to_agent_id': 'К агенту',
+    'sequence': 'Порядок',
+    'kind': 'Тип',
+    'detail': 'Подробности',
+    'profile_id': 'Профиль',
+    'model_id': 'Модель',
+  };
+  final translated = labels[key];
+  if (translated != null) return translated;
+  if (RegExp(r'[\\u3400-\\u9fff]').hasMatch(key)) return tr(key);
+  return key;
+}
+
 class _SubAgentBarState extends State<SubAgentBar> {
   late SubAgentController controller;
   StreamSubscription<hsr.Data>? subscription;
@@ -252,7 +291,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                       title: SelectableText(
                         (row as Map).entries
                             .where((e) => e.value != null)
-                            .map((e) => '${e.key}  ${e.value}')
+                            .map((e) => '${_detailFieldLabel(e.key)}  ${e.value}')
                             .join('\n'),
                       ),
                     ),
