@@ -1839,7 +1839,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                       key: const Key('onboarding-asr-doubao-token'),
                       controller: _doubaoTokenCtrl,
                       label: 'Токен доступа',
-                      hint: 'Access Key / Token',
+                      hint: 'Ключ доступа / токен',
                       obscureText: true,
                     ),
                     const SizedBox(height: HSpace.sm),
