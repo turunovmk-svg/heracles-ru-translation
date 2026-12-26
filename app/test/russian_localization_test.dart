@@ -101,7 +101,7 @@ void main() {
     test('language names are displayed in Russian UI', () {
       setAppLocale('ru');
       expect(tr('English'), 'Английский');
-      expect(tr('Русский'), 'Русский');
+      expect(kLanguageNames['ru'], 'Русский');
     });
 
     test('language description does not promise a Chinese interface', () {
