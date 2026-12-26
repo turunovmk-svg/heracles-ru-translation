@@ -203,7 +203,7 @@ void main() {
 
     test('★★ 命令在指定工作目录里跑（cwd 不能是进程的 CWD）', () async {
       await File('${tmp.path}${Platform.pathSeparator}marker.txt')
-          .writeAsString('here');
+          .writeAsString('marker from the requested working directory');
 
       final r = await shell.run(
         Platform.isWindows ? 'dir /b marker.txt' : 'cat marker.txt',

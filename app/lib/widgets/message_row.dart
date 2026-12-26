@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
@@ -157,7 +159,7 @@ class MessageRow extends StatelessWidget {
             ? null
             : () => showImageGalleryViewer(
                   context,
-                  [ImageGalleryItem(src: petPreview, name: '像素宠物预览')],
+                  [ImageGalleryItem(src: petPreview, name: 'Предпросмотр пиксельного питомца')],
                 ),
       );
       if (petPreview == null) return line;
@@ -172,7 +174,7 @@ class MessageRow extends StatelessWidget {
               key: const Key('pet-tool-preview-card'),
               onTap: () => showImageGalleryViewer(
                 context,
-                [ImageGalleryItem(src: petPreview, name: '像素宠物预览')],
+                [ImageGalleryItem(src: petPreview, name: 'Предпросмотр пиксельного питомца')],
               ),
               child: Container(
                 width: 140,
@@ -338,7 +340,7 @@ class MessageRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '已编辑 ${files.length} 个文件',
+                      'Изменено файлов: ${files.length}',
                       style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w700,
@@ -662,7 +664,7 @@ class MessageRow extends StatelessWidget {
                 BwActionCard(
                   h: h,
                   icon: AppIcons.copy,
-                  label: '复制',
+                  label: tr('复制'),
                   onTap: () => Navigator.of(sheetCtx).pop('copy'),
                 ),
                 if (onEdit != null) ...[
@@ -670,7 +672,7 @@ class MessageRow extends StatelessWidget {
                   BwActionCard(
                     h: h,
                     icon: AppIcons.edit,
-                    label: '编辑重发',
+                    label: tr('编辑重发'),
                     onTap: () => Navigator.of(sheetCtx).pop('edit'),
                   ),
                 ],
@@ -680,7 +682,7 @@ class MessageRow extends StatelessWidget {
                     key: const Key('msg-menu-revert'),
                     h: h,
                     icon: Icons.undo_rounded,
-                    label: '撤销到此消息',
+                    label: tr('撤销到此消息'),
                     onTap: () => Navigator.of(sheetCtx).pop('revert'),
                   ),
                 ],
@@ -697,7 +699,7 @@ class MessageRow extends StatelessWidget {
       //   回执一起吞掉。复制是本地操作，发后不管即可。
       unawaited(Clipboard.setData(ClipboardData(text: text)));
       if (!context.mounted) return;
-      showIosToast(context, '已复制');
+      showIosToast(context, tr('已复制'));
     } else if (action == 'edit') {
       onEdit?.call(text);
     } else if (action == 'revert') {
@@ -867,7 +869,7 @@ class MessageRow extends StatelessWidget {
                 //   **JSON 不合法**，系统什么都没执行、只是让它重试。
                 //   把这种情况也叫"已拦截"，用户会以为有个工具
                 //   被安全机制挡了（语义错误，不是措辞问题）。
-                b.tool == null ? '输出无法解析' : '已拦截，未执行',
+                b.tool == null ? 'Не удалось разобрать вывод' : 'Заблокировано, не выполнено',
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
@@ -878,7 +880,7 @@ class MessageRow extends StatelessWidget {
               if (b.index != null) ...[
                 const Spacer(),
                 Text(
-                  '第 ${b.index} 轮',
+                  'Цикл ${b.index}',
                   style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 ),
               ],
@@ -907,8 +909,8 @@ class MessageRow extends StatelessWidget {
             //   等于没解释。这里先说清"发生了什么 + 系统会怎么做"，
             //   技术细节降级到下一行（灰色小字）供排查。
             b.tool == null
-                ? '模型这一步输出的格式不对，系统没有执行任何操作，'
-                    '已让它按格式重试。'
+                ? 'Формат ответа модели на этом шаге неверен, система ничего не выполнила; '
+                    'модели предложено повторить попытку в правильном формате.'
                 : b.reason,
             style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textDim),
           ),
@@ -951,7 +953,7 @@ class MessageRow extends StatelessWidget {
                     size: 14, color: h.textFaint),
                 const SizedBox(width: HSpace.sm),
                 Text(
-                  '模型原始输出',
+                  'Исходный вывод модели',
                   style: TextStyle(
                     fontSize: kBodySize,
                     color: h.textFaint,
@@ -960,7 +962,7 @@ class MessageRow extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '第 ${o.index} 轮'
+                  'Цикл ${o.index}'
                   '${o.wallMs != null && o.wallMs! > 0 ? ' · ${o.wallMs}ms' : ''}',
                   style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 ),
@@ -1065,7 +1067,7 @@ class _AnswerActionsState extends State<_AnswerActions> {
       if (mounted) setState(() => _copied = false);
     });
     unawaited(Clipboard.setData(ClipboardData(text: widget.text)));
-    showIosToast(context, '已复制');
+    showIosToast(context, tr('已复制'));
   }
 
   /// P12：去除常见 Markdown 标记，便于直接粘贴进 Word / 飞书 / 微信。
@@ -1098,7 +1100,7 @@ class _AnswerActionsState extends State<_AnswerActions> {
       enableDrag: false,
       shape: const RoundedRectangleBorder(),
       builder: (sheetCtx) => BwSheetShell(
-        title: '导出与分享',
+        title: 'Экспорт и отправка',
         onDismissRequest: () => Navigator.of(sheetCtx).pop(),
         child: SafeArea(
           top: false,
@@ -1111,21 +1113,21 @@ class _AnswerActionsState extends State<_AnswerActions> {
                 BwActionCard(
                   h: widget.h,
                   icon: AppIcons.copy,
-                  label: '复制纯文本',
+                  label: tr('复制纯文本'),
                   onTap: () => Navigator.of(sheetCtx).pop('plain'),
                 ),
                 const SizedBox(height: 10),
                 BwActionCard(
                   h: widget.h,
                   icon: AppIcons.file,
-                  label: '导出为 Markdown 文件并分享',
+                  label: tr('导出为 Markdown 文件并分享'),
                   onTap: () => Navigator.of(sheetCtx).pop('md'),
                 ),
                 const SizedBox(height: 10),
                 BwActionCard(
                   h: widget.h,
                   icon: Icons.ios_share_rounded,
-                  label: '系统分享正文',
+                  label: tr('系统分享正文'),
                   onTap: () => Navigator.of(sheetCtx).pop('share'),
                 ),
               ],
@@ -1138,7 +1140,7 @@ class _AnswerActionsState extends State<_AnswerActions> {
     if (action == 'plain') {
       final plain = stripMarkdownToPlainText(widget.text);
       unawaited(Clipboard.setData(ClipboardData(text: plain)));
-      showIosToast(context, '已复制纯文本');
+      showIosToast(context, tr('已复制纯文本'));
     } else if (action == 'md') {
       try {
         final dir = Directory('${Directory.systemTemp.path}/heracles_exports');
@@ -1149,15 +1151,15 @@ class _AnswerActionsState extends State<_AnswerActions> {
         await file.writeAsString(widget.text);
         final res = await AgentBridge.shareFile(file.path);
         if (!res.ok && mounted) {
-          showIosToast(context, res.error ?? '导出分享失败');
+          showIosToast(context, FriendlyError.format(res.error ?? tr('导出分享失败')).message);
         }
       } catch (e) {
-        if (mounted) showIosToast(context, '导出失败：$e');
+        if (mounted) showIosToast(context, tr('导出失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
       }
     } else if (action == 'share') {
       final res = await AgentBridge.shareText(widget.text);
       if (!res.ok && mounted) {
-        showIosToast(context, res.error ?? '分享失败');
+        showIosToast(context, FriendlyError.format(res.error ?? tr('分享失败')).message);
       }
     }
   }
@@ -1183,25 +1185,25 @@ class _AnswerActionsState extends State<_AnswerActions> {
                 Icon(_copied ? AppIcons.check : AppIcons.copy,
                     size: 16,
                     color: _copied ? HColors.successOn(h.dark) : h.textFaint),
-                _copied ? '已复制' : '复制',
+                _copied ? 'Скопировано' : 'Копировать',
                 _copy,
                 h),
             _act(
                 Icon(Icons.ios_share_rounded, size: 16, color: h.textFaint),
-                '导出与分享',
+                'Экспорт и отправка',
                 _openExportSheet,
                 h),
             _feedbackBtn(AppIcons.thumbUpOutline,
-                AppIcons.thumbUp, '有帮助', AnswerFeedback.up, h),
+                AppIcons.thumbUp, 'Полезно', AnswerFeedback.up, h),
             _feedbackBtn(AppIcons.thumbDownOutline,
-                AppIcons.thumbDown, '没帮助', AnswerFeedback.down, h),
-            _act(GitBranchIcon(size: 17, color: h.textFaint), '新会话分支',
+                AppIcons.thumbDown, 'Не помогло', AnswerFeedback.down, h),
+            _act(GitBranchIcon(size: 17, color: h.textFaint), 'Новая ветка диалога',
                 widget.onBranch == null ? null : () => widget.onBranch!(), h),
             if (widget.metrics != null)
               _act(
                   Icon(AppIcons.usage,
                       size: 16, color: _showUsage ? h.accent : h.textFaint),
-                  '本次用量', () {
+                  'Использование в этом цикле', () {
                 setState(() => _showUsage = !_showUsage);
               }, h),
             const Spacer(),
@@ -1289,18 +1291,18 @@ class _AnswerActionsState extends State<_AnswerActions> {
     String row(String k, String v) => '$k：$v';
     final lines = <String>[
       // 2026-12-02：这是**整次运行**的合计（旧版只显示最后一轮 ⇒ 数字偏小）
-      if (total > 0) row('本次用量', '${formatTokenCount(total)} tokens'),
+      if (total > 0) row('Использование в этом цикле', '${formatTokenCount(total)} tokens'),
       // ⚠️ 未上报时**不写 0** —— 没数就是没数，不编造（契约 §3.4 同纪律）
-      if (total == 0) '本次用量：本次未上报',
+      if (total == 0) 'Использование в этом цикле: данные не переданы',
       // 2026-12-03：命中率按**本次运行**标注口径；未上报时不写 0%
       if (rate != null)
-        row('本次命中（运行合计）', '${(rate * 100).round()}%'),
+        row('Попадания в этом цикле (за весь запуск)', '${(rate * 100).round()}%'),
       // ★ 秒级（用户要求）+ 标注「模型」+ 写明不含工具。
       //   `wallMs == 0` = 旧历史行没有这个数（`ms` 是含工具的墙钟，不能冒充）。
       if (m.wallMs > 0)
-        row('模型耗时（不含工具）',
-            '${(m.wallMs / 1000).toStringAsFixed(1)} 秒'),
-      if (m.outputTokens > 0) row('输出', '${m.outputTokens} tokens'),
+        row('Время модели (без инструментов)',
+            '${(m.wallMs / 1000).toStringAsFixed(1)} с'),
+      if (m.outputTokens > 0) row('Выход', '${m.outputTokens} tokens'),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -1359,7 +1361,7 @@ class _FileEditToolRow extends StatelessWidget {
               Icon(AppIcons.edit, size: 15, color: h.text),
               const SizedBox(width: 8),
               Text(
-                '编辑了 ',
+                'Изменено: ',
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
@@ -1518,7 +1520,7 @@ Future<void> showFileDiffSheet(
                           Padding(
                             padding: const EdgeInsets.all(14),
                             child: Text(
-                              '无详细变更内容',
+                              'Подробности изменений отсутствуют',
                               style: TextStyle(
                                 fontSize: kBodySize,
                                 color: h.textDim,

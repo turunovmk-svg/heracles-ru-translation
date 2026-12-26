@@ -212,9 +212,9 @@ def main():
         level[name] = 1
         tags = []
         if name in app_roots:
-            tags.append('前端')
+            tags.append('Клиентская часть')
         if name in backend_roots or name in core_roots:
-            tags.append('后端')
+            tags.append('Серверная часть')
         origin[name] = ' · '.join(tags)
 
     for name in list(roots):
@@ -224,7 +224,7 @@ def main():
         for dep in parse_direct_deps_from_pubspec(os.path.join(d, 'pubspec.yaml')):
             if dep not in level:
                 level[dep] = 2
-                origin[dep] = '传递依赖'
+                origin[dep] = 'Транзитивная зависимость'
 
     entries = []
     missing = []
@@ -249,15 +249,15 @@ def main():
             'version': versions.get(name, ''),
             'group': 'direct' if level[name] == 1 else 'second',
             'origin': origin[name],
-            'kind': detect_kind(text) if text else '见包内说明',
+            'kind': detect_kind(text) if text else 'См. описание в пакете',
             'note': '',
             'text': text,
         })
 
     # 项目本体（Heracles 自己的 GPL-3.0）置顶
     entries.insert(0, dict(
-        name='Heracles', version='', group='self', origin='本项目',
-        kind='GPL-3.0', note='应用本体',
+        name='Heracles', version='', group='self', origin='Проект',
+        kind='GPL-3.0', note='Основное приложение',
         text=read_text(os.path.join(ROOT, 'LICENSE'))))
 
     # 通用 Apache-2.0 文本（取自已安装依赖）
@@ -276,55 +276,55 @@ def main():
     sandbox_full = (sandbox_notice + '\n\n' + sandbox_license).strip()
 
     manual = [
-        dict(name='Flutter', version='', group='platform', origin='平台',
-             kind='BSD-3-Clause', note='应用框架与运行时',
+        dict(name='Flutter', version='', group='platform', origin='Платформа',
+             kind='BSD-3-Clause', note='Фреймворк приложения и среда выполнения',
              text=flutter_lic),
         dict(name='Shizuku API', version='13.1.5', group='platform',
-             origin='原生', kind='Apache-2.0', note='设备提权通道（无线调试授权）',
+             origin='Нативный компонент', kind='Apache-2.0', note='Канал расширенных прав устройства (разрешение через беспроводную отладку)',
              text='Shizuku API (dev.rikka.shizuku:api / provider 13.1.5)\n'
                   'License: Apache License 2.0\n\n' + apache_text),
         dict(name='Stellar-API', version='1.0.3', group='platform',
-             origin='原生', kind='MPL-2.0 / Apache-2.0', note='设备提权通道（Stellar）',
+             origin='Нативный компонент', kind='MPL-2.0 / Apache-2.0', note='Канал расширенных прав устройства (Stellar)',
              text='Stellar-API (com.github.roro2239.Stellar-API 1.0.3)\n'
-                  'README 许可声明：本项目的修改部分采用 Mozilla Public License 2.0 (MPL-2.0)；'
-                  '原始 Shizuku 代码保留其 Apache License 2.0 许可证。\n'
-                  'MPL-2.0 全文：https://www.mozilla.org/en-US/MPL/2.0/\n'
-                  '注：上游仓库 README 指向的 LICENSE 文件存在断链，此处依据 README 声明如实标注。\n\n'
+                  'Указание в README о лицензии: изменённая часть проекта распространяется по Mozilla Public License 2.0 (MPL-2.0); '
+                  'исходный код Shizuku сохраняет лицензию Apache License 2.0.\n'
+                  'Полный текст MPL-2.0: https://www.mozilla.org/en-US/MPL/2.0/\n'
+                  'Примечание: файл LICENSE, на который ссылается README исходного репозитория, недоступен по ссылке; сведения приведены согласно README.\n\n'
                   + apache_text),
         dict(name='kotlinx-coroutines', version='1.9.0', group='platform',
-             origin='原生', kind='Apache-2.0', note='原生侧协程运行时',
+             origin='Нативный компонент', kind='Apache-2.0', note='Среда корутин нативной части',
              text=manual_text('kotlinx-coroutines', 'coroutines.txt', existing_manual, apache_text)),
         dict(name='AndroidX DocumentFile', version='1.0.1', group='platform',
-             origin='原生', kind='Apache-2.0', note='SAF 目录文档访问',
+             origin='Нативный компонент', kind='Apache-2.0', note='Доступ к каталогам через SAF',
              text=apache_text),
         dict(name='Heracles-taixu-sandbox', version='1.0', group='platform',
-             origin='沙箱', kind='GPL-3.0', note='本地 Linux 沙箱运行时（taixu / baicodex / tianxuan）',
+             origin='Песочница', kind='GPL-3.0', note='Локальная среда Linux-песочницы (taixu / baicodex / tianxuan)',
              text=sandbox_full or read_text(os.path.join(ROOT, 'LICENSE'))),
         dict(name='PRoot / talloc / libandroid-shmem', version='', group='platform',
-             origin='沙箱原生', kind='GPL-2.0+ / LGPL-3.0+', note='用户态 chroot 与共享内存二进制组件',
+             origin='Нативная часть песочницы', kind='GPL-2.0+ / LGPL-3.0+', note='Бинарные компоненты chroot в пользовательском пространстве и общей памяти',
              text='Bundled native binaries inside sandbox-runtime-release.aar:\n'
                   '- Termux PRoot (libproot.so, libproot-loader.so): GNU General Public License v2.0 or later (GPL-2.0-or-later).\n'
                   '- Samba talloc (libtalloc.so): GNU Lesser General Public License v3.0 or later (LGPL-3.0-or-later).\n'
                   '- libandroid-shmem (libandroid-shmem.so): Apache-2.0 / BSD permissive license.\n'
                   'Corresponding source code is available via the Heracles repository and upstream Termux/Samba projects.'),
         dict(name='Alpine Linux minirootfs', version='3.20.3', group='platform',
-             origin='沙箱根文件系统', kind='GPL-2.0 / MIT / BSD', note='沙箱内置精简 Linux 环境（busybox / musl / apk-tools）',
+             origin='Корневая файловая система песочницы', kind='GPL-2.0 / MIT / BSD', note='Минимальная встроенная среда Linux (busybox / musl / apk-tools)',
              text='Alpine Linux 3.20.3 aarch64 minirootfs (rootfs-bundle.tar.gz).\n'
                   'Contains musl libc (MIT), BusyBox (GPL-2.0), apk-tools (GPL-2.0), and standard Alpine base packages.\n'
                   'See https://alpinelinux.org/ for upstream sources and individual package licenses.'),
         dict(name='Android Platform Tools (libadb.so)', version='35.0.2', group='platform',
-             origin='原生', kind='Apache-2.0', note='无线调试配对与本地 ADB 客户端',
+             origin='Нативный компонент', kind='Apache-2.0', note='Сопряжение через беспроводную отладку и локальный клиент ADB',
              text='Android SDK Platform-Tools (adb 1.0.41 / 35.0.2), licensed under Apache License 2.0.\n\n' + apache_text),
         dict(name='sherpa-onnx-streaming-zipformer-zh-14M', version='2023-02-23', group='platform',
-             origin='离线语音模型', kind='Apache-2.0', note='中文流式离线语音识别 ONNX 模型（k2-fsa / csukuangfj）',
+             origin='Офлайн-модель распознавания речи', kind='Apache-2.0', note='Потоковая офлайн-модель распознавания китайской речи ONNX (k2-fsa / csukuangfj)',
              text='Model: csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23\n'
                   'Source: https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23\n'
                   'License: Apache License 2.0\n\n' + apache_text),
-        dict(name='Lucide', version='', group='platform', origin='设计资产',
-             kind='ISC', note='分支等图标的几何造型来源',
+        dict(name='Lucide', version='', group='platform', origin='Графические ресурсы',
+             kind='ISC', note='Геометрическая основа значков веток и других элементов',
              text=manual_text('Lucide', 'lucide.txt', existing_manual)),
-        dict(name='Simple Icons', version='', group='platform', origin='设计资产',
-             kind='CC0-1.0', note='GitHub 标记图标',
+        dict(name='Simple Icons', version='', group='platform', origin='Графические ресурсы',
+             kind='CC0-1.0', note='Значок GitHub',
              text=manual_text('Simple Icons', 'simple-icons.txt', existing_manual)),
     ]
     entries.extend(manual)

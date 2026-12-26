@@ -252,8 +252,8 @@ double? estimateSessionCostCny({
 /// 格式化估算费用（null 诚实显示「—」）。
 String formatEstimatedCostCny(double? cny) {
   if (cny == null) return '—';
-  if (cny < 0.01) return '约 ¥<0.01';
-  return '约 ¥${cny.toStringAsFixed(2)}';
+  if (cny < 0.01) return 'Примерно ¥<0.01';
+  return 'Примерно ¥${cny.toStringAsFixed(2)}';
 }
 
 // ============================================================ #20 可观测性与测速

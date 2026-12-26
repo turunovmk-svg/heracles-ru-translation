@@ -26,7 +26,7 @@ Future<bool> startBackgroundProtection({
   }
   if (!ok) {
     onUnprotected(
-      '后台保护未启动（系统拒绝了前台服务）；切到别的 App 时本次任务可能被暂停。',
+      'Фоновая защита не запущена: система отклонила foreground service. При переключении на другое приложение задача может быть приостановлена.',
     );
   }
   return ok;

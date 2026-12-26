@@ -96,7 +96,7 @@ class VoiceRecorder(private val activity: Activity) {
         if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            return mapOf("ok" to false, "error" to "麦克风权限未开启")
+            return mapOf("ok" to false, "error" to "Разрешение на микрофон не предоставлено")
         }
         stopInternal(discard = true)
         val minBuffer = AudioRecord.getMinBufferSize(
@@ -105,7 +105,7 @@ class VoiceRecorder(private val activity: Activity) {
             AudioFormat.ENCODING_PCM_16BIT,
         )
         if (minBuffer <= 0) {
-            return mapOf("ok" to false, "error" to "这台设备不支持 16kHz 单声道录音")
+            return mapOf("ok" to false, "error" to "Это устройство не поддерживает запись 16 кГц, моно")
         }
         val rec = try {
             AudioRecord(
@@ -118,12 +118,12 @@ class VoiceRecorder(private val activity: Activity) {
         } catch (e: Exception) {
             return mapOf(
                 "ok" to false,
-                "error" to "无法打开麦克风（${e.javaClass.simpleName}：${e.message ?: "未知原因"}）",
+                "error" to "Не удалось открыть микрофон. Проверьте разрешение на запись звука.",
             )
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
             runCatching { rec.release() }
-            return mapOf("ok" to false, "error" to "麦克风初始化失败")
+            return mapOf("ok" to false, "error" to "Не удалось инициализировать микрофон")
         }
         val dir = File(activity.cacheDir, "voice").apply { mkdirs() }
         val pcm = File(dir, "rec-${System.currentTimeMillis()}.pcm")
@@ -172,7 +172,7 @@ class VoiceRecorder(private val activity: Activity) {
     fun stop(): Map<String, Any?> {
         val pcm = pcmFile
         if (!capturing || pcm == null) {
-            return mapOf("ok" to false, "error" to "现在没有在录音")
+            return mapOf("ok" to false, "error" to "Запись сейчас не выполняется")
         }
         val session = sessionId ?: ""
         val gen = generation
@@ -184,7 +184,7 @@ class VoiceRecorder(private val activity: Activity) {
         val durationMs = System.currentTimeMillis() - startedAtMs
         if (!pcm.exists() || pcm.length() < 3200) { // < 0.1 秒视为没录到
             runCatching { pcm.delete() }
-            return mapOf("ok" to false, "error" to "录音太短，没录到声音")
+            return mapOf("ok" to false, "error" to "Запись слишком короткая: звук не захвачен")
         }
         val wav = File(pcm.parentFile, pcm.nameWithoutExtension + ".wav")
         writeWav(pcm, wav)

@@ -9,6 +9,7 @@
 // 严守黑白/主题色板与两级字号（kTitleSize / kBodySize）。
 
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import '../../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
@@ -128,7 +129,7 @@ class _HDatePickerState extends State<HDatePicker> {
     final leadingBlanks = (firstOfMonth.weekday - 1) % 7;
     final totalCells = leadingBlanks + daysInMonth;
     final rows = (totalCells / 7).ceil();
-    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+    const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -146,7 +147,7 @@ class _HDatePickerState extends State<HDatePicker> {
             ),
             Expanded(
               child: Text(
-                '${_month.year} 年 ${_month.month.toString().padLeft(2, '0')} 月',
+                '${_month.year} г. ${_month.month.toString().padLeft(2, '0')}',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: kBodySize,
@@ -263,9 +264,9 @@ Future<DateTime?> showHDatePicker(
   DateTime? initialDate,
   DateTime? firstDate,
   DateTime? lastDate,
-  String title = '选择日期',
-  String cancelLabel = '取消',
-  String confirmLabel = '确定',
+  String title = 'Выберите дату',
+  String cancelLabel = 'Отмена',
+  String confirmLabel = 'Подтвердить',
 }) {
   final init = initialDate ?? DateTime.now();
   return showModalBottomSheet<DateTime>(
@@ -349,7 +350,7 @@ class HDateField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.label,
-    this.hint = '选择日期',
+    this.hint = 'Выберите дату',
     this.firstDate,
     this.lastDate,
     this.clearable = false,
@@ -379,7 +380,7 @@ class HDateField extends StatelessWidget {
                   initialDate: value ?? DateTime.now(),
                   firstDate: firstDate,
                   lastDate: lastDate,
-                  title: label ?? '选择日期',
+                  title: label ?? tr('选择日期'),
                 );
                 if (picked != null) onChanged(picked);
               }
@@ -578,7 +579,7 @@ class _HWheelDatePickerState extends State<HWheelDatePicker> {
                 controller: _yearCtrl,
                 count: _yearCount,
                 selectedIndex: _year - widget.firstYear,
-                labelOf: (i) => '${widget.firstYear + i}年',
+                labelOf: (i) => '${widget.firstYear + i} г.',
                 onSelected: (i) {
                   setState(() => _year = widget.firstYear + i);
                   _emit();
@@ -589,7 +590,7 @@ class _HWheelDatePickerState extends State<HWheelDatePicker> {
                 controller: _monthCtrl,
                 count: 12,
                 selectedIndex: _month - 1,
-                labelOf: (i) => '${(i + 1).toString().padLeft(2, '0')}月',
+                labelOf: (i) => '${(i + 1).toString().padLeft(2, '0')}',
                 onSelected: (i) {
                   setState(() => _month = i + 1);
                   _emit();
@@ -600,7 +601,7 @@ class _HWheelDatePickerState extends State<HWheelDatePicker> {
                 controller: _dayCtrl,
                 count: dayCount,
                 selectedIndex: (_day - 1).clamp(0, dayCount - 1),
-                labelOf: (i) => '${(i + 1).toString().padLeft(2, '0')}日',
+                labelOf: (i) => '${(i + 1).toString().padLeft(2, '0')}',
                 onSelected: (i) {
                   setState(() => _day = i + 1);
                   _emit();
@@ -618,9 +619,9 @@ class _HWheelDatePickerState extends State<HWheelDatePicker> {
 Future<DateTime?> showHWheelDatePicker(
   BuildContext context, {
   DateTime? initialDate,
-  String title = '选择日期',
-  String cancelLabel = '取消',
-  String confirmLabel = '确定',
+  String title = 'Выберите дату',
+  String cancelLabel = 'Отмена',
+  String confirmLabel = 'Подтвердить',
 }) {
   final init = initialDate ?? DateTime.now();
   return showModalBottomSheet<DateTime>(
@@ -825,9 +826,9 @@ Future<TimeOfDay?> showHTimePicker(
   BuildContext context, {
   TimeOfDay? initialTime,
   int minuteInterval = 1,
-  String title = '选择时间',
-  String cancelLabel = '取消',
-  String confirmLabel = '确定',
+  String title = 'Выберите время',
+  String cancelLabel = 'Отмена',
+  String confirmLabel = 'Подтвердить',
 }) {
   final init = initialTime ?? TimeOfDay.now();
   return showModalBottomSheet<TimeOfDay>(
@@ -906,7 +907,7 @@ class HTimeField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.label,
-    this.hint = '选择时间',
+    this.hint = 'Выберите время',
     this.minuteInterval = 1,
     this.enabled = true,
   });
@@ -931,7 +932,7 @@ class HTimeField extends StatelessWidget {
                   context,
                   initialTime: value ?? const TimeOfDay(hour: 9, minute: 0),
                   minuteInterval: minuteInterval,
-                  title: label ?? '选择时间',
+                  title: label ?? tr('选择时间'),
                 );
                 if (picked != null) onChanged(picked);
               }

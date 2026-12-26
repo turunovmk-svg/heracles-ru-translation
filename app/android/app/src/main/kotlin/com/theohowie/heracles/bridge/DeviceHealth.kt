@@ -38,7 +38,7 @@ class DeviceHealth(private val context: Context) {
     suspend fun read(): Map<String, Any?> = withContext(Dispatchers.IO) {
         try {
             val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
-                ?: return@withContext failure("系统没有提供电池服务（BatteryManager 不可用）")
+                ?: return@withContext failure("Система не предоставляет службу батареи (BatteryManager недоступен)")
 
             // ---- ① 电量百分比 ----
             // getIntProperty 读不到时返回 Int.MIN_VALUE；负数一律视为"没读到"
@@ -80,8 +80,8 @@ class DeviceHealth(private val context: Context) {
             // 三个字段全 read 不到 ⇒ 这不是"健康"，是"问不到" —— 如实报失败
             if (battery == null && tempC == null && charging == null) {
                 return@withContext failure(
-                    "读不到电池状态（系统未返回电量/温度/充电信息）—— " +
-                        "可能是模拟器或厂商 ROM 屏蔽了该广播"
+                    "Не удалось получить состояние батареи (система не вернула уровень заряда, температуру или статус зарядки) — " +
+                        "возможно, эмулятор или прошивка производителя блокирует эту трансляцию"
                 )
             }
 
@@ -92,7 +92,7 @@ class DeviceHealth(private val context: Context) {
                 "charging" to charging,
             )
         } catch (e: Throwable) {
-            failure("读取设备健康数据失败：${e.javaClass.simpleName}: ${e.message}")
+            failure("Не удалось прочитать данные о состоянии устройства")
         }
     }
 

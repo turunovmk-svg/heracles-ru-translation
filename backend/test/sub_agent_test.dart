@@ -33,7 +33,7 @@ void main() {
     final events = await agent.run('委派').toList();
     expect(dispatched, ['delegate_task']);
     expect(client.calls, 1);
-    expect(events.whereType<HeraclesFinished>().single.finalText, contains('已开始并行处理'));
+    expect(events.whereType<HeraclesFinished>().single.finalText, contains('Параллельная обработка началась'));
     final next = await agent.run('新话题').toList();
     expect(next.whereType<HeraclesFinished>().single.finalText, '新话题回复');
     expect(client.calls, 2);

@@ -35,5 +35,5 @@ Future<List<Map<String, dynamic>>> loadHistoryRowsWithRetry(
     }
   }
   // 理论不可达；保留以便静态检查
-  throw lastError ?? StateError('loadHistoryRowsWithRetry 无结果');
+  throw lastError ?? StateError('loadHistoryRowsWithRetry не вернул результат');
 }

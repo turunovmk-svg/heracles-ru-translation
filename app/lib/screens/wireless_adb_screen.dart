@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 
 import '../i18n/l10n.dart';
 import '../services/wireless_adb_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import '../widgets/h_text_field.dart';
@@ -124,7 +125,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
           ? (r.output.isEmpty ? tr('成功') : r.output)
           : (r.error.isEmpty
                 ? tr('失败')
-                : '${r.error}${r.output.isEmpty ? '' : '\n${r.output}'}');
+                : '${FriendlyError.format(r.error).message}${r.output.isEmpty ? '' : '\n${r.output}'}');
     });
     await _refresh();
   }
@@ -134,7 +135,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
     final r = await open();
     if (!mounted) return;
     if (!r.ok) {
-      showIosToast(context, r.error.isEmpty ? tr('打不开系统设置页') : r.error);
+      showIosToast(context, FriendlyError.format(r.error.isEmpty ? tr('打不开系统设置页') : r.error).message);
     }
   }
 
@@ -143,7 +144,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
     final r = await _svc.startPairingNotification();
     if (!mounted) return;
     if (!r.ok) {
-      showIosToast(context, r.error.isEmpty ? tr('没能发出配对通知') : r.error);
+      showIosToast(context, FriendlyError.format(r.error.isEmpty ? tr('没能发出配对通知') : r.error).message);
       return;
     }
     setState(() => _notificationActive = true);
@@ -270,11 +271,9 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
                           index: 3,
                           title: tr('输入配对码'),
                           isLast: true,
-                          body: tr(
-                            '点下方按钮，再打开通知栏「无线调试」→'
-                            '「使用配对码配对设备」；发现配对端口后，'
-                            '在通知里输入 6 位配对码。',
-                          ),
+                          body: 'Нажмите кнопку ниже, затем откройте в шторке уведомлений «Беспроводная отладка» → '
+                            '«Подключить устройство с помощью кода сопряжения»; когда появится порт сопряжения, '
+                            'введите 6-значный код сопряжения в уведомлении.',
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -377,7 +376,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
                                                     code.isEmpty) {
                                                   setState(
                                                     () => _output = tr(
-                                                      '配对需要主机 IP、配对端口与配对码',
+                                                      tr('配对需要主机 IP、配对端口与配对码'),
                                                     ),
                                                   );
                                                   return;
@@ -410,7 +409,7 @@ class _WirelessAdbScreenState extends State<WirelessAdbScreen>
                                                     port == null) {
                                                   setState(
                                                     () => _output = tr(
-                                                      '连接需要主机 IP 与连接端口',
+                                                      tr('连接需要主机 IP 与连接端口'),
                                                     ),
                                                   );
                                                   return;

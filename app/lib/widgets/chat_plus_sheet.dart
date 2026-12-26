@@ -22,6 +22,7 @@ import 'h_ui/h_skeleton.dart';
 import '../i18n/l10n.dart';
 import '../models/settings.dart';
 import '../services/device_capabilities.dart';
+import '../services/friendly_error.dart';
 import '../services/mcp_service.dart';
 import '../services/skills_service.dart';
 import '../theme/app_theme.dart';
@@ -291,7 +292,7 @@ class _ChatPlusSheetState extends State<_ChatPlusSheet> {
       if (!mounted) return;
       setState(() {
         _files = const [];
-        _filesError = '$e';
+        _filesError = FriendlyError.format(e.toString()).message;
         _filesLoading = false;
       });
     }
@@ -332,13 +333,15 @@ class _ChatPlusSheetState extends State<_ChatPlusSheet> {
       if (!mounted) return;
       setState(() {
         _skills = <SkillView>[...snap.builtin, ...snap.user];
-        _skillsError = snap.error;
+        _skillsError = snap.error == null
+            ? null
+            : FriendlyError.format(snap.error!).message;
         _skillsLoading = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _skillsError = '$e';
+        _skillsError = FriendlyError.format(e.toString()).message;
         _skillsLoading = false;
       });
     }
@@ -367,7 +370,7 @@ class _ChatPlusSheetState extends State<_ChatPlusSheet> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _mcpsError = '$e';
+        _mcpsError = FriendlyError.format(e.toString()).message;
         _mcpsLoading = false;
       });
     }

@@ -381,8 +381,8 @@ Future<Set<T>?> showHCheckListSheet<T>(
   required Set<T> initialValues,
   required String Function(T) labelOf,
   String? Function(T)? subtitleOf,
-  String cancelLabel = '取消',
-  String confirmLabel = '确定',
+  String cancelLabel = 'Отмена',
+  String confirmLabel = 'Подтвердить',
 }) {
   return showModalBottomSheet<Set<T>>(
     context: context,

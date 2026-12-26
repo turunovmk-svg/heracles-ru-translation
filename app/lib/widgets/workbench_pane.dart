@@ -72,11 +72,11 @@ class WorkbenchPane extends StatelessWidget {
   final String? workspacePath;
 
   static const _tabs = <(WorkbenchTool, IconData, String)>[
-    (WorkbenchTool.files, AppIcons.folder, '文件'),
-    (WorkbenchTool.browser, Icons.language_rounded, '浏览器'),
-    (WorkbenchTool.terminal, Icons.terminal_rounded, '终端'),
+    (WorkbenchTool.files, AppIcons.folder, 'Файлы'),
+    (WorkbenchTool.browser, Icons.language_rounded, 'Браузер'),
+    (WorkbenchTool.terminal, Icons.terminal_rounded, 'Терминал'),
     (WorkbenchTool.git, Icons.account_tree_rounded, 'Git'),
-    (WorkbenchTool.subagents, Icons.hub_outlined, '团队'),
+    (WorkbenchTool.subagents, Icons.hub_outlined, 'Команда'),
   ];
 
   @override
@@ -116,7 +116,9 @@ class WorkbenchPane extends StatelessWidget {
                       key: Key('workbench-tab-${tool.name}'),
                       h: h,
                       icon: icon,
-                      tooltip: tr(label),
+                      // Tab labels are already authored in Russian. Do not
+                      // look them up as source-language keys a second time.
+                      tooltip: label,
                       selected: activeTool == tool,
                       onTap: () => onSelectTool(tool),
                     ),

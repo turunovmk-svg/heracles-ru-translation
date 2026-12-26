@@ -36,6 +36,8 @@ import '../theme/app_theme.dart';
 import 'h_text_field.dart';
 import 'h_ui/h_button.dart';
 import '../widgets/bw_approval.dart';
+import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 
 /// 弹出 git 面板。
 ///
@@ -56,7 +58,7 @@ Future<String?> showGitPanel(
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(),
     builder: (sheetCtx) => BwSheetShell(
-      title: showBack ? 'Git 提交管理' : null,
+      title: showBack ? tr('Git 提交管理') : null,
       onBack: showBack ? () => Navigator.of(sheetCtx).pop('back') : null,
       onDismissRequest: () => Navigator.of(sheetCtx).pop(),
       // ★ 避让键盘（2026-10-28 真机 bug）
@@ -231,7 +233,7 @@ class _GitPanelState extends State<_GitPanel> {
           _isRepo = false;
           _loading = false;
           _notCloned = true;
-          _statusText = '本地还没有这个仓库。';
+          _statusText = 'Этот репозиторий ещё не загружен локально.';
           _dirty = false;
           _branch = '';
         });
@@ -246,7 +248,7 @@ class _GitPanelState extends State<_GitPanel> {
           _isRepo = false;
           _notCloned = false;
           _loading = false;
-          _statusText = '这个工作区还不是 git 仓库。';
+          _statusText = 'Эта рабочая область ещё не является Git-репозиторием.';
           _dirty = false;
           _branch = '';
         });
@@ -281,14 +283,14 @@ class _GitPanelState extends State<_GitPanel> {
         setState(() {
           _isRepo = true;
           _loading = false;
-          _error = r is CapabilityFailure ? r.reason : '读取状态失败';
+          _error = r is CapabilityFailure ? r.reason : 'Не удалось прочитать состояние';
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '读取状态出错：$e';
+        _error = 'Не удалось прочитать состояние: ${FriendlyError.format(e.toString()).message}';
       });
     }
   }
@@ -306,7 +308,7 @@ class _GitPanelState extends State<_GitPanel> {
       if (!mounted) return;
       if (r is CapabilitySuccess) {
         if (clearMessage) _msgCtrl.clear();
-        _say(successToast ?? '完成');
+        _say(successToast ?? 'Готово');
       } else if (r is CapabilityFailure) {
         // 失败必须原样告诉用户 —— 不吞、不美化
         _say(r.reason, error: true);
@@ -320,7 +322,7 @@ class _GitPanelState extends State<_GitPanel> {
   /// 在当前工作区初始化 Git 仓库。
   Future<void> _init() => _run(
         () => _git.init(widget.workspacePath),
-        successToast: '已初始化仓库',
+        successToast: 'Репозиторий инициализирован',
       );
 
   /// 切到一个已有的分支。
@@ -337,7 +339,7 @@ class _GitPanelState extends State<_GitPanel> {
       final r = await _git.checkout(widget.workspacePath, branch: name);
       if (!mounted) return;
       if (r is CapabilitySuccess) {
-        _say('已切换到 $name');
+        _say('Переключено на $name');
         setState(() => _showBranches = false);
       } else if (r is CapabilityFailure) {
         _say(r.reason, error: true);
@@ -362,7 +364,7 @@ class _GitPanelState extends State<_GitPanel> {
       );
       if (!mounted) return;
       if (r is CapabilitySuccess) {
-        _say('已创建并切到 ${name.trim()}');
+        _say('Создана ветка и выполнено переключение на ${name.trim()}');
         setState(() => _showBranches = false);
       } else if (r is CapabilityFailure) {
         _say(r.reason, error: true);
@@ -401,7 +403,7 @@ class _GitPanelState extends State<_GitPanel> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('新建分支',
+                Text(tr('新建分支'),
                     style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
@@ -410,19 +412,19 @@ class _GitPanelState extends State<_GitPanel> {
                 HTextField(
                   controller: ctrl,
                   autofocus: true,
-                  label: '新分支',
-                  hint: '例如 feature/login',
+                  label: tr('新分支'),
+                  hint: 'Например, feature/login',
                 ),
                 const SizedBox(height: HSpace.md),
                 HButtonRow(
                   children: [
                     HButton(
-                      label: '取消',
+                      label: tr('取消'),
                       variant: HButtonVariant.secondary,
                       onPressed: () => Navigator.of(sheetCtx).pop(false),
                     ),
                     HButton(
-                      label: '创建并切换',
+                      label: tr('创建并切换'),
                       variant: HButtonVariant.primary,
                       onPressed: () => Navigator.of(sheetCtx).pop(true),
                     ),
@@ -443,7 +445,7 @@ class _GitPanelState extends State<_GitPanel> {
   Future<void> _commit() async {
     final msg = _msgCtrl.text.trim();
     if (msg.isEmpty) {
-      _say('先写一句提交信息', error: true);
+      _say('Сначала введите сообщение коммита', error: true);
       return;
     }
     // 先全部暂存（手机上用户不想逐个挑文件），再提交。
@@ -461,7 +463,7 @@ class _GitPanelState extends State<_GitPanel> {
       if (!mounted) return;
       if (r is CapabilitySuccess) {
         _msgCtrl.clear();
-        _say('已提交');
+        _say('Коммит создан');
       } else if (r is CapabilityFailure) {
         _say(r.reason, error: true);
       }
@@ -475,12 +477,12 @@ class _GitPanelState extends State<_GitPanel> {
   Future<void> _pull() async {
     final token = await _auth.readToken();
     if (token == null || token.isEmpty) {
-      _say('先连接 Github 才能拉取', error: true);
+      _say('Сначала подключите GitHub, чтобы получать изменения', error: true);
       return;
     }
     await _run(
       () => _git.pull(widget.workspacePath, token: token),
-      successToast: '已拉取',
+      successToast: 'Изменения получены',
     );
   }
 
@@ -488,12 +490,12 @@ class _GitPanelState extends State<_GitPanel> {
   Future<void> _push() async {
     final token = await _auth.readToken();
     if (token == null || token.isEmpty) {
-      _say('先连接 Github 才能推送', error: true);
+      _say('Сначала подключите GitHub, чтобы отправлять изменения', error: true);
       return;
     }
     await _run(
       () => _git.push(widget.workspacePath, token: token, setUpstream: true),
-      successToast: '已推送',
+      successToast: 'Изменения отправлены',
     );
   }
 
@@ -517,7 +519,7 @@ class _GitPanelState extends State<_GitPanel> {
                   const SizedBox(width: HSpace.sm),
                   Expanded(
                     child: Text(
-                      _branch.isEmpty ? '版本控制' : '版本控制 · $_branch',
+                      _branch.isEmpty ? 'Контроль версий' : 'Контроль версий · $_branch',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -528,7 +530,7 @@ class _GitPanelState extends State<_GitPanel> {
                   if (!_loading && _isRepo)
                     TextButton(
                       onPressed: _busy ? null : _refresh,
-                      child: Text('刷新',
+                      child: Text(tr('刷新'),
                           style: TextStyle(fontSize: kBodySize, color: h.accent)),
                     ),
                 ],
@@ -572,7 +574,7 @@ class _GitPanelState extends State<_GitPanel> {
                         strokeWidth: 2, color: h.accent),
                   ),
                   const SizedBox(width: HSpace.sm),
-                  Text('读取中…',
+                  Text(tr('读取中…'),
                       style: TextStyle(fontSize: kBodySize, color: h.textDim)),
                 ])
               else if (_error != null)
@@ -586,7 +588,7 @@ class _GitPanelState extends State<_GitPanel> {
               const SizedBox(height: HSpace.md),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text('关闭',
+                child: Text(tr('关闭'),
                     style: TextStyle(color: h.textDim, fontSize: 15)),
               ),
             ],
@@ -657,7 +659,7 @@ class _GitPanelState extends State<_GitPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '这个仓库还没下载到手机',
+            'Этот репозиторий ещё не загружен на телефон',
             style: TextStyle(
                 fontSize: kBodySize, fontWeight: FontWeight.w600, color: h.text),
           ),
@@ -672,14 +674,14 @@ class _GitPanelState extends State<_GitPanel> {
                 child: CircularProgressIndicator(strokeWidth: 2, color: h.accent),
               ),
               const SizedBox(width: HSpace.sm),
-              Text('正在读取远端分支…',
+              Text(tr('正在读取远端分支…'),
                   style: TextStyle(fontSize: kBodySize, color: h.textDim)),
             ])
           else if (_remoteBranches.isEmpty)
             Text(
               widget.repoFullName == null
-                  ? '（没有仓库信息，无法列出远端分支）'
-                  : '没读到远端分支（可能没有分支，或网络/限流）',
+                  ? '(Нет данных репозитория, невозможно показать удалённые ветки)'
+                  : 'Не удалось получить удалённые ветки (возможно, их нет или есть проблема с сетью/лимитом запросов)',
               style: TextStyle(fontSize: kBodySize, color: h.textFaint),
             )
           else
@@ -711,7 +713,7 @@ class _GitPanelState extends State<_GitPanel> {
                         style: TextStyle(fontSize: kBodySize, color: h.text),
                       ),
                     ),
-                    Text('远端',
+                    Text(tr('远端'),
                         style: TextStyle(fontSize: kBodySize, color: h.textFaint)),
                   ]),
                 ),
@@ -721,7 +723,7 @@ class _GitPanelState extends State<_GitPanel> {
 
           // ---- 下载入口（唯一能把上面的"远端"变成可操作的按钮）----
           HButton(
-            label: _downloading ? '正在下载…' : '下载到手机',
+            label: _downloading ? tr('正在下载…') : tr('下载到手机'),
             icon: CupertinoIcons.arrow_down_circle,
             busy: _downloading,
             expand: true,
@@ -735,12 +737,12 @@ class _GitPanelState extends State<_GitPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '还不是 git 仓库',
+            'Это ещё не Git-репозиторий',
             style: TextStyle(fontSize: kBodySize, color: h.textDim, height: 1.5),
           ),
           const SizedBox(height: HSpace.md),
           HButton(
-            label: '初始化 git 仓库',
+            label: tr('初始化 git 仓库'),
             expand: true,
             onPressed: _busy ? null : _init,
           ),
@@ -775,24 +777,24 @@ class _GitPanelState extends State<_GitPanel> {
           HTextField(
             controller: _msgCtrl,
             maxLines: 2,
-            label: '提交信息',
-            hint: '这次改了什么',
+            label: tr('提交信息'),
+            hint: 'Что изменилось в этом коммите',
           ),
           const SizedBox(height: HSpace.sm),
           HButton(
-            label: '提交全部改动',
+            label: tr('提交全部改动'),
             expand: true,
             onPressed: _busy ? null : _commit,
           ),
           const SizedBox(height: HSpace.md),
         ] else
-          Text('没有未提交的改动。',
+          Text(tr('没有未提交的改动。'),
               style: TextStyle(fontSize: kBodySize, color: h.textDim)),
 
         // ---- 分支（2026-10-28 用户要求：选定仓库后要能切分支）----
         const SizedBox(height: HSpace.md),
         HButton(
-          label: _showBranches ? '收起分支' : '切换分支（${_branches.length} 个）',
+          label: _showBranches ? tr('收起分支') : tr('切换分支（{count} 个）', args: {'count': _branches.length}),
           icon: CupertinoIcons.arrow_branch,
           variant: HButtonVariant.outlined,
           expand: true,
@@ -813,7 +815,7 @@ class _GitPanelState extends State<_GitPanel> {
                 if (_branches.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(HSpace.md),
-                    child: Text('还没有分支（仓库还没有提交）',
+                    child: Text(tr('还没有分支（仓库还没有提交）'),
                         style: TextStyle(fontSize: kBodySize, color: h.textDim)),
                   )
                 else
@@ -849,7 +851,7 @@ class _GitPanelState extends State<_GitPanel> {
                               ),
                             ),
                             if (current)
-                              Text('当前',
+                              Text(tr('当前'),
                                   style: TextStyle(
                                       fontSize: kBodySize, color: h.textFaint)),
                           ],
@@ -868,7 +870,7 @@ class _GitPanelState extends State<_GitPanel> {
                         Icon(CupertinoIcons.add,
                             size: 15, color: h.accent),
                         const SizedBox(width: HSpace.sm),
-                        Text('新建分支',
+                        Text(tr('新建分支'),
                             style: TextStyle(fontSize: kBodySize, color: h.accent)),
                       ],
                     ),
@@ -879,7 +881,7 @@ class _GitPanelState extends State<_GitPanel> {
           ),
           const SizedBox(height: HSpace.xs),
           Text(
-            '切换分支会覆盖工作区文件。有未提交改动时会被拒绝 —— 先提交再切。',
+            'Переключение ветки может заменить файлы рабочей области. При незакоммиченных изменениях операция запрещена — сначала создайте коммит.',
             style: TextStyle(fontSize: kBodySize, color: h.textFaint, height: 1.45),
           ),
         ],
@@ -889,13 +891,13 @@ class _GitPanelState extends State<_GitPanel> {
         HButtonRow(
           children: [
             HButton(
-              label: '拉取',
+              label: tr('拉取'),
               icon: CupertinoIcons.cloud_download,
               variant: HButtonVariant.outlined,
               onPressed: _busy ? null : _pull,
             ),
             HButton(
-              label: '推送',
+              label: tr('推送'),
               icon: CupertinoIcons.cloud_upload,
               variant: HButtonVariant.outlined,
               onPressed: _busy ? null : _push,
@@ -904,7 +906,7 @@ class _GitPanelState extends State<_GitPanel> {
         ),
         const SizedBox(height: HSpace.xs),
         Text(
-          '推送会把本地提交发到远端仓库。首次推送会自动把当前分支设为上游。',
+          'Отправка передаст локальные коммиты в удалённый репозиторий. При первой отправке текущая ветка автоматически станет upstream.',
           style: TextStyle(fontSize: kBodySize, color: h.textFaint, height: 1.45),
         ),
       ];

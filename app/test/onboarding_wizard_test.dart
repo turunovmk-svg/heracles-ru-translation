@@ -173,11 +173,11 @@ void main() {
 
     expect(find.text('主题'), findsWidgets, reason: '第 2 步沿用设置页的分组标题「主题」');
 // 大标题在（用户要求每页都有）
-    expect(find.text('第 2 步 · 选择外观'), findsOneWidget);
+    expect(find.text('Шаг 2 · Выбор оформления'), findsOneWidget);
 
     // 结构 = 设置页「外观」原样：深浅 + 主题；「显示」组按用户要求删掉
-    expect(find.text('深浅'), findsOneWidget);
-    expect(find.text('主题'), findsOneWidget);
+    expect(find.text('Светлая / тёмная'), findsOneWidget);
+    expect(find.text('Тема'), findsOneWidget);
     expect(find.text('显示'), findsNothing,
         reason: '「显示」组（字号/图标/玻璃）引导阶段不需要 —— 用户要求删掉');
     expect(find.text('界面字号'), findsNothing);
@@ -193,7 +193,7 @@ void main() {
       );
       expect(card, findsOneWidget, reason: '「${v.name}」必须有带图例的卡');
     }
-    expect(find.text('跟随系统'), findsWidgets);
+    expect(find.text('Как в системе'), findsWidgets);
   });
 
   testWidgets('第 3 步：六项权限都在，且点一项会真的发系统申请', (tester) async {
@@ -201,7 +201,7 @@ void main() {
     await pumpWizard(tester, sandboxInstalled: true, calls: calls);
 
     // 跳到第 3 步
-    await goTo(tester, '第 5 步 · 开启权限');
+    await goTo(tester, 'Шаг 5 · Включение разрешений');
 
     for (final label in ['文件访问', '后台运行', '无障碍服务', '悬浮窗', '自启动', '电池无限制']) {
       // ListView 惰性构建：不滚到视口内根本找不到，必须滚动查。
@@ -338,7 +338,7 @@ void main() {
     // 2026-11-26 用户反馈：「开关呢？我的开关呢？没开关怎么打开去申请？」
     final calls = <MethodCall>[];
     await pumpWizard(tester, sandboxInstalled: true, calls: calls);
-    await goTo(tester, '第 5 步 · 开启权限');
+    await goTo(tester, 'Шаг 5 · Включение разрешений');
 
     // 六项各有一个开关（ListView 惰性构建 ⇒ 逐项滚过去查）
     // 注意：**自启动故意没有开关** —— 它的状态系统查不到，给开关等于撒谎。
@@ -438,7 +438,7 @@ void main() {
     for (var i = 0; i < 16; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    await goTo(tester, '第 5 步 · 开启权限');
+    await goTo(tester, 'Шаг 5 · Включение разрешений');
 
     // 无障碍已授予 ⇒ 开关是开的（不乐观预演，只跟真实值）
     await tester.scrollUntilVisible(
@@ -532,7 +532,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    await goTo(tester, '第 6 步 · 语音识别');
+    await goTo(tester, 'Шаг 6 · Распознавание речи');
     expect(find.textContaining('语音识别'), findsWidgets);
     // 最后一页可跳过
     expect(find.text('跳过'), findsOneWidget);
@@ -554,12 +554,12 @@ void main() {
     await pumpWizard(tester, sandboxInstalled: true, calls: calls);
 
     const titles = [
-      '第 1 步 · 激活沙箱',
-      '第 2 步 · 选择外观',
-      '第 3 步 · 连接模型',
-      '第 4 步 · 操控手机确认方式',
-      '第 5 步 · 开启权限',
-      '第 6 步 · 语音识别',
+      'Шаг 1 · Активация песочницы',
+      'Шаг 2 · Выбор оформления',
+      'Шаг 3 · Подключение модели',
+      'Шаг 4 · Способ подтверждения управления телефоном',
+      'Шаг 5 · Включение разрешений',
+      'Шаг 6 · Распознавание речи',
     ];
     for (var i = 0; i < titles.length; i++) {
       expect(find.text(titles[i]), findsOneWidget,
@@ -645,7 +645,7 @@ void main() {
     for (var i = 0; i < 16; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    await goTo(tester, '第 5 步 · 开启权限');
+    await goTo(tester, 'Шаг 5 · Включение разрешений');
 
     // 无障碍已开启 ⇒ 拨到「关」
     await tester.scrollUntilVisible(
@@ -667,7 +667,7 @@ void main() {
     // 2026-11-27 用户指正：「自启动打开也不跳转系统设置自启动界面？」
     final calls = <MethodCall>[];
     await pumpWizard(tester, sandboxInstalled: true, calls: calls);
-    await goTo(tester, '第 5 步 · 开启权限');
+    await goTo(tester, 'Шаг 5 · Включение разрешений');
 
     await tester.scrollUntilVisible(
       find.text('自启动'),
@@ -721,7 +721,7 @@ void main() {
     // 根因：自启动状态在系统上查不到 ⇒ 不能给开关（否则永远显示"关"）。
     final calls = <MethodCall>[];
     await pumpWizard(tester, sandboxInstalled: true, calls: calls);
-    await goTo(tester, '第 5 步 · 开启权限');
+    await goTo(tester, 'Шаг 5 · Включение разрешений');
 
     await tester.scrollUntilVisible(
       find.byKey(const Key('perm-autostart')),

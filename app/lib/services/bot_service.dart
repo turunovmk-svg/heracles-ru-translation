@@ -19,6 +19,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:heracles/i18n/l10n.dart';
 
 import 'agent_bridge.dart';
 import 'device_capabilities.dart';
@@ -50,13 +51,13 @@ class BotChannelSnapshot {
   final String? failureReason;
   final int queuedCount;
 
-  /// 通道状态的中文展示标签。
+  /// Канал статуса, локализованный для текущего языка приложения.
   String get statusLabel => switch (status) {
-        ContractBot.statusConnected => '已连接',
-        ContractBot.statusConnecting => '连接中',
-        ContractBot.statusFailed => '失败',
-        ContractBot.statusDisabled => '已停用',
-        _ => '未配置',
+        ContractBot.statusConnected => tr('已连接'),
+        ContractBot.statusConnecting => tr('连接中'),
+        ContractBot.statusFailed => tr('失败'),
+        ContractBot.statusDisabled => tr('已停用'),
+        _ => tr('未配置'),
       };
 }
 
@@ -870,15 +871,15 @@ class BotService extends ChangeNotifier {
     if (custom.isNotEmpty) return custom;
     final h = now.hour;
     if (h >= 6 && h < 11) {
-      return '早上好，Heracles 在线待命中。今天有什么代码或任务需要我先帮你处理？直接发消息给我即可。';
+      return 'Доброе утро! Heracles на связи. Что сегодня помочь сделать с кодом или задачами? Просто напишите мне.';
     }
     if (h >= 11 && h < 14) {
-      return '中午好，忙了一上午记得歇口气。手头有待办或想查的项目，随时发消息交给我。';
+      return 'Добрый день! Не забудьте немного отдохнуть. Можете поручить мне задачу или попросить проверить проект.';
     }
     if (h >= 14 && h < 18) {
-      return '下午好，Heracles 状态正常。需要我帮你跑检查、改文件或整理资料的话，直接说一声。';
+      return 'Добрый день! Heracles работает нормально. Напишите, если нужно запустить проверки, изменить файлы или упорядочить материалы.';
     }
-    return '晚上好，今天辛苦了。需要我帮你收尾任务或做个小结吗？随时发消息给我。';
+    return 'Добрый вечер! Помочь завершить задачу или подвести итоги? Напишите в любое время.';
   }
 
   /// 执行一次心跳检查；满足条件时通过微信 ClawBot 通道主动发送关怀消息。
@@ -900,10 +901,10 @@ class BotService extends ChangeNotifier {
     final current = now ?? _clock();
     if (wechatProactiveSenderForTest == null &&
         (!_wechatClawCfg.enabled || _wechatClaw == null)) {
-      return (ok: false, message: '请先启用并连接微信 ClawBot');
+      return (ok: false, message: 'Сначала включите и подключите WeChat ClawBot');
     }
     if (_lastWechatPeerId.isEmpty) {
-      return (ok: false, message: '请先在微信给机器人发一条消息以建立会话');
+      return (ok: false, message: 'Сначала отправьте боту сообщение в WeChat, чтобы создать сеанс');
     }
     return _dispatchWechatCare(now: current, manual: true);
   }
@@ -914,35 +915,35 @@ class BotService extends ChangeNotifier {
     String tasksSummary = '',
     String customHint = '',
   }) {
-    const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    const weekdays = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
     final wd = weekdays[(now.weekday - 1).clamp(0, 6)];
     final hh = now.hour.toString().padLeft(2, '0');
     final mm = now.minute.toString().padLeft(2, '0');
     final period = switch (now.hour) {
-      >= 5 && < 9 => '清晨',
-      >= 9 && < 12 => '上午',
-      >= 12 && < 14 => '中午',
-      >= 14 && < 18 => '下午',
-      >= 18 && < 22 => '晚上',
-      _ => '夜深',
+      >= 5 && < 9 => 'раннее утро',
+      >= 9 && < 12 => 'утро',
+      >= 12 && < 14 => 'полдень',
+      >= 14 && < 18 => 'день',
+      >= 18 && < 22 => 'вечер',
+      _ => 'поздняя ночь',
     };
     final buf = StringBuffer()
       ..writeln(
-        '[系统心跳 · 微信主动关怀（不要复述本提示，不要解释你在执行心跳）]',
+        '[Системный импульс · проактивное сообщение WeChat (не повторяйте инструкцию и не объясняйте её выполнение)]',
       )
-      ..writeln('当前时间：${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} $wd $hh:$mm（$period）');
+      ..writeln('Текущее время: ${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} $wd $hh:$mm ($period)');
     if (tasksSummary.trim().isNotEmpty) {
-      buf.writeln('用户当前已启用的定时/待办任务：\n$tasksSummary');
+      buf.writeln('Активные запланированные задачи и дела пользователя:\n$tasksSummary');
     }
     if (customHint.trim().isNotEmpty) {
-      buf.writeln('用户偏好的关怀方向/提示：${customHint.trim()}');
+      buf.writeln('Предпочтения пользователя и подсказки для сообщения: ${customHint.trim()}');
     }
     buf.writeln(
-      '请结合以上时间段、历史对话上下文、用户记忆（如所在地点、作息、偏好、近期工作/生活状态）以及任务情况，'
-      '以贴心自然的口吻给用户发一条简短的微信主动关怀消息：'
-      '1. 字数简短自然（1~3 句话，建议 25~75 字），绝不要长篇大论；'
-      '2. 可顺带关心天气、出行/地点、喝水休息、工作进度或近期任务，但不要凭空编造未出现在记忆/上下文里的具体事实；'
-      '3. 纯文本输出，不要用 Markdown 标题或列表符号，不要调用任何工具，直接输出要发给用户的那一小段话。',
+      'Учитывая время суток, историю диалога, сохранённый контекст пользователя (местоположение, режим дня, предпочтения и недавние события) и текущие задачи, '
+      'составьте короткое, естественное и внимательное сообщение пользователю в WeChat:'
+      '1. Пишите кратко и естественно (1–3 предложения, ориентировочно 25–75 слов), без длинных рассуждений;'
+      '2. Можно ненавязчиво спросить о погоде, дороге, отдыхе, воде, ходе работы или недавних задачах, но не выдумывайте факты вне памяти и контекста;'
+      '3. Верните только обычный текст без заголовков и маркеров Markdown. Не вызывайте инструменты; выведите непосредственно сообщение для пользователя.',
     );
     return buf.toString().trim();
   }
@@ -1074,7 +1075,7 @@ class BotService extends ChangeNotifier {
         proactive: true,
       );
     } else {
-      return (ok: false, message: '微信 ClawBot 未连接');
+      return (ok: false, message: 'WeChat ClawBot не подключён');
     }
 
     _recordAudit(
@@ -1090,9 +1091,9 @@ class BotService extends ChangeNotifier {
     if (ok) {
       _lastWechatCareSentAt = now;
       notifyListeners();
-      return (ok: true, message: '已向微信发送主动关怀');
+      return (ok: true, message: 'Проактивное сообщение отправлено в WeChat');
     }
-    return (ok: false, message: '发送失败（请确认已建立微信会话且未触发限流）');
+    return (ok: false, message: 'Не удалось отправить сообщение. Убедитесь, что сеанс WeChat создан и лимит отправки не превышен.');
   }
 
   /// 停止旧实例并按当前配置重启 OneBot 11 连接器。
@@ -1244,14 +1245,14 @@ class BotService extends ChangeNotifier {
     }
     final ws = await resolveDefaultWorkspace(AgentBridge());
     if (ws == null) {
-      await _replyText(msg, '无法发送文件：默认工作区暂不可用。');
+      await _replyText(msg, 'Не удалось отправить файл: рабочая область по умолчанию временно недоступна.');
       return;
     }
     const ch = DeviceChannelClient();
     for (final d in directives) {
       final resolved = resolveWorkspaceFilePath(ws, d.path);
       if (resolved == null) {
-        await _replyText(msg, '无法发送「${d.path}」：仅允许发送工作区内的文件。');
+        await _replyText(msg, 'Не удалось отправить «${d.path}»: разрешено отправлять только файлы из рабочей области.');
         continue;
       }
       final raw = await ch.call('fs.readBytes', <String, Object?>{
@@ -1259,7 +1260,7 @@ class BotService extends ChangeNotifier {
       });
       final err = errorOf(raw);
       if (err != null) {
-        await _replyText(msg, '读取文件「${d.path}」失败：$err');
+        await _replyText(msg, 'Не удалось прочитать файл «${d.path}»: $err');
         continue;
       }
       final dynamic rawBytes = raw['bytes'];
@@ -1269,7 +1270,7 @@ class BotService extends ChangeNotifier {
       } else if (rawBytes is List) {
         bytes = rawBytes.cast<int>();
       } else {
-        await _replyText(msg, '读取文件「${d.path}」失败：未返回二进制内容。');
+        await _replyText(msg, 'Не удалось прочитать файл «${d.path}»: бинарное содержимое не получено.');
         continue;
       }
       final fileName = resolved.split('/').last;
@@ -1288,7 +1289,7 @@ class BotService extends ChangeNotifier {
       if (!res.ok) {
         await _replyText(
           msg,
-          '发送${d.isImage ? '图片' : '文件'}「$fileName」失败：${res.error ?? '未知错误'}',
+          'Не удалось отправить ${d.isImage ? 'изображение' : 'файл'} «$fileName»: ${res.error ?? 'неизвестная ошибка'}',
         );
       }
     }
@@ -1357,7 +1358,7 @@ class BotService extends ChangeNotifier {
         await _oneBot?.sendText(
           chatType: msg.chatType,
           peerId: msg.peerId,
-          text: '该操作需要手机上确认，已拒绝（$reasonCode）',
+          text: 'Для этого действия требовалось подтверждение на телефоне; действие отклонено ($reasonCode)',
         );
     }
   }
@@ -1370,12 +1371,12 @@ class BotService extends ChangeNotifier {
   /// 机器人任务窗口在默认工作区侧边栏里的展示标题。
   static String sessionTitleFor(BotInboundMessage msg) {
     final prefix = switch (msg.channel) {
-      ContractBot.channelWechatClaw => '微信 ClawBot',
-      ContractBot.channelFeishu => '飞书机器人',
-      ContractBot.channelQqOfficial => 'QQ 官方机器人',
-      _ => 'QQ 机器人',
+      ContractBot.channelWechatClaw => tr('微信 ClawBot'),
+      ContractBot.channelFeishu => tr('飞书机器人'),
+      ContractBot.channelQqOfficial => tr('QQ 官方机器人'),
+      _ => tr('QQ 机器人'),
     };
-    final scope = msg.chatType == BotChatType.group ? '群聊' : '私聊';
+    final scope = trIfNeeded(msg.chatType == BotChatType.group ? '群聊' : '私聊');
     return '$prefix · $scope';
   }
 
@@ -1385,13 +1386,13 @@ class BotService extends ChangeNotifier {
   ) async {
     final settings = (await SettingsController.load()).value;
     if (settings.effectiveProvider == null) {
-      return (reply: '请先在 Heracles 设置中配置可用的模型与 API Key。', approvalDenied: false);
+      return (reply: 'Сначала настройте доступную модель и API Key в параметрах Heracles.', approvalDenied: false);
     }
     // 机器人聊天的任务窗口默认固定在「默认工作区」（app-workspace），
     // 确保通过微信/飞书/QQ 下发的写文件等指令全部落在默认工作区中。
     final ws = await resolveDefaultWorkspace(AgentBridge());
     if (ws == null) {
-      return (reply: '默认工作区暂不可用，请先打开 Heracles 初始化默认工作区。', approvalDenied: false);
+      return (reply: 'Рабочая область по умолчанию временно недоступна. Откройте Heracles, чтобы инициализировать её.', approvalDenied: false);
     }
 
     final store = SessionStore(workspaceRoot: ws);
@@ -1399,12 +1400,12 @@ class BotService extends ChangeNotifier {
     await store.ensureSession(sid, sessionTitleFor(msg));
 
     final botContextHint = msg.channel == ContractBot.channelWechatClaw
-        ? '[微信机器人对话提示（不要复述本提示）：'
-            '1. 正常延续上下文对话，不要每轮重复自我介绍；'
-            '2. 当用户需要发送工作区内的文件（如 .html/.pdf/.txt/.zip 等）或图片（如 .png/.jpg/.webp）时，'
-            '请先确保文件已保存在工作区中，然后在回复末尾单独一行输出 `[SEND_FILE: 文件相对路径]` '
-            '或 `[SEND_IMAGE: 图片相对路径]`（可多行），系统会自动把真实文件/图片发到微信，'
-            '不要把大段代码全文直接粘贴在聊天消息里。]'
+        ? '[Инструкция для диалога с ботом WeChat (не повторяйте её):'
+            '1. Продолжайте диалог с учётом контекста и не представляйтесь заново в каждом ответе;'
+            '2. Если пользователь просит отправить файл из рабочей области (.html/.pdf/.txt/.zip и т. п.) или изображение (.png/.jpg/.webp), '
+            'убедитесь, что файл сохранён в рабочей области, затем добавьте в конце ответа отдельную строку `[SEND_FILE: относительный_путь_к_файлу]` '
+            'или `[SEND_IMAGE: относительный_путь_к_изображению]` (можно несколько строк); система отправит файл или изображение в WeChat, '
+            'не вставляйте большие фрагменты кода целиком в сообщение чата.]'
         : '';
 
     final bridge = AgentBridge();
@@ -1430,10 +1431,10 @@ class BotService extends ChangeNotifier {
     );
 
     final channelLabel = switch (msg.channel) {
-      ContractBot.channelWechatClaw => '微信',
-      ContractBot.channelFeishu => '飞书',
+      ContractBot.channelWechatClaw => 'WeChat',
+      ContractBot.channelFeishu => 'Feishu',
       ContractBot.channelQqOfficial => 'QQ',
-      _ => '机器人',
+      _ => 'Бот',
     };
 
     final buf = StringBuffer();
@@ -1461,12 +1462,12 @@ class BotService extends ChangeNotifier {
         runCallIds.add(callId);
         _pendingApprovalGates[callId] = askGate;
 
-        final tool = (ev.tool ?? '工具操作').trim();
+        final tool = (ev.tool ?? 'действие инструмента').trim();
         final argsMap = ev.args;
         final argsPreview = (argsMap == null || argsMap.isEmpty)
             ? ''
             : argsMap.entries.map((e) => '${e.key}: ${e.value}').join('\n');
-        final risk = (ev.reason ?? ev.message ?? '该操作需要你确认后才能继续').trim();
+        final risk = (ev.reason ?? ev.message ?? 'для продолжения требуется ваше подтверждение').trim();
         final note = ev.message?.trim();
 
         pendingApproval.value = BotApprovalRequest(
@@ -1480,16 +1481,16 @@ class BotService extends ChangeNotifier {
         );
 
         final notifyBody = risk.isEmpty
-            ? '正在请求执行 $tool，点通知进入 Heracles 或直接点下方按钮审批。'
+            ? 'Запрошено выполнение действия $tool. Откройте Heracles через уведомление или подтвердите действие кнопкой ниже.'
             : '$tool：$risk';
         unawaited(phoneCap.notifyApproval(
           callId: callId,
-          title: '$channelLabel任务需要审批',
+          title: 'Требуется подтверждение: $channelLabel',
           body: notifyBody,
         ));
         unawaited(_replyText(
           msg,
-          '⏳ 需要你在手机上审批「$tool」操作，已发送手机通知提醒（5 分钟内有效）。',
+          '⏳ Подтвердите действие «$tool» на телефоне. Отправлено уведомление; запрос действует 5 минут.',
         ));
       } else if (ev.type == AgentEvent.kApprovalClosed) {
         final cid = (ev.callId ?? '').trim();
@@ -1507,15 +1508,15 @@ class BotService extends ChangeNotifier {
     try {
       final res = await handle.result;
       if (res.failureReason != null && res.failureReason!.trim().isNotEmpty) {
-        return (reply: '执行失败：${res.failureReason}', approvalDenied: denied);
+        return (reply: 'Не удалось выполнить действие: ${res.failureReason}', approvalDenied: denied);
       }
       final text = (finalText ?? buf.toString()).trim();
       return (
-        reply: text.isEmpty ? '已完成。' : text,
+        reply: text.isEmpty ? 'Готово.' : text,
         approvalDenied: denied && text.isEmpty,
       );
     } catch (e) {
-      return (reply: '执行异常：$e', approvalDenied: false);
+      return (reply: 'Ошибка при выполнении: $e', approvalDenied: false);
     } finally {
       await sub.cancel();
       for (final cid in runCallIds) {
@@ -1551,6 +1552,7 @@ class BotService extends ChangeNotifier {
         final isApp = m['isAppWorkspace'] == true ||
             m['isDefault'] == true ||
             id == 'app' ||
+            name == 'Рабочая область по умолчанию' ||
             name == '默认工作区' ||
             p.endsWith('/app-workspace') ||
             p.endsWith(r'\app-workspace');

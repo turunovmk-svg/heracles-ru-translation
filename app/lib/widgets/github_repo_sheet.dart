@@ -37,10 +37,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import '../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
 import '../services/git_service.dart';
+import '../services/friendly_error.dart';
 import '../services/github_auth.dart';
 import '../services/github_config.dart';
 import '../theme/app_theme.dart';
@@ -165,10 +167,10 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
     setState(() {
       _loading = false;
       if (repos == null) {
-        _error = '还没有连接 GitHub';
+        _error = 'GitHub ещё не подключён';
         _all = const [];
       } else if (repos.isEmpty) {
-        _error = '没有拉到仓库。可能是网络问题，或者这个账号还没有仓库。';
+        _error = 'Не удалось загрузить репозитории. Проверьте сеть или убедитесь, что у аккаунта есть репозитории.';
         _all = const [];
       } else {
         _all = repos;
@@ -239,7 +241,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
         // 用户来这个面板的目的是"选仓库"，克隆是顺手做的事。
         // 行内变「本地已有 ✓」，再给一条轻提示确认（2026-10-28 起是毛玻璃胶囊）
         setState(() => _cloned.add(repo.name));
-        showIosToast(context, '已下载 `${repo.name}');
+        showIosToast(context, tr('已下载「{name}」', args: {'name': repo.name}));
         return;
       }
       if (r is CapabilityFailure) {
@@ -247,7 +249,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
         debugPrint('GITREPO| clone failed: ${r.reason}');
         if (mounted) {
           // 错误已经内联显示在列表上方（_cloneError），不再弹气泡
-          setState(() => _cloneError = r.reason);
+          setState(() => _cloneError = FriendlyError.format(r.reason).message);
         }
       }
     } finally {
@@ -294,7 +296,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
           children: [
             // 抓手
             Text(
-              '选择仓库',
+              'Выбрать репозиторий',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -358,7 +360,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
                                 strokeWidth: 2, color: h.accent),
                           ),
                           const SizedBox(width: HSpace.sm),
-                          Text('正在读取你的仓库…',
+                          Text(tr('正在读取你的仓库…'),
                               style:
                                   TextStyle(fontSize: kBodySize, color: h.textDim)),
                         ],
@@ -384,7 +386,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
                               const SizedBox(height: HSpace.sm),
                               TextButton(
                                 onPressed: _load,
-                                child: Text('重试',
+                                child: Text(tr('重试'),
                                     style: TextStyle(
                                         fontSize: kBodySize, color: h.accent)),
                               ),
@@ -394,7 +396,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
                       : _visible.isEmpty
                           ? Center(
                               child: Text(
-                                '没有匹配「$_query」的仓库',
+                                'Нет репозиториев по запросу «$_query»',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     fontSize: kBodySize, color: h.textDim),
@@ -417,8 +419,8 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
             Text(
               _loading
                   ? ''
-                  : '共 ${_all.length} 个仓库'
-                      '${_all.length >= 100 ? '（只列最近更新的 100 个）' : ''}',
+                  : 'Всего репозиториев: ${_all.length}'
+                      '${_all.length >= 100 ? '(показаны 100 недавно обновлённых)' : ''}',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: kBodySize, color: h.textFaint),
             ),
@@ -432,7 +434,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
   Widget _searchBox(Hue h) => HTextField(
         controller: _searchCtrl,
         enabled: _cloning == null,
-        hint: '搜索你的仓库…',
+        hint: 'Поиск по вашим репозиториям…',
         radius: HRadius.pill,
         prefixIcon: Icon(CupertinoIcons.search,
             size: 17, color: h.textFaint),
@@ -491,7 +493,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
                             TextStyle(fontSize: kBodySize, color: h.textFaint)),
                     if (isLocal) ...[
                       const SizedBox(width: HSpace.xs),
-                      Text('本地已有',
+                      Text(tr('本地已有'),
                           style: TextStyle(fontSize: kBodySize, color: h.accent)),
                     ],
                   ]),
@@ -502,7 +504,7 @@ class _GitHubRepoSheetState extends State<_GitHubRepoSheet> {
                       child: Text(
                         r.description.isNotEmpty
                             ? r.description
-                            : '默认分支 ${r.defaultBranch}',
+                            : 'Ветка по умолчанию: ${r.defaultBranch}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: kBodySize, color: h.textDim),

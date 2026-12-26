@@ -26,7 +26,7 @@ void main() {
       'DioException [connection error]: The request connection took longer '
       'than 0:05:00.000000 and it was aborted. Call with id: xyz',
     );
-    expect(text, contains('超时'), reason: '这是本地等太久，不是断网');
+    expect(text, contains('время ожидания'), reason: '这是本地等太久，不是断网');
     expect(text, contains('0:05:00'), reason: '要把时限给出来，否则没法判断是紧还是松');
     expect(
       text.toLowerCase(),
@@ -40,8 +40,8 @@ void main() {
     final text = describeFailureMessage(
       'DioException [connection error]: Connection closed before full header was received',
     );
-    expect(text, contains('对端'));
-    expect(text, contains('中断'));
+    expect(text, contains('удалённой стороной'));
+    expect(text, contains('закрыто'));
     // 关键：不能带 connection/network 这些英文词，否则 UI 又误判成网络故障
     expect(text.toLowerCase().contains('connection'), isFalse);
     expect(text.toLowerCase().contains('network'), isFalse);
@@ -51,8 +51,8 @@ void main() {
     final text = describeFailureMessage(
       'DioException [connection error]: Failed host lookup: \'bad.host\'',
     );
-    expect(text, contains('域名解析'));
-    expect(text, contains('网络'));
+    expect(text, contains('доменное имя'));
+    expect(text, contains('подключение'));
   });
 
   test('④ TLS/证书 ⇒ 说成 TLS，不冒充网络故障', () {
@@ -61,7 +61,7 @@ void main() {
       'CERTIFICATE_VERIFY_FAILED)',
     );
     expect(text, contains('TLS'));
-    expect(text, contains('证书'));
+    expect(text, contains('сертификат'));
   });
 
   test('⑤ HTTP 状态码 ⇒ 把码和响应片段给出来', () {
@@ -90,19 +90,19 @@ void main() {
     final clipped = describeFailureMessage(fifteen);
     expect(clipped, contains('line 10'));
     expect(clipped, isNot(contains('line 11')));
-    expect(clipped, contains('共 15 行'));
+    expect(clipped, contains('всего строк: 15'));
   });
 
   test('⑦c 轮次用尽 ≠ 死循环：话术必须分开', () {
     // 框架把两种终止都塞进 loopDetection 异常码；真机上用户看到"完全相同的调用
     // 连续重复"，而实际是 Maximum turns reached(40) —— 完全误导。
     final turns = describeLoopFailure('Maximum turns reached (40). Possible infinite loop.');
-    expect(turns, contains('轮次用尽'));
-    expect(turns, isNot(contains('完全相同的调用')));
+    expect(turns, contains('Лимит раундов исчерпан'));
+    expect(turns, isNot(contains('одинаковый вызов')));
 
     final real = describeLoopFailure('Tool call loop detected: Same tool called 6 times.');
-    expect(real, contains('完全相同的调用'));
-    expect(real, isNot(contains('轮次用尽')));
+    expect(real, contains('одинаковый вызов'));
+    expect(real, isNot(contains('Лимит раундов исчерпан')));
   });
   test('⑦b 余额不足（402）⇒ 说人话 + 给充值地址 + 不许说成网络问题', () {
     final text = describeFailureMessage(
@@ -110,14 +110,15 @@ void main() {
       '{"code":"INSUFFICIENT_BALANCE","message":"账户余额不足，请充值后重试。'
       '充值地址：https://tokenrhythm.studio/account/recharge"}',
     );
-    expect(text, contains('余额不足'));
+    expect(text, contains('Недостаточно средств'));
     expect(text, contains('402'));
     expect(text, contains('tokenrhythm.studio'));
-    expect(text, isNot(contains('网络')));
-    expect(text, isNot(contains('超时')));
+    expect(text, isNot(contains('подключение')));
+    expect(text, isNot(contains('сеть')));
+    expect(text, isNot(contains('время ожидания')));
   });
   test('⑦ 空消息 ⇒ 明说没给原因（不冒充"网络失败"）', () {
     final text = describeFailureMessage('   ');
-    expect(text, contains('没有给出失败原因'));
+    expect(text, contains('причину ошибки'));
   });
 }

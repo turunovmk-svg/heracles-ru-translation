@@ -5,12 +5,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+import '../i18n/l10n.dart';
+
 import '../models/view_options.dart';
 import '../models/workspace.dart';
 import '../services/custom_mode_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import 'bw_approval.dart';
+
+String _localizedWorkspaceName(String name) =>
+    name == '默认工作区' ? tr('默认工作区') : name;
+
+String _localizedSessionTitle(String title) =>
+    title == '新会话' ? tr('新会话') : title;
+
 
 /// 工作区侧边栏 —— 项目与会话管理。
 ///
@@ -464,14 +473,14 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                   _DrawerNavRow(
                     key: const Key('drawer-nav-group-chat'),
                     icon: Icons.groups_2_outlined,
-                    label: '群聊模式',
+                    label: tr('群聊模式'),
                     onTap: onOpenGroupChat,
                   ),
                 if (onOpenCustomMode != null)
                   _DrawerNavRow(
                     key: const Key('drawer-nav-custom-mode'),
                     icon: Icons.tune_rounded,
-                    label: '自定义模式',
+                    label: tr('自定义模式'),
                     onTap: onOpenCustomMode,
                   ),
                 ListenableBuilder(
@@ -497,20 +506,20 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                 _DrawerNavRow(
                   key: const Key('drawer-nav-automation'),
                   icon: AppIcons.clock,
-                  label: '自动化任务',
+                  label: tr('自动化任务'),
                   onTap: onOpenAutomation,
                 ),
                 _DrawerNavRow(
                   key: const Key('drawer-nav-skills'),
                   icon: AppIcons.skill,
-                  label: 'Skill技能',
+                  label: tr('Skill技能'),
                   onTap: onOpenSkills,
                 ),
                 if (onOpenMcp != null)
                   _DrawerNavRow(
                     key: const Key('drawer-nav-mcp'),
                     icon: AppIcons.mcp,
-                    label: 'MCP 服务器',
+                    label: tr('MCP 服务器'),
                     onTap: onOpenMcp,
                   ),
                 const SizedBox(height: HSpace.sm),
@@ -540,7 +549,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             right: 16,
             bottom: 16,
             child: Tooltip(
-              message: '设置',
+              message: tr('设置'),
               child: GestureDetector(
                 key: const Key('drawer-settings-fab'),
                 onTap: onOpenSettings,
@@ -789,8 +798,8 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             children: [
               Text(
                 visible.isEmpty
-                    ? '还没有工作区'
-                    : '工作区还在，但「单列表」只按会话铺行，\n现在一个会话都没有。',
+                    ? 'Рабочих областей пока нет'
+                    : 'Рабочая область существует, но в режиме «Единый список» показываются только диалоги; сейчас диалогов нет.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.5, color: h.textFaint),
@@ -803,7 +812,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                   ),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Text('切回「按工作区分组」',
+                  child: Text(tr('切回「按工作区分组」'),
                       style: TextStyle(fontSize: kBodySize, color: h.accent)),
                 ),
               ],
@@ -832,7 +841,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
         final row = _SessionRow(
           session: s,
           h: h,
-          subtitle: w.name,
+          subtitle: _localizedWorkspaceName(w.name),
           selecting: selecting,
           selected: selectedKeys.contains((w.id, s.id)),
           dragHandle:
@@ -882,7 +891,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
       sheetAnimationStyle: HSheet.routeAnimationStyle,
       shape: const RoundedRectangleBorder(),
       builder: (ctx) => BwSheetShell(
-        title: '已选 $n 个会话',
+        title: tr('已选 {n} 个会话', args: {'n': n}),
         onDismissRequest: () => Navigator.of(ctx).pop(),
         child: SafeArea(
         top: false,
@@ -895,7 +904,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
               _bwMenuRow(
                 h,
                 icon: CupertinoIcons.archivebox,
-                label: '归档',
+                label: tr('归档'),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   onBatchArchiveTap?.call(true);
@@ -904,7 +913,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
               _bwMenuRow(
                 h,
                 icon: CupertinoIcons.trash,
-                label: '删除',
+                label: tr('删除'),
                 danger: true,
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -926,7 +935,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            '已选 ${selectedKeys.length} 个',
+            'Выбрано: ${selectedKeys.length}',
             style: TextStyle(
               fontSize: kBodySize,
               fontWeight: FontWeight.w600,
@@ -934,7 +943,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          _textAction(h, '全选', () {
+          _textAction(h, 'Выбрать все', () {
             // 全选 = 当前筛选下**看得见**的会话（_visible 已应用筛选/搜索）
             final items = <(String, String)>[
               for (final w in _visible)
@@ -943,7 +952,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             ];
             onSelectKeys?.call(items);
           }),
-          _textAction(h, '取消', onExitSelect),
+          _textAction(h, 'Отмена', onExitSelect),
         ],
       ),
     );
@@ -955,7 +964,14 @@ class _WorkspaceDrawerBody extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Text(label, style: TextStyle(fontSize: kBodySize, color: h.text)),
+          child: Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: kBodySize, color: h.text),
+              ),
+            ),
         ),
       );
 
@@ -965,8 +981,8 @@ class _WorkspaceDrawerBody extends StatelessWidget {
           padding: const EdgeInsets.all(HSpace.xl),
           child: Text(
             searchQuery.isNotEmpty
-                ? '没有匹配「$searchQuery」的会话'
-                : '这个筛选下没有会话',
+                ? 'Нет диалогов по запросу «$searchQuery»'
+                : 'Нет диалогов с такими фильтрами',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
           ),
@@ -988,14 +1004,14 @@ class _WorkspaceDrawerBody extends StatelessWidget {
               Icon(CupertinoIcons.folder_badge_plus,
                   size: 35, color: h.textFaint),
               const SizedBox(height: HSpace.md),
-              Text('还没有工作区',
+              Text(trIfNeeded('Рабочих областей пока нет'),
                   style: TextStyle(
                       fontSize: kBodySize,
                       fontWeight: FontWeight.w500,
                       color: h.text)),
               const SizedBox(height: HSpace.xl),
               IosButton(
-                label: '选择文件夹',
+                label: tr('选择文件夹'),
                 onPressed: onAddWorkspace,
                 color: h.accent,
               ),
@@ -1010,8 +1026,15 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     children: [
                       Icon(CupertinoIcons.house, size: 18, color: h.accent),
                       const SizedBox(width: HSpace.sm),
-                      Text('使用默认工作区',
-                          style: TextStyle(fontSize: kBodySize, color: h.accent)),
+                      Flexible(
+                        child: Text(
+                          tr('使用默认工作区'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: true,
+                          style: TextStyle(fontSize: kBodySize, color: h.accent),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1033,26 +1056,32 @@ class _WorkspaceDrawerBody extends StatelessWidget {
             // ★ 真实 App 图标（连续点击 5 次触发全屏烟花特效彩蛋）
             const _BrandEasterEggIcon(),
             const SizedBox(width: HSpace.md),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Heracles',
-                  style: TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w600,
-                    color: h.text,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Heracles',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w600,
+                      color: h.text,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  '端侧智能体',
-                  style: TextStyle(fontSize: kBodySize, color: h.textFaint),
-                ),
-              ],
+                  const SizedBox(height: 1),
+                  Text(
+                    'Локальный агент',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: kBodySize, color: h.textFaint),
+                  ),
+                ],
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: HSpace.sm),
             Material(
               color: h.text,
               borderRadius: BorderRadius.circular(10),
@@ -1124,7 +1153,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
       sheetAnimationStyle: HSheet.routeAnimationStyle,
       shape: const RoundedRectangleBorder(),
       builder: (sheetCtx) => BwSheetShell(
-        title: '选择工作区',
+        title: tr('选择工作区'),
         onDismissRequest: () => Navigator.of(sheetCtx).pop(),
         child: SafeArea(
           top: false,
@@ -1139,7 +1168,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     BwOptionCard(
                       h: h,
                       selected: false,
-                      title: w.name,
+                      title: _localizedWorkspaceName(w.name),
                       // 副行放路径：两个文件夹同名时还能分清是哪一个
                       subtitle: w.path,
                       onTap: () => Navigator.of(sheetCtx).pop(w),
@@ -1162,7 +1191,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '搜索：$searchQuery',
+                'Поиск: $searchQuery',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: kBodySize, color: h.accent),
@@ -1194,7 +1223,7 @@ class _WorkspaceDrawerBody extends StatelessWidget {
       sheetAnimationStyle: HSheet.routeAnimationStyle,
       shape: const RoundedRectangleBorder(),
       builder: (ctx) => BwSheetShell(
-        title: '视图选项',
+        title: tr('视图选项'),
         onDismissRequest: () => Navigator.of(ctx).pop(),
         child: StatefulBuilder(
         builder: (ctx, setSheet) {
@@ -1211,13 +1240,13 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     // 边框的选项卡（与审批模式/单选抽屉同款），
                     // 选中 = 主文本色边框（浅色下黑边框）；旧版
                     // 「纯文字行 + 右侧对勾」与抓手一起补齐。
-                    _sheetGroupLabel(h, '分组方式'),
-                    _optionCard(h, '按工作区',
+                    _sheetGroupLabel(h, 'Группировка'),
+                    _optionCard(h, 'По рабочим областям',
                         draft.grouping == SessionGrouping.byWorkspace, () {
                       setSheet(() => draft = draft.copyWith(
                           grouping: SessionGrouping.byWorkspace));
                     }),
-                    _optionCard(h, '单列表',
+                    _optionCard(h, 'Единый список',
                         draft.grouping == SessionGrouping.flatList, () {
                       setSheet(() => draft = draft.copyWith(
                           grouping: SessionGrouping.flatList));
@@ -1225,29 +1254,29 @@ class _WorkspaceDrawerBody extends StatelessWidget {
                     // ⚠️ 2026-10-19 曾删掉「手动排序」（没有拖拽实现
                     // 的假选项）；2026-10-29 用户点名要回，连拖拽
                     // 实现一起补上（行尾手柄 + manualOrder 持久化）。
-                    _sheetGroupLabel(h, '排序方式'),
-                    _optionCard(h, '最近更新',
+                    _sheetGroupLabel(h, 'Сортировка'),
+                    _optionCard(h, 'Сначала недавно обновлённые',
                         draft.sorting == SessionSorting.recent, () {
                       setSheet(() => draft =
                           draft.copyWith(sorting: SessionSorting.recent));
                     }),
-                    _optionCard(h, '手动排序',
+                    _optionCard(h, 'Вручную',
                         draft.sorting == SessionSorting.manual, () {
                       setSheet(() => draft =
                           draft.copyWith(sorting: SessionSorting.manual));
                     }),
-                    _sheetGroupLabel(h, '筛选会话'),
-                    _optionCard(h, '隐藏已归档',
+                    _sheetGroupLabel(h, 'Фильтр диалогов'),
+                    _optionCard(h, 'Скрыть архивные',
                         draft.filter == SessionFilter.hideArchived, () {
                       setSheet(() => draft = draft.copyWith(
                           filter: SessionFilter.hideArchived));
                     }),
-                    _optionCard(h, '全部对话（显示已归档）',
+                    _optionCard(h, 'Все диалоги (включая архивные)',
                         draft.filter == SessionFilter.all, () {
                       setSheet(() => draft =
                           draft.copyWith(filter: SessionFilter.all));
                     }),
-                    _optionCard(h, '仅显示已归档',
+                    _optionCard(h, 'Только архивные',
                         draft.filter == SessionFilter.onlyArchived, () {
                       setSheet(() => draft = draft.copyWith(
                           filter: SessionFilter.onlyArchived));
@@ -1335,7 +1364,7 @@ void _sessionMenu(
     sheetAnimationStyle: HSheet.routeAnimationStyle,
     shape: const RoundedRectangleBorder(),
     builder: (ctx) => BwSheetShell(
-      title: s.title.trim().isNotEmpty ? s.title.trim() : '会话操作',
+      title: s.title.trim().isNotEmpty ? s.title.trim() : tr('会话操作'),
       onDismissRequest: () => Navigator.of(ctx).pop(),
       child: SafeArea(
       top: false,
@@ -1347,7 +1376,7 @@ void _sessionMenu(
             _bwMenuRow(
               h,
               icon: AppIcons.star,
-              label: s.starred ? '取消收藏' : '收藏',
+              label: s.starred ? tr('取消收藏') : tr('收藏'),
               iconColor: s.starred ? HColors.warnOn(h.dark) : null,
               onTap: () {
                 Navigator.of(ctx).pop();
@@ -1357,7 +1386,7 @@ void _sessionMenu(
             _bwMenuRow(
               h,
               icon: CupertinoIcons.square_pencil,
-              label: '重命名',
+              label: tr('重命名'),
               onTap: () {
                 Navigator.of(ctx).pop();
                 onRename(w.id, s.id);
@@ -1366,7 +1395,7 @@ void _sessionMenu(
             _bwMenuRow(
               h,
               icon: CupertinoIcons.archivebox,
-              label: s.archived ? '取消归档' : '归档',
+              label: s.archived ? tr('取消归档') : tr('归档'),
               onTap: () {
                 Navigator.of(ctx).pop();
                 onArchive(w.id, s.id);
@@ -1375,7 +1404,7 @@ void _sessionMenu(
             _bwMenuRow(
               h,
               icon: CupertinoIcons.trash,
-              label: '删除',
+              label: tr('删除'),
               danger: true,
               onTap: () {
                 Navigator.of(ctx).pop();
@@ -1569,13 +1598,17 @@ class _SectionHeaderState extends State<_SectionHeader>
                     ignoring: t > 0.05,
                     child: Row(
                       children: [
-                        Text(
-                          '工作区',
-                          style: TextStyle(
-                            fontSize: kBodySize,
-                            fontWeight: FontWeight.w500,
-                            color: h.textFaint,
-                            letterSpacing: 0.6,
+                        Expanded(
+                          child: Text(
+                            'Рабочая область',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: kBodySize,
+                              fontWeight: FontWeight.w500,
+                              color: h.textFaint,
+                              letterSpacing: 0.6,
+                            ),
                           ),
                         ),
                         const Spacer(),
@@ -1628,7 +1661,7 @@ class _SectionHeaderState extends State<_SectionHeader>
                                   onTap: _cancelSearch,
                                   behavior: HitTestBehavior.opaque,
                                   child: Text(
-                                    '取消',
+                                    'Отмена',
                                     style: TextStyle(
                                       fontSize: kBodySize,
                                       color: h.text,
@@ -1704,7 +1737,7 @@ class _SectionHeaderState extends State<_SectionHeader>
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _submitSearch(),
               decoration: InputDecoration(
-                hintText: '搜索会话',
+                hintText: tr('搜索会话'),
                 hintStyle: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 border: InputBorder.none,
                 isDense: true,
@@ -1732,7 +1765,7 @@ class _SectionHeaderState extends State<_SectionHeader>
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Text(
-                '搜索',
+                'Поиск',
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
@@ -1792,7 +1825,7 @@ class _AddWorkspaceMenu extends StatelessWidget {
       sheetAnimationStyle: HSheet.routeAnimationStyle,
       shape: const RoundedRectangleBorder(),
       builder: (ctx) => BwSheetShell(
-        title: '添加工作区',
+        title: tr('添加工作区'),
         onDismissRequest: () => Navigator.of(ctx).pop(),
         child: SafeArea(
           top: false,
@@ -1805,7 +1838,7 @@ class _AddWorkspaceMenu extends StatelessWidget {
                 _bwMenuRow(
                   h,
                   icon: CupertinoIcons.folder,
-                  label: '选择文件夹',
+                  label: tr('选择文件夹'),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     onPickFolder?.call();
@@ -1814,7 +1847,7 @@ class _AddWorkspaceMenu extends StatelessWidget {
                 _bwMenuRow(
                   h,
                   icon: CupertinoIcons.house,
-                  label: '默认工作区',
+                  label: tr('使用默认工作区'),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     onAddApp?.call();
@@ -1824,7 +1857,7 @@ class _AddWorkspaceMenu extends StatelessWidget {
                   _bwMenuRow(
                     h,
                     icon: CupertinoIcons.arrow_down_doc,
-                    label: '克隆 Git 仓库',
+                    label: tr('克隆 Git 仓库'),
                     onTap: () {
                       Navigator.of(ctx).pop();
                       onCloneRepo!.call();
@@ -1960,7 +1993,7 @@ class _WorkspaceGroup extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        workspace.name,
+                        _localizedWorkspaceName(workspace.name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1973,7 +2006,7 @@ class _WorkspaceGroup extends StatelessWidget {
                       // 这是 2026-10-20 真机 bug 的教训，不能跟着一起删。
                       if (!workspace.exists)
                         Text(
-                          '工作区已失效 · 文件夹不存在',
+                          'Рабочая область недоступна · папка не найдена',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1988,7 +2021,7 @@ class _WorkspaceGroup extends StatelessWidget {
                             const SizedBox(width: 3),
                             Flexible(
                               child: Text(
-                                '只读（无法写入）',
+                                'Только чтение (запись недоступна)',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -2003,7 +2036,7 @@ class _WorkspaceGroup extends StatelessWidget {
                 ),
                 if (isCurrent)
                   Text(
-                    '当前',
+                    'Текущая',
                     style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                   ),
                 const SizedBox(width: HSpace.xs),
@@ -2017,7 +2050,7 @@ class _WorkspaceGroup extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(
                   46, HSpace.sm, HSpace.lg, HSpace.md),
               child: Text(
-                '还没有会话\n直接发消息就会新建一个',
+                'Диалогов пока нет\nОтправьте сообщение, чтобы создать первый',
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.55, color: h.textFaint),
               ),
@@ -2090,7 +2123,7 @@ class _WorkspaceGroup extends StatelessWidget {
       sheetAnimationStyle: HSheet.routeAnimationStyle,
       shape: const RoundedRectangleBorder(),
       builder: (ctx) => BwSheetShell(
-        title: workspace.name.trim().isNotEmpty ? workspace.name.trim() : '工作区',
+        title: workspace.name.trim().isNotEmpty ? _localizedWorkspaceName(workspace.name.trim()) : trIfNeeded('Рабочая область'),
         onDismissRequest: () => Navigator.of(ctx).pop(),
         child: SafeArea(
         top: false,
@@ -2137,7 +2170,7 @@ class _WorkspaceGroup extends StatelessWidget {
               _bwMenuRow(
                 h,
                 icon: AppIcons.add,
-                label: '新建会话',
+                label: tr('新建会话'),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   onNewSession();
@@ -2150,7 +2183,7 @@ class _WorkspaceGroup extends StatelessWidget {
                 _bwMenuRow(
                   h,
                   icon: AppIcons.file,
-                  label: '浏览文件',
+                  label: tr('浏览文件'),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     onOpenFolder!.call();
@@ -2160,7 +2193,7 @@ class _WorkspaceGroup extends StatelessWidget {
                 _bwMenuRow(
                   h,
                   icon: CupertinoIcons.folder_open,
-                  label: '在资源管理器中打开',
+                  label: tr('在资源管理器中打开'),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     onOpenInFiles!.call();
@@ -2170,7 +2203,7 @@ class _WorkspaceGroup extends StatelessWidget {
                 _bwMenuRow(
                   h,
                   icon: AppIcons.folder,
-                  label: '用文件管理打开',
+                  label: tr('用文件管理打开'),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     onOpenWithFileManager!.call();
@@ -2180,7 +2213,7 @@ class _WorkspaceGroup extends StatelessWidget {
                 _bwMenuRow(
                   h,
                   icon: CupertinoIcons.arrow_2_circlepath,
-                  label: '同步到私有沙箱',
+                  label: tr('同步到私有沙箱'),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     onSyncSaf!('to_mirror');
@@ -2189,7 +2222,7 @@ class _WorkspaceGroup extends StatelessWidget {
                 _bwMenuRow(
                   h,
                   icon: CupertinoIcons.arrow_up_circle,
-                  label: '同步回外部目录',
+                  label: tr('同步回外部目录'),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     onSyncSaf!('to_saf');
@@ -2199,7 +2232,7 @@ class _WorkspaceGroup extends StatelessWidget {
               _bwMenuRow(
                 h,
                 icon: CupertinoIcons.minus_circle,
-                label: '从列表移除',
+                label: tr('从列表移除'),
                 danger: true,
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -2338,7 +2371,7 @@ class _SessionRow extends StatelessWidget {
     final right = [
       ?subtitle,
       if (session.relativeTime.isNotEmpty) session.relativeTime,
-      if (active) '当前',
+      if (active) 'Текущая',
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
@@ -2398,7 +2431,7 @@ class _SessionRow extends StatelessWidget {
                   ),
                 Expanded(
                   child: Text(
-                    session.title,
+                    _localizedSessionTitle(session.title),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -2474,7 +2507,14 @@ class _DrawerNavRow extends StatelessWidget {
               child: Icon(icon, size: 17, color: h.text),
             ),
             const SizedBox(width: HSpace.md),
-            Text(label, style: TextStyle(fontSize: kBodySize, color: h.text)),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: kBodySize, color: h.text),
+              ),
+            ),
           ],
         ),
       ),

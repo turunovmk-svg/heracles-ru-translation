@@ -91,7 +91,9 @@ Future<void> main() async {
   // ★ v0.5.1（2026-11-10）：界面语言。
   //   持久化的语言在 `SettingsController.load()` 之后这里同步进 `appLocale`，
   //   切换时 `appLocale` 一变、根件整体重建（文案都走 `tr()` 取值）。
-  setAppLocale(settings.value.language.name);
+  // Этот fork всегда запускается на русском: старое сохранённое zh/en
+  // не должно переопределять локаль и возвращать китайский интерфейс.
+  setAppLocale('ru');
   runApp(
     ValueListenableBuilder<Locale>(
       valueListenable: appLocale,
@@ -468,7 +470,7 @@ Future<String> _sandboxRunOnce(
     for (final s in subs) {
       await s.cancel();
     }
-    return '提交失败：${submit.error}';
+    return 'Не удалось отправить: ${trUserMessage(submit.error.toString())}';
   }
   final r = await done.future.timeout(
     const Duration(seconds: 150),
@@ -559,8 +561,8 @@ Future<void> runBackgroundEngineSelfTest() async {
       {
         'task': <String, Object?>{
           'id': taskId,
-          'instruction': '在工作区创建 bg-selftest.txt，内容为 hi（用 write_file），'
-              '然后回读确认。完成后回答完成。',
+          'instruction': 'Создайте в рабочей области файл bg-selftest.txt с содержимым hi через write_file, '
+              'затем прочитайте его и проверьте содержимое. После завершения ответьте «Готово».',
           'workspacePath': path,
           'sessionId': 'agent-bg-selftest',
         },

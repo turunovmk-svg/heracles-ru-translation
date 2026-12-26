@@ -24,9 +24,9 @@ class DeviceAndroidMediaCapability implements AndroidMediaCapability {
     try {
       final data = await Clipboard.getData(Clipboard.kTextPlain);
       final text = data?.text ?? '';
-      return CapabilitySuccess(text.isEmpty ? '（剪贴板为空）' : text);
+      return CapabilitySuccess(text.isEmpty ? 'Буфер обмена пуст' : text);
     } catch (e) {
-      return CapabilityFailure('读取剪贴板失败：$e');
+      return CapabilityFailure('Не удалось прочитать буфер обмена: $e');
     }
   }
 
@@ -34,60 +34,60 @@ class DeviceAndroidMediaCapability implements AndroidMediaCapability {
   Future<CapabilityResult> clipboardWrite(String text) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));
-      return const CapabilitySuccess('已写入剪贴板');
+      return const CapabilitySuccess('Буфер обмена обновлён');
     } catch (e) {
-      return CapabilityFailure('写入剪贴板失败：$e');
+      return CapabilityFailure('Не удалось записать в буфер обмена: $e');
     }
   }
 
   @override
   Future<CapabilityResult> ttsSpeak(String text) async {
-    if (text.trim().isEmpty) return const CapabilityFailure('播报文本不能为空');
+    if (text.trim().isEmpty) return const CapabilityFailure('Текст для озвучивания не должен быть пустым');
     final ok = await _tts.speak(text);
     return ok
-        ? const CapabilitySuccess('已开始语音播报')
-        : const CapabilityFailure('系统 TTS 播报失败');
+        ? const CapabilitySuccess('Озвучивание запущено')
+        : const CapabilityFailure('Системное озвучивание TTS не удалось');
   }
 
   @override
   Future<CapabilityResult> readLogcat({String? tag, int tailLines = 80}) async =>
-      const CapabilityFailure('请在受控 shell 中使用 logcat -d -t 80 只读查询');
+      const CapabilityFailure('Для чтения используйте logcat -d -t 80 в контролируемой оболочке');
 
   @override
   Future<CapabilityResult> shareFile(String path) async =>
-      const CapabilityFailure('请从工作区预览页点击原生分享发送该文件');
+      const CapabilityFailure('Чтобы отправить файл, используйте системную команду «Поделиться» в предпросмотре рабочей области');
 
   @override
   Future<CapabilityResult> openUrl(String url) async =>
-      const CapabilityFailure('请在内置浏览器中打开该链接');
+      const CapabilityFailure('Откройте ссылку во встроенном браузере');
 
   @override
   Future<CapabilityResult> openFile(String path) async =>
-      const CapabilityFailure('请在工作区文件列表打开该文件');
+      const CapabilityFailure('Откройте файл из списка файлов рабочей области');
 
   @override
   Future<CapabilityResult> listInstalledApps() async =>
-      const CapabilityFailure('需要系统查询权限或 pm list packages（受控 shell）');
+      const CapabilityFailure('Требуется системное разрешение на запрос или pm list packages в контролируемой оболочке');
 
   @override
   Future<CapabilityResult> pickMedia() async =>
-      const CapabilityFailure('请用户点击输入框「+ → 相册」选择图片');
+      const CapabilityFailure('Попросите пользователя выбрать изображение через «+ → Галерея» в поле ввода');
 
   @override
   Future<CapabilityResult> pickFile() async =>
-      const CapabilityFailure('请用户点击输入框「+ → 文件」选择文件');
+      const CapabilityFailure('Попросите пользователя выбрать файл через «+ → Файл» в поле ввода');
 
   @override
   Future<CapabilityResult> extractVideoFrame(String videoPath, String outputPath) async =>
-      const CapabilityFailure('需要沙箱内 ffmpeg 支持抽帧');
+      const CapabilityFailure('Для извлечения кадров требуется ffmpeg в песочнице');
 
   @override
   Future<CapabilityResult> transcribeAudio(String audioPath) async =>
-      const CapabilityFailure('音频文件离线转写引擎尚未挂载到此工具');
+      const CapabilityFailure('Механизм офлайн-распознавания аудио пока не подключён к этому инструменту');
 
   @override
   Future<CapabilityResult> ocrImage(String imagePath) async =>
-      const CapabilityFailure('离线 OCR 引擎尚未挂载（可用 view_image 交给视觉模型识别）');
+      const CapabilityFailure('Механизм офлайн-OCR пока не подключён; для распознавания можно передать изображение визуальной модели через view_image');
 }
 
 /// 生态管理真实宿主实现：对接 [SkillsService]、[McpService] 与 [GitHubAuth]。
@@ -103,11 +103,11 @@ class DeviceEcosystemCapability implements EcosystemCapability {
   Future<CapabilityResult> listSkills() async {
     final snap = await _skills.listSkills();
     if (!snap.ok) {
-      return CapabilityFailure(snap.error ?? '读取技能列表失败');
+      return CapabilityFailure(snap.error ?? 'Не удалось получить список навыков');
     }
     final all = snap.all;
     if (all.isEmpty) {
-      return const CapabilitySuccess('当前没有已安装的技能');
+      return const CapabilitySuccess('Установленные навыки отсутствуют');
     }
     final lines = all
         .map((s) => '- ${s.name} [${s.enabled ? 'on' : 'off'}] ${s.description}')
@@ -119,23 +119,23 @@ class DeviceEcosystemCapability implements EcosystemCapability {
   Future<CapabilityResult> toggleSkill(String name, bool enabled) async {
     final r = await _skills.setSkillEnabled(name, enabled);
     return r.ok
-        ? CapabilitySuccess('已${enabled ? '启用' : '停用'}技能：$name')
-        : CapabilityFailure(r.error ?? '切换技能失败');
+        ? CapabilitySuccess('Навык $name ${enabled ? 'включён' : 'отключён'}')
+        : CapabilityFailure(r.error ?? 'Не удалось изменить состояние навыка');
   }
 
   @override
   Future<CapabilityResult> removeSkill(String name) async {
     final r = await _skills.removeSkill(name);
     return r.ok
-        ? CapabilitySuccess('已卸载技能：$name')
-        : CapabilityFailure(r.error ?? '卸载技能失败');
+        ? CapabilitySuccess('Навык удалён: $name')
+        : CapabilityFailure(r.error ?? 'Не удалось удалить навык');
   }
 
   @override
   Future<CapabilityResult> listMcpServers() async {
     final servers = await _mcp.listServers();
     if (servers.isEmpty) {
-      return const CapabilitySuccess('当前没有已连接的 MCP 服务器');
+      return const CapabilitySuccess('Нет подключённых MCP-серверов');
     }
     final lines = servers
         .map((s) => '- ${s.name} (${s.transport}) ${s.url}')
@@ -147,8 +147,8 @@ class DeviceEcosystemCapability implements EcosystemCapability {
   Future<CapabilityResult> disconnectMcp(String name) async {
     final r = await _mcp.deleteServer(name);
     return r.ok
-        ? CapabilitySuccess('已断开 MCP 服务器：$name')
-        : CapabilityFailure(r.error ?? '断开 MCP 失败');
+        ? CapabilitySuccess('Соединение с MCP-сервером разорвано: $name')
+        : CapabilityFailure(r.error ?? 'Не удалось отключить MCP-сервер');
   }
 
   @override
@@ -158,22 +158,22 @@ class DeviceEcosystemCapability implements EcosystemCapability {
     final login = connected ? await gh.readLogin() : '';
     return CapabilitySuccess(
       connected
-          ? 'GitHub: 已连接${login.isNotEmpty ? ' ($login)' : ''}'
-          : 'GitHub: 未连接',
+          ? 'GitHub: подключён${login.isNotEmpty ? ' ($login)' : ''}'
+          : 'GitHub: не подключён',
     );
   }
 
   @override
   Future<CapabilityResult> searchMarketplace(String query) async =>
-      const CapabilityFailure('在线插件市场检索接口尚未配置');
+      const CapabilityFailure('Интерфейс поиска в онлайн-каталоге плагинов не настроен');
 
   @override
   Future<CapabilityResult> listMcpResources(String serverName) async =>
-      const CapabilityFailure('MCP Resources 读取协议尚未接入');
+      const CapabilityFailure('Протокол чтения ресурсов MCP пока не подключён');
 
   @override
   Future<CapabilityResult> readMcpResource(String serverName, String uri) async =>
-      const CapabilityFailure('MCP Resources 读取协议尚未接入');
+      const CapabilityFailure('Протокол чтения ресурсов MCP пока не подключён');
 }
 
 /// 会话与记忆真实宿主实现：对接 [SessionStore]。
@@ -188,7 +188,7 @@ class DeviceSessionMemoryCapability implements SessionMemoryCapability {
   Future<CapabilityResult> listSessions() async {
     final list = await _store.listSessions();
     if (list.isEmpty) {
-      return const CapabilitySuccess('当前工作区暂无会话');
+      return const CapabilitySuccess('В текущей рабочей области нет диалогов');
     }
     final lines = list
         .map((s) => '${s.id} [${s.archived ? 'archived' : 'active'}] ${s.title}')
@@ -199,7 +199,7 @@ class DeviceSessionMemoryCapability implements SessionMemoryCapability {
   @override
   Future<CapabilityResult> searchSessions(String query) async {
     final q = query.trim().toLowerCase();
-    if (q.isEmpty) return const CapabilityFailure('query 不能为空');
+    if (q.isEmpty) return const CapabilityFailure('Параметр query не должен быть пустым');
     final list = await _store.listSessions();
     final hits = <String>[];
     for (final s in list) {
@@ -219,7 +219,7 @@ class DeviceSessionMemoryCapability implements SessionMemoryCapability {
       if (hits.length >= 15) break;
     }
     return CapabilitySuccess(
-      hits.isEmpty ? '未找到匹配会话：$query' : hits.join('\n'),
+      hits.isEmpty ? 'Диалоги по запросу не найдены: $query' : hits.join('\n'),
     );
   }
 
@@ -227,7 +227,7 @@ class DeviceSessionMemoryCapability implements SessionMemoryCapability {
   Future<CapabilityResult> readTranscript(String sessionId) async {
     final msgs = await _store.loadMessages(sessionId);
     if (msgs.isEmpty) {
-      return CapabilityFailure('会话无内容或不存在：$sessionId');
+      return CapabilityFailure('Диалог пуст или не существует: $sessionId');
     }
     final lines = msgs.take(60).map((m) {
       final role = m['role'] ?? 'msg';
@@ -241,35 +241,35 @@ class DeviceSessionMemoryCapability implements SessionMemoryCapability {
   Future<CapabilityResult> renameSession(String sessionId, String title) async {
     final ok = await _store.renameSession(sessionId, title);
     return ok
-        ? CapabilitySuccess('已将会话 $sessionId 重命名为：$title')
-        : CapabilityFailure('重命名会话失败：$sessionId');
+        ? CapabilitySuccess('Сеанс $sessionId переименован: $title')
+        : CapabilityFailure('Не удалось переименовать сеанс: $sessionId');
   }
 
   @override
   Future<CapabilityResult> archiveSession(String sessionId) async {
     final ok = await _store.toggleArchive(sessionId);
     return ok
-        ? CapabilitySuccess('已切换会话归档状态：$sessionId')
-        : CapabilityFailure('归档会话失败：$sessionId');
+        ? CapabilitySuccess('Изменён статус архивации сеанса: $sessionId')
+        : CapabilityFailure('Не удалось изменить архивный статус сеанса: $sessionId');
   }
 
   @override
   Future<CapabilityResult> forkSession(String sessionId) async =>
-      const CapabilityFailure('会话分叉尚未挂载至后台执行面');
+      const CapabilityFailure('Создание ответвления сеанса пока не подключено к фоновому исполнительному контуру');
 
   @override
   Future<CapabilityResult> compactNow() async =>
-      const CapabilityFailure('请通过会话顶栏触发显式上下文压缩');
+      const CapabilityFailure('Запустите сжатие контекста через верхнюю панель сеанса');
 
   @override
   Future<CapabilityResult> listMemories() async =>
-      const CapabilityFailure('请通过全局记忆页或 read_file(MEMORY.md) 查看');
+      const CapabilityFailure('Просмотрите глобальную память на соответствующей странице или через read_file(MEMORY.md)');
 
   @override
   Future<CapabilityResult> deleteMemory(String memoryId) async =>
-      const CapabilityFailure('请通过全局记忆页手动删除');
+      const CapabilityFailure('Удалите запись вручную на странице глобальной памяти');
 
   @override
   Future<CapabilityResult> upsertArtifact(String name, String content) async =>
-      const CapabilityFailure('请用 write_file 写入工作区并预览');
+      const CapabilityFailure('Запишите данные в рабочую область через write_file и откройте предпросмотр');
 }

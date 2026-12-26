@@ -258,7 +258,7 @@ class ScopedMemoryEntry {
   /// 返回不含记忆正文、仅含作用域、来源与字数的调试摘要。
   @override
   String toString() =>
-      'ScopedMemoryEntry(${scope.wireName}, $source, ${text.length} 字)';
+      'ScopedMemoryEntry(${scope.wireName}, $source, ${text.length} символов)';
 }
 
 /// 一次读取的扫描结果。
@@ -580,8 +580,8 @@ class ScopedMemoryService {
       // 第 6 步：agent 写 global（_validate 里已拦，这里再显式写一次防回归）
       throw const MemoryServiceError(
         MemoryErrorCode.scopeReadonly,
-        '全局记忆只读：模型不能直接写入；请改用 propose_global_memory 提议，'
-        '由用户确认后晋升。',
+        'Глобальная память доступна только для чтения: модель не может записывать в неё напрямую. Используйте propose_global_memory, '
+        'а пользователь сможет подтвердить предложение и добавить его в память.',
       );
     }
     return _writeLocal(
@@ -601,14 +601,14 @@ class ScopedMemoryService {
     if (resolved.scope == MemoryScope.global) {
       throw const MemoryServiceError(
         MemoryErrorCode.scopeReadonly,
-        '全局记忆只读：agent 不能删除全局条目（用户可在记忆页操作）。',
+        'Глобальная память доступна только для чтения: агент не может удалять записи. Пользователь может сделать это на странице памяти.',
       );
     }
     final cleaned = ids.where((e) => e.trim().isNotEmpty).toSet().toList();
     if (cleaned.isEmpty) {
       throw const MemoryServiceError(
         MemoryErrorCode.entryNotFound,
-        '要删除的 id 列表是空的。',
+        'Список идентификаторов для удаления пуст.',
       );
     }
     return _withQueue(resolved.path!, () async {
@@ -622,7 +622,7 @@ class ScopedMemoryService {
       if (missing.length == cleaned.length) {
         throw const MemoryServiceError(
           MemoryErrorCode.entryNotFound,
-          '要删除的条目都不存在（可能已被删除）。',
+          'Не найдено записей для удаления: возможно, они уже удалены.',
         );
       }
       final now = _nowMs();
@@ -653,7 +653,7 @@ class ScopedMemoryService {
     if (resolved.scope == MemoryScope.global) {
       throw const MemoryServiceError(
         MemoryErrorCode.scopeReadonly,
-        '全局记忆只读：agent 不能清空全局记忆（用户可在记忆页操作）。',
+        'Глобальная память доступна только для чтения: агент не может очищать её. Пользователь может сделать это на странице памяти.',
       );
     }
     return _withQueue(resolved.path!, () async {
@@ -751,7 +751,7 @@ class ScopedMemoryService {
     });
     final err = errorOf(raw);
     if (err != null) {
-      throw MemoryServiceError(MemoryErrorCode.storeIo, '提议全局记忆失败：$err');
+      throw MemoryServiceError(MemoryErrorCode.storeIo, 'Не удалось предложить запись для глобальной памяти: $err');
     }
     return MemoryWriteOutcome(
       id: raw['id'] as String?,
@@ -767,7 +767,7 @@ class ScopedMemoryService {
     final raw = await _ch.call('memory.proposals', args);
     final err = errorOf(raw);
     if (err != null) {
-      throw MemoryServiceError(MemoryErrorCode.storeIo, '读取记忆提议失败：$err');
+      throw MemoryServiceError(MemoryErrorCode.storeIo, 'Не удалось прочитать предложения для памяти: $err');
     }
     final list = raw['entries'];
     if (list is! List) return const <ScopedMemoryProposal>[];
@@ -792,7 +792,7 @@ class ScopedMemoryService {
     });
     final err = errorOf(raw);
     if (err != null) {
-      throw MemoryServiceError(MemoryErrorCode.storeIo, '处理记忆提议失败：$err');
+      throw MemoryServiceError(MemoryErrorCode.storeIo, 'Не удалось обработать предложение для памяти: $err');
     }
     return MemoryWriteOutcome(id: raw['entryId'] as String?);
   }
@@ -827,8 +827,8 @@ class ScopedMemoryService {
         }
         return out.take(limit).toList();
       }
-      if (!err.contains('未知方法')) {
-        throw MemoryServiceError(MemoryErrorCode.storeIo, '检索全局记忆失败：$err');
+      if (!(err.contains('未知方法') || err.contains('MethodNotFound') || err.contains('метод не поддерживается'))) {
+        throw MemoryServiceError(MemoryErrorCode.storeIo, 'Не удалось найти записи в глобальной памяти: $err');
       }
       // 旧 APK：回落本地打分
       final scan = await _readGlobal(includeExpired: false);
@@ -855,8 +855,8 @@ class ScopedMemoryService {
           entriesSoftMax: budget.entriesSoftMaxOf(MemoryScope.global),
         );
       }
-      if (!err.contains('未知方法')) {
-        throw MemoryServiceError(MemoryErrorCode.storeIo, '读取全局记忆统计失败：$err');
+      if (!(err.contains('未知方法') || err.contains('MethodNotFound') || err.contains('метод не поддерживается'))) {
+        throw MemoryServiceError(MemoryErrorCode.storeIo, 'Не удалось прочитать статистику глобальной памяти: $err');
       }
       final scan = await _readGlobal(includeExpired: true);
       return ScopedMemoryStats(
@@ -889,7 +889,7 @@ class ScopedMemoryService {
     if (resolved.scope == MemoryScope.global) {
       throw const MemoryServiceError(
         MemoryErrorCode.scopeReadonly,
-        'global 记忆的 compact 由设备桥（Kotlin）负责，Dart 侧不重写。',
+        'Сжатие глобальной памяти выполняется мостом устройства (Kotlin); Dart не перезаписывает её.',
       );
     }
     return _withQueue(resolved.path!, () async {
@@ -923,7 +923,7 @@ class ScopedMemoryService {
     if (!MemoryAddress.sessionIdPattern.hasMatch(sessionId)) {
       throw MemoryServiceError(
         MemoryErrorCode.sidFormat,
-        'sessionId 形状必须是 s<10~16 位数字>（收到 $sessionId）；删除记忆不会回落到别的路径。',
+        'sessionId должен иметь формат s и 10–16 цифр (получено: $sessionId). При удалении памяти другой путь не выбирается автоматически.',
         address: <String, Object?>{'scope': 'session', 'sid': sessionId},
       );
     }
@@ -931,14 +931,14 @@ class ScopedMemoryService {
     if (ws == null) {
       throw const MemoryServiceError(
         MemoryErrorCode.workspaceUnknown,
-        '工作区路径不是设备上的绝对路径。',
+        'Путь рабочего пространства не является абсолютным путём на устройстве.',
       );
     }
     final known = await _knownWorkspaces();
     if (!known.contains(ws)) {
       throw MemoryServiceError(
         MemoryErrorCode.workspaceUnknown,
-        '工作区未登记：$ws（删除记忆不会猜别的工作区）。',
+        'Рабочее пространство не зарегистрировано: $ws. При удалении памяти другое пространство не подбирается автоматически.',
         address: <String, Object?>{'workspacePath': ws},
       );
     }
@@ -948,7 +948,7 @@ class ScopedMemoryService {
     if (_normalizeFsPath(resolvedPath) != canonical) {
       throw MemoryServiceError(
         MemoryErrorCode.pathMismatch,
-        '解析出的目标路径与规范路径不一致，已拒绝删除。',
+        'Определённый путь не совпадает с каноническим; удаление отклонено.',
         address: <String, Object?>{'workspacePath': ws, 'sid': sessionId},
       );
     }
@@ -957,10 +957,10 @@ class ScopedMemoryService {
       'recursive': false,
     });
     final err = errorOf(raw);
-    if (err == null || err.contains('不存在')) return true;
+    if (err == null || err.contains('不存在') || err.contains('не найден') || err.contains('не существует')) return true;
     throw MemoryServiceError(
       MemoryErrorCode.storeIo,
-      '删除会话记忆文件失败：$err',
+      'Не удалось удалить файл памяти сеанса: $err',
       address: <String, Object?>{'workspacePath': ws, 'sid': sessionId},
     );
   }
@@ -984,7 +984,7 @@ class ScopedMemoryService {
     if (address.scope == MemoryScope.session && address.sessionId == null) {
       throw MemoryServiceError(
         MemoryErrorCode.scopeMismatch,
-        'session 记忆必须带 sessionId（会话私有记忆不接受"只给工作区"）。',
+        'Для памяти сеанса требуется sessionId: недостаточно указать только рабочее пространство.',
         address: address.toJson(),
       );
     }
@@ -1000,8 +1000,8 @@ class ScopedMemoryService {
       if (writing && agent) {
         throw const MemoryServiceError(
           MemoryErrorCode.scopeReadonly,
-          '全局记忆只读：模型不能直接写入；请改用 propose_global_memory 提议，'
-          '由用户确认后晋升。',
+          'Глобальная память доступна только для чтения: модель не может записывать в неё напрямую. Используйте propose_global_memory, '
+          'а пользователь сможет подтвердить предложение и добавить его в память.',
           address: <String, Object?>{'scope': 'global'},
         );
       }
@@ -1017,7 +1017,7 @@ class ScopedMemoryService {
     if (ws == null) {
       throw MemoryServiceError(
         MemoryErrorCode.workspaceUnknown,
-        '工作区路径不是设备上的绝对路径（收到 ${address.workspacePath}）。',
+        'Путь рабочего пространства не является абсолютным путём на устройстве (получено: ${address.workspacePath}).',
         address: address.toJson(),
       );
     }
@@ -1028,7 +1028,7 @@ class ScopedMemoryService {
       if (!exists) {
         throw MemoryServiceError(
           MemoryErrorCode.sidUnknown,
-          '找不到会话 $sid（工作区 $ws）；记忆不会回落到全局/工作区。',
+          'Сеанс $sid не найден (рабочее пространство $ws). Память не переключается автоматически на глобальную или рабочую область.',
           address: address.toJson(),
         );
       }
@@ -1039,7 +1039,7 @@ class ScopedMemoryService {
     if (!known.contains(ws)) {
       throw MemoryServiceError(
         MemoryErrorCode.workspaceUnknown,
-        '工作区未登记：$ws（记忆不会猜别的工作区）。',
+        'Рабочее пространство не зарегистрировано: $ws. Память не переключается автоматически на другое пространство.',
         address: address.toJson(),
       );
     }
@@ -1054,8 +1054,8 @@ class ScopedMemoryService {
     if (_normalizeFsPath(resolvedPath) != canonical) {
       throw MemoryServiceError(
         MemoryErrorCode.pathMismatch,
-        '解析出的目标路径与规范路径不一致（期望 $canonical，实际 $resolvedPath），'
-        '已拒绝本次操作。',
+        'Определённый путь не совпадает с каноническим (ожидался $canonical, получен $resolvedPath); '
+        'операция отклонена.',
         address: address.toJson(),
       );
     }
@@ -1192,7 +1192,7 @@ class ScopedMemoryService {
       if (existing.isEmpty) {
         throw MemoryServiceError(
           MemoryErrorCode.entryNotFound,
-          '条目不存在：$id（可能已被删除）。',
+          'Запись $id не найдена: возможно, она уже удалена.',
           address: _resolvedAddressJson(resolved),
         );
       }
@@ -1247,9 +1247,9 @@ class ScopedMemoryService {
       if (victim == null) {
         throw MemoryServiceError(
           MemoryErrorCode.entryTooLong,
-          '存储软预算放不下这条记忆，且已无条目可淘汰（单条 ${incoming.text.length} '
-          '字符 / 预算 $softMaxBytes 字节、$softMaxEntries 条）；'
-          '**未写入任何内容**。请精简正文或先清理旧记忆。',
+          'Лимит хранилища не позволяет сохранить эту запись, а записей для удаления больше нет (размер ${incoming.text.length} '
+          'символов; лимит: $softMaxBytes байт и $softMaxEntries записей); '
+          '**Ничего не сохранено**. Сократите текст или сначала удалите старые записи.',
           address: <String, Object?>{'scope': scope.wireName},
         );
       }
@@ -1338,10 +1338,10 @@ class ScopedMemoryService {
       if (tailErr != null) return (text: text, truncated: true);
       return (text: (tail['text'] as String?) ?? '', truncated: true);
     }
-    if (err.contains('不存在')) return (text: '', truncated: false);
+    if (err.contains('不存在') || err.contains('не найден') || err.contains('не существует')) return (text: '', truncated: false);
     throw MemoryServiceError(
       MemoryErrorCode.storeIo,
-      '读取记忆文件失败：$err',
+      'Не удалось прочитать файл памяти: $err',
       address: <String, Object?>{'path': path},
     );
   }
@@ -1494,7 +1494,7 @@ class ScopedMemoryService {
     final err = errorOf(raw);
     if (err == null) return;
 
-    if (err.contains('父目录不存在')) {
+    if (err.contains('父目录不存在') || err.contains('Родительский каталог не найден')) {
       // 目录刚建失败/被删：清缓存重试一次
       _ensuredDirs.removeWhere((d) => path.startsWith(d));
       await _ensureDirs(path);
@@ -1506,12 +1506,12 @@ class ScopedMemoryService {
       if (retryErr == null) return;
       throw MemoryServiceError(
         MemoryErrorCode.storeIo,
-        '写入记忆文件失败（目录建不出来）：$retryErr',
+        'Не удалось записать файл памяти (не удалось создать каталог): $retryErr',
         address: <String, Object?>{'path': path},
       );
     }
 
-    if (err.contains('未知方法') || err.contains('文件不存在') || err.contains('不支持追加')) {
+    if (err.contains('未知方法') || err.contains('MethodNotFound') || err.contains('метод не поддерживается') || err.contains('文件不存在') || err.contains('Файл не найден') || err.contains('不支持追加') || err.contains('не поддерживает добавление данных')) {
       // 兜底：读改写（断言既有内容是新的前缀，绝不吃掉旧数据）
       final existing = (await _readText(path)).text;
       final needsNewline = existing.isNotEmpty && !existing.endsWith('\n');
@@ -1519,7 +1519,7 @@ class ScopedMemoryService {
       if (!updated.startsWith(existing)) {
         throw MemoryServiceError(
           MemoryErrorCode.storeIo,
-          '追加断言失败：拼接结果不是"旧内容 + 新行"，已放弃写入。',
+          'Проверка добавления не пройдена: результат не равен «старое содержимое + новая строка». Запись отменена.',
           address: <String, Object?>{'path': path},
         );
       }
@@ -1531,7 +1531,7 @@ class ScopedMemoryService {
       if (werr != null) {
         throw MemoryServiceError(
           MemoryErrorCode.storeIo,
-          '写入记忆文件失败：$werr',
+          'Не удалось записать файл памяти: $werr',
           address: <String, Object?>{'path': path},
         );
       }
@@ -1540,7 +1540,7 @@ class ScopedMemoryService {
 
     throw MemoryServiceError(
       MemoryErrorCode.storeIo,
-      '写入记忆文件失败：$err',
+      'Не удалось записать файл памяти: $err',
       address: <String, Object?>{'path': path},
     );
   }
@@ -1571,7 +1571,7 @@ class ScopedMemoryService {
       await _rewriteLive(resolved, scan);
     } on MemoryServiceError catch (e) {
       // compact 失败不影响追加（原文件保留，不丢数据）
-      _log('compact 跳过：${e.code}');
+      _log('Сжатие пропущено: ${e.code}');
     }
   }
 
@@ -1592,7 +1592,7 @@ class ScopedMemoryService {
       await _ch.call('fs.delete', <String, Object?>{'path': tmp, 'recursive': false});
       throw MemoryServiceError(
         MemoryErrorCode.storeIo,
-        'compact 写入临时文件失败（原文件未动）：$werr',
+        'Не удалось записать временный файл при сжатии; исходный файл не изменён: $werr',
         address: <String, Object?>{'path': path},
       );
     }
@@ -1602,11 +1602,11 @@ class ScopedMemoryService {
       await _ch.call('fs.delete', <String, Object?>{'path': tmp, 'recursive': false});
       throw MemoryServiceError(
         MemoryErrorCode.storeIo,
-        'compact 覆盖原文件失败（原文件未动）：$rerr',
+        'Не удалось заменить исходный файл при сжатии; исходный файл не изменён: $rerr',
         address: <String, Object?>{'path': path},
       );
     }
-    _log('compact 完成：${scan.totalLines} 行 → ${scan.entries.length} 条');
+    _log('Сжатие завершено: строк ${scan.totalLines} → записей ${scan.entries.length}');
   }
 
   // --------------------------------------------------------------------------
@@ -1650,14 +1650,14 @@ class ScopedMemoryService {
         totalLines: entries.length + foreign + malformed,
       );
     }
-    if (err.contains('未知方法')) {
+    if (err.contains('未知方法') || err.contains('MethodNotFound') || err.contains('метод не поддерживается')) {
       // 旧 APK：只有 memory.read（全局原文）。按旧 memory.md 规则解析。
       final rawRead = await _ch.call('memory.read');
       final readErr = errorOf(rawRead);
       if (readErr != null) {
         throw MemoryServiceError(
           MemoryErrorCode.storeIo,
-          '读取全局记忆失败：$readErr',
+          'Не удалось прочитать глобальную память: $readErr',
         );
       }
       final text = (rawRead['text'] as String?) ?? '';
@@ -1671,7 +1671,7 @@ class ScopedMemoryService {
     }
     throw MemoryServiceError(
       MemoryErrorCode.storeIo,
-      '读取全局记忆失败：$err',
+      'Не удалось прочитать глобальную память: $err',
     );
   }
 
@@ -1683,7 +1683,7 @@ class ScopedMemoryService {
       final code = (raw['code'] as String?)?.trim();
       throw MemoryServiceError(
         (code != null && code.isNotEmpty) ? code : MemoryErrorCode.storeIo,
-        '写入全局记忆失败：$err',
+        'Не удалось записать глобальную память: $err',
         address: const <String, Object?>{'scope': 'global'},
       );
     }
@@ -1729,20 +1729,20 @@ class ScopedMemoryService {
     if (t.isEmpty) {
       throw const MemoryServiceError(
         MemoryErrorCode.entryEmpty,
-        '要记住的内容是空的。',
+        'Нельзя сохранить пустую запись в памяти.',
       );
     }
     if (t.length > budget.entryMaxChars) {
       throw MemoryServiceError(
         MemoryErrorCode.entryTooLong,
-        '单条记忆最长 ${budget.entryMaxChars} 字符（这条 ${t.length} 字符），'
-        '没有写入。请精简，或改用 write_file 记成文件。',
+        'Максимальная длина одной записи — ${budget.entryMaxChars} символов (сейчас ${t.length}); '
+        'запись не сохранена. Сократите текст или сохраните его в файл с помощью write_file.',
       );
     }
     if (_secretPattern.hasMatch(t)) {
       throw const MemoryServiceError(
         MemoryErrorCode.secretRejected,
-        '内容疑似包含密钥/令牌，拒绝写入长期记忆（明文存储，泄露风险）。',
+        'Содержимое похоже на ключ или токен. Запись в долговременную память отклонена: данные хранятся открытым текстом и могут утечь.',
       );
     }
   }
@@ -1889,13 +1889,13 @@ String buildMemoryMd(
   final buf = StringBuffer()
     ..writeln('# MEMORY')
     ..writeln()
-    ..writeln('> 这是 Heracles 自动生成的**人类可读视图**（工作区作用域）。')
-    ..writeln('> 权威数据在 `.heracles/memory/`，本文件每次任务结束刷新。')
-    ..writeln('> 生成时间：$ts')
+    ..writeln('> Это автоматически созданное Heracles **представление для чтения человеком** (память рабочего пространства).')
+    ..writeln('> Исходные данные находятся в `.heracles/memory/`; этот файл обновляется в конце каждой задачи.')
+    ..writeln('> Время создания: $ts')
     ..writeln();
   final list = entries.toList(growable: false);
   if (list.isEmpty) {
-    buf.writeln('（暂无记忆）');
+    buf.writeln('(Пока нет записей памяти)');
   } else {
     for (final e in list) {
       buf.writeln('- ${e.text.replaceAll('\n', ' ')}');

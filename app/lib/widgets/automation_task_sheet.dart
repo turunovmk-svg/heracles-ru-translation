@@ -20,6 +20,7 @@ import 'package:heracles_backend/heracles_backend.dart' show nextCronTime;
 
 import '../i18n/l10n.dart';
 import '../models/settings.dart';
+import '../services/friendly_error.dart';
 import '../services/voice_input.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
@@ -172,15 +173,15 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
     final title = _title.text.trim();
     final prompt = _prompt.text.trim();
     if (title.isEmpty || prompt.isEmpty) {
-      setState(() => _error = '任务名称和提示词都要填');
+      setState(() => _error = 'Укажите название задачи и текст запроса');
       return;
     }
     if (_workspacePath.trim().isEmpty) {
-      setState(() => _error = '请选择工作区');
+      setState(() => _error = 'Выберите рабочую область');
       return;
     }
     if (_providerId.trim().isEmpty) {
-      setState(() => _error = '请选择模型');
+      setState(() => _error = 'Выберите модель');
       return;
     }
 
@@ -191,7 +192,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
     if (_repeat == AutomationRepeat.interval) {
       final v = int.tryParse(_interval.text.trim()) ?? 0;
       if (v <= 0) {
-        setState(() => _error = '间隔必须是正整数分钟');
+        setState(() => _error = 'Интервал должен быть положительным целым числом минут');
         return;
       }
       intervalMinutes = v;
@@ -200,25 +201,25 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
       try {
         final next = nextCronTime(expr, DateTime.now());
         if (next == null) {
-          setState(() => _error = 'Cron 表达式不会触发，请检查格式');
+          setState(() => _error = 'Выражение Cron не сработает — проверьте формат');
           return;
         }
       } on FormatException catch (e) {
-        setState(() => _error = e.message);
+        setState(() => _error = FriendlyError.format(e.message.toString()).message);
         return;
       }
       cronExpr = expr;
     } else {
       final t = _timeOfDay.text.trim();
       if (!RegExp(r'^([01]?\d|2[0-3]):[0-5]\d$').hasMatch(t)) {
-        setState(() => _error = '时间格式应为 HH:mm（例如 09:30）');
+        setState(() => _error = 'Формат времени: HH:mm (например, 09:30)');
         return;
       }
       timeOfDay = t.padLeft(5, '0');
       if (_repeat == AutomationRepeat.monthly) {
         final d = int.tryParse(_dayOfMonth.text.trim()) ?? 0;
         if (d < 1 || d > 31) {
-          setState(() => _error = '每月几号必须是 1 到 31');
+          setState(() => _error = 'День месяца должен быть от 1 до 31');
           return;
         }
         dayOfMonth = d;
@@ -228,11 +229,11 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
     final startMs = _parseDate(_startDate.text.trim(), endOfDay: false);
     final endMs = _parseDate(_endDate.text.trim(), endOfDay: true);
     if (startMs == -1 || endMs == -1) {
-      setState(() => _error = '日期格式应为 YYYY-MM-DD');
+      setState(() => _error = 'Формат даты: YYYY-MM-DD');
       return;
     }
     if (startMs > 0 && endMs > 0 && endMs < startMs) {
-      setState(() => _error = '结束日期不能早于开始日期');
+      setState(() => _error = 'Дата окончания не может быть раньше даты начала');
       return;
     }
 
@@ -451,7 +452,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
                             key: const Key('automation-start-date'),
                             controller: _startDate,
                             label: tr('开始日期'),
-                            hint: tr('YYYY-MM-DD'),
+                            hint: 'YYYY-MM-DD',
                             suffix: GestureDetector(
                               key: const Key('automation-start-date-picker'),
                               behavior: HitTestBehavior.opaque,
@@ -474,7 +475,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
                             key: const Key('automation-end-date'),
                             controller: _endDate,
                             label: tr('结束日期'),
-                            hint: tr('YYYY-MM-DD'),
+                            hint: 'YYYY-MM-DD',
                             suffix: GestureDetector(
                               key: const Key('automation-end-date-picker'),
                               behavior: HitTestBehavior.opaque,
@@ -821,7 +822,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
       return HTextField(
         key: const Key('automation-cron'),
         controller: _cron,
-        label: 'Cron（分 时 日 月 周）',
+        label: tr('Cron（分 时 日 月 周）'),
         hint: '0 9 * * 1-5',
       );
     }
@@ -851,7 +852,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
             controller: _dayOfMonth,
             keyboardType: TextInputType.number,
             label: tr('每月几号'),
-            hint: tr('1–31'),
+            hint: '1–31',
           ),
           const SizedBox(height: 12),
         ],
@@ -874,7 +875,7 @@ class _AutomationTaskFormState extends State<AutomationTaskForm> {
 
   /// 星期选择行（黑白简约风：选中黑底反色字，未选中白底细边框，7 格等宽对齐）。
   Widget _weekdayBar(Hue h) {
-    const names = ['一', '二', '三', '四', '五', '六', '日'];
+    const names = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
     return Row(
       children: [
         for (var i = 1; i <= 7; i++) ...[

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../models/session_usage.dart';
@@ -99,17 +100,20 @@ class UsageSidebar extends StatelessWidget {
           children: [
             Icon(AppIcons.usage, size: 19, color: h.accent),
             const SizedBox(width: HSpace.sm),
-            Text(
-              '用量与上下文',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: h.text,
+            Expanded(
+              child: Text(
+                'Использование и контекст',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: h.text,
+                ),
               ),
             ),
-            const Spacer(),
             Tooltip(
-              message: '关闭',
+              message: tr('关闭'),
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: onClose ?? () => Navigator.of(context).pop(),
@@ -140,7 +144,7 @@ class UsageSidebar extends StatelessWidget {
     final steady = usage.steadyHitRate;
     return _Section(
       h: h,
-      title: 'Token 用量',
+      title: tr('Token 用量'),
       children: [
         // 命中率是这一组的"主角"，放大显示
         Row(
@@ -148,7 +152,7 @@ class UsageSidebar extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Text(
-              rate == null ? '不可用' : '${(rate * 100).round()}%',
+              rate == null ? 'Недоступно' : '${(rate * 100).round()}%',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w700,
@@ -158,11 +162,15 @@ class UsageSidebar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: HSpace.sm),
-            Text(
-              // ★ 口径写进标签本身。原先只写「缓存命中」，
-              //   与消息下方那个**单轮**命中率同名 ⇒ 94% vs 96% 看起来像 bug。
-              '缓存命中（累计·加权）',
-              style: TextStyle(fontSize: kBodySize, color: h.textFaint),
+            Expanded(
+              child: Text(
+                // ★ 口径写进标签本身。原先只写「缓存命中」，
+                //   与消息下方那个**单轮**命中率同名 ⇒ 94% vs 96% 看起来像 bug。
+                'Попадания в кэш (накопительно, с весами)',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: kBodySize, color: h.textFaint),
+              ),
             ),
           ],
         ),
@@ -170,7 +178,7 @@ class UsageSidebar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: HSpace.xs),
             child: Text(
-              '当前后端未上报缓存字段 —— 不是 0%',
+              'Серверная часть не передала данные о кэше — это не 0%',
               style: TextStyle(fontSize: kBodySize, color: h.textFaint),
             ),
           ),
@@ -183,7 +191,7 @@ class UsageSidebar extends StatelessWidget {
         const SizedBox(height: HSpace.sm),
         _kv(
           h,
-          '稳态命中率（最近一次·轮次平均）',
+          'Стабильная доля попаданий (среднее по циклам)',
           steady == null ? '—' : '${(steady * 100).round()}%',
         ),
         // ★ 2026-10-23：这三行过去**互相矛盾**（用户自己一算就发现了）：
@@ -196,11 +204,11 @@ class UsageSidebar extends StatelessWidget {
         // 这两行的旧定义没跟着改（还把 cached 多加了一遍 ⇒ Token 用量虚高一倍）。
         //
         // 现在保证**加法自洽**：整段输入 = 命中 + 未命中；总量 = 整段输入 + 输出。
-        _kv(h, '输入（含缓存）', formatTokensFull(usage.totalInputTokens)),
-        _kv(h, '· 命中缓存', formatTokensFull(usage.cachedTokens)),
-        _kv(h, '· 未命中', formatTokensFull(usage.uncachedInputTokens)),
-        _kv(h, '输出', formatTokensFull(usage.outputTokens)),
-        _kv(h, 'Token 用量', formatTokensFull(usage.totalInputTokens + usage.outputTokens)),
+        _kv(h, 'Вход (включая кэш)', formatTokensFull(usage.totalInputTokens)),
+        _kv(h, '· Из кэша', formatTokensFull(usage.cachedTokens)),
+        _kv(h, '· Не найдено в кэше', formatTokensFull(usage.uncachedInputTokens)),
+        _kv(h, 'Выход', formatTokensFull(usage.outputTokens)),
+        _kv(h, tr('Token 用量'), formatTokensFull(usage.totalInputTokens + usage.outputTokens)),
         // ★ 2026-10-22：删掉「"输出" = provider 上报的 completion_tokens 累加…」
         //   这句公式说明（用户：不是写给用户看的）。口径留在上面的代码注释里。
         // ★ 分母标注（docs/24 §4.1 硬要求）——
@@ -217,9 +225,9 @@ class UsageSidebar extends StatelessWidget {
                     color: HColors.warnOn(h.dark).withValues(alpha: 0.35)),
               ),
               child: Text(
-                '共 ${usage.turns} 轮，其中 ${usage.unreportedTurns} 轮未上报缓存。'
-                '命中率**只统计已上报的 ${usage.reportedTurns} 轮** —— '
-                '未上报不等于 0。',
+                'Всего циклов: ${usage.turns}, из них без данных о кэше: ${usage.unreportedTurns}. '
+                'Доля попаданий **рассчитывается только по ${usage.reportedTurns} циклам с данными** — '
+                'отсутствие отчёта не означает 0.',
                 style: TextStyle(
                   fontSize: kBodySize,
                   height: 1.5,
@@ -248,12 +256,12 @@ class UsageSidebar extends StatelessWidget {
 
     return _Section(
       h: h,
-      title: '上下文已用',
+      title: tr('上下文已用'),
       children: [
         Row(
           children: [
             Text(
-              ratio == null ? '未知' : '${(ratio * 100).round()}%',
+              ratio == null ? 'Неизвестно' : '${(ratio * 100).round()}%',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -268,7 +276,7 @@ class UsageSidebar extends StatelessWidget {
             // ★ 估算值一律标 `~`（docs/24 §4.2）
             Text(
               '~${formatTokensCompact(contextUsage.used)}'
-              ' / ${contextUsage.limit > 0 ? formatTokensCompact(contextUsage.limit) : '未知'}',
+              ' / ${contextUsage.limit > 0 ? formatTokensCompact(contextUsage.limit) : 'Неизвестно'}',
               style: TextStyle(
                 fontFamily: kMonoFontFamily,
                 fontFamilyFallback: kMonoFallback,
@@ -299,7 +307,7 @@ class UsageSidebar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: HSpace.xs),
             child: Text(
-              '已超出上下文上限 —— 下一轮可能被截断',
+              'Превышен лимит контекста — следующая часть диалога может быть обрезана',
               style: TextStyle(fontSize: kBodySize, color: HColors.errorOn(h.dark)),
             ),
           ),
@@ -308,20 +316,20 @@ class UsageSidebar extends StatelessWidget {
         //   两行（记忆/宪法/快照都在 system 消息里，合成一块）——
         //   用户能看见"上下文被什么吃掉了"。没有数据（没跑过）退回两行旧图例。
         if (contextUsage.breakdown != null) ...[
-          _legend(h, h.accent, '系统提示与记忆',
+          _legend(h, h.accent, 'Системные инструкции и память',
               contextUsage.breakdown!['system'] ?? 0),
-          _legend(h, HColors.infoOn(h.dark), '工具定义',
+          _legend(h, HColors.infoOn(h.dark), 'Определения инструментов',
               contextUsage.breakdown!['toolDefs'] ?? 0),
-          _legend(h, HColors.infoOn(h.dark), '对话历史',
+          _legend(h, HColors.infoOn(h.dark), 'История диалога',
               (contextUsage.breakdown!['user'] ?? 0) +
                   (contextUsage.breakdown!['assistant'] ?? 0) +
                   (contextUsage.breakdown!['toolResults'] ?? 0) +
                   (contextUsage.breakdown!['reasoning'] ?? 0) +
                   (contextUsage.breakdown!['summary'] ?? 0)),
         ] else ...[
-          _legend(h, h.accent, '系统提示与工具定义',
+          _legend(h, h.accent, 'Системные инструкции и определения инструментов',
               contextUsage.frozenTokens),
-          _legend(h, HColors.infoOn(h.dark), '对话消息',
+          _legend(h, HColors.infoOn(h.dark), 'Сообщения диалога',
               contextUsage.conversationTokens),
         ],
         // ★ 2026-10-22：删掉「均为估算值，非真实 tokenizer」这句小字
@@ -370,11 +378,11 @@ class UsageSidebar extends StatelessWidget {
     final tps = usage.outputTokensPerSecond;
     return _Section(
       h: h,
-      title: '会话统计',
+      title: tr('会话统计'),
       children: [
-        _kv(h, '运行次数', '${usage.runs}'),
-        _kv(h, '轮次', '${usage.turns}'),
-        _kv(h, '工具调用', '${usage.steps}'),
+        _kv(h, 'Количество запусков', '${usage.runs}'),
+        _kv(h, 'Циклы', '${usage.turns}'),
+        _kv(h, 'Вызовы инструментов', '${usage.steps}'),
         // ★★ 两个耗时并列，且**名字里写清口径**（2026-10-21，BUG-5）★★
         //
         // 用户原话：「耗时才 5172ms，改成秒为单位，这个是从开始执行任务到结束
@@ -386,14 +394,14 @@ class UsageSidebar extends StatelessWidget {
         //   · 下面一行 = **任务总耗时**（Kotlin `AgentBridge.lastTaskWallMs`，
         //     从 run 开始到 run 结束的真实墙钟）
         // 恒有 任务总耗时 >= 模型用时。
-        _kv(h, '模型用时（不含工具）', _formatDuration(usage.wallMs)),
-        _kv(h, '任务总耗时', _formatDuration(usage.taskWallMs)),
+        _kv(h, 'Время модели (без инструментов)', _formatDuration(usage.wallMs)),
+        _kv(h, 'Общее время задачи', _formatDuration(usage.taskWallMs)),
         // ★ 2026-10-22：删掉「任务总耗时 = …真实墙钟…」这句公式说明
         //   （用户：不是写给用户看的）。口径已经写在**标签本身**
         //   （"模型用时（不含工具）"），不需要再配一段小字。
         _kv(
           h,
-          '输出速度',
+          'Скорость вывода',
           tps == null || tps <= 0 ? '—' : '${tps.round()} tok/s',
         ),
       ],
@@ -409,14 +417,14 @@ class UsageSidebar extends StatelessWidget {
   /// 低于 1 秒显示 `不到 1 秒`（不显示 `0秒` —— 那会让人以为没花时间）。
   String _formatDuration(int ms) {
     if (ms <= 0) return '—';
-    if (ms < 1000) return '不到 1 秒';
+    if (ms < 1000) return 'Меньше 1 секунды';
     final totalSec = ms ~/ 1000;
     final h0 = totalSec ~/ 3600;
     final m = (totalSec % 3600) ~/ 60;
     final s = totalSec % 60;
-    if (h0 > 0) return '$h0小时$m分';
-    if (m > 0) return '$m分$s秒';
-    return '$s秒';
+    if (h0 > 0) return '$h0 ч $m мин';
+    if (m > 0) return '$m мин $s с';
+    return '$s с';
   }
 
   /// 构建单行键值统计条目。
@@ -534,7 +542,7 @@ class UsageIndicator extends StatelessWidget {
       // ★ 口径写进 tooltip（2026-10-21，BUG-5）：这个圆圈是**累计·token 加权**
       //   命中率，与消息下方那个**单轮**命中率不是同一个数
       //   （用户曾看到 94% vs 96% 以为是 bug —— 其实是两个口径）。
-      message: '用量与上下文\n缓存命中（累计·加权） $rateLabel · 上下文已用 $ctxLabel',
+      message: tr('用量与上下文\n缓存命中（累计·加权） {rateLabel} · 上下文已用 {ctxLabel}', args: {'rateLabel': rateLabel, 'ctxLabel': ctxLabel}),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(HRadius.pill),

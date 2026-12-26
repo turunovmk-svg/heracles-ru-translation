@@ -74,7 +74,7 @@ class ProcessShellCapability implements ShellCapability {
     // 再写 `_executable!` 就是多余的 `!`（`unnecessary_non_null_assertion`）。
     final executable = _executable;
     if (executable != null) return executable;
-    return Platform.isWindows ? 'cmd.exe' : '/system/bin/sh';
+    return Platform.isWindows ? 'cmd.exe' : (Platform.isAndroid ? '/system/bin/sh' : '/bin/sh');
   }
 
   /// 根据当前平台与可执行程序生成启动 shell 的参数列表。

@@ -52,7 +52,7 @@ void main() {
     expect(find.text('多智能体团队协作 · 1 / 2'), findsOneWidget);
     expect(find.text('调研员'), findsOneWidget);
     expect(find.text('排查认证流程'), findsOneWidget);
-    expect(find.text('✓ 1.4s'), findsOneWidget);
+    expect(find.text('✓ 1.4 с'), findsOneWidget);
     expect(find.text('实现员'), findsOneWidget);
     expect(find.text('修复刷新逻辑'), findsOneWidget);
 

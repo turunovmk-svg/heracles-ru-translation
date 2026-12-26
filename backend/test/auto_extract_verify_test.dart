@@ -101,7 +101,7 @@ void main() {
           .whereType<HeraclesToolFinished>()
           .firstWhere((t) => t.toolName == 'write_file')
           .output;
-      expect(writeResult, contains('失败'));
+      expect(writeResult, contains('Ошибка'));
       expect(writeResult, contains('error: 语法错误'));
     });
 

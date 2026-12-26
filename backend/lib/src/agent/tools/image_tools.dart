@@ -83,13 +83,13 @@ List<Tool> buildImageTools(
   return [
     f.build(
       name: 'view_image',
-      description: '读取工作区图片（PNG/JPEG/WebP/GIF）送入视觉理解，用于前端 UI 或图片验收。',
+      description: '图片视觉验收。',
       parameters: {
         'type': 'object',
         'properties': {
           'path': {
             'type': 'string',
-            'description': '图片路径，如 "preview.png"。',
+            'description': '图片路径。',
           },
         },
         'required': ['path'],
@@ -146,7 +146,7 @@ List<Tool> buildImageTools(
     ),
     f.build(
       name: 'render_html_to_image',
-      description: '离屏渲染 HTML 为 PNG/JPG（![说明](path)）。',
+      description: '离屏渲染 HTML 为 PNG/JPG。',
       parameters: {
         'type': 'object',
         'properties': {
@@ -156,18 +156,18 @@ List<Tool> buildImageTools(
           },
           'output_path': {
             'type': 'string',
-            'description': '输出路径。',
+            'description': '路径。',
           },
           'width': {
             'type': 'integer',
-            'description': '宽度像素（320–2160，默认 1080）。',
+            'description': '宽度。',
             'default': 1080,
             'minimum': 320,
             'maximum': 2160,
           },
           'full_page': {
             'type': 'boolean',
-            'description': '是否整页高度（默认 true）。',
+            'description': '整页。',
             'default': true,
           },
         },
@@ -237,15 +237,15 @@ List<Tool> buildImageTools(
     ),
     f.build(
       name: 'generate_image',
-      description: '写实/复杂插画或改图；常规图用 render_html_to_image。',
+      description: '生成/编辑复杂图像；常规图用 render_html_to_image。',
       parameters: {
         'type': 'object',
         'properties': {
-          'prompt': {'type': 'string', 'description': '描述。'},
+          'prompt': {'type': 'string', 'description': '提示。'},
           'output_path': {'type': 'string', 'description': '路径。'},
           'size': {'type': 'string', 'description': '尺寸。'},
           'quality': {'type': 'string', 'description': '质量。'},
-          'reference_image_path': {'type': 'string', 'description': '原图。'},
+          'reference_image_path': {'type': 'string', 'description': '参考图。'},
         },
         'required': ['prompt', 'output_path'],
       },
@@ -333,10 +333,10 @@ List<Tool> buildImageTools(
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
-          'prompt': {'type': 'string'},
-          'output_path': {'type': 'string'},
-          'duration': {'type': 'integer'},
-          'aspect_ratio': {'type': 'string'},
+          'prompt': {'type': 'string', 'description': '提示。'},
+          'output_path': {'type': 'string', 'description': '路径。'},
+          'duration': {'type': 'integer', 'description': '秒数。'},
+          'aspect_ratio': {'type': 'string', 'description': '比例。'},
         },
         'required': ['prompt', 'output_path'],
       },

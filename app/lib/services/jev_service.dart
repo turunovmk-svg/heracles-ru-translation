@@ -321,8 +321,8 @@ abstract final class JevCloudClient {
     final queryCut = b.indexOf(RegExp(r'[?#]'));
     if (queryCut >= 0) {
       b = b.substring(0, queryCut);
-      queryNote = '接口地址里的 query/fragment 已忽略 —— 密钥只放 '
-          'Authorization 头，不要写进 URL。';
+      queryNote = 'Параметры query/fragment в адресе API проигнорированы — секреты указывайте только в '
+          'заголовке Authorization, не в URL.';
     }
     while (b.endsWith('/')) {
       b = b.substring(0, b.length - 1);
@@ -339,9 +339,9 @@ abstract final class JevCloudClient {
         url: '',
         explicit: false,
         hint:
-            '接口地址是空的 —— 用户实测可用的填法是 '
-            'https://tokenrhythm.studio/v1（模型固定 NeoHorse-Jev-4B），'
-            '也可直接填完整端点 https://tokenrhythm.studio/v1/decision。',
+            'Адрес API не указан. Проверенный вариант: '
+            'https://tokenrhythm.studio/v1 (модель фиксирована: NeoHorse-Jev-4B), '
+            'либо укажите полный endpoint https://tokenrhythm.studio/v1/decision.',
       );
     }
     // ① 完整 /decision 端点：原样用，不啰嗦。
@@ -356,8 +356,8 @@ abstract final class JevCloudClient {
             url: b,
             explicit: true,
             hint:
-                '保留了兼容端点 $seg —— 基元律动平台推荐地址填到 /v1 '
-                '（模型固定 NeoHorse-Jev-4B），客户端会补 /decision。',
+                'Сохранён совместимый endpoint $seg. Для платформы TokenRhythm укажите адрес до /v1 '
+                '(модель фиксирована: NeoHorse-Jev-4B); приложение добавит /decision.',
           ),
         );
       }
@@ -368,10 +368,10 @@ abstract final class JevCloudClient {
     if (b.endsWith('/v1')) {
       final target = sanitizeUrl('$b/decision');
       final hint = path == '/v1'
-          ? '地址填到 /v1，已按 $target 请求（用户实测可用的填法；'
-                '模型固定 NeoHorse-Jev-4B）。'
-          : '保留了地址里的路径前缀（$path），在其后补 /decision —— '
-                '已按 $target 请求。';
+          ? 'Адрес указан до /v1; запрос отправлен на $target (проверенный вариант; '
+                'модель фиксирована: NeoHorse-Jev-4B).'
+          : 'Сохранён префикс пути ($path); после него добавлен /decision — '
+                'запрос отправлен на $target.';
       return withNote(
         JevEndpointResolution(url: '$b/decision', explicit: false, hint: hint),
       );
@@ -385,8 +385,8 @@ abstract final class JevCloudClient {
           url: '$b/v1/decision',
           explicit: false,
           hint:
-              '地址只填了域名 —— 用户实测正确填法是填到 /v1'
-              '（模型固定 NeoHorse-Jev-4B）；已按 $target 请求。',
+              'Указан только домен. Проверенный вариант — указать адрес до /v1'
+              '(модель фиксирована: NeoHorse-Jev-4B); запрос отправлен на $target.',
         ),
       );
     }
@@ -397,8 +397,8 @@ abstract final class JevCloudClient {
         url: '$b/decision',
         explicit: false,
         hint:
-            '保留了地址里的路径前缀（$path），在其后补 /decision —— '
-            '已按 $target 请求；基元律动平台推荐把地址填到 /v1。',
+            'Сохранён префикс пути ($path); после него добавлен /decision — '
+            'запрос отправлен на $target; для платформы TokenRhythm рекомендуется указывать адрес до /v1.',
       ),
     );
   }
@@ -596,10 +596,10 @@ abstract final class JevCloudClient {
         endpoint: sanitizeUrl(target),
         apiKey: key,
         elapsedMs: sw.elapsedMilliseconds,
-        hint: '目录请求本身成功了，但返回里没有模型 ID —— 检查接口地址是不是'
-            '模型的 /v1/models（基元律动为 https://tokenrhythm.studio/v1/models）。',
+        hint: 'Запрос каталога успешен, но ответ не содержит ID модели. Проверьте, что адрес указывает на каталог моделей '
+            '/v1/models (для TokenRhythm: https://tokenrhythm.studio/v1/models).',
       );
-      throw JevException('模型目录是空的 —— 检查接口地址与密钥。', diagnostics: d);
+      throw JevException('Каталог моделей пуст. Проверьте адрес API и ключ.', diagnostics: d);
     }
     _lastCatalogOkUrl = target;
     return out.toList()..sort();
@@ -644,13 +644,13 @@ abstract final class JevCloudClient {
     final key = apiKey.trim();
     if (key.isEmpty) {
       throw JevException(
-          '还没填 JEV 的 API 密钥 —— 到「设置 → 模型 → JEV 决策」里'
-          '填上平台密钥（sk_ 开头）再试。');
+          'Не указан API-ключ JEV. Откройте «Настройки → Модели → Решения JEV» и '
+          'укажите ключ платформы (начинается с sk_) и повторите попытку.');
     }
     final resolution = resolveEndpoint(baseUrl);
     if (resolution.url.trim().isEmpty) {
       throw JevException(
-        resolution.hint ?? '接口地址是空的 —— 先填 JEV 的接口地址。',
+        resolution.hint ?? 'Адрес API не указан. Сначала заполните адрес JEV.',
       );
     }
     final requestedModel = model.trim();
@@ -717,8 +717,8 @@ abstract final class JevCloudClient {
         resolution.hint,
         if (modelCorrected) _modelCorrectedHint,
         if (attempts > 1)
-          '首次 422 已用仍叫 recommend 的题精简重试成功（未改用文档'
-              '示例的 stop 键）。',
+          'После первого ответа 422 сокращённый повторный запрос с ключом вопроса recommend завершился успешно (ключ не заменяли на '
+              'stop из примера документации).',
       ]),
       attempts: attempts,
       retriedAfter422: attempts > 1,
@@ -727,25 +727,25 @@ abstract final class JevCloudClient {
     final data = resp.data;
     if (data is! Map) {
       throw JevException(
-        '决策服务返回了无法理解的内容。',
+        'Сервис принятия решений вернул данные, которые не удалось распознать.',
         diagnostics: diag.copyWith(
-          hint: _joinHints([diag.hint, '响应不是 JSON 对象；看 rawBody 定位。']),
+          hint: _joinHints([diag.hint, 'Ответ не является JSON-объектом; проверьте rawBody.']),
         ),
       );
     }
     final answers = data['answers'];
     if (answers is! Map) {
-      throw JevException('决策服务没有返回 answers 字段。', diagnostics: diag);
+      throw JevException('Сервис принятия решений не вернул поле answers.', diagnostics: diag);
     }
     final a = answers['recommend'];
     final noul = a is Map ? a['noul'] : null;
     if (noul is! num) {
       const trap =
-          '解析写死 answers[\'recommend\'].noul；平台文档示例的题键是 '
-          'stop —— 照抄会把 200 误判成「没给 noul」（本客户端发出的题键'
-          '仍是 recommend）。';
+          'Клиент ожидает answers[\'recommend\'].noul, а в документации платформы ключ вопроса — '
+          'stop. Если копировать пример буквально, HTTP 200 будет ошибочно распознан как отсутствие noul (клиент отправляет ключ '
+          'recommend).';
       throw JevException(
-        '决策服务没有给出是非判断（noul）。$trap',
+        'Сервис принятия решений не вернул ответ да/нет (noul). $trap',
         diagnostics: diag.copyWith(hint: _joinHints([diag.hint, trap])),
       );
     }
@@ -761,8 +761,8 @@ abstract final class JevCloudClient {
   }
 
   static const String _modelCorrectedHint =
-      '模型名不是固定 ID NeoHorse-Jev-4B —— 平台只认这一个决策模型，'
-      '已强制改用固定模型 ID 发送。';
+      'Имя модели отличается от фиксированного ID NeoHorse-Jev-4B. Платформа поддерживает только эту модель принятия решений; '
+      'запрос отправлен с фиксированным ID модели.';
 
   /// 决策请求体：`state` 字符串 + 一道 **仍叫 `recommend`** 的
   /// noul 题；模型恒为固定 ID（用户填错在 [decide] 里纠正并标记）。
@@ -776,7 +776,7 @@ abstract final class JevCloudClient {
     'questions': {
       'recommend': {
         'type': 'noul',
-        if (!simplified) 'instructions': '推荐用户这样做吗？',
+        if (!simplified) 'instructions': 'Рекомендуете ли вы пользователю это сделать?',
       },
     },
   };
@@ -862,27 +862,27 @@ abstract final class JevCloudClient {
     if (modelCorrected) parts.add(_modelCorrectedHint);
     switch (status) {
       case 401:
-        parts.add('401 = 密钥无效或没带 Authorization 头（无 Key 时鉴权'
-            '先于参数校验，三发全 401）。');
+        parts.add('401 = неверный ключ или отсутствует заголовок Authorization (без ключа проверка доступа '
+            'выполняется до проверки параметров; все три запроса вернули 401).');
       case 403:
-        parts.add('403 = 账号没有该模型的权限/灰度。');
+        parts.add('403 = у аккаунта нет доступа к этой модели или её тестовому запуску.');
       case 404:
-        parts.add('404 = 端点不对 —— 推荐 '
-            'https://tokenrhythm.studio/v1/decision，或填到 /v1 由应用补全。');
+        parts.add('404 = неверный endpoint. Рекомендуемый адрес: '
+            'https://tokenrhythm.studio/v1/decision; либо укажите /v1, и приложение дополнит путь.');
       case 413:
-        parts.add('413 = 请求体超限（平台 ≤1MiB）—— 问题太长，缩短后再试。');
+        parts.add('413 = превышен лимит тела запроса (на платформе ≤1 МиБ). Сократите вопрос и повторите попытку.');
       case 429:
-        parts.add('429 = 限流 —— 稍等再试。');
+        parts.add('429 = превышен лимит запросов; подождите и повторите попытку.');
       case 422:
         if (modelsCatalogReadable) {
-          parts.add('鉴权通过、模型目录可读，422 多半是模型权限/参数/上游限制。');
+          parts.add('Авторизация прошла, каталог моделей доступен; код 422 обычно означает ограничение доступа к модели, параметров или вышестоящего сервиса.');
         } else {
-          parts.add('422 一般是参数/上游限制：1–16 道题、请求体 ≤1MiB、'
-              '模型固定 NeoHorse-Jev-4B。');
+          parts.add('422 обычно означает ограничение параметров или вышестоящего сервиса: 1–16 вопросов, тело запроса ≤1 МиБ, '
+              'модель фиксирована: NeoHorse-Jev-4B.');
         }
         if (attempts > 1 || retriedAfter422) {
-          parts.add('首次 422 已用仍叫 recommend 的题精简重试一次'
-              '（未改用文档示例的 stop 键）。');
+          parts.add('После первого 422 выполнена одна повторная попытка с сокращённым вопросом, сохранившим ключ recommend '
+              '(ключ stop из примера документации не использовался).');
         }
     }
     return _joinHints(parts);
@@ -914,38 +914,38 @@ abstract final class JevCloudClient {
         : ' · code=${d.serverCode}';
     final trace = (d.traceId == null || d.traceId!.isEmpty)
         ? ''
-        : '（traceId: ${d.traceId}）';
-    final retried = d.attempts > 1 ? '（422 重试一次后仍失败）' : '';
+        : '(traceId: ${d.traceId})';
+    final retried = d.attempts > 1 ? ' (после одной повторной попытки с кодом 422 ошибка сохранилась)' : '';
     final msg = d.serverMessage?.trim() ?? '';
     if (msg.isNotEmpty) {
-      return '决策服务出错（HTTP ${code ?? '—'}$codeTag）：$msg$trace$retried';
+      return 'Ошибка сервиса принятия решений (HTTP ${code ?? '—'}$codeTag): $msg$trace$retried';
     }
     switch (code) {
       case 401:
       case 403:
-        return '决策服务拒绝了密钥（$code$codeTag）—— 401 多为密钥无效，'
-            '403 多为账号还没拿到该模型的权限/灰度，检查 JEV 配置里的 API 密钥。$trace';
+        return 'Сервис принятия решений отклонил ключ ($code$codeTag): 401 обычно означает неверный ключ, '
+            '403 обычно означает отсутствие доступа к модели или её тестовой версии. Проверьте API-ключ JEV. $trace';
       case 404:
-        return '接口地址不对（404$codeTag）—— 推荐地址是 '
-            'https://tokenrhythm.studio/v1/decision，或填到 /v1 由应用补全。';
+        return 'Неверный адрес API (404$codeTag). Рекомендуемый адрес: '
+            'https://tokenrhythm.studio/v1/decision; либо укажите /v1, и приложение дополнит путь.';
       case 413:
-        return '请求体太大（413$codeTag）—— 平台限制 ≤1MiB，问题缩短后再试。$trace';
+        return 'Слишком большое тело запроса (413$codeTag): лимит платформы ≤1 МиБ. Сократите вопрос и повторите попытку. $trace';
       case 422:
-        return '决策服务拒绝了报文（422$codeTag）—— 参数/上游限制：1–16 道题、'
-            '请求体 ≤1MiB、模型固定 NeoHorse-Jev-4B；已自动重试一次。$trace';
+        return 'Сервис принятия решений отклонил запрос (422$codeTag): ограничения параметров или вышестоящего сервиса — 1–16 вопросов, '
+            'тело запроса ≤1 МиБ, модель фиксирована: NeoHorse-Jev-4B; выполнена одна повторная попытка. $trace';
       case 429:
-        return '决策服务限流了（429$codeTag）—— 稍等再试。$trace';
+        return 'Сервис принятия решений ограничил частоту запросов (429$codeTag). Подождите и повторите попытку. $trace';
     }
-    if (code != null) return '决策服务出错（HTTP $code$codeTag）。$trace';
+    if (code != null) return 'Ошибка сервиса принятия решений (HTTP $code$codeTag). $trace';
     return switch (d.transportError) {
       'connectionTimeout' ||
       'receiveTimeout' ||
-      'sendTimeout' => '决策服务超时 —— 检查网络或换个接口地址。',
-      'connectionError' => '连不上决策服务 —— 检查接口地址与网络。',
-      'badCertificate' => '决策服务证书校验失败 —— 检查网络代理或接口地址。',
-      'cancel' => '决策请求已取消。',
-      null => '决策请求失败。',
-      final t => '决策请求失败：$t',
+      'sendTimeout' => 'Превышено время ожидания сервиса принятия решений. Проверьте сеть или измените адрес API.',
+      'connectionError' => 'Не удаётся подключиться к сервису принятия решений. Проверьте адрес API и сеть.',
+      'badCertificate' => 'Не удалось проверить сертификат сервиса принятия решений. Проверьте прокси или адрес API.',
+      'cancel' => 'Запрос на принятие решения отменён.',
+      null => 'Не удалось выполнить запрос на принятие решения.',
+      final t => 'Ошибка запроса на принятие решения: $t',
     };
   }
 }
@@ -978,11 +978,11 @@ abstract final class JevReasoner {
       return null;
     }
     final prompt =
-        '用户在纠结一件事：「$question」\n'
-        '决策结论是：${recommended ? '推荐' : '不推荐'}'
-        '（置信度 ${(confidence * 100).round()}%）。\n'
-        '请用一到两句话给出理由，像朋友一样直接、具体，结合这件事本身；'
-        '不要重复结论，不要提「决策」或「模型」，只输出理由本身。';
+        'Пользователь размышляет над вопросом: «$question»\n'
+        'Вывод: ${recommended ? 'рекомендуется' : 'не рекомендуется'}'
+        ' (уверенность ${(confidence * 100).round()}%).\n'
+        'Объясните причину в одном-двух предложениях, прямо и конкретно, как друг, с учётом самой ситуации; '
+        'не повторяйте вывод, не упоминайте «решение» или «модель», выведите только обоснование.';
     final dio = Dio(
       BaseOptions(
         connectTimeout: const Duration(seconds: 10),
@@ -1253,7 +1253,7 @@ class JevController extends ChangeNotifier {
     if (dir == null) {
       downloads[spec.source] = JevDownloadState(
         phase: JevDownloadPhase.error,
-        error: '拿不到本机存储目录（宿主未返回 deviceProfile）。',
+        error: 'Не удалось получить каталог локального хранилища: хост не вернул профиль устройства.',
       );
       notifyListeners();
       return;
@@ -1266,7 +1266,7 @@ class JevController extends ChangeNotifier {
     downloads[spec.source] = JevDownloadState(
       phase: JevDownloadPhase.downloading,
       total: spec.approxBytes,
-      note: '正在下载权重',
+      note: 'Загрузка весов модели',
     );
     notifyListeners();
 
@@ -1290,7 +1290,7 @@ class JevController extends ChangeNotifier {
             phase: JevDownloadPhase.downloading,
             received: received,
             total: total > 0 ? total : spec.approxBytes,
-            note: '正在下载权重',
+            note: 'Загрузка весов модели',
           );
           notifyListeners();
         },
@@ -1300,7 +1300,7 @@ class JevController extends ChangeNotifier {
         phase: JevDownloadPhase.downloading,
         received: spec.approxBytes,
         total: spec.approxBytes,
-        note: '正在下载配置文件',
+        note: 'Загрузка файла конфигурации',
       );
       notifyListeners();
       await _downloadConfigFiles(dio, spec, dir, token);
@@ -1321,13 +1321,13 @@ class JevController extends ChangeNotifier {
       } else {
         downloads[spec.source] = JevDownloadState(
           phase: JevDownloadPhase.error,
-          error: '下载失败：${e.message ?? e.type.name}',
+          error: 'Не удалось загрузить данные модели (${e.type.name})',
         );
       }
     } catch (e) {
       downloads[spec.source] = JevDownloadState(
         phase: JevDownloadPhase.error,
-        error: '下载失败：$e',
+        error: 'Не удалось загрузить данные модели',
       );
     } finally {
       _cancelTokens.remove(spec.source);
@@ -1359,7 +1359,7 @@ class JevController extends ChangeNotifier {
         if (token.isCancelled) rethrow;
       }
     }
-    throw lastError ?? StateError('下载失败');
+    throw lastError ?? StateError('Не удалось загрузить данные модели');
   }
 
   /// 从配置仓库拉取文件清单并下载所有小体积 tokenizer 与配置文件。
@@ -1377,7 +1377,7 @@ class JevController extends ChangeNotifier {
           cancelToken: token,
         );
         final siblings = (resp.data as Map?)?['siblings'];
-        if (siblings is! List) throw StateError('配置清单格式不对');
+        if (siblings is! List) throw StateError('Неверный формат списка конфигурации');
         for (final s in siblings) {
           if (s is! Map) continue;
           final name = s['rfilename'] as String?;
@@ -1400,12 +1400,12 @@ class JevController extends ChangeNotifier {
         if (token.isCancelled) rethrow;
       }
     }
-    throw lastError ?? StateError('配置文件下载失败');
+    throw lastError ?? StateError('Не удалось загрузить файл конфигурации');
   }
 
   /// 取消指定档位正在进行的本地模型下载。
   void cancelDownload(JevSource source) {
-    _cancelTokens[source]?.cancel('用户取消');
+    _cancelTokens[source]?.cancel('Пользователь отменил операцию');
   }
 
   /// 删除指定档位的本地模型目录并重置其下载状态。
@@ -1448,7 +1448,7 @@ class JevController extends ChangeNotifier {
       switch (config.source) {
         case JevSource.cloud:
           if (!config.cloudReady) {
-            throw JevException('云端接口地址是空的：先去 JEV 配置里恢复预置地址，或填上接口地址。');
+            throw JevException('Адрес облачного API не указан. Восстановите предустановленный адрес в настройках JEV или укажите адрес вручную.');
           }
           final key = await JevStore.readCloudKey();
           final r = await JevCloudClient.decide(
@@ -1461,7 +1461,7 @@ class JevController extends ChangeNotifier {
           lastDiagnostics = r.diagnostics;
           yesProb = r.yesProb;
           thought = r.thought;
-          engineLabel = r.model.isEmpty ? '云端' : '云端 · ${r.model}';
+          engineLabel = r.model.isEmpty ? 'Облако' : 'Облако · ${r.model}';
         case JevSource.local08 || JevSource.local2b:
           final spec = jevSpecFor(config.source)!;
           final dir = modelDirFor(spec) ?? '';
@@ -1472,10 +1472,10 @@ class JevController extends ChangeNotifier {
           if (p == null) {
             throw JevException(
               isDownloaded(config.source)
-                  ? '本地模型已下载好，但本地推理引擎还没接入（决策模型需要'
-                        '双向注意力＋选项读出的专用引擎，在后端接入中）。'
-                        '先切到云端就能体验决策。'
-                  : '本地模型还没下载：先去 JEV 配置里下载 ${spec.displayName}。',
+                  ? 'Локальная модель уже загружена, но локальный движок инференса ещё не подключён (модели принятия решений требуется '
+                        'специализированный движок с двунаправленным вниманием и чтением вариантов; подключение к backend выполняется).'
+                        'Переключитесь на облачный режим, чтобы использовать принятие решений.'
+                  : 'Локальная модель ещё не загружена. Сначала загрузите ${spec.displayName} в настройках JEV.',
             );
           }
           yesProb = p;
@@ -1507,7 +1507,7 @@ class JevController extends ChangeNotifier {
       lastDiagnostics = e.diagnostics;
       return null;
     } catch (e) {
-      lastError = '决策失败：$e';
+      lastError = 'Не удалось выполнить решение';
       return null;
     } finally {
       busy = false;

@@ -55,7 +55,7 @@ class VoiceAsr {
       throw StateError(kVoiceUninstalledError);
     }
     if (!voice.engineReady) {
-      throw StateError('语音模型还没准备好');
+      throw StateError('Голосовая модель ещё не подготовлена');
     }
     final modelPath = voice.sherpaModelPath!;
     final tokensPath = voice.tokensTxtPath!;
@@ -91,7 +91,7 @@ class VoiceAsr {
     final bytes = await File(wavPath).readAsBytes();
     final (samples, sampleRate) = decodeWavPcm16(bytes);
     if (samples.isEmpty) {
-      throw StateError('录音是空的');
+      throw StateError('Запись пуста');
     }
     final stream = _recognizer!.createStream();
     try {
@@ -112,7 +112,7 @@ class VoiceAsr {
   if (bytes.length < 44 ||
       String.fromCharCodes(bytes.sublist(0, 4)) != 'RIFF' ||
       String.fromCharCodes(bytes.sublist(8, 12)) != 'WAVE') {
-    throw const FormatException('不是 WAV 文件');
+    throw const FormatException('Файл не является WAV');
   }
   final view = ByteData.sublistView(bytes);
   var audioFormat = 1;
@@ -138,9 +138,9 @@ class VoiceAsr {
     }
     pos = body + size + (size.isOdd ? 1 : 0);
   }
-  if (dataOffset < 0) throw const FormatException('WAV 里没有 data 块');
+  if (dataOffset < 0) throw const FormatException('В WAV-файле отсутствует блок data');
   if (audioFormat != 1 || bitsPerSample != 16) {
-    throw FormatException('只支持 PCM16 WAV（format=$audioFormat, bits=$bitsPerSample）');
+    throw FormatException('Поддерживается только PCM16 WAV (format=$audioFormat, bits=$bitsPerSample)');
   }
   final frames = dataLength ~/ (2 * channels);
   final out = Float32List(frames);

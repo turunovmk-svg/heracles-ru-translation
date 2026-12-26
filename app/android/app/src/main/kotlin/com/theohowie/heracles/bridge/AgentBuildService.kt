@@ -83,7 +83,7 @@ class AgentBuildService : Service() {
         // ★ 第一步就必须是它（见类注释 ①）；显式给类型，不靠清单推断
         startForeground(NOTIFICATION_ID, buildNotification(currentText), SERVICE_TYPE)
         running = true
-        currentText = intent?.getStringExtra(EXTRA_TEXT) ?: "准备构建…"
+        currentText = intent?.getStringExtra(EXTRA_TEXT) ?: "Подготовка сборки…"
         updateNotification(currentText)
 
         return when (intent?.action) {
@@ -109,11 +109,11 @@ class AgentBuildService : Service() {
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         val ch = NotificationChannel(
             CHANNEL_ID,
-            "构建任务",
+            "Задача сборки",
             // LOW：构建进度不该响铃/震动 —— 它是状态，不是提醒
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "编译 APK / 反编译时的进度提示（关掉它不会中断构建）"
+            description = "Уведомление о ходе сборки APK или декомпиляции (закрытие не прерывает сборку)"
             setShowBadge(false)
         }
         nm.createNotificationChannel(ch)
@@ -128,7 +128,7 @@ class AgentBuildService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("Heracles 正在构建")
+            .setContentTitle("Heracles выполняет сборку")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentIntent(open)
@@ -161,7 +161,7 @@ class AgentBuildService : Service() {
         private var running = false
 
         @Volatile
-        private var currentText = "准备构建…"
+        private var currentText = "Подготовка сборки…"
 
         /** 服务是否在跑（前端可据此显示"后台构建中"）。 */
         fun isRunning(): Boolean = running
@@ -183,7 +183,7 @@ class AgentBuildService : Service() {
         }
 
         /** 开始（或更新）前台服务，并写入一行进度文案。 */
-        fun start(context: Context, text: String = "准备构建…") {
+        fun start(context: Context, text: String = "Подготовка сборки…") {
             currentText = text
             val i = Intent(context, AgentBuildService::class.java).apply {
                 putExtra(EXTRA_TEXT, text)
@@ -211,7 +211,7 @@ class AgentBuildService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val n = Notification.Builder(context, CHANNEL_ID)
-                .setContentTitle("Heracles 正在构建")
+                .setContentTitle("Heracles выполняет сборку")
                 .setContentText(text)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
                 .setContentIntent(open)

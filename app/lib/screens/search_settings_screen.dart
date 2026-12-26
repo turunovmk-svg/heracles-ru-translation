@@ -14,6 +14,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/search_config_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/adaptive_layout.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
@@ -66,7 +67,7 @@ class _SearchSettingsScreenState extends State<SearchSettingsScreen> {
       if (!mounted) return;
       setState(() {
         _loaded = false;
-        _readError = e.toString();
+        _readError = FriendlyError.format(trUserMessage(e.toString())).message;
       });
     }
   }
@@ -82,14 +83,14 @@ class _SearchSettingsScreenState extends State<SearchSettingsScreen> {
       final r = await _service.save(_endpoint.text.trim());
       if (!mounted) return;
       setState(() {
-        _saveMessage = r.ok ? tr('已保存') : r.message;
+        _saveMessage = r.ok ? tr('已保存') : trUserMessage(r.message);
         _saving = false;
       });
       if (r.ok) await _reload();
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _saveMessage = '保存失败：$e';
+        _saveMessage = tr('保存失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
         _saving = false;
       });
     }
@@ -110,7 +111,7 @@ class _SearchSettingsScreenState extends State<SearchSettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _saveMessage = '清除失败：$e';
+        _saveMessage = tr('清除失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
         _saving = false;
       });
     }

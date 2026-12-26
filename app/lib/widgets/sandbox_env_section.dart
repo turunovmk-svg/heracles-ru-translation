@@ -8,7 +8,7 @@
 //   · 隔离档位：只有 process(L1) 已实现；container/vm 必须显示「未实现」+ note，
 //     **禁止画成可用、禁止给安装按钮**；
 //   · 网络策略：whitelistOnly / allowAllOutbound 如实展示；riskLevel=high 打风险标；
-//     riskNote **原样展示**（含"策略级，非硬隔离"）；
+//     riskNote 必须以俄语展示，并保留"策略级、非硬隔离"的安全边界；
 //   · **已安装环境**（2026-12-03 用户重新定义）：
 //       「沙箱可以装载任意环境，每一次的安装记录，就是这个环境安装了就会显示在
 //        这个已安装环境里面。这是一个列表，右侧可以点击移除。意思是**不要在这里
@@ -25,6 +25,7 @@ import 'package:flutter/material.dart';
 
 import '../i18n/l10n.dart';
 import '../services/sandbox_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import 'bw_approval.dart';
@@ -117,7 +118,8 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
       });
       final registryWarning = r.registryWarning;
       if (registryWarning != null && registryWarning.isNotEmpty && mounted) {
-        setState(() => _notes[name] = '${_notes[name]}（$registryWarning）');
+        setState(() => _notes[name] =
+            '${_notes[name]}（${trUserMessage(registryWarning)}）');
       }
       // 成功/失败都重查一次真实状态（不乐观改 UI）
       await _load();
@@ -133,29 +135,55 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   static String _resultText(SandboxEnvInstallResult r,
       {required String name, required bool install}) {
     if (!r.ok) {
-      final why = r.error ?? r.message ?? '未给出原因';
-      return '${install ? '安装' : '移除'}失败：$why';
+      final why = FriendlyError.format(r.error ?? r.message ?? 'Причина не указана').message;
+      final operation =
+          install ? 'Не удалось установить' : 'Не удалось удалить';
+      return '$operation: $why';
     }
     final ver = r.verifiedVersion == null
-        ? '版本未校验'
-        : '版本 ${r.verifiedVersion}';
+        ? 'Версия не проверена'
+        : 'Версия ${r.verifiedVersion}';
     final size = r.approxBytes > 0
-        ? ' · 约 ${(r.approxBytes / (1024 * 1024)).toStringAsFixed(0)} MB'
+        ? ' · примерно ${(r.approxBytes / (1024 * 1024)).toStringAsFixed(0)} МБ'
         : '';
-    return '${install ? '已安装' : '已移除'} $name · $ver$size';
+    return '${install ? 'Установлено' : 'Удалено'}: $name · $ver$size';
   }
 
   /// 将通道或服务异常转换为可读的中文错误提示。
   static String _humanError(Object e) {
     final s = e.toString();
     // 通道未实现/未接通是"能力缺失"，不是用户操作错误
-    if (s.contains('未知方法') || s.contains('MethodNotFound')) {
-      return '当前版本不支持环境管理（通道未实现 envProfile）';
+    if (s.contains('未知方法') || s.contains('MethodNotFound') || s.toLowerCase().contains('метод не поддерживается')) {
+      return 'Эта версия не поддерживает управление окружением (канал envProfile не реализован)';
     }
-    if (s.contains('不存在') || s.contains('not found')) {
-      return '环境服务不可用：$s';
+    final safe = FriendlyError.format(s).message;
+    if (s.contains('不存在') || s.toLowerCase().contains('не найден') || s.toLowerCase().contains('не существует') || s.contains('not found')) {
+      return 'Служба окружения недоступна: $safe';
     }
-    return '读取环境信息失败：$s';
+    return 'Не удалось прочитать сведения об окружении: $safe';
+  }
+
+  /// Переводит известные части предупреждения, сохраняя смысл риска.
+  /// Если остаётся непереведённый китайский текст, не показывает его пользователю.
+  static String _riskNoteText(String source) {
+    final text = source
+        .replaceAll('允许自由出网', 'Разрешён свободный доступ в сеть')
+        .replaceAll(
+          'Agent 可能被提示注入外带数据',
+          'агент может стать целью атаки с внедрением промпта, что может привести к утечке данных',
+        )
+        .replaceAll(
+          '强制力为策略级（代理环境变量 + 包管理器配置 + DNS 约束），非硬隔离',
+          'Ограничения действуют на уровне политик (переменные окружения прокси, настройки пакетного менеджера и ограничения DNS), а не жёсткой изоляции',
+        )
+        .replaceAll(
+          '强制力为策略级，非硬隔离',
+          'Ограничения действуют на уровне политик, а не жёсткой изоляции',
+        );
+    if (RegExp(r'[\u3400-\u9fff]').hasMatch(text)) {
+      return 'Предупреждение: ограничения действуют на уровне политик, а не жёсткой изоляции. Дополнительные сведения о рисках не удалось перевести.';
+    }
+    return text;
   }
 
   /// 已安装的配方（**只列真实的**；未知名字不画成长假开关）。
@@ -256,7 +284,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
             children: [
               Icon(AppIcons.terminal, size: 16, color: h.textDim),
               const SizedBox(width: 8),
-              Text('环境',
+              Text(tr('环境'),
                   style: TextStyle(
                       fontSize: kBodySize,
                       fontWeight: FontWeight.w600,
@@ -274,7 +302,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
           const SizedBox(height: 8),
           if (_degrade != null) ...[
             Text(
-              '当前版本不支持环境管理',
+              'Эта версия не поддерживает управление окружением',
               key: const Key('sandbox-env-degrade'),
               style: TextStyle(
                   fontSize: kBodySize,
@@ -295,7 +323,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
             // ---- 已安装环境（只有真装了的才在这里） ----
             Row(
               children: [
-                Text('已安装环境',
+                Text(tr('已安装环境'),
                     style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w600,
@@ -312,7 +340,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
             if (_installed.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text('还没有安装环境',
+                child: Text(tr('还没有安装环境'),
                     key: const Key('sandbox-env-empty'),
                     style:
                         TextStyle(fontSize: kBodySize, color: h.textFaint)),
@@ -333,8 +361,8 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   Widget _isolationRow(Hue h, SandboxEnvProfile p) {
     final implemented = p.tierImplemented && p.isolationTier == 'process';
     final tierText = implemented
-        ? '已实现（L1 进程级）'
-        : '未实现（${p.isolationTier}）';
+        ? 'Реализовано (уровень L1, изоляция процесса)'
+        : 'Не реализовано (${p.isolationTier})';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -342,7 +370,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
           children: [
             SizedBox(
               width: 76,
-              child: Text('隔离档位',
+              child: Text(tr('隔离档位'),
                   style: TextStyle(fontSize: kBodySize, color: h.textDim)),
             ),
             Expanded(
@@ -360,7 +388,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
         if (!implemented && (p.tierNote ?? '').isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2, left: 76),
-            child: Text(p.tierNote!,
+            child: Text(trUserMessage(p.tierNote!),
                 key: const Key('sandbox-env-tier-note'),
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.4, color: h.textFaint)),
@@ -372,8 +400,8 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   /// 构建网络策略、高风险标识、白名单与代理信息行。
   Widget _networkRows(Hue h, SandboxEnvProfile p) {
     final mode = p.allowAllOutbound
-        ? '自由出网（已开启）'
-        : (p.whitelistOnly ? '仅白名单' : '未限制');
+        ? 'Свободный доступ в сеть (включён)'
+        : (p.whitelistOnly ? 'Только белый список' : 'Без ограничений');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -381,7 +409,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
           children: [
             SizedBox(
               width: 76,
-              child: Text('网络策略',
+              child: Text(tr('网络策略'),
                   style: TextStyle(fontSize: kBodySize, color: h.textDim)),
             ),
             Expanded(
@@ -398,7 +426,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
                   color: h.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(HRadius.sm),
                 ),
-                child: Text('高风险',
+                child: Text(tr('高风险'),
                     style: TextStyle(fontSize: kBodySize, color: h.accent)),
               ),
           ],
@@ -406,7 +434,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
         Padding(
           padding: const EdgeInsets.only(top: 2, left: 76),
           child: Text(
-            p.riskNote,
+            _riskNoteText(p.riskNote),
             key: const Key('sandbox-env-risk-note'),
             style:
                 TextStyle(fontSize: kBodySize, height: 1.4, color: h.textFaint),
@@ -415,15 +443,14 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
         if (p.hosts.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2, left: 76),
-            child: Text('白名单：${p.hosts.take(6).join('、')}'
-                '${p.hosts.length > 6 ? ' 等 ${p.hosts.length} 个' : ''}',
+            child: Text(tr('白名单：{hosts}{more}', args: {'hosts': p.hosts.take(6).join(', '), 'more': p.hosts.length > 6 ? ' и ещё ${p.hosts.length}' : ''}),
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.4, color: h.textFaint)),
           ),
         if (p.proxy.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2, left: 76),
-            child: Text('代理：${p.proxy}',
+            child: Text(tr('代理：{proxy}', args: {'proxy': p.proxy}),
                 style: TextStyle(
                     fontSize: kBodySize, height: 1.4, color: h.textFaint)),
           ),
@@ -434,13 +461,13 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
   /// 构建当前工作区的项目类型识别结果行。
   Widget _projectRow(Hue h) {
     final text = _projectEnvs.isEmpty
-        ? '认不出项目类型（未检测到可识别的项目文件）'
-        : '检测到：${_projectEnvs.join('、')}';
+        ? 'Не удалось определить тип проекта (подходящие файлы не найдены)'
+        : 'Обнаружено: ${_projectEnvs.join(', ')}';
     return Row(
       children: [
         SizedBox(
           width: 76,
-          child: Text('项目识别',
+          child: Text(tr('项目识别'),
               style: TextStyle(fontSize: kBodySize, color: h.textDim)),
         ),
         Expanded(
@@ -471,7 +498,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
           ),
           Expanded(
             child: Text(
-              '已安装',
+              'Установлено',
               key: Key('sandbox-env-$name-status'),
               style: TextStyle(fontSize: kBodySize, color: h.textDim),
             ),
@@ -489,7 +516,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
             TextButton(
               key: Key('sandbox-env-$name-remove'),
               onPressed: _canAct ? () => _run(name, install: false) : null,
-              child: Text('移除',
+              child: Text(tr('移除'),
                   style: TextStyle(
                       fontSize: kBodySize,
                       color: _canAct ? h.accent : h.textFaint)),

@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/models/settings.dart';
 import 'package:heracles/screens/settings_screen.dart';
 import 'package:heracles/services/app_update_service.dart';
@@ -10,6 +12,27 @@ import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   group('AppUpdateService', () {
+    test('known APK download failures are localized in Russian', () {
+      setAppLocale('ru');
+      expect(
+        AppUpdateService.describeDownloadError(
+          const FileSystemException('安装包校验失败（可能返回了网页而非 APK）'),
+        ),
+        'Не удалось проверить установочный файл: вместо APK, возможно, получена веб-страница.',
+      );
+      expect(
+        AppUpdateService.describeDownloadError(
+          const FileSystemException('安装包下载失败'),
+        ),
+        'Не удалось скачать установочный файл.',
+      );
+      final unknown = AppUpdateService.describeDownloadError(
+        const FileSystemException('未知中文下载错误'),
+      );
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(unknown), isFalse,
+          reason: 'Неизвестная китайская ошибка не должна попадать в русское UI.');
+      expect(unknown, 'Операция не выполнена');
+    });
     test('isNewerVersion compares semver numerically', () {
       expect(AppUpdateService.isNewerVersion('v1.0.10', '1.0.9'), isTrue);
       expect(AppUpdateService.isNewerVersion('1.0.11', '1.0.10+50'), isTrue);
@@ -39,14 +62,25 @@ void main() {
       expect(info, isNotNull);
       expect(info!.version, '1.0.11');
       expect(info.tagName, 'v1.0.11');
-      expect(info.notes, contains('自动更新弹窗'));
+      expect(info.notes, 'Описание изменений доступно только на исходном языке.');
+
+      final englishNotes = AppUpdateService.parseReleaseJson(
+        {
+          'tag_name': 'v1.0.12',
+          'body': 'Includes stability improvements.',
+        },
+        source: 'GitHub',
+        fallbackPageUrl: AppUpdateService.kGithubReleasesPage,
+      );
+      expect(englishNotes?.notes, 'Includes stability improvements.');
       expect(info.downloadUrl, endsWith('Heracles-v1.0.11-arm64.apk'));
       expect(info.source, 'Gitee');
     });
   });
 
   group('AboutPage website link & update check', () {
-    testWidgets('tapping 项目官网 opens official website URL', (tester) async {
+    testWidgets('tapping translated project website opens official website URL', (tester) async {
+      setAppLocale('ru');
       Uri? openedUri;
       LaunchMode? openedMode;
 
@@ -66,17 +100,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('项目官网'), 200);
-      await tester.tap(find.text('项目官网'));
+      final websiteLabel = tr('项目官网');
+      await tester.scrollUntilVisible(find.text(websiteLabel), 200);
+      await tester.tap(find.text(websiteLabel));
       await tester.pumpAndSettle();
 
       expect(openedUri, Uri.parse(AppUpdateService.kWebsiteUrl));
       expect(openedMode, LaunchMode.externalApplication);
     });
 
-    testWidgets('showAppUpdateDialog renders Markdown, bouncy 现在更新 button, and installs APK in-app', (
+    testWidgets('showAppUpdateDialog renders localized title and update button, and installs APK in-app', (
       tester,
     ) async {
+      setAppLocale('ru');
       String? downloadedUrl;
       String? installedPath;
 
@@ -122,12 +158,12 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('发现新版本 v1.0.12'), findsOneWidget);
+      expect(find.text('${tr('发现新版本')} v1.0.12'), findsOneWidget);
       expect(find.byType(MarkdownLite), findsOneWidget);
       expect(find.byType(HButton), findsNWidgets(2));
-      expect(find.text('现在更新'), findsOneWidget);
+      expect(find.text(tr('现在更新')), findsOneWidget);
 
-      await tester.tap(find.text('现在更新'));
+      await tester.tap(find.text(tr('现在更新')));
       await tester.pumpAndSettle();
 
       expect(

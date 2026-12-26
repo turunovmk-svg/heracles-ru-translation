@@ -90,23 +90,23 @@ class McpConfigBridge(private val context: Context) {
      * 也不要在连接时给用户一个看不懂的超时）。
      */
     fun save(server: Map<*, *>?): Map<String, Any?> {
-        if (server == null) return failure(ERR_INVALID_CONFIG, "server 不能为空")
+        if (server == null) return failure(ERR_INVALID_CONFIG, "Поле server не должно быть пустым")
 
         val name = (server["name"] as? String)?.trim().orEmpty()
-        if (name.isEmpty()) return failure(ERR_INVALID_CONFIG, "name 不能为空")
+        if (name.isEmpty()) return failure(ERR_INVALID_CONFIG, "Поле name не должно быть пустым")
 
         val transport = (server["transport"] as? String)?.trim().orEmpty()
         if (transport != "stdio" && transport != "http") {
-            return failure(ERR_INVALID_CONFIG, "transport 只能是 stdio 或 http（收到 $transport）")
+            return failure(ERR_INVALID_CONFIG, "Поле transport должно быть stdio или http (получено $transport)")
         }
 
         val command = (server["command"] as? String).orEmpty()
         val url = (server["url"] as? String).orEmpty()
         if (transport == "stdio" && command.isBlank()) {
-            return failure(ERR_INVALID_CONFIG, "stdio 模式必须给 command")
+            return failure(ERR_INVALID_CONFIG, "Для режима stdio необходимо указать command")
         }
         if (transport == "http" && !url.startsWith("http://") && !url.startsWith("https://")) {
-            return failure(ERR_INVALID_CONFIG, "http 模式 url 必须以 http:// 或 https:// 开头")
+            return failure(ERR_INVALID_CONFIG, "В режиме http поле url должно начинаться с http:// или https://")
         }
 
         val env = server["env"]
@@ -128,7 +128,7 @@ class McpConfigBridge(private val context: Context) {
             if (SECRET_HINTS.any { k.uppercase().contains(it) }) {
                 return failure(
                     ERR_SECRET_IN_ENV,
-                    "不要把密钥写进 MCP 环境变量（$k）—— 应使用宿主的安全存储",
+                    "Не сохраняйте секреты в переменных окружения MCP ($k) — используйте защищённое хранилище приложения",
                 )
             }
         }
@@ -156,13 +156,13 @@ class McpConfigBridge(private val context: Context) {
         }
         if (!replaced) arr.put(obj)
 
-        if (!writeArray(arr)) return failure(ERR_INVALID_CONFIG, "保存失败（写入 prefs 出错）")
+        if (!writeArray(arr)) return failure(ERR_INVALID_CONFIG, "Не удалось сохранить настройки (ошибка записи prefs)")
         return mapOf("ok" to true)
     }
 
     /** 删除（未知 ⇒ `deleted:false`，**不报错** —— 幂等删除）。 */
     fun delete(name: String): Map<String, Any?> {
-        if (name.isBlank()) return failure(ERR_INVALID_CONFIG, "name 不能为空")
+        if (name.isBlank()) return failure(ERR_INVALID_CONFIG, "Поле name не должно быть пустым")
         val arr = readArray()
         val kept = JSONArray()
         var deleted = false
@@ -175,7 +175,7 @@ class McpConfigBridge(private val context: Context) {
             }
         }
         if (!deleted) return mapOf("ok" to true, "deleted" to false)
-        if (!writeArray(kept)) return failure(ERR_INVALID_CONFIG, "删除失败（写入 prefs 出错）")
+        if (!writeArray(kept)) return failure(ERR_INVALID_CONFIG, "Не удалось удалить запись (ошибка записи prefs)")
         return mapOf("ok" to true, "deleted" to true)
     }
 

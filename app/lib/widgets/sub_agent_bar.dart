@@ -6,6 +6,8 @@ import 'package:heracles_backend/sub_agent.dart' as hsr;
 
 import '../i18n/l10n.dart';
 import '../services/sub_agent_controller.dart';
+import '../services/friendly_error.dart';
+import 'tool_call_card.dart';
 import '../theme/cupertino_kit.dart';
 
 class SubAgentBar extends StatefulWidget {
@@ -26,6 +28,45 @@ class SubAgentBar extends StatefulWidget {
   final ValueChanged<List<hsr.Data>>? onAgentsChanged;
   @override
   State<SubAgentBar> createState() => _SubAgentBarState();
+}
+
+String _detailFieldLabel(Object? raw) {
+  final key = raw?.toString() ?? '';
+  const labels = <String, String>{
+    'id': 'Идентификатор',
+    'agent_id': 'ID агента',
+    'root_agent_id': 'ID корневой задачи',
+    'task_id': 'ID задачи',
+    'status': 'Статус',
+    'created_at': 'Создано',
+    'completed_at': 'Завершено',
+    'updated_at': 'Обновлено',
+    'objective': 'Цель',
+    'result_summary': 'Итог',
+    'submitted_result': 'Переданный результат',
+    'version': 'Версия',
+    'reason': 'Причина',
+    'tool_name': 'Инструмент',
+    'is_side_effect': 'Побочный эффект',
+    'arguments_json': 'Аргументы (JSON)',
+    'output_text': 'Вывод',
+    'error_message': 'Сообщение об ошибке',
+    'title': 'Название',
+    'uri_or_content': 'Ссылка или содержимое',
+    'content': 'Содержимое',
+    'message_type': 'Тип сообщения',
+    'from_agent_id': 'От агента',
+    'to_agent_id': 'К агенту',
+    'sequence': 'Порядок',
+    'kind': 'Тип',
+    'detail': 'Подробности',
+    'profile_id': 'Профиль',
+    'model_id': 'Модель',
+  };
+  final translated = labels[key];
+  if (translated != null) return translated;
+  if (RegExp(r'[\u3400-\u9fff]').hasMatch(key)) return tr(key);
+  return key;
 }
 
 class _SubAgentBarState extends State<SubAgentBar> {
@@ -110,20 +151,20 @@ class _SubAgentBarState extends State<SubAgentBar> {
           final consent = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Text('上次操作结果未知'),
+              title: Text(tr('上次操作结果未知')),
               content: SingleChildScrollView(
                 child: SelectableText(
-                  '请先核对执行现场。恢复后将跳过这些操作，不会自动重放。\n${unknown.join('\n')}',
+                  'Найдены незавершённые действия с возможными побочными эффектами: ${unknown.length}. Перед продолжением проверьте их состояние. После возобновления они будут пропущены и не будут автоматически повторены.',
                 ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('暂不恢复'),
+                  child: Text(tr('暂不恢复')),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('已核对，跳过并恢复'),
+                  child: Text(tr('已核对，跳过并恢复')),
                 ),
               ],
             ),
@@ -140,7 +181,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
         text = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(edit ? '修改目标' : '发送指令'),
+            title: Text(edit ? tr('修改目标') : tr('发送指令')),
             content: TextFormField(
               initialValue: value,
               autofocus: true,
@@ -150,11 +191,11 @@ class _SubAgentBarState extends State<SubAgentBar> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('取消'),
+                child: Text(tr('取消')),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, value.trim()),
-                child: const Text('发送'),
+                child: Text(tr('发送')),
               ),
             ],
           ),
@@ -167,12 +208,33 @@ class _SubAgentBarState extends State<SubAgentBar> {
       if (mounted) {
         showIosToast(
           context,
-          tr('操作失败 {err}', args: {'err': '$e'}),
+          tr('操作失败 {err}', args: {'err': FriendlyError.format(e.toString()).message}),
         );
       }
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  String _statusLabel(Object? value) => switch (value?.toString().toUpperCase()) {
+    'CREATED' => 'Создана',
+    'QUEUED' => 'В очереди',
+    'RUNNING' => 'Выполняется',
+    'WAITING_INPUT' => 'Ожидает ввода',
+    'WAITING_APPROVAL' => 'Ожидает подтверждения',
+    'PAUSED' => 'Приостановлена',
+    'INTERRUPTED' => 'Прервана',
+    'COMPLETED' => 'Завершена',
+    'FAILED' => 'Ошибка',
+    'CANCELLED' => 'Отменена',
+    _ => 'Неизвестный статус',
+  };
+
+  String _actionLabel(Object? value) {
+    final raw = value?.toString().trim() ?? '';
+    if (raw.isEmpty) return 'Нет активного действия';
+    final label = friendlyToolName(raw);
+    return label == raw ? 'Инструмент: $raw' : label;
   }
 
   Future<void> details(hsr.Data a) async {
@@ -202,17 +264,17 @@ class _SubAgentBarState extends State<SubAgentBar> {
               '${a['profile_id']} · ${a['model_id']}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            Text("${a['status']} · 第 ${a['depth']} 层 · v${a['version'] ?? 1}"),
+              Text('${_statusLabel(a['status'])} · Уровень ${a['depth'] ?? 0} · v${a['version'] ?? 1}'),
             SelectableText('${a['objective']}\n${a['result_summary'] ?? ''}'),
             if (!status.terminal)
               Wrap(
                 spacing: 8,
                 children: [
                   for (final item in [
-                    ('message', '发送指令'),
-                    ('update', '修改目标'),
-                    if (status.active) ('pause', '暂停') else ('resume', '恢复'),
-                    ('cancel', '取消任务'),
+                    ('message', 'Отправить инструкцию'),
+                    ('update', 'Изменить цель'),
+                    if (status.active) ('pause', 'Приостановить') else ('resume', 'Возобновить'),
+                    ('cancel', 'Отменить задачу'),
                   ])
                     OutlinedButton(
                       onPressed: () => Navigator.pop(context, item.$1),
@@ -222,14 +284,14 @@ class _SubAgentBarState extends State<SubAgentBar> {
               ),
             for (final group in data.entries)
               ExpansionTile(
-                title: Text(group.key),
+                title: Text(trIfNeeded(group.key)),
                 children: [
                   for (final row in group.value as List)
                     ListTile(
                       title: SelectableText(
                         (row as Map).entries
                             .where((e) => e.value != null)
-                            .map((e) => '${e.key}  ${e.value}')
+                            .map((e) => '${_detailFieldLabel(e.key)}  ${e.value}')
                             .join('\n'),
                       ),
                     ),
@@ -285,7 +347,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                   ),
                   Expanded(
                     child: Text(
-                      '子任务 $count 运行 · $done 完成 · $failed 失败',
+                      'Подзадач: $count · выполнено: $done · ошибок: $failed',
                       style: Theme.of(context).textTheme.labelMedium,
                     ),
                   ),
@@ -298,7 +360,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                     Icon(
                       AppIcons.error,
                       color: colors.error,
-                      semanticLabel: '汇总失败',
+                      semanticLabel: tr('汇总失败'),
                     ),
                   const SizedBox(width: 12),
                   Icon(
@@ -308,8 +370,8 @@ class _SubAgentBarState extends State<SubAgentBar> {
                         ? colors.primary
                         : colors.outline,
                     semanticLabel: data['foreground'] == true
-                        ? '前台服务运行中'
-                        : '前台服务已停止',
+                        ? 'Фоновая служба работает'
+                        : 'Фоновая служба остановлена',
                   ),
                 ],
               ),
@@ -326,7 +388,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                 children: [
                   if (queue.isNotEmpty) ...[
                     Text(
-                      '待审批 · ${queue.length}',
+                      'Ожидают подтверждения · ${queue.length}',
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                     for (final q in queue.take(1))
@@ -337,7 +399,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               SelectableText(
-                                '${q['profile_id']} · ${q['agent_id']}\n${q['reason']}\n${q['tool_name']}\n${q['arguments_json']}',
+                                '${q['profile_id']} · ${q['agent_id']}\n${trUserMessage(q['reason']?.toString() ?? '')}\n${friendlyToolName(q['tool_name']?.toString() ?? '')}\n${q['arguments_json']}',
                               ),
                               Wrap(
                                 children: [
@@ -352,7 +414,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                                               'deny',
                                               approval: q['id'] as String,
                                             ),
-                                      child: const Text('拒绝'),
+                                      child: Text(tr('拒绝')),
                                     ),
                                     FilledButton(
                                       onPressed: busy
@@ -362,7 +424,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                                               'approve',
                                               approval: q['id'] as String,
                                             ),
-                                      child: const Text('允许一次'),
+                                      child: Text(tr('允许一次')),
                                     ),
                                   ],
                                 ],
@@ -374,7 +436,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                   ],
                   for (final root in interruptedRoots)
                     ListTile(
-                      title: const Text('汇总中断'),
+                      title: Text(tr('汇总中断')),
                       subtitle: Text(
                         root['objective'] as String,
                         maxLines: 2,
@@ -382,16 +444,16 @@ class _SubAgentBarState extends State<SubAgentBar> {
                       ),
                       trailing: FilledButton(
                         onPressed: busy ? null : () => act(root, 'resume'),
-                        child: const Text('恢复汇总'),
+                        child: Text(tr('恢复汇总')),
                       ),
                     ),
                   for (final root in failedRoots)
                     ExpansionTile(
-                      title: const Text('汇总失败，查看保留的结果'),
+                      title: Text(tr('汇总失败，查看保留的结果')),
                       subtitle: Text(root['objective'] as String),
                       children: [
                         SelectableText(
-                          root['result_summary']?.toString() ?? '暂无汇总',
+                          root['result_summary']?.toString() ?? 'Сводка отсутствует',
                         ),
                       ],
                     ),
@@ -414,14 +476,14 @@ class _SubAgentBarState extends State<SubAgentBar> {
       children: [
         LinearProgressIndicator(
           value: done / agents.length,
-          semanticsLabel: '已完成 $done / ${agents.length}',
+          semanticsLabel: tr('已完成 {done} / {total}', args: {'done': done, 'total': agents.length}),
         ),
         for (final failed in agents.where((a) => a['status'] == 'FAILED'))
           TextButton.icon(
             onPressed: () => details(failed),
             icon: const Icon(AppIcons.error),
             label: Text(
-              "查看失败节点 · ${failed['objective']}",
+              "Посмотреть узел с ошибкой · ${failed['objective']}",
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -448,7 +510,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
           key: PageStorageKey(a['id']),
           initiallyExpanded: true,
           title: Text(
-            "第 ${(a['depth'] as int) + 1} 层 · ${children.length} 个子任务",
+            "Уровень ${(a['depth'] as int) + 1} · подзадач: ${children.length}",
           ),
           childrenPadding: const EdgeInsets.only(left: 16),
           children: [for (final c in children) _node(c, agents)],
@@ -473,7 +535,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: Text(
-        '${a['status']} · ${a['model_id']}\nStep ${a['steps']} · ${a['action'] ?? a['status']} · ${a['token_used']} tokens · ${start == null ? 0 : end.difference(start).inSeconds}s',
+        '${_statusLabel(a['status'])} · ${a['model_id']}\nШагов: ${a['steps']} · ${_actionLabel(a['action'])} · ${a['token_used']} токенов · ${start == null ? 0 : end.difference(start).inSeconds} с',
         style: TextStyle(
           color: state == hsr.AgentStatus.failed
               ? color.error
@@ -488,13 +550,13 @@ class _SubAgentBarState extends State<SubAgentBar> {
               enabled: !busy,
               onSelected: (v) => act(a, v),
               itemBuilder: (_) => [
-                const PopupMenuItem(value: 'message', child: Text('发送指令')),
-                const PopupMenuItem(value: 'update', child: Text('修改目标')),
+                PopupMenuItem(value: 'message', child: Text(tr('发送指令'))),
+                PopupMenuItem(value: 'update', child: Text(tr('修改目标'))),
                 if (state.active)
-                  const PopupMenuItem(value: 'pause', child: Text('暂停'))
+                  PopupMenuItem(value: 'pause', child: const Text('Приостановить'))
                 else
-                  const PopupMenuItem(value: 'resume', child: Text('恢复')),
-                const PopupMenuItem(value: 'cancel', child: Text('取消任务')),
+                  PopupMenuItem(value: 'resume', child: Text(tr('恢复'))),
+                PopupMenuItem(value: 'cancel', child: Text(tr('取消任务'))),
               ],
             ),
     );

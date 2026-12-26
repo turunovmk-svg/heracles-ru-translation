@@ -21,6 +21,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:heracles/i18n/l10n.dart';
 
 import '../services/bot_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/adaptive_layout.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
@@ -75,13 +76,13 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
 
           return ListView(
             children: [
-              const SettingsSectionLabel('通道'),
+              SettingsSectionLabel(tr('通道')),
               SettingsGroupCard(
                 children: [
                   _channelRow(
                     key: const Key('robot-channel-feishu'),
                     leading: FeishuIcon(size: 20, color: h.text),
-                    title: '飞书',
+                    title: tr('飞书'),
                     subtitle: _subtitleFor(feishu),
                     snapshot: feishu,
                     onTap: () => unawaited(_openFeishuSheet()),
@@ -89,7 +90,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
                   _channelRow(
                     key: const Key('robot-channel-qq-official'),
                     leading: QqIcon(size: 20, color: h.text),
-                    title: 'QQ 官方',
+                    title: tr('QQ 官方'),
                     subtitle: _subtitleFor(qqOfficial),
                     snapshot: qqOfficial,
                     onTap: () => unawaited(_openQqOfficialSheet()),
@@ -97,7 +98,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
                   _channelRow(
                     key: const Key('robot-channel-wechat-claw'),
                     leading: WeChatIcon(size: 20, color: h.text),
-                    title: '微信 ClawBot',
+                    title: tr('微信 ClawBot'),
                     subtitle: _subtitleFor(wechatClaw),
                     snapshot: wechatClaw,
                     onTap: () => unawaited(_openWechatClawSheet()),
@@ -123,10 +124,10 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
                       size: 20,
                       color: h.text,
                     ),
-                    title: '微信主动关怀',
+                    title: tr('微信主动关怀'),
                     subtitle: _careSubtitle(_svc.wechatCareConfig),
                     trailing: SettingsPill(
-                      _svc.wechatCareConfig.enabled ? '已开启' : '未开启',
+                      _svc.wechatCareConfig.enabled ? tr('已开启') : tr('未开启'),
                       filled: _svc.wechatCareConfig.enabled,
                       key: const Key('robot-wechat-care-status'),
                     ),
@@ -163,7 +164,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
       return snap.failureReason;
     }
     if (snap.queuedCount > 0) {
-      return '待处理 ${snap.queuedCount} 条';
+      return tr('待处理 {count} 条', args: {'count': snap.queuedCount});
     }
     return null;
   }
@@ -200,7 +201,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
     if (!mounted) return;
     final saved = await showHSheet<bool>(
       context,
-      title: '飞书',
+      title: tr('飞书'),
       maxHeightFactor: 0.88,
       builder: (_) => _FeishuSheetBody(
         service: _svc,
@@ -209,7 +210,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
       ),
     );
     if (saved == true && mounted) {
-      showHToast(context, '已绑定并保存飞书配置', kind: HToastKind.success);
+      showHToast(context, tr('已绑定并保存飞书配置'), kind: HToastKind.success);
     }
   }
 
@@ -220,7 +221,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
     if (!mounted) return;
     final saved = await showHSheet<bool>(
       context,
-      title: 'QQ 官方机器人',
+      title: tr('QQ 官方机器人'),
       maxHeightFactor: 0.85,
       builder: (_) => _QqOfficialSheetBody(
         service: _svc,
@@ -229,7 +230,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
       ),
     );
     if (saved == true && mounted) {
-      showHToast(context, '已保存 QQ 官方配置', kind: HToastKind.success);
+      showHToast(context, tr('已保存 QQ 官方配置'), kind: HToastKind.success);
     }
   }
 
@@ -240,7 +241,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
     if (!mounted) return;
     final saved = await showHSheet<bool>(
       context,
-      title: '微信 ClawBot',
+      title: tr('微信 ClawBot'),
       maxHeightFactor: 0.88,
       builder: (_) => _WechatClawSheetBody(
         service: _svc,
@@ -249,7 +250,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
       ),
     );
     if (saved == true && mounted) {
-      showHToast(context, '已绑定并保存微信 ClawBot', kind: HToastKind.success);
+      showHToast(context, tr('已绑定并保存微信 ClawBot'), kind: HToastKind.success);
     }
   }
 
@@ -257,14 +258,14 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
   String? _careSubtitle(WechatCareConfig cfg) {
     if (!cfg.enabled) return null;
     final iv = cfg.intervalMinutes >= 60
-        ? '${cfg.intervalMinutes ~/ 60} 小时'
-        : '${cfg.intervalMinutes} 分钟';
+        ? tr('{count} 小时', args: {'count': cfg.intervalMinutes ~/ 60})
+        : tr('{count} 分钟', args: {'count': cfg.intervalMinutes});
     if (cfg.quietStartHour == cfg.quietEndHour) {
-      return '每 $iv';
+      return tr('每 {interval}', args: {'interval': iv});
     }
     final qs = cfg.quietStartHour.toString().padLeft(2, '0');
     final qe = cfg.quietEndHour.toString().padLeft(2, '0');
-    return '每 $iv · $qs:00–$qe:00 勿扰';
+    return tr('每 {interval} · {start}:00–{end}:00 勿扰', args: {'interval': iv, 'start': qs, 'end': qe});
   }
 
   /// 打开微信主动关怀配置抽屉并在保存后提示。
@@ -272,12 +273,12 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
     if (!mounted) return;
     final saved = await showHSheet<bool>(
       context,
-      title: '微信主动关怀',
+      title: tr('微信主动关怀'),
       maxHeightFactor: 0.85,
       builder: (_) => _WechatCareSheetBody(service: _svc),
     );
     if (saved == true && mounted) {
-      showHToast(context, '已保存主动关怀配置', kind: HToastKind.success);
+      showHToast(context, tr('已保存主动关怀配置'), kind: HToastKind.success);
     }
   }
 
@@ -299,7 +300,7 @@ class _RobotAccessScreenState extends State<RobotAccessScreen> {
       ),
     );
     if (saved == true && mounted) {
-      showHToast(context, '已保存 OneBot 配置', kind: HToastKind.success);
+      showHToast(context, tr('已保存 OneBot 配置'), kind: HToastKind.success);
     }
   }
 }
@@ -348,10 +349,10 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
 
   /// 将心跳间隔分钟数格式化为分段控件显示标签。
   String _intervalLabel(int minutes) => switch (minutes) {
-        30 => '30分',
-        60 => '1小时',
-        120 => '2小时',
-        _ => '4小时',
+        30 => tr('30分'),
+        60 => tr('1小时'),
+        120 => tr('2小时'),
+        _ => tr('4小时'),
       };
 
   /// 构建微信主动关怀开关、间隔、勿扰及保存操作表单。
@@ -364,13 +365,13 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
       children: [
         _sheetSwitchTile(
           context,
-          '开启心跳主动关怀',
+          tr('开启心跳主动关怀'),
           _enabled,
           (v) => setState(() => _enabled = v),
         ),
         const SizedBox(height: HSpace.md),
         Text(
-          '心跳间隔',
+          tr('心跳间隔'),
           style: TextStyle(
             fontSize: kBodySize,
             fontWeight: FontWeight.w500,
@@ -388,7 +389,7 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
         const SizedBox(height: HSpace.md),
         _sheetSwitchTile(
           context,
-          '夜间勿扰（23:00–08:00）',
+          tr('夜间勿扰（23:00–08:00）'),
           _quietNight,
           (v) => setState(() => _quietNight = v),
         ),
@@ -396,15 +397,15 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
         HTextField(
           key: const Key('wechat-care-custom-msg'),
           controller: _customCtrl,
-          label: '关怀偏好提示（留空由智能体自动结合记忆与任务生成）',
-          hint: '例如：多提醒天气变化、喝水和下班休息',
+          label: tr('关怀偏好提示（留空由智能体自动结合记忆与任务生成）'),
+          hint: tr('例如：多提醒天气变化、喝水和下班休息'),
         ),
         const SizedBox(height: HSpace.lg),
         HButtonRow(
           children: [
             HButton(
               key: const Key('wechat-care-send-now'),
-              label: '立即发送',
+              label: tr('立即发送'),
               variant: HButtonVariant.secondary,
               busy: _sending,
               onPressed: _sending
@@ -425,14 +426,14 @@ class _WechatCareSheetBodyState extends State<_WechatCareSheetBody> {
                       setState(() => _sending = false);
                       showHToast(
                         context,
-                        r.message,
+                        r.ok ? tr('已发送') : FriendlyError.format(trUserMessage(r.message)).message,
                         kind: r.ok ? HToastKind.success : HToastKind.error,
                       );
                     },
             ),
             HButton(
               key: const Key('wechat-care-save'),
-              label: '保存',
+              label: tr('保存'),
               variant: HButtonVariant.primary,
               onPressed: () async {
                 await widget.service.saveWechatCareConfig(
@@ -563,7 +564,7 @@ class _QrBindCard extends StatelessWidget {
           HButtonRow(
             children: [
               HButton(
-                label: '刷新二维码',
+                label: tr('刷新二维码'),
                 variant: HButtonVariant.secondary,
                 compact: true,
                 onPressed: loading ? null : onRefresh,
@@ -585,7 +586,7 @@ class _QrBindCard extends StatelessWidget {
                             await Clipboard.setData(
                                 ClipboardData(text: qrData!));
                             if (context.mounted) {
-                              showHToast(context, '已复制授权链接');
+                              showHToast(context, tr('已复制授权链接'));
                             }
                           }
                         }
@@ -668,7 +669,7 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
     _pollTimer?.cancel();
     setState(() {
       _qrLoading = true;
-      _qrStatus = '正在生成飞书二维码…';
+      _qrStatus = tr('正在生成飞书二维码…');
     });
     try {
       final session =
@@ -677,7 +678,7 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
       setState(() {
         _qrLoading = false;
         _qrSession = session;
-        _qrStatus = '使用飞书扫描二维码确认绑定';
+        _qrStatus = tr('使用飞书扫描二维码确认绑定');
       });
       _pollTimer = Timer.periodic(
         Duration(seconds: session.intervalSec),
@@ -701,7 +702,7 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
             }
             setState(() {
               _enabled = true;
-              _qrStatus = '绑定成功，正在连接…';
+              _qrStatus = tr('绑定成功，正在连接…');
             });
             await widget.service.saveFeishu(
               appId: _appIdCtrl.text,
@@ -713,10 +714,10 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
             if (mounted) Navigator.of(context).pop(true);
           } else if (res.status == 'expired') {
             t.cancel();
-            setState(() => _qrStatus = '二维码已过期，请刷新');
+            setState(() => _qrStatus = tr('二维码已过期，请刷新'));
           } else if (res.status == 'denied') {
             t.cancel();
-            setState(() => _qrStatus = '已取消授权');
+            setState(() => _qrStatus = tr('已取消授权'));
           }
         },
       );
@@ -724,7 +725,7 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
       if (!mounted) return;
       setState(() {
         _qrLoading = false;
-        _qrStatus = '$e';
+        _qrStatus = FriendlyError.format(trUserMessage('$e')).message;
       });
     }
   }
@@ -740,7 +741,7 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
           key: const Key('feishu-mode-seg'),
           value: _mode,
           options: _BindMode.values,
-          labelOf: (m) => m == _BindMode.qr ? '扫码绑定' : '手动配置',
+          labelOf: (m) => m == _BindMode.qr ? tr('扫码绑定') : tr('手动配置'),
           onChanged: (m) {
             setState(() => _mode = m);
             if (m == _BindMode.qr && _qrSession == null && !_qrLoading) {
@@ -757,47 +758,47 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
             loading: _qrLoading,
             qrData: _qrSession?.verificationUri,
             statusText: _qrStatus,
-            openAppLabel: '打开飞书',
+            openAppLabel: tr('打开飞书'),
             onRefresh: () => unawaited(_startQrBind()),
           )
         else ...[
           _sheetSwitchTile(
-              context, '启用飞书通道', _enabled, (v) => setState(() => _enabled = v)),
+              context, tr('启用飞书通道'), _enabled, (v) => setState(() => _enabled = v)),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('feishu-app-id'),
             controller: _appIdCtrl,
-            label: 'App ID',
+            label: 'ID приложения',
             hint: 'cli_xxxxxxxxxx',
           ),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('feishu-app-secret'),
             controller: _secretCtrl,
-            label: 'App Secret',
-            hint: '飞书开放平台应用密钥',
+            label: 'Секрет приложения',
+            hint: tr('飞书开放平台应用密钥'),
             obscureText: true,
           ),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('feishu-base-url'),
             controller: _baseUrlCtrl,
-            label: '接口地址',
+            label: tr('接口地址'),
             hint: ContractBot.feishuDefaultBaseUrl,
           ),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('feishu-admins'),
             controller: _adminsCtrl,
-            label: '允许的用户 open_id（留空不限）',
-            hint: 'ou_xxx，多个用逗号分隔',
+            label: tr('允许的用户 open_id（留空不限）'),
+            hint: tr('ou_xxx，多个用逗号分隔'),
           ),
           const SizedBox(height: HSpace.lg),
           HButtonRow(
             children: [
               HButton(
                 key: const Key('feishu-test'),
-                label: '测试连接',
+                label: tr('测试连接'),
                 variant: HButtonVariant.secondary,
                 busy: _testing,
                 onPressed: _testing
@@ -813,14 +814,14 @@ class _FeishuSheetBodyState extends State<_FeishuSheetBody> {
                         setState(() => _testing = false);
                         showHToast(
                           context,
-                          r.message,
+                          r.ok ? tr('连接成功') : FriendlyError.format(trUserMessage(r.message)).message,
                           kind: r.ok ? HToastKind.success : HToastKind.error,
                         );
                       },
               ),
               HButton(
                 key: const Key('feishu-save'),
-                label: '保存',
+                label: tr('保存'),
                 variant: HButtonVariant.primary,
                 onPressed: () async {
                   await widget.service.saveFeishu(
@@ -898,35 +899,35 @@ class _QqOfficialSheetBodyState extends State<_QqOfficialSheetBody> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _sheetSwitchTile(
-            context, '启用 QQ 官方通道', _enabled, (v) => setState(() => _enabled = v)),
+            context, tr('启用 QQ 官方通道'), _enabled, (v) => setState(() => _enabled = v)),
         const SizedBox(height: HSpace.sm),
         _sheetSwitchTile(
-            context, '沙箱环境', _sandbox, (v) => setState(() => _sandbox = v)),
+            context, tr('沙箱环境'), _sandbox, (v) => setState(() => _sandbox = v)),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('qq-official-app-id'),
           controller: _appIdCtrl,
-          label: 'AppID',
-          hint: 'QQ 开放平台机器人 AppID',
+          label: 'ID приложения',
+          hint: tr('QQ 开放平台机器人 AppID'),
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('qq-official-secret'),
           controller: _secretCtrl,
-          label: 'ClientSecret',
-          hint: 'QQ 开放平台机器人密钥',
+          label: 'Секрет клиента',
+          hint: tr('QQ 开放平台机器人密钥'),
           obscureText: true,
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('qq-official-admins'),
           controller: _adminsCtrl,
-          label: '允许的用户 openid（留空不限）',
-          hint: '多个用逗号分隔',
+          label: tr('允许的用户 openid（留空不限）'),
+          hint: tr('多个用逗号分隔'),
         ),
         const SizedBox(height: HSpace.md),
         HButton(
-          label: '前往 QQ 开放平台扫码创建机器人',
+          label: tr('前往 QQ 开放平台扫码创建机器人'),
           variant: HButtonVariant.outlined,
           compact: true,
           expand: true,
@@ -942,7 +943,7 @@ class _QqOfficialSheetBodyState extends State<_QqOfficialSheetBody> {
           children: [
             HButton(
               key: const Key('qq-official-test'),
-              label: '测试连接',
+              label: tr('测试连接'),
               variant: HButtonVariant.secondary,
               busy: _testing,
               onPressed: _testing
@@ -958,14 +959,14 @@ class _QqOfficialSheetBodyState extends State<_QqOfficialSheetBody> {
                       setState(() => _testing = false);
                       showHToast(
                         context,
-                        r.message,
+                        r.ok ? tr('连接成功') : FriendlyError.format(trUserMessage(r.message)).message,
                         kind: r.ok ? HToastKind.success : HToastKind.error,
                       );
                     },
             ),
             HButton(
               key: const Key('qq-official-save'),
-              label: '保存',
+              label: tr('保存'),
               variant: HButtonVariant.primary,
               onPressed: () async {
                 await widget.service.saveQqOfficial(
@@ -1049,7 +1050,7 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
     _pollTimer?.cancel();
     setState(() {
       _qrLoading = true;
-      _qrStatus = '正在生成微信二维码…';
+      _qrStatus = tr('正在生成微信二维码…');
     });
     try {
       final session =
@@ -1058,7 +1059,7 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
       setState(() {
         _qrLoading = false;
         _qrSession = session;
-        _qrStatus = '使用微信扫描二维码确认绑定';
+        _qrStatus = tr('使用微信扫描二维码确认绑定');
       });
       _pollTimer = Timer.periodic(const Duration(seconds: 2), (t) async {
         final res = await widget.service.pollWechatQr(
@@ -1077,7 +1078,7 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
           }
           setState(() {
             _enabled = true;
-            _qrStatus = '绑定成功，正在连接…';
+            _qrStatus = tr('绑定成功，正在连接…');
           });
           await widget.service.saveWechatClaw(
             botToken: _tokenCtrl.text,
@@ -1087,17 +1088,17 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
           );
           if (mounted) Navigator.of(context).pop(true);
         } else if (res.status == 'scaned') {
-          setState(() => _qrStatus = '已扫码，请在微信点确认');
+          setState(() => _qrStatus = tr('已扫码，请在微信点确认'));
         } else if (res.status == 'expired') {
           t.cancel();
-          setState(() => _qrStatus = '二维码已过期，请刷新');
+          setState(() => _qrStatus = tr('二维码已过期，请刷新'));
         }
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _qrLoading = false;
-        _qrStatus = '$e';
+        _qrStatus = FriendlyError.format(trUserMessage('$e')).message;
       });
     }
   }
@@ -1113,7 +1114,7 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
           key: const Key('wechat-claw-mode-seg'),
           value: _mode,
           options: _BindMode.values,
-          labelOf: (m) => m == _BindMode.qr ? '扫码绑定' : '手动配置',
+          labelOf: (m) => m == _BindMode.qr ? tr('扫码绑定') : tr('手动配置'),
           onChanged: (m) {
             setState(() => _mode = m);
             if (m == _BindMode.qr && _qrSession == null && !_qrLoading) {
@@ -1130,17 +1131,17 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
             loading: _qrLoading,
             qrData: _qrSession?.qrContent,
             statusText: _qrStatus,
-            openAppLabel: '打开微信',
+            openAppLabel: tr('打开微信'),
             onRefresh: () => unawaited(_startQrLogin()),
           )
         else ...[
           _sheetSwitchTile(
-              context, '启用微信 ClawBot', _enabled, (v) => setState(() => _enabled = v)),
+              context, tr('启用微信 ClawBot'), _enabled, (v) => setState(() => _enabled = v)),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('wechat-claw-token'),
             controller: _tokenCtrl,
-            label: 'Bot Token',
+            label: 'Токен бота',
             hint: 'ilink_bot_token',
             obscureText: true,
           ),
@@ -1148,22 +1149,22 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
           HTextField(
             key: const Key('wechat-claw-base-url'),
             controller: _baseUrlCtrl,
-            label: 'iLink 地址',
+            label: tr('iLink 地址'),
             hint: ContractBot.wechatClawDefaultBaseUrl,
           ),
           const SizedBox(height: HSpace.md),
           HTextField(
             key: const Key('wechat-claw-admins'),
             controller: _adminsCtrl,
-            label: '允许的微信用户 ID（留空不限）',
-            hint: '多个用逗号分隔',
+            label: tr('允许的微信用户 ID（留空不限）'),
+            hint: tr('多个用逗号分隔'),
           ),
           const SizedBox(height: HSpace.lg),
           HButtonRow(
             children: [
               HButton(
                 key: const Key('wechat-claw-test'),
-                label: '测试连接',
+                label: tr('测试连接'),
                 variant: HButtonVariant.secondary,
                 busy: _testing,
                 onPressed: _testing
@@ -1178,14 +1179,14 @@ class _WechatClawSheetBodyState extends State<_WechatClawSheetBody> {
                         setState(() => _testing = false);
                         showHToast(
                           context,
-                          r.message,
+                          r.ok ? tr('连接成功') : FriendlyError.format(trUserMessage(r.message)).message,
                           kind: r.ok ? HToastKind.success : HToastKind.error,
                         );
                       },
               ),
               HButton(
                 key: const Key('wechat-claw-save'),
-                label: '保存',
+                label: tr('保存'),
                 variant: HButtonVariant.primary,
                 onPressed: () async {
                   _pollTimer?.cancel();
@@ -1268,19 +1269,19 @@ class _OneBotSheetBodyState extends State<_OneBotSheetBody> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _sheetSwitchTile(
-            context, '启用 OneBot 11', _enabled, (v) => setState(() => _enabled = v)),
+            context, tr('启用 OneBot 11'), _enabled, (v) => setState(() => _enabled = v)),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('onebot-host'),
           controller: _hostCtrl,
-          label: '主机地址',
+          label: tr('主机地址'),
           hint: '192.168.1.10',
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('onebot-port'),
           controller: _portCtrl,
-          label: '端口',
+          label: tr('端口'),
           hint: '3001',
           keyboardType: TextInputType.number,
         ),
@@ -1288,36 +1289,36 @@ class _OneBotSheetBodyState extends State<_OneBotSheetBody> {
         HTextField(
           key: const Key('onebot-token'),
           controller: _tokenCtrl,
-          label: 'Access Token',
-          hint: '必填（Bearer 鉴权）',
+          label: 'Токен доступа',
+          hint: tr('必填（Bearer 鉴权）'),
           obscureText: true,
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('onebot-self-id'),
           controller: _selfIdCtrl,
-          label: '机器人 QQ 号',
-          hint: '用于群聊 @ 识别',
+          label: tr('机器人 QQ 号'),
+          hint: tr('用于群聊 @ 识别'),
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: HSpace.md),
         HTextField(
           key: const Key('onebot-admins'),
           controller: _adminsCtrl,
-          label: '管理员 QQ 白名单',
-          hint: '必填，多个用逗号分隔',
+          label: tr('管理员 QQ 白名单'),
+          hint: tr('必填，多个用逗号分隔'),
         ),
         const SizedBox(height: HSpace.lg),
         HButtonRow(
           children: [
             HButton(
-              label: '取消',
+              label: tr('取消'),
               variant: HButtonVariant.secondary,
               onPressed: () => Navigator.of(context).pop(false),
             ),
             HButton(
               key: const Key('onebot-save'),
-              label: '保存',
+              label: tr('保存'),
               variant: HButtonVariant.primary,
               onPressed: () async {
                 await widget.service.saveQqOneBot(

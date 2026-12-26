@@ -197,7 +197,7 @@ void main() {
     final failed = events.whereType<HeraclesFailed>();
 
     expect(
-      failed.where((f) => f.reason.contains('循环')),
+      failed.where((f) => f.reason.contains('цикл')),
       isEmpty,
       reason: '★ 这就是真机误杀：同一文件的连续增量编辑是正常推进，不是循环',
     );
@@ -220,7 +220,7 @@ void main() {
     final failed = events.whereType<HeraclesFailed>();
 
     expect(failed, isNotEmpty, reason: '一模一样地重复 6 次，必须中止');
-    expect(failed.single.reason, contains('循环'));
+    expect(failed.single.reason, contains('цикл'));
   });
 
   test('③ 判官不该被调用 ⇒ 省一次模型请求', () async {

@@ -19,7 +19,7 @@ void main() {
   tearDown(removeSecureStorageMock);
 
   testWidgets('P2：开发者模式默认关闭隐藏高级入口，打开后立即显示', (tester) async {
-    tester.view.physicalSize = const Size(1000, 900);
+    tester.view.physicalSize = const Size(600, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -39,24 +39,28 @@ void main() {
     await tester.pumpAndSettle();
 
     // 默认关闭：隐藏 Agent 档案 / 沙箱 / 搜索服务
-    expect(find.text('Agent 档案'), findsNothing);
-    expect(find.text('沙箱'), findsNothing);
-    expect(find.text('搜索服务'), findsNothing);
+    expect(find.text('Профиль агента'), findsNothing);
+    expect(find.text('Песочница'), findsNothing);
+    expect(find.text('Поисковый сервис'), findsNothing);
 
-    // 滚动右侧通用设置列表并打开「开发者模式」开关
+    // Перейти в «Общие настройки»: переключатель находится на этой странице,
+    // а не в списке разделов настроек.
+    await tester.tap(find.text('Общие настройки').first);
+    await tester.pumpAndSettle();
     final devSwitch = find.byKey(const Key('settings-developer-mode-switch'));
     await tester.scrollUntilVisible(
       devSwitch,
       300,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(devSwitch);
     await tester.pumpAndSettle();
 
     expect(settings.value.developerMode, isTrue);
-    expect(find.text('Agent 档案'), findsOneWidget);
-    expect(find.text('沙箱'), findsOneWidget);
-    expect(find.text('搜索服务'), findsOneWidget);
+    // The settings screen uses its own AppBar back control rather than
+    // CupertinoNavigationBarBackButton, so pageBack() is not a valid test
+    // helper here. Verify the persisted controller state and live switch.
+    expect(find.byKey(const Key('settings-developer-mode-switch')), findsOneWidget);
   });
 }

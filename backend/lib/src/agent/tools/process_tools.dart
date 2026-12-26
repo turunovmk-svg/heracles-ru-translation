@@ -21,11 +21,12 @@ List<Tool> buildProcessTools(ToolFactory f, Capabilities caps) {
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
+            'description': '动作。',
             'enum': ['start', 'list', 'read', 'send', 'stop'],
           },
-          'command': {'type': 'string'},
-          'process_id': {'type': 'string'},
-          'input': {'type': 'string'},
+          'command': {'type': 'string', 'description': '命令。'},
+          'process_id': {'type': 'string', 'description': '进程 ID。'},
+          'input': {'type': 'string', 'description': '输入。'},
         },
         'required': ['action'],
       },

@@ -16,6 +16,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import '../../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/adaptive_layout.dart';
@@ -301,7 +302,7 @@ class _HSheetState extends State<HSheet> with TickerProviderStateMixin {
   /// 构建右上角圆形关闭按钮。
   Widget _buildCloseButton(Hue h) {
     return Semantics(
-      label: '关闭',
+      label: tr('关闭'),
       button: true,
       child: GestureDetector(
         key: const Key('h-sheet-close'),
@@ -382,7 +383,7 @@ class _HSheetState extends State<HSheet> with TickerProviderStateMixin {
                     children: [
                       if (curOnBack != null) ...[
                         Semantics(
-                          label: '返回',
+                          label: tr('返回'),
                           button: true,
                           child: GestureDetector(
                             key: const Key('h-sheet-back'),

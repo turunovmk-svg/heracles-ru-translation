@@ -39,6 +39,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/bw_approval.dart';
+import '../i18n/l10n.dart';
 
 /// 「提交与推送」被点中时，`showGitBranchSheet` 返回这个哨兵值。
 ///
@@ -79,7 +80,7 @@ Future<String?> showGitBranchSheet(
     sheetAnimationStyle: HSheet.routeAnimationStyle,
     shape: const RoundedRectangleBorder(),
     builder: (sheetCtx) => BwSheetShell(
-      title: '选择分支',
+      title: 'Выбрать ветку',
       onDismissRequest: () => Navigator.of(sheetCtx).pop(),
       child: GitBranchSheet(
         h: Hue.of(context),
@@ -206,7 +207,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
         children: [
           if (widget.showTitle) ...[
             Text(
-              '选择分支',
+              'Выбрать ветку',
               style: TextStyle(
                 fontSize: kTitleSize,
                 fontWeight: FontWeight.w700,
@@ -219,7 +220,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
           // ---- 统一胶囊搜索框（无上方「搜索」标签） ----
           HSheetSearchField(
             controller: _searchCtrl,
-            hint: '分支名',
+            hint: 'Название ветки',
           ),
           const SizedBox(height: HSpace.sm),
 
@@ -242,7 +243,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
                                   strokeWidth: 2, color: h.accent),
                             ),
                             const SizedBox(width: HSpace.sm),
-                            Text('读取分支…',
+                            Text(tr('读取分支…'),
                                 style:
                                     TextStyle(fontSize: kBodySize, color: h.textDim)),
                           ],
@@ -255,8 +256,8 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
                           child: Center(
                             child: Text(
                               _all.isEmpty
-                                  ? '这个仓库还没有分支'
-                                  : '没有匹配「$_query」的分支',
+                                  ? 'В этом репозитории пока нет веток'
+                                  : 'Нет веток по запросу «$_query»',
                               style: TextStyle(
                                   fontSize: kBodySize, color: h.textDim),
                             ),
@@ -281,7 +282,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
                 child: _blackButton(
                   h,
                   icon: CupertinoIcons.add,
-                  label: '新建分支',
+                  label: tr('新建分支'),
                   onTap: () =>
                       Navigator.of(context).pop(gitBranchSheetCreate),
                 ),
@@ -292,7 +293,7 @@ class _GitBranchSheetState extends State<GitBranchSheet> {
                   child: _blackButton(
                     h,
                     icon: CupertinoIcons.cloud_upload,
-                    label: '提交与推送',
+                    label: tr('提交与推送'),
                     onTap: () =>
                         Navigator.of(context).pop(gitBranchSheetAdvanced),
                   ),

@@ -2,8 +2,10 @@
 library;
 
 import 'package:flutter/material.dart';
+import '../i18n/l10n.dart';
 
 import '../services/device_capabilities.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import 'bw_approval.dart';
@@ -156,7 +158,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
       if (err != null) {
         setState(() {
           _loading = false;
-          _error = err;
+          _error = FriendlyError.format(err).message;
         });
         return;
       }
@@ -180,7 +182,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '读取目录失败：$e';
+        _error = 'Не удалось прочитать каталог: ${FriendlyError.format(e.toString()).message}';
       });
     }
   }
@@ -324,7 +326,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
                   if (preview == null) ...[
                     HSheetSearchField(
                       controller: _searchCtrl,
-                      hint: '搜索文件',
+                      hint: 'Поиск файлов',
                       onChanged: (v) =>
                           setState(() => _query = v.trim().toLowerCase()),
                     ),
@@ -340,7 +342,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
                   if (_loading)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                      child: Text('读取中…',
+                      child: Text(tr('读取中…'),
                           style: TextStyle(
                               fontSize: kBodySize, color: h.textDim)),
                     )
@@ -353,7 +355,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
                   else if (filtered.isEmpty && _error == null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                      child: Text(_query.isEmpty ? '这个目录是空的' : '未找到匹配文件',
+                      child: Text(_query.isEmpty ? tr('这个目录是空的') : tr('未找到匹配文件'),
                           style: TextStyle(
                               fontSize: kBodySize, color: h.textDim)),
                     )
@@ -428,7 +430,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
               if (preview == null) ...[
                 HSheetSearchField(
                   controller: _searchCtrl,
-                  hint: '搜索文件',
+                  hint: 'Поиск файлов',
                   onChanged: (v) =>
                       setState(() => _query = v.trim().toLowerCase()),
                 ),
@@ -444,7 +446,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
               if (_loading)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                  child: Text('读取中…',
+                  child: Text(tr('读取中…'),
                       style:
                           TextStyle(fontSize: kBodySize, color: h.textDim)),
                 )
@@ -457,7 +459,7 @@ class _WorkspaceFilesSheetState extends State<WorkspaceFilesSheet> {
               else if (filtered.isEmpty && _error == null)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                  child: Text(_query.isEmpty ? '这个目录是空的' : '未找到匹配文件',
+                  child: Text(_query.isEmpty ? tr('这个目录是空的') : tr('未找到匹配文件'),
                       style:
                           TextStyle(fontSize: kBodySize, color: h.textDim)),
                 )

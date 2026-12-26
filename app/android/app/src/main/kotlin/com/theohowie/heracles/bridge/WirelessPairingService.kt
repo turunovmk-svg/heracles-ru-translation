@@ -150,10 +150,10 @@ class WirelessPairingService : Service() {
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL,
-                "无线调试配对",
+                "Сопряжение по беспроводной отладке",
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "在通知栏输入无线调试的配对码"
+                description = "Введите код сопряжения беспроводной отладки в уведомлении"
                 setShowBadge(false)
                 setAllowBubbles(false)
             },
@@ -191,16 +191,16 @@ class WirelessPairingService : Service() {
             Intent(this, WirelessPairingService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return baseNotification("无线调试配对", "正在发现配对端口…")
+        return baseNotification("Сопряжение по беспроводной отладке", "Поиск порта сопряжения…")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(Notification.Action.Builder(null, "取消", stop).build())
+            .addAction(Notification.Action.Builder(null, "Отмена", stop).build())
             .build()
     }
 
     /** 构建正在执行配对操作的前台通知。 */
     private fun workingNotification(): Notification =
-        baseNotification("无线调试配对", "正在配对…")
+        baseNotification("Сопряжение по беспроводной отладке", "Сопряжение…")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()
@@ -208,7 +208,7 @@ class WirelessPairingService : Service() {
     /** 发现配对端口后才有输入动作 —— 与 Shizuku 的交互一致。 */
     private fun inputNotification(port: Int): Notification {
         val remoteInput = RemoteInput.Builder(KEY_CODE)
-            .setLabel("配对码")
+            .setLabel("Код сопряжения")
             .build()
         val reply = PendingIntent.getForegroundService(
             this,
@@ -218,10 +218,10 @@ class WirelessPairingService : Service() {
                 .putExtra(KEY_PAIR_PORT, port),
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val action = Notification.Action.Builder(null, "输入配对码", reply)
+        val action = Notification.Action.Builder(null, "Введите код сопряжения", reply)
             .addRemoteInput(remoteInput)
             .build()
-        return baseNotification("输入配对码", "配对端口 $port 已发现。")
+        return baseNotification("Введите код сопряжения", "Найден порт сопряжения $port.")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .addAction(action)
@@ -233,7 +233,7 @@ class WirelessPairingService : Service() {
         stopSearch()
         mainHandler.removeCallbacks(timeout)
         stopForeground(STOP_FOREGROUND_REMOVE)
-        val title = if (success) "配对成功" else "配对失败"
+        val title = if (success) "Сопряжение выполнено" else "Не удалось выполнить сопряжение"
         val notification = baseNotification(title, text)
             .setAutoCancel(true)
             .build()
@@ -250,8 +250,8 @@ class WirelessPairingService : Service() {
             val bridge = WirelessAdbBridge(this)
             val paired = bridge.pair("127.0.0.1", port, code)
             if (paired["ok"] != true) {
-                val err = (paired["error"] as? String) ?: "adb 未返回成功"
-                mainHandler.post { finish(false, "$err。请重新打开配对弹窗再试。") }
+                val err = (paired["error"] as? String) ?: "adb не подтвердил успешное выполнение"
+                mainHandler.post { finish(false, "$err. Откройте окно сопряжения повторно и попробуйте ещё раз.") }
                 return@Thread
             }
             val connectPort = WirelessAdbBridge.storedConnectPort(this)
@@ -261,9 +261,9 @@ class WirelessPairingService : Service() {
             }
             mainHandler.post {
                 if (connected) {
-                    finish(true, "已连接 127.0.0.1:$connectPort")
+                    finish(true, "Подключено к 127.0.0.1:$connectPort")
                 } else {
-                    finish(true, "回到 Heracles 点「连接」完成。")
+                    finish(true, "Вернитесь в Heracles и нажмите «Подключить».")
                 }
             }
         }.apply { isDaemon = true; name = "heracles-adb-pairing" }.start()

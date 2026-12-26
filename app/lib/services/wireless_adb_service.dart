@@ -158,21 +158,21 @@ class WirelessAdbService {
     try {
       final raw = await _ch.invokeMethod<Map<Object?, Object?>>(method, args);
       if (raw == null) {
-        return const WirelessAdbResult(ok: false, error: '通道没有返回结果');
+        return const WirelessAdbResult(ok: false, error: 'Канал не вернул результат');
       }
       return WirelessAdbResult.fromMap(raw.cast<String, Object?>());
     } on MissingPluginException {
       return const WirelessAdbResult(
         ok: false,
-        error: '无线 ADB 通道不可用（旧安装包 / 非 Android 平台）',
+        error: 'Канал беспроводного ADB недоступен (устаревшая версия приложения или не Android)',
       );
     } on PlatformException catch (e) {
       return WirelessAdbResult(
         ok: false,
-        error: '无线 ADB 调用失败：${e.code} ${e.message ?? ''}'.trim(),
+        error: 'Ошибка вызова беспроводного ADB: ${e.code} ${e.message ?? ''}'.trim(),
       );
     } catch (e) {
-      return WirelessAdbResult(ok: false, error: '无线 ADB 调用失败：$e');
+      return WirelessAdbResult(ok: false, error: 'Ошибка вызова беспроводного ADB: $e');
     }
   }
 }

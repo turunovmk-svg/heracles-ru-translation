@@ -360,7 +360,7 @@ void main() {
 
     expect(r.status, ContractMcp.statusFailed);
     expect(r.tools, isNull, reason: '没有真连上就不能有工具数');
-    expect(r.error, contains('未接入'));
+    expect(r.error, contains('недоступна'));
   });
 
   test('④ 生产默认 = 真探活：会真的去连（失败原因必须来自网络层，不是"未接入"）',
@@ -387,8 +387,8 @@ void main() {
     expect(r.status, ContractMcp.statusFailed);
     expect(r.tools, isNull, reason: '连不上就不能有工具数');
     expect(r.error, isNotNull);
-    expect(r.error, isNot(contains('未接入')), reason: '默认构造成该真的去连');
-    expect(r.error, contains('连接'), reason: '要给出真实网络层的失败原因');
+    expect(r.error, isNot(contains('не подключено')), reason: '默认构造成该真的去连');
+    expect(r.error, contains('подключ'), reason: '要给出真实网络层的失败原因');
     expect(r.error, contains('127.0.0.1'), reason: 'host 要留着排障');
   });
 

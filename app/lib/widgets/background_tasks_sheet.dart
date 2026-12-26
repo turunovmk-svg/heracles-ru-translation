@@ -20,34 +20,52 @@ library;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:heracles/i18n/l10n.dart';
 
 import 'bw_approval.dart';
-
 import '../services/agent_background_client.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
+import 'tool_call_card.dart' show friendlyToolName;
 
 /// 状态 → 人话（纯函数，可单测）。未知状态**原样显示**，不编。
 String backgroundTaskStatusLabel(String status) {
   switch (status) {
     case 'running':
-      return '执行中';
+      return tr('执行中');
     case 'paused':
-      return '已暂停';
+      return tr('已暂停');
     case 'completed':
-      return '已完成';
+      return tr('已完成');
     case 'failed':
-      return '失败';
+      return tr('失败');
     case 'cancelled':
-      return '已取消';
+      return tr('已取消');
     case 'waiting_for_network':
-      return '等待网络';
+      return tr('等待网络');
     case 'waiting_for_unlock':
-      return '等待解锁';
+      return tr('等待解锁');
     case 'needs_review':
-      return '待确认';
+      return tr('待确认');
+    // Never expose an unrecognized backend status verbatim: older/newer
+    // hosts may send English or Chinese values that are not UI copy.
     default:
-      return status.isEmpty ? '状态未知' : status;
+      return tr('状态未知');
   }
+}
+
+/// Локализует системную подпись фоновой задачи, сохраняя результат модели.
+String backgroundTaskDetailLabel({
+  required String result,
+  required String error,
+  required String message,
+}) {
+  if (result.trim().isNotEmpty) return result.trim();
+  if (error.trim().isNotEmpty) return trUserMessage(error.trim());
+  final value = message.trim();
+  if (value.isEmpty) return '';
+  final label = friendlyToolName(value);
+  return label == value ? trUserMessage(value) : label;
 }
 
 /// 是否还"活着"（可以停/继续）。
@@ -111,7 +129,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
       if (!mounted) return;
       // 读不到就如实说，不画"空列表"骗人
       setState(() {
-        _error = '读取后台任务失败：$e';
+        _error = tr('读取后台任务失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
         _loading = false;
       });
     }
@@ -159,7 +177,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
     final visible = sorted.take(12).toList();
 
     return BwSheetShell(
-      title: '后台任务',
+      title: tr('后台任务'),
       onDismissRequest: widget.onClose,
       child: SafeArea(
         top: false,
@@ -172,7 +190,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
               if (_loading)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                  child: Text('读取中…',
+                  child: Text(tr('读取中…'),
                       style: TextStyle(fontSize: kBodySize, color: h.textDim)),
                 )
               else if (_error != null)
@@ -184,7 +202,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
               else if (sorted.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: HSpace.lg),
-                  child: Text('没有后台任务',
+                  child: Text(tr('没有后台任务'),
                       style: TextStyle(fontSize: kBodySize, color: h.textDim)),
                 )
               else
@@ -217,14 +235,13 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
     final error = (t['error'] as String?)?.trim() ?? '';
 
     // 标题：任务前 24 个字符（单行，超出省略）
-    final title = instruction.isEmpty ? '（无描述）' : instruction;
+    final title = instruction.isEmpty ? tr('（无描述）') : instruction;
     // 副行：状态 · 第 N 步；有结果/错误时优先显示它们（**一句话**，不加解释）
-    final detail = (result.isNotEmpty
-            ? result
-            : error.isNotEmpty
-                ? error
-                : message)
-        .replaceAll('\n', ' ');
+    final detail = backgroundTaskDetailLabel(
+      result: result,
+      error: error,
+      message: message,
+    ).replaceAll('\n', ' ');
     final statusColor = switch (status) {
       'failed' => h.accent,
       'needs_review' => h.accent,
@@ -251,7 +268,7 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
                 Text(
                   [
                     backgroundTaskStatusLabel(status),
-                    if (step > 0) '第 $step 步',
+                    if (step > 0) tr('第 {step} 步', args: {'step': step}),
                     if (detail.isNotEmpty) detail,
                   ].join(' · '),
                   maxLines: 2,
@@ -265,12 +282,12 @@ class _BackgroundTasksSheetState extends State<_BackgroundTasksSheet> {
             const SizedBox(width: HSpace.sm),
             if (status == 'needs_review')
               // 用户点一下 = 确认「上次操作我认了，继续」
-              _action(h, '继续', () => _resumeById((t['id'] as String?) ?? ''),
+              _action(h, tr('继续'), () => _resumeById((t['id'] as String?) ?? ''),
                   key: const Key('bg-task-confirm'))
             else if (status == 'paused')
-              _action(h, '继续', _resume, key: const Key('bg-task-resume'))
+              _action(h, tr('继续'), _resume, key: const Key('bg-task-resume'))
             else
-              _action(h, '停止', _cancel, key: const Key('bg-task-stop')),
+              _action(h, tr('停止'), _cancel, key: const Key('bg-task-stop')),
           ],
         ],
       ),

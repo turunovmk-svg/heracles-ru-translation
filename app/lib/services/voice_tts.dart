@@ -21,9 +21,9 @@ import 'settings_controller.dart';
 String cleanForSpeech(String raw) {
   var s = raw;
   // 1. 围栏代码块 → 简短口语提示（不逐字念代码符号）
-  s = s.replaceAll(RegExp(r'```[\s\S]*?```'), ' 代码已显示在屏幕上。 ');
+  s = s.replaceAll(RegExp(r'```[\s\S]*?```'), ' Код уже показан на экране. ');
   // 未闭合代码块（流式吐字中）
-  s = s.replaceAll(RegExp(r'```[\s\S]*$'), ' 正在生成代码。 ');
+  s = s.replaceAll(RegExp(r'```[\s\S]*$'), ' Генерируется код. ');
   // 2. 图片 ![说明](path) → 只保留说明
   s = s.replaceAllMapped(
     RegExp(r'!\[([^\]]*)\]\([^)]*\)'),

@@ -22,6 +22,7 @@ const _validTypes = {
   'boolean',
   'array',
   'object',
+  'null',
 };
 
 void main() {
@@ -35,7 +36,7 @@ void main() {
   );
   final tools = agent.toolsForTest();
 
-  test('★★★ 全部工具 schema 结构合法（72 个含别名一起查）', () {
+  test('★★★ 全部工具 schema 结构合法（98 个含别名一起查）', () {
     final problems = <String>[];
     for (final t in tools) {
       final p = t.parameters;
@@ -66,7 +67,16 @@ void main() {
         }
         final propType = raw['type'];
         if (propType == null) {
-          problems.add('${t.name}.$key: 缺少 type');
+          final anyOf = raw['anyOf'];
+          final validUnion = anyOf is List &&
+              anyOf.isNotEmpty &&
+              anyOf.every((option) =>
+                  option is Map &&
+                  option['type'] is String &&
+                  _validTypes.contains(option['type']));
+          if (!validUnion) {
+            problems.add('${t.name}.$key: 缺少 type 或有效的 anyOf 类型联合');
+          }
         } else if (propType is! String || !_validTypes.contains(propType)) {
           problems.add('${t.name}.$key: 非法 type `$propType`');
         }

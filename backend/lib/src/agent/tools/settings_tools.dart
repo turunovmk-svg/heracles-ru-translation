@@ -17,7 +17,7 @@ List<Tool> buildSettingsTools(ToolFactory f, Capabilities caps) {
   return [
     f.build(
       name: 'list_settings',
-      description: '列出可改设置。',
+      description: '列出设置。',
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{},
@@ -28,12 +28,23 @@ List<Tool> buildSettingsTools(ToolFactory f, Capabilities caps) {
     ),
     f.build(
       name: 'update_setting',
-      description: '改设置（禁密钥）。',
+      description: '修改设置（不含密钥）。',
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
-          'key': {'type': 'string'},
-          'value': <String, dynamic>{},
+          'key': {'type': 'string', 'description': '键。'},
+          'value': <String, dynamic>{
+            'description': 'Значение: строка, число, bool, массив, объект или null.',
+            'anyOf': [
+              {'type': 'string'},
+              {'type': 'number'},
+              {'type': 'integer'},
+              {'type': 'boolean'},
+              {'type': 'array'},
+              {'type': 'object'},
+              {'type': 'null'},
+            ],
+          },
         },
         'required': ['key', 'value'],
       },

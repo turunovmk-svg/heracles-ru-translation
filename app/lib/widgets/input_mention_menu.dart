@@ -74,24 +74,24 @@ class InputSlashCommand {
 }
 
 /// 全 App 唯一的**内置**斜杠命令清单（技能不在这里，见文件头）。
-const List<InputSlashCommand> kInputSlashCommands = [
+final List<InputSlashCommand> kInputSlashCommands = [
   InputSlashCommand(
     id: 'plan',
-    label: '计划',
+    label: tr('计划'),
     insert: '/plan ',
-    detail: '先让模型列出计划再执行',
+    detail: 'Сначала попросить модель составить план, затем выполнить его',
   ),
   InputSlashCommand(
     id: 'goal',
-    label: '目标',
+    label: tr('目标'),
     insert: '/goal ',
-    detail: '设定本次任务目标',
+    detail: 'Задать цель текущей задачи',
   ),
   InputSlashCommand(
     id: 'compact',
-    label: '压缩',
+    label: tr('压缩'),
     insert: '/compact',
-    detail: '压缩当前会话上下文',
+    detail: 'Сжать контекст текущего диалога',
   ),
 ];
 

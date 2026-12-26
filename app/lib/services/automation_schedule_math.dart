@@ -78,7 +78,7 @@ String enrichAutomationTasksJson(
         task['scheduleError'] = e.message;
       }
       if (times.isEmpty && !task.containsKey('scheduleError')) {
-        task['scheduleError'] = '这个时间规则不会触发（请检查时间/间隔）';
+        task['scheduleError'] = 'Это правило расписания не сработает (проверьте время и интервал)';
       }
     }
 
@@ -138,7 +138,7 @@ List<DateTime> _rawNextRunTimes(
     case 'cron':
       final expr = (task['cron'] as String?)?.trim() ?? '';
       if (expr.isEmpty) {
-        throw const FormatException('cron 表达式为空');
+        throw const FormatException('Выражение cron пустое');
       }
       final out = <DateTime>[];
       var cursor = now;
@@ -167,7 +167,7 @@ List<DateTime> _rawNextRunTimes(
       final at = _parseTimeOfDay(task['timeOfDay']);
       final weekday = (task['weekday'] as num?)?.toInt() ?? 1;
       if (weekday < 1 || weekday > 7) {
-        throw const FormatException('星期几必须是 1（周一）到 7（周日）');
+        throw const FormatException('День недели должен быть от 1 (понедельник) до 7 (воскресенье)');
       }
       final out = <DateTime>[];
       var day = DateTime(now.year, now.month, now.day);
@@ -185,7 +185,7 @@ List<DateTime> _rawNextRunTimes(
       final at = _parseTimeOfDay(task['timeOfDay']);
       final dom = (task['dayOfMonth'] as num?)?.toInt() ?? 1;
       if (dom < 1 || dom > 31) {
-        throw const FormatException('每月几号必须是 1 到 31');
+        throw const FormatException('День месяца должен быть от 1 до 31');
       }
       final out = <DateTime>[];
       var year = now.year;
@@ -209,7 +209,7 @@ List<DateTime> _rawNextRunTimes(
     default: // interval
       final minutes = (task['intervalMinutes'] as num?)?.toInt() ?? 0;
       if (minutes <= 0) {
-        throw const FormatException('间隔必须是正整数分钟');
+        throw const FormatException('Интервал должен быть положительным целым числом минут');
       }
       final step = Duration(minutes: minutes);
       return [for (var i = 1; i <= horizon; i++) now.add(step * i)];
@@ -221,12 +221,12 @@ List<DateTime> _rawNextRunTimes(
   final s = (raw as String?)?.trim() ?? '';
   final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(s);
   if (m == null) {
-    throw const FormatException('时间格式应为 HH:mm（例如 09:30）');
+    throw const FormatException('Формат времени должен быть HH:mm (например, 09:30)');
   }
   final hour = int.parse(m.group(1)!);
   final minute = int.parse(m.group(2)!);
   if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-    throw const FormatException('时间超出范围（小时 0-23，分钟 0-59）');
+    throw const FormatException('Время вне допустимого диапазона (часы 0–23, минуты 0–59)');
   }
   return (hour, minute);
 }
@@ -236,27 +236,27 @@ List<DateTime> _rawNextRunTimes(
 /// 有有效期时追加 `· 至 YYYY-MM-DD`。
 String automationScheduleLabel(Map<String, dynamic> task) {
   final schedule = (task['schedule'] as String?) ?? 'interval';
-  const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+  const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   String base;
   switch (schedule) {
     case 'daily':
-      base = '每天 ${task['timeOfDay'] ?? '?'}';
+      base = 'Каждый день в ${task['timeOfDay'] ?? '?'}';
     case 'weekly':
       final w = (task['weekday'] as num?)?.toInt() ?? 1;
       final label = (w >= 1 && w <= 7) ? weekdays[w - 1] : '?';
-      base = '每周$label ${task['timeOfDay'] ?? '?'}';
+      base = 'Каждую неделю, $label ${task['timeOfDay'] ?? '?'}';
     case 'monthly':
-      base = '每月 ${task['dayOfMonth'] ?? '?'} 号 ${task['timeOfDay'] ?? '?'}';
+      base = 'Каждый месяц, ${task['dayOfMonth'] ?? '?'}-го числа в ${task['timeOfDay'] ?? '?'}';
     case 'cron':
       base = 'cron ${task['cron'] ?? ''}'.trim();
     default:
-      base = '每 ${task['intervalMinutes'] ?? '?'} 分钟';
+      base = 'Каждые ${task['intervalMinutes'] ?? '?'} мин';
   }
   final endMs = (task['endAtMs'] as num?)?.toInt() ?? 0;
   if (endMs > 0) {
     final d = DateTime.fromMillisecondsSinceEpoch(endMs);
     base =
-        '$base · 至 ${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+        '$base · до ${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   }
   return base;
 }

@@ -187,7 +187,7 @@ void main() {
     // 锚在 InputBar 内部，避免命中空态文案里的同一串字。
     final opener = find.descendant(
       of: find.byType(InputBar),
-      matching: find.text('工作区'),
+      matching: find.text('Рабочая область'),
     );
     expect(opener, findsOneWidget,
         reason: '输入区信息条上必须有工作区入口（未选时显示「工作区」）—— '
@@ -232,9 +232,12 @@ void main() {
     await tester.tap(drawerAddButton()); // ⊕
     await settle(tester);
 
-    expect(find.text('默认工作区'), findsOneWidget,
+    final defaultWorkspaceAction =
+        find.text('Использовать рабочую область по умолчанию');
+    // 空态区域本身也有同名快捷按钮；点击 ⊕ 后弹出的菜单项是最后一个匹配项。
+    expect(defaultWorkspaceAction, findsAtLeastNWidgets(1),
         reason: '前提：⊕ 菜单里有「默认工作区」这项 —— 否则后面点了个寂寞');
-    await tester.tap(find.text('默认工作区'));
+    await tester.tap(defaultWorkspaceAction.last);
     await settle(tester);
   }
 
@@ -309,7 +312,7 @@ void main() {
         reason: '同上：会话索引**一个字都没写**才算数');
 
     // 用户**必须被告知**（静默失败等于界面坏了）
-    expect(find.textContaining('无法创建默认工作区'), findsOneWidget,
+    expect(find.textContaining('Не удалось создать рабочую область по умолчанию'), findsOneWidget,
         reason: '建不出目录必须如实告知，不能静默什么都不发生');
 
     // 界面还活着
@@ -343,7 +346,7 @@ void main() {
 
     expect(indexWrites, isEmpty,
         reason: 'path 为空 = 建不出目录，绝不能建会话');
-    expect(find.textContaining('无法创建默认工作区'), findsOneWidget);
+    expect(find.textContaining('Не удалось создать рабочую область по умолчанию'), findsOneWidget);
     expect(tester.takeException(), isNull);
     // 错误气泡有 5s 自动消失计时器：收尾把它走完（否则 teardown 报 pending timer）
     await settle(tester, times: 120);
@@ -396,7 +399,7 @@ void main() {
     expect(written['path'], '$appWorkspacePath/.heracles/sessions.json',
         reason: '会话索引必须写在通道返回的那个 path 下 —— '
             '写错地方等于用户看不到自己的会话');
-    expect(written['text'], contains('"title":"新会话"'),
+    expect(written['text'], contains('"title":"Новый чат"'),
         reason: '写进去的索引里必须有这次建的那条会话（标题「新会话」）');
 
     // 顺序也要对：先 ensure 再建会话（反过来就是"先建会话才想起要目录"）
@@ -404,7 +407,7 @@ void main() {
         lessThan(calls.indexOf(indexWriteCall)));
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('无法创建默认工作区'), findsNothing,
+    expect(find.textContaining('Не удалось создать рабочую область по умолчанию'), findsNothing,
         reason: '成功路径不该留下错误横幅');
   });
 

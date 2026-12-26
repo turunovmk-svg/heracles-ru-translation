@@ -14,6 +14,7 @@ import '../widgets/bw_approval.dart';
 import '../widgets/h_ui/h_button.dart';
 
 import 'package:heracles/i18n/l10n.dart';
+import '../services/friendly_error.dart';
 
 /// **沙箱页**（2026-10-28，docs/INTERFACE.md §8 + 用户定调）。
 ///
@@ -135,7 +136,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
       if (st.termuxInstalled) {
         showIosToast(context, tr('沙箱 2.0（含内嵌 Termux）已激活'));
       } else if (st.termuxError.isNotEmpty) {
-        showIosToast(context, 'Alpine 已就绪；${st.termuxError}');
+        showIosToast(context, tr('Alpine 已就绪；{error}', args: {'error': trUserMessage(st.termuxError)}));
       } else {
         showIosToast(context, tr('沙箱已激活'));
       }
@@ -285,14 +286,14 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     if (!mounted) return;
                     setState(() => _snapshotBusy = false);
                     if (res == null || !res.ok) {
-                      showIosToast(context, res?.error ?? '创建快照失败');
+                      showIosToast(context, FriendlyError.format(res?.error ?? tr('创建快照失败')).message);
                       return;
                     }
                     final next = [res.name, ..._snapshots.where((s) => s != res.name)];
                     setState(() => _snapshots = next);
                     await _saveSnapshots(next);
                     if (!mounted) return;
-                    showIosToast(context, '已保存快照：${res.name}');
+                    showIosToast(context, tr('已保存快照：{name}', args: {'name': res.name}));
                   },
           ),
           if (_snapshots.isNotEmpty) ...[
@@ -320,7 +321,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                               await _service.reset(snapshot: snap);
                               if (!mounted) return;
                               setState(() => _snapshotBusy = false);
-                              showIosToast(context, '已回滚到 $snap');
+                              showIosToast(context, tr('已回滚到 {snapshot}', args: {'snapshot': snap}));
                             },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -374,8 +375,8 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     showIosToast(
                       context,
                       found.isEmpty
-                          ? '未发现监听端口'
-                          : '发现端口：${found.join(', ')}',
+                          ? tr('未发现监听端口')
+                          : tr('发现端口：{ports}', args: {'ports': found.join(', ')}),
                     );
                   },
           ),
@@ -439,7 +440,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     setState(() => _installingGitSsh = false);
                     showIosToast(
                       context,
-                      res.ok ? res.message : '安装失败：${res.message}',
+                      res.ok ? trUserMessage(res.message) : tr('安装失败：{error}', args: {'error': trUserMessage(res.message)}),
                     );
                   },
           ),
@@ -453,7 +454,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     final res = await _service.ensureSshKey();
                     if (!mounted) return;
                     if (!res.ok || res.publicKey == null) {
-                      showIosToast(context, res.error ?? '生成公钥失败');
+                      showIosToast(context, FriendlyError.format(res.error ?? tr('生成公钥失败')).message);
                       return;
                     }
                     await Clipboard.setData(
@@ -519,7 +520,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
               ),
               const SizedBox(width: HSpace.sm),
               Text(
-                st == null ? tr('正在读取状态…') : (installed ? tr('已激活') : '未激活'),
+                st == null ? tr('正在读取状态…') : (installed ? tr('已激活') : tr('未激活')),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -562,7 +563,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                 Expanded(
                   child: Text(
                     st.termuxInstalled
-                        ? '内嵌 ${st.termuxSummary.isEmpty ? "Termux 已就绪" : st.termuxSummary}'
+                        ? (st.termuxSummary.isEmpty ? tr('内嵌 Termux 已就绪') : '${tr('内嵌 Termux')}: ${st.termuxSummary}')
                         : tr('内嵌 Termux 未激活（需联网下载 bootstrap）'),
                     style: TextStyle(
                       fontSize: kBodySize,
@@ -744,7 +745,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      _mounts[i].readOnly ? tr('只读') : '读写',
+                      _mounts[i].readOnly ? tr('只读') : tr('读写'),
                       style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w600,
@@ -807,7 +808,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        ready ? tr('编译环境 · 已就绪') : '编译环境 · 未安装',
+                        ready ? tr('编译环境 · 已就绪') : tr('编译环境 · 未安装'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
@@ -817,13 +818,12 @@ class _SandboxScreenState extends State<SandboxScreen> {
                       const SizedBox(height: 3),
                       Text(
                         ready
-                            ? '已安装 · 实际占用 ${_formatBytes(occupied)}'
-                                  '${version.isEmpty ? '' : ' · 版本 $version'}'
+                            ? tr('已安装 · 实际占用 {size}{version}', args: {'size': _formatBytes(occupied), 'version': version.isEmpty ? '' : ' · версия $version'})
                             : (_activatingSuite
                                   ? (_suiteStage.isEmpty
                                         ? tr('正在准备…')
                                         : _suiteStage)
-                                  : '约 415 MB · 需要联网下载${missingText.isEmpty ? '' : '（缺 $missingText）'}'),
+                                  : tr('约 415 MB · 需要联网下载{missing}', args: {'missing': missingText.isEmpty ? '' : '（не хватает: $missingText）'})),
                         style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -915,7 +915,7 @@ class _SandboxScreenState extends State<SandboxScreen> {
     setState(() {
       _activatingSuite = true;
       _suitePercent = -1;
-      _suiteStage = '正在准备…';
+      _suiteStage = tr('正在准备…');
     });
     final r = await _service.activateBuildSuite();
     await _refreshSuite();
@@ -927,7 +927,9 @@ class _SandboxScreenState extends State<SandboxScreen> {
     });
     showIosToast(
       context,
-      r.ok ? (r.alreadyReady ? tr('编译环境已就绪') : '编译环境已装好') : '失败：${r.message}',
+      r.ok
+          ? (r.alreadyReady ? tr('编译环境已就绪') : tr('编译环境已装好'))
+          : tr('失败：{error}', args: {'error': trUserMessage(r.message)}),
     );
   }
 
@@ -950,13 +952,12 @@ class _SandboxScreenState extends State<SandboxScreen> {
     final ok = await showBwConfirmSheet(
       context,
       title: tr('卸载编译环境？'),
-      // 含运行时插值（体积文案），不包 tr()：英文下这里仍显示中文，
-      // 属于「分批覆盖」的已知缺口（字典 key 无法承载变量）。
-      message:
-          '会删除沙箱里的 JDK 17、Gradle 和 android.jar'
-          '${sizeText.isEmpty ? '' : '（约 $sizeText）'}。'
-          '卸载后沙箱就不能编译 APK 了，下次要用需要重新下载；'
-          '源码工作区与手机的其它文件不受影响。',
+      message: tr(
+        '会删除沙箱里的 JDK 17、Gradle 和 android.jar{sizePart}。'
+        '卸载后沙箱就不能编译 APK 了，下次要用需要重新下载；'
+        '源码工作区与手机的其它文件不受影响。',
+        args: {'sizePart': sizeText.isEmpty ? '' : '(примерно $sizeText)'},
+      ),
       confirmLabel: tr('卸载'),
       destructive: true,
     );
@@ -974,26 +975,26 @@ class _SandboxScreenState extends State<SandboxScreen> {
     final residualBytes = after?.occupiedBytes ?? 0;
     final where = _tailPath(after?.installDir ?? r.installDir);
     if (stillReady) {
-      showIosToast(context, '卸载未完成：${_resetFailureText(r)}');
+      showIosToast(context, tr('卸载未完成：{reason}', args: {'reason': _resetFailureText(r)}));
     } else if (residualBytes > 0) {
       // 文件没删干净就不说"已卸载"——剩多少、在哪，让用户能自己再看一眼。
       showIosToast(
         context,
-        '卸载后仍残留 ${_formatBytes(residualBytes)}（$where），可以再试一次',
+        tr('卸载后仍残留 {size}（{where}），可以再试一次', args: {'size': _formatBytes(residualBytes), 'where': where}),
       );
     } else if (!r.ok) {
-      showIosToast(context, '卸载未完成：${_resetFailureText(r)}');
+      showIosToast(context, tr('卸载未完成：{reason}', args: {'reason': _resetFailureText(r)}));
     } else {
-      showIosToast(context, '编译环境已卸载（释放 ${_formatBytes(r.freedBytes)}）');
+      showIosToast(context, tr('编译环境已卸载（释放 {size}）', args: {'size': _formatBytes(r.freedBytes)}));
     }
   }
 
   /// 失败项转人话：优先点名"哪一项没删掉 + 为什么"。
   String _resetFailureText(SandboxBuildSuiteResetResult r) {
     if (r.failed.isNotEmpty) {
-      return r.failed.take(2).map((f) => '${f.path}（${f.reason}）').join('；');
+      return r.failed.take(2).map((f) => '${f.path}（${trUserMessage(f.reason)}）').join('；');
     }
-    return r.message.isEmpty ? tr('后端未返回原因') : r.message;
+    return r.message.isEmpty ? tr('后端未返回原因') : trUserMessage(r.message);
   }
 
   /// 构建触发重置沙箱操作的危险操作卡片。

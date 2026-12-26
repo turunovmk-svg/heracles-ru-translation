@@ -200,7 +200,7 @@ void main() {
       final model = voice.activeStreamingModel;
       expect(model, isNotNull);
       expect(model!.bundled, isTrue);
-      expect(model.label, contains('内置'));
+      expect(model.label, contains('Встроенная'));
 
       final dir = voice.bundledStreamingModelDir!;
       expect(voiceModelDirComplete(dir, fakeFiles), isTrue);
@@ -245,7 +245,7 @@ void main() {
       expect(voice.bundledStreamingReady, isFalse);
       expect(voice.streamingInstalled, isFalse);
       expect(voice.bundledStreamingError, isNotNull);
-      expect(voice.bundledStreamingError, contains('解压失败'));
+      expect(voice.bundledStreamingError, contains('распаковать встроенную потоковую модель'));
 
       final good = FakeAssetLoader({
         'encoder.onnx': 8,

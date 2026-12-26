@@ -39,20 +39,20 @@ class OssLicensesScreen extends StatelessWidget {
             HSpace.lg, HSpace.md, HSpace.lg, HSpace.xl),
         children: [
           Text(
-            'Heracles 基于 GPL-3.0 开源，包含以下 $thirdParty 个开源项目。',
+            tr('Heracles 基于 GPL-3.0 开源，包含以下 {count} 个开源项目。', args: {'count': thirdParty}),
             style: TextStyle(
                 fontSize: kBodySize, height: 1.5, color: h.textFaint),
           ),
           const SizedBox(height: HSpace.lg),
           if (self.isNotEmpty) ...[
-            _group(h, 'Heracles 本体', self),
+            _group(h, tr('Heracles 本体'), self),
             const SizedBox(height: HSpace.lg),
           ],
-          _group(h, '直接依赖', direct),
+          _group(h, tr('直接依赖'), direct),
           const SizedBox(height: HSpace.lg),
-          _group(h, '二层依赖', second),
+          _group(h, tr('二层依赖'), second),
           const SizedBox(height: HSpace.lg),
-          _group(h, '平台与原生', platform),
+          _group(h, tr('平台与原生'), platform),
         ],
       ),
     );

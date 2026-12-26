@@ -167,15 +167,26 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
   Future<String> _evalJs(String script) async {
     final ch = _channel;
     if (ch == null) return '';
-    final res = await ch.invokeMethod<dynamic>('evalJs', {'script': script});
-    return res?.toString() ?? '';
+    try {
+      final res = await ch.invokeMethod<dynamic>('evalJs', {'script': script});
+      return res?.toString() ?? '';
+    } on PlatformException {
+      return _nativeScriptError;
+    }
   }
+
+  static const String _nativeScriptError = '__HERACLES_NATIVE_SCRIPT_ERROR__';
+
+  bool _isNativeScriptError(String result) => result == _nativeScriptError;
+
+  CapabilityFailure _scriptFailure() =>
+      const CapabilityFailure('Не удалось выполнить действие в браузере');
 
   @override
   Future<CapabilityResult> navigate(String url) async {
-    if (!mounted) return const CapabilityFailure('内置浏览器已关闭');
+    if (!mounted) return const CapabilityFailure('Встроенный браузер закрыт');
     _navigate(url);
-    return CapabilitySuccess('已加载 $url');
+    return CapabilitySuccess('Загружено: $url');
   }
 
   @override
@@ -184,10 +195,11 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
     final res = await _evalJs(
       '(function(){var el=document.querySelector($sel);if(!el)return "NOT_FOUND";el.click();return "OK";})()',
     );
+    if (_isNativeScriptError(res)) return _scriptFailure();
     if (res.contains('NOT_FOUND')) {
-      return CapabilityFailure('未找到元素：$selector');
+      return CapabilityFailure('Элемент не найден: $selector');
     }
-    return CapabilitySuccess('已点击 $selector');
+    return CapabilitySuccess('Нажат элемент: $selector');
   }
 
   @override
@@ -197,28 +209,31 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
     final res = await _evalJs(
       '(function(){var el=document.querySelector($sel);if(!el)return "NOT_FOUND";el.focus();el.value=$val;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));return "OK";})()',
     );
+    if (_isNativeScriptError(res)) return _scriptFailure();
     if (res.contains('NOT_FOUND')) {
-      return CapabilityFailure('未找到输入框：$selector');
+      return CapabilityFailure('Поле ввода не найдено: $selector');
     }
-    return CapabilitySuccess('已输入到 $selector');
+    return CapabilitySuccess('Текст введён в $selector');
   }
 
   @override
   Future<CapabilityResult> scroll(String direction) async {
     final dy = direction.toLowerCase() == 'up' ? -600 : 600;
-    await _evalJs('window.scrollBy(0, $dy); "OK";');
-    return CapabilitySuccess('已向$direction滚动');
+    final result = await _evalJs('window.scrollBy(0, $dy); "OK";');
+    if (_isNativeScriptError(result)) return _scriptFailure();
+    return CapabilitySuccess('Прокрутка: $direction');
   }
 
   @override
   Future<CapabilityResult> readDom() async {
     final html = await _evalJs('(document.body&&document.body.innerText||"").slice(0,4000)');
-    return CapabilitySuccess(html.isEmpty ? '（页面无可见文本）' : html);
+    if (_isNativeScriptError(html)) return _scriptFailure();
+    return CapabilitySuccess(html.isEmpty ? '(На странице нет видимого текста)' : html);
   }
 
   @override
   Future<CapabilityResult> screenshot() async =>
-      const CapabilityFailure('当前内置浏览器暂不支持直接截图，可改用 read_dom 或 render_html_to_image');
+      const CapabilityFailure('Встроенный браузер пока не поддерживает снимки экрана. Используйте read_dom или render_html_to_image.');
 
   /// 处理原生 WebView 推送的页面状态更新与控制台错误日志。
   Future<dynamic> _onNativeCall(MethodCall call) async {
@@ -344,7 +359,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
             icon: CupertinoIcons.chevron_left,
             enabled: _canGoBack,
             onTap: _goBack,
-            label: '后退',
+            label: tr('后退'),
           ),
           _navIconButton(
             h,
@@ -352,7 +367,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
             icon: CupertinoIcons.chevron_right,
             enabled: _canGoForward,
             onTap: _goForward,
-            label: '前进',
+            label: tr('前进'),
           ),
           const SizedBox(width: 4),
           Expanded(
@@ -393,7 +408,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
             icon: _loading ? AppIcons.close : AppIcons.refresh,
             enabled: true,
             onTap: _reloadOrStop,
-            label: _loading ? '停止加载' : '刷新',
+            label: _loading ? tr('停止加载') : tr('刷新'),
           ),
         ],
       ),
@@ -449,7 +464,7 @@ class _InAppBrowserSheetState extends State<InAppBrowserSheet>
       fullscreen: _fullscreen,
       maxHeightFactor: 0.92,
       trailing: Semantics(
-        label: _fullscreen ? '退出全屏' : '展开全屏',
+        label: _fullscreen ? tr('退出全屏') : tr('展开全屏'),
         button: true,
         child: GestureDetector(
           key: const Key('browser-expand'),

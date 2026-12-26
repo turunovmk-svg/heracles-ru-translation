@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/cupertino.dart';
+import '../i18n/l10n.dart';
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -95,75 +96,75 @@ const double kStepRowVPad = 2.0;
 /// 就是半句话。**抽表时差点把已验收的单行措辞改坏**，所以这里显式分开。
 ({String run, String done, String summary}) toolVerbs(String tool) =>
     switch (tool) {
-      'read_file' => (run: '正在读取', done: '读取了', summary: '读取了文件'),
+      'read_file' => (run: 'Читаем', done: 'Прочитано', summary: 'Файл прочитан'),
       'list_files' => (
-          run: '正在查看目录',
-          done: '查看了目录',
-          summary: '查看了目录'
+          run: 'Просматриваем каталог',
+          done: 'Каталог просмотрен',
+          summary: 'Каталог просмотрен'
         ),
-      'find_files' => (run: '正在查找', done: '查找了', summary: '查找了文件'),
-      'grep_files' => (run: '正在搜索', done: '搜索了', summary: '搜索了内容'),
-      'write_file' => (run: '正在写入', done: '写入了', summary: '写入了文件'),
-      'edit' => (run: '正在编辑', done: '编辑了', summary: '编辑了文件'),
+      'find_files' => (run: 'Ищем', done: 'Найдено', summary: 'Файлы найдены'),
+      'grep_files' => (run: 'Ищем', done: 'Найдено', summary: 'Содержимое найдено'),
+      'write_file' => (run: 'Записываем', done: 'Записано', summary: 'Файл записан'),
+      'edit' => (run: 'Редактируем', done: 'Отредактировано', summary: 'Файл отредактирован'),
       'apply_patch' => (
-          run: '正在按补丁修改',
-          done: '按补丁修改了',
-          summary: '按补丁修改了文件'
+          run: 'Вносим изменения по патчу',
+          done: 'Изменено по патчу',
+          summary: 'Файл изменён по патчу'
         ),
-      'mkdir' => (run: '正在创建目录', done: '创建了目录', summary: '创建了目录'),
-      'delete_path' => (run: '正在删除', done: '删除了', summary: '删除了文件'),
-      'move_path' => (run: '正在移动', done: '移动了', summary: '移动了文件'),
-      'copy_path' => (run: '正在复制', done: '复制了', summary: '复制了文件'),
+      'mkdir' => (run: 'Создаём каталог', done: 'Каталог создан', summary: 'Каталог создан'),
+      'delete_path' => (run: 'Удаляем', done: 'Удалено', summary: 'Файл удалён'),
+      'move_path' => (run: 'Перемещаем', done: 'Перемещено', summary: 'Файл перемещён'),
+      'copy_path' => (run: 'Копируем', done: 'Скопировано', summary: 'Файл скопирован'),
       'run_shell_command' => (
-          run: '正在执行命令',
-          done: '执行了命令',
-          summary: '执行了命令'
+          run: 'Выполняем команду',
+          done: 'Команда выполнена',
+          summary: 'Команда выполнена'
         ),
-      'web_fetch' => (run: '正在抓取网页', done: '抓取了网页', summary: '抓取了网页'),
+      'web_fetch' => (run: 'Загружаем страницу', done: 'Страница загружена', summary: 'Страница загружена'),
       'web_search' => (
-          run: '正在联网搜索',
-          done: '联网搜索了',
-          summary: '联网搜索了'
+          run: 'Ищем в интернете',
+          done: 'Найдено в интернете',
+          summary: 'Найдено в интернете'
         ),
       'read_document' => (
-          run: '正在读取文档',
-          done: '读取了文档',
-          summary: '读取了文档'
+          run: 'Читаем документ',
+          done: 'Документ прочитан',
+          summary: 'Документ прочитан'
         ),
       'notify_user' => (
-          run: '正在发送通知',
-          done: '发送了通知',
-          summary: '发送了通知'
+          run: 'Отправляем уведомление',
+          done: 'Уведомление отправлено',
+          summary: 'Уведомление отправлено'
         ),
       'check_device_state' => (
-          run: '正在读取设备状态',
-          done: '读取了设备状态',
-          summary: '读取了设备状态'
+          run: 'Читаем состояние устройства',
+          done: 'Состояние устройства прочитано',
+          summary: 'Состояние устройства прочитано'
         ),
-      'write_todos' => (run: '正在更新待办', done: '更新了待办', summary: '更新了待办'),
-      'ask_user' => (run: '正在向你提问', done: '向你提了问', summary: '向你提了问'),
-      'save_memory' => (run: '正在记录', done: '记录了', summary: '记录了要点'),
-      'create_pet_sprite' => (run: '正在绘制像素宠物', done: '创建了像素宠物', summary: '创建了像素宠物'),
-      'build_apk' => (run: '正在构建 APK', done: '构建了 APK', summary: '构建了 APK'),
+      'write_todos' => (run: 'Обновляем список задач', done: 'Список задач обновлён', summary: 'Список задач обновлён'),
+      'ask_user' => (run: 'Задаём вам вопрос', done: 'Задан вопрос', summary: 'Задан вопрос'),
+      'save_memory' => (run: 'Записываем', done: 'Записано', summary: 'Основные моменты сохранены'),
+      'create_pet_sprite' => (run: 'Рисуем пиксельного питомца', done: 'Пиксельный питомец создан', summary: 'Пиксельный питомец создан'),
+      'build_apk' => (run: 'Собираем APK', done: 'APK собран', summary: 'APK собран'),
       'apk_decompile' => (
-          run: '正在反编译',
-          done: '反编译了',
-          summary: '反编译了 APK'
+          run: 'Декомпилируем',
+          done: 'Декомпилировано',
+          summary: 'APK декомпилирован'
         ),
-      'apk_recompile' => (run: '正在重打包', done: '重打包了', summary: '重打包了 APK'),
-      'apk_sign' => (run: '正在签名', done: '签名了', summary: '签名了 APK'),
-      'install_apk' => (run: '正在安装', done: '安装了', summary: '安装了 APK'),
+      'apk_recompile' => (run: 'Перепаковываем', done: 'Перепаковано', summary: 'APK перепакован'),
+      'apk_sign' => (run: 'Подписываем', done: 'Подписано', summary: 'APK подписан'),
+      'install_apk' => (run: 'Устанавливаем', done: 'Установлено', summary: 'APK установлен'),
       'view_image' => (
-          run: '正在查看一张图像',
-          done: '查看了一张图像',
-          summary: '查看了一张图像'
+          run: 'Просматриваем изображение',
+          done: 'Изображение просмотрено',
+          summary: 'Изображение просмотрено'
         ),
       'render_html_to_image' => (
-          run: '正在渲染网页图片',
-          done: '渲染了网页图片',
-          summary: '渲染了网页图片'
+          run: 'Создаём изображение страницы',
+          done: 'Изображение страницы создано',
+          summary: 'Изображение страницы создано'
         ),
-      _ => (run: '正在调用 $tool', done: '调用了 $tool', summary: '调用了 $tool'),
+      _ => (run: 'Вызываем $tool', done: 'Вызван $tool', summary: 'Вызван $tool'),
     };
 
 /// 一组**连续**工具调用压成一句话（折叠行的标题）。
@@ -183,15 +184,15 @@ const double kStepRowVPad = 2.0;
 /// · 2 类 ⇒ `执行了命令并读取了图片`
 /// · ≥3 类 ⇒ `执行了命令、查看了目录 等 5 项`（用**调用次数**收尾，不是类别数）
 String toolGroupSummary(List<String> tools) {
-  if (tools.isEmpty) return '没有工具调用';
+  if (tools.isEmpty) return 'Вызовов инструментов нет';
   final phrases = <String>[];
   for (final t in tools) {
     final s = toolVerbs(t).summary;
     if (!phrases.contains(s)) phrases.add(s);
   }
   if (phrases.length == 1) return phrases.first;
-  if (phrases.length == 2) return '${phrases[0]}并${phrases[1]}';
-  return '${phrases[0]}，${phrases[1]}，${phrases[2]}等';
+  if (phrases.length == 2) return '${phrases[0]} и ${phrases[1]}';
+  return '${phrases[0]}, ${phrases[1]}, ${phrases[2]} и другие';
 }
 
 /// **一组连续工具调用的折叠行**（2026-10-23，用户要求"默认合并"）。
@@ -287,7 +288,7 @@ class ToolGroupRow extends StatelessWidget {
               const SizedBox(width: kStepRowStatusGap),
               Flexible(
                 child: Text(
-                  failed ? '$summary（含失败）' : summary,
+                  failed ? '$summary (есть ошибки)' : summary,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: kBodySize,
@@ -326,7 +327,7 @@ String toolCallLabel(String tool, Map<String, String> args,
   final v = toolVerbs(tool);
   final verb = running ? v.run : v.done;
   if (tool == 'view_image') {
-    return failed ? '$verb（失败）' : verb;
+    return failed ? '$verb (ошибка)' : verb;
   }
 
   // 目标：优先路径，其次命令/描述/模式
@@ -343,89 +344,89 @@ String toolCallLabel(String tool, Map<String, String> args,
   if (target.length > 48) target = '${target.substring(0, 48)}…';
 
   final head = target.isEmpty ? verb : '$verb $target';
-  return failed ? '$head（失败）' : head;
+  return failed ? '$head (ошибка)' : head;
 }
 
 /// 将内部工具名映射为面向用户的中文动作短语（未登记则原样返回）。
 String friendlyToolName(String tool) => switch (tool) {
-      'write_file' => '修改文件代码',
-      'read_file' => '读取文件',
-      'list_files' => '查看目录文件',
+      'write_file' => 'Изменение кода файла',
+      'read_file' => 'Чтение файла',
+      'list_files' => 'Просмотр файлов каталога',
       // ★ 2026-10-19：补齐真实工具面（此前一大半露出 schema 名，用户看到的是
       //   `update_plan` / `run_shell_command` / `apply_patch` —— 那是给模型看的）
-      'update_plan' => '更新任务计划',
-      'apply_patch' => '局部修改代码',
+      'update_plan' => 'Обновление плана задачи',
+      'apply_patch' => 'Точечное изменение кода',
       // ★ 2026-10-21（BUG-4）：`edit` / `restore_path` 此前**没登记**
       //   ⇒ 卡片顶部露出的是 schema 名 `edit` / `restore_path`（给模型看的）。
       //   它们都是写类工具，必须和 `apply_patch` 同一档人话。
-      'edit' => '局部修改代码',
-      'restore_path' => '恢复文件到快照',
-      'find_files' => '查找文件',
-      'grep_files' => '搜索代码',
-      'run_shell_command' => '执行命令',
-      'mkdir' => '创建目录',
-      'save_memory' => '记住项目信息',
-      'create_pet_sprite' => '创建像素宠物',
-      'ask_user' => '向你提问',
-      'delete_path' => '删除文件',
-      'move_path' => '移动文件',
-      'copy_path' => '复制文件',
-      'search_tools' => '查找可用工具',
-      'web_search' => '联网搜索',
-      'read_document' => '读取文档',
-      'view_image' => '查看图像',
-      'render_html_to_image' => '网页转图片',
-      'notify_user' => '发送通知',
-      'scaffold_android' => '生成 Android 工程',
-      'build_apk' => '构建 APK',
-      'apk_decompile' => '反编译 APK',
-      'apk_recompile' => '重打包 APK',
-      'apk_sign' => '签名 APK',
-      'd8_convert' => '转换 DEX',
-      'unzip_file' => '解压',
-      'zip_file' => '压缩',
+      'edit' => 'Точечное изменение кода',
+      'restore_path' => 'Восстановление файла из снимка',
+      'find_files' => 'Поиск файлов',
+      'grep_files' => 'Поиск по коду',
+      'run_shell_command' => 'Выполнение команды',
+      'mkdir' => 'Создание каталога',
+      'save_memory' => 'Сохранение сведений о проекте',
+      'create_pet_sprite' => 'Создание пиксельного питомца',
+      'ask_user' => 'Вопрос пользователю',
+      'delete_path' => 'Удаление файла',
+      'move_path' => 'Перемещение файла',
+      'copy_path' => 'Копирование файла',
+      'search_tools' => 'Поиск доступных инструментов',
+      'web_search' => 'Поиск в интернете',
+      'read_document' => 'Чтение документа',
+      'view_image' => 'Просмотр изображения',
+      'render_html_to_image' => 'Преобразование страницы в изображение',
+      'notify_user' => 'Отправка уведомления',
+      'scaffold_android' => 'Создание проекта Android',
+      'build_apk' => 'Сборка APK',
+      'apk_decompile' => 'Декомпиляция APK',
+      'apk_recompile' => 'Перепаковка APK',
+      'apk_sign' => 'Подписание APK',
+      'd8_convert' => 'Преобразование DEX',
+      'unzip_file' => 'Распаковка',
+      'zip_file' => 'Сжатие',
       // 阶段二可能出现的工具，先备好说法
-      'run_command' => '执行命令',
-      'delete_file' => '删除文件',
-      'search' => '搜索内容',
+      'run_command' => 'Выполнение команды',
+      'delete_file' => 'Удаление файла',
+      'search' => 'Поиск по содержимому',
       _ => tool,
     };
 
 /// 工具调用的**进行中**说法（决定卡片标题用"正在…"还是完成态）。
 String runningToolName(String tool) => switch (tool) {
-      'write_file' => '正在修改文件代码',
-      'read_file' => '正在读取文件',
-      'list_files' => '正在查看目录文件',
-      'update_plan' => '正在更新任务计划',
-      'apply_patch' => '正在局部修改代码',
-      'edit' => '正在局部修改代码',
-      'restore_path' => '正在恢复文件',
-      'find_files' => '正在查找文件',
-      'grep_files' => '正在搜索代码',
-      'run_shell_command' => '正在执行命令',
-      'mkdir' => '正在创建目录',
-      'save_memory' => '正在记录项目信息',
-      'create_pet_sprite' => '正在绘制像素宠物',
-      'ask_user' => '正在向你提问',
-      'delete_path' => '正在删除文件',
-      'move_path' => '正在移动文件',
-      'copy_path' => '正在复制文件',
-      'search_tools' => '正在查找可用工具',
-      'web_search' => '正在联网搜索',
-      'read_document' => '正在读取文档',
-      'notify_user' => '正在发送通知',
-      'scaffold_android' => '正在生成 Android 工程',
-      'build_apk' => '正在构建 APK',
-      'apk_decompile' => '正在反编译 APK',
-      'apk_recompile' => '正在重打包 APK',
-      'apk_sign' => '正在签名 APK',
-      'd8_convert' => '正在转换 DEX',
-      'unzip_file' => '正在解压',
-      'zip_file' => '正在压缩',
-      'run_command' => '正在执行命令',
-      'delete_file' => '正在删除文件',
-      'search' => '正在搜索内容',
-      _ => '正在执行 $tool',
+      'write_file' => 'Изменяем код файла',
+      'read_file' => 'Читаем файл',
+      'list_files' => 'Просматриваем файлы каталога',
+      'update_plan' => 'Обновляем план задачи',
+      'apply_patch' => 'Вносим точечные изменения в код',
+      'edit' => 'Вносим точечные изменения в код',
+      'restore_path' => 'Восстанавливаем файл',
+      'find_files' => 'Ищем файлы',
+      'grep_files' => 'Ищем по коду',
+      'run_shell_command' => 'Выполняем команду',
+      'mkdir' => 'Создаём каталог',
+      'save_memory' => 'Сохраняем сведения о проекте',
+      'create_pet_sprite' => 'Рисуем пиксельного питомца',
+      'ask_user' => 'Задаём вам вопрос',
+      'delete_path' => 'Удаляем файл',
+      'move_path' => 'Перемещаем файл',
+      'copy_path' => 'Копируем файл',
+      'search_tools' => 'Ищем доступные инструменты',
+      'web_search' => 'Ищем в интернете',
+      'read_document' => 'Читаем документ',
+      'notify_user' => 'Отправляем уведомление',
+      'scaffold_android' => 'Создаём проект Android',
+      'build_apk' => 'Собираем APK',
+      'apk_decompile' => 'Декомпилируем APK',
+      'apk_recompile' => 'Перепаковываем APK',
+      'apk_sign' => 'Подписываем APK',
+      'd8_convert' => 'Преобразуем DEX',
+      'unzip_file' => 'Распаковываем',
+      'zip_file' => 'Сжимаем',
+      'run_command' => 'Выполняем команду',
+      'delete_file' => 'Удаляем файл',
+      'search' => 'Ищем по содержимому',
+      _ => 'Выполняем $tool',
     };
 
 /// **会改文件系统的工具** —— 这些工具的卡片**必须**给「完整改动」入口
@@ -483,8 +484,8 @@ bool isFileWritingTool(String tool) => kFileWritingTools.contains(tool);
 
 /// 命令的执行面（决定卡内第一行的名字与标题行文案）。
 enum CommandSurface {
-  sandbox('SandBox', '沙箱'),
-  shell('Shell', '手机');
+  sandbox('SandBox', 'песочнице'),
+  shell('Shell', 'телефоне');
 
   const CommandSurface(this.cardName, this.zhName);
 
@@ -556,10 +557,10 @@ CommandSurface? commandSurfaceOf(HToolCall call) {
 /// 命令全文在卡里，标题行只说在哪执行的）。
 String commandRowTitle(CommandSurface surface, ToolStatus status) {
   final base = switch (status) {
-    ToolStatus.running => '正在${surface.zhName}执行命令',
-    _ => '在${surface.zhName}执行了命令',
+    ToolStatus.running => 'Выполняем команду на ${surface.zhName}',
+    _ => 'Команда выполнена на ${surface.zhName}',
   };
-  return status == ToolStatus.failure ? '$base（失败）' : base;
+  return status == ToolStatus.failure ? '$base (ошибка)' : base;
 }
 
 /// 退出码（给悬浮 chip 用）；判不出返回 null（不显示 chip）。
@@ -1086,7 +1087,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                     Row(
                       children: [
                         Text(
-                          '结果',
+                          tr('结果'),
                           style: TextStyle(
                             fontSize: kBodySize,
                             color: h.textFaint,
@@ -1096,7 +1097,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                         if (_isTruncated(call.result!, detail)) ...[
                           const SizedBox(width: HSpace.xs),
                           Text(
-                            '（已截断，共 ${call.result!.length} 字符）',
+                            tr('（已截断，共 {count} 字符）', args: {'count': call.result!.length}),
                             style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                           ),
                         ],
@@ -1224,7 +1225,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                       ),
                       const SizedBox(width: HSpace.sm),
                       Text(
-                        '执行中… 结果将在完成后出现',
+                        tr('执行中… 结果将在完成后出现'),
                         style: TextStyle(fontSize: kBodySize, color: h.textDim),
                       ),
                     ],
@@ -1249,7 +1250,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                   _floatPill(
                     h,
                     Text(
-                      '退出码 $exitCode',
+                      tr('退出码 {code}', args: {'code': exitCode.toString()}),
                       style: TextStyle(
                         fontFamily: kMonoFontFamily,
                         fontFamilyFallback: kMonoFallback,
@@ -1269,7 +1270,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                   child: _floatPill(
                     h,
                     Text(
-                      '复制',
+                      tr('复制'),
                       style: TextStyle(fontSize: kBodySize, color: h.textDim),
                     ),
                   ),
@@ -1569,7 +1570,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                   //   行为不变），只是外面包了一层 GestureDetector。
                   child: files.isEmpty
                       ? Text(
-                          '文件改动',
+                          tr('文件改动'),
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: kMonoFontFamily,
@@ -1631,7 +1632,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
                 ],
                 // ---- 入口提示（用户要的就是"知道哪能点"）----
                 Text(
-                  _diffExpanded ? '收起' : '点击查看改动',
+                  _diffExpanded ? tr('收起') : tr('点击查看改动'),
                   style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 ),
                 const Spacer(),
@@ -1716,7 +1717,7 @@ class _ToolCallCardState extends State<ToolCallCard> {
             Icon(AppIcons.think, size: 13, color: h.textFaint),
             const SizedBox(width: HSpace.xs + 1),
             Text(
-              '模型原始输出',
+              tr('模型原始输出'),
               style: TextStyle(
                 fontSize: kBodySize,
                 color: h.textFaint,
@@ -2449,7 +2450,7 @@ void copyToolCallCommand(BuildContext context, HToolCall call) {
       : cleanCommandOutput(call.result!);
   final text = result.isEmpty ? command : '$command\n$result';
   Clipboard.setData(ClipboardData(text: text));
-  showIosToast(context, '已复制');
+  showIosToast(context, tr('已复制'));
 }
 
 /// 命令/工具详情抽屉标题栏右侧操作组（与 `HSheet` 的 32×32 关闭按钮同一行对齐）：
@@ -2488,7 +2489,7 @@ class CommandSheetTrailing extends StatelessWidget {
               border: Border.all(color: h.border, width: 0.75),
             ),
             child: Text(
-              exitCode == null ? '退出码 未知' : '退出码 $exitCode',
+              exitCode == null ? tr('退出码 未知') : tr('退出码 {code}', args: {'code': exitCode.toString()}),
               style: TextStyle(
                 fontSize: kBodySize,
                 fontWeight: FontWeight.w500,
@@ -2510,7 +2511,7 @@ class CommandSheetTrailing extends StatelessWidget {
                 borderRadius: BorderRadius.circular(HRadius.pill),
               ),
               child: Text(
-                '复制',
+                tr('复制'),
                 style: TextStyle(
                   fontSize: kBodySize,
                   fontWeight: FontWeight.w600,
@@ -2569,7 +2570,7 @@ class CommandSheetTitle extends StatelessWidget {
                 border: Border.all(color: codeColor.withValues(alpha: 0.45)),
               ),
               child: Text(
-                exitCode == null ? '退出码 未知' : '退出码 $exitCode',
+                exitCode == null ? tr('退出码 未知') : tr('退出码 {code}', args: {'code': exitCode.toString()}),
                 style: TextStyle(
                   fontFamily: kMonoFontFamily,
                   fontFamilyFallback: kMonoFallback,
@@ -2594,7 +2595,7 @@ class CommandSheetTitle extends StatelessWidget {
                   borderRadius: BorderRadius.circular(HRadius.pill),
                 ),
                 child: Text(
-                  '复制',
+                  tr('复制'),
                   style: TextStyle(
                     fontSize: kBodySize,
                     fontWeight: FontWeight.w600,

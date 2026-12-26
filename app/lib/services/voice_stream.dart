@@ -235,7 +235,7 @@ class SherpaVoiceStreamDecoder implements VoiceStreamDecoder {
   /// 启动后台解码 isolate 并等待流式识别器初始化完成。
   @override
   Future<void> start() async {
-    if (_disposed) throw StateError('解码器已释放');
+    if (_disposed) throw StateError('Декодер уже освобождён');
     final reply = ReceivePort();
     _replyPort = reply;
     reply.listen(_onMessage);
@@ -269,7 +269,7 @@ class SherpaVoiceStreamDecoder implements VoiceStreamDecoder {
       case 'ready':
         if (!_ready.isCompleted) _ready.complete();
       case 'error':
-        final text = message['message'] as String? ?? '流式解码失败';
+        final text = message['message'] as String? ?? 'Не удалось выполнить потоковое декодирование';
         final err = StateError(text);
         if (!_ready.isCompleted) {
           _ready.completeError(err);
@@ -724,17 +724,17 @@ class VoiceStreamRunner {
     //   会把片排队（[SherpaVoiceStreamDecoder._pending]）。
     _eventSub = events.listen(
       _onPlatformEvent,
-      onError: (Object e) => _notifyUnavailable('流式事件通道不可用：$e'),
+      onError: (Object e) => _notifyUnavailable('Канал потоковых событий недоступен: $e'),
     );
     _decoderSub = decoder.updates.listen(
       _onDecodeUpdate,
-      onError: (Object e) => _notifyUnavailable('流式解码出错：$e'),
+      onError: (Object e) => _notifyUnavailable('Ошибка потокового декодирования: $e'),
     );
     await decoder.start();
     // 旧包/通道没实现：不报错也不来事件。等不到第一片 ⇒ 回退。
     _schedule(firstEventTimeout, () {
       if (_sawEvent || _finished || _cancelled) return;
-      _notifyUnavailable('拿不到音频分片（旧包或事件通道未实现）');
+      _notifyUnavailable('Не удалось получить аудиофрагмент (устаревшая версия приложения или канал событий не реализован)');
     });
     // 60 秒上限：仍属录音硬约束（§N13.1），到点如实收尾并通知调用方停录。
     _schedule(maxDuration, () {

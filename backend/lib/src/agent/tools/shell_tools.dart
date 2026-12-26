@@ -79,38 +79,17 @@ List<Tool> buildShellTools(
       //   再给事实细节 —— 模型对工具的第一印象来自 description 前几句。
       //   定位：这是工作台执行面；宿主（手机）侧只做交付与力所能及的查询。
       //   wire 不变（只改 description 文案）⇒ 不触发真 Key 门禁。
-      description: '执行一条 shell 命令，返回标准输出与错误输出。'
-          '**沙箱优先（这是工作台执行面）**：改代码、跑脚本、处理文档的执行'
-          '默认在这里完成；宿主（手机）侧只用于把产物交付给用户与力所能及的系统查询。'
-          '缺工具链先在沙箱里装（apk add），装不了就自己写脚本（python 等）在沙箱跑。'
-          '返回：合并的 stdout/stderr 文本 + 退出码；超时附超时说明。'
-          '适合跑构建、测试、git、文件操作等。'
-          '⚠️ shell **不在用户工作区里跑**：默认在**沙箱**（Alpine Linux / ash）里执行，'
-          '沙箱里的 `/workspace` 是沙箱自己的目录，**沙箱与用户工作区是两套文件系统**'
-          '（一边写的文件，另一边看不到）。'
-          '涉及 Android 本身的命令（pm/am/dumpsys/截图/改系统设置/装包等）会自动改在'
-          '**手机 shell**（Android mksh）上执行 —— **命令实际在哪跑由系统决定，'
-          '你不要也没有办法自己指定**。'
-          '⚠️ **沙箱未激活/不可用时，命令会明确报错（提示先去设置激活），'
-          '不会偷偷改在手机 shell 上跑** —— 若看到该错误，请如实告诉用户去激活沙箱。'
-          '可用 `@name/...` 引用沙箱内的命名挂载点（如 @workspace/dist）—— '
-          '注意 `@workspace` 是沙箱内的挂载名，**不是用户工作区**。'
-          '⚠️ 要读写/查找/统计**用户工作区**的文件，用 read_file / list_files / find_files / '
-          'grep_files 这些文件工具；**不要用 shell 的 pwd/ls/find/wc 去探测用户工作区**（会扑空）。'
-          '⚠️ 命令是非交互的：不要用需要输入的命令（如 vim、交互式 git rebase）。',
+      description: '执行命令并返回输出/退出码。**沙箱优先**：这是工作台执行面，构建、测试、文件处理默认在沙箱；宿主侧负责把产物交付给用户及力所能及的系统查询。缺工具链先安装，装不了就自己写脚本运行。沙箱未激活会明确报错，不会偷偷改在手机 shell 上跑。⚠️ shell 的沙箱 `/workspace` 是沙箱目录；`@workspace` 是沙箱挂载名，不是用户工作区。沙箱与用户工作区是两套文件系统：沙箱为 Alpine/ash，手机 shell 为 Android mksh，实际执行面由系统决定。用户工作区文件用 read_file/list_files/find_files/grep_files；命令非交互。',
       parameters: {
         'type': 'object',
         'properties': {
           'command': {
             'type': 'string',
-            'description': '要执行的命令。路径是**执行面自己的**文件系统路径，不是用户工作区路径：'
-                '沙箱内的相对路径以沙箱的 `/workspace` 为基准（那是沙箱目录，**不是用户工作区**）；'
-                '可用 `@name/...` 引用沙箱里的命名挂载点（如 @workspace/dist）—— '
-                '`@workspace` 是沙箱内的挂载名，**不是用户工作区**。',
+            'description': '执行面自己的路径，不是用户工作区；沙箱内相对路径从 `/workspace` 起算；可用 `@name/...` 引用命名挂载点（如 `@workspace/dist`），`@workspace` 是沙箱挂载名，不是用户工作区。',
           },
           'timeout_seconds': {
             'type': 'integer',
-            'description': '超时秒数，默认 300。构建类命令建议给 600 以上。',
+            'description': '超时秒数，默认 300；构建建议设为 600 以上。',
             'default': 300,
             'minimum': 1,
             'maximum': 7200,

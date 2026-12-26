@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/screens/splash_screen.dart';
 import 'package:heracles/screens/tutorial_screen.dart';
 import 'package:heracles/theme/app_theme.dart';
@@ -154,6 +155,18 @@ expect(find.byKey(const Key('splash-title')), findsOneWidget);
   });
 
   group('教程页', () {
+    testWidgets('RU locale renders translated tutorial copy exactly once', (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      setAppLocale('ru');
+      addTearDown(() => setAppLocale('zh'));
+      await tester.pumpWidget(wrap(TutorialScreen(onDone: () {})));
+      await tester.pump();
+
+      expect(find.text('Поручите задачу помощнику'), findsOneWidget);
+      expect(find.textContaining('Скажите, что нужно сделать:'), findsOneWidget);
+      expect(find.text('Перевод отсутствует'), findsNothing);
+    });
+
     testWidgets('三页、可翻到底，最后按钮是「开始使用」', (tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       var done = false;

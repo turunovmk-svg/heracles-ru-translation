@@ -27,6 +27,13 @@ void main() {
     expect(p.contains('一个运行在 Android 手机上的开发智能体'), isFalse);
   });
 
+  test('язык по умолчанию — русский, иностранные ошибки пересказываются по-русски', () {
+    final p = defaultSystemPrompt(_caps());
+    expect(p, contains('Все сообщения пользователю — на русском языке'));
+    expect(p, contains('перескажи результат по-русски'));
+    expect(p.contains('所有输出一律用**简体中文**'), isFalse);
+  });
+
   test('② 传识别结果 ⇒ 类型 + 建议命令', () {
     final p = defaultSystemPrompt(
       _caps(),

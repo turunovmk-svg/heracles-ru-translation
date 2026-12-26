@@ -2,71 +2,79 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Scans Android native files for user-facing strings that should be localized.
 void main() {
-  group('Android native localization', () {
-    test('no hardcoded user-facing strings in Kotlin files', () {
-      final kotlinDir = Directory('app/android/app/src/main/kotlin');
-      if (!kotlinDir.existsSync()) {
-        // Kotlin directory may not exist in all configurations
-        return;
-      }
-
-      final issues = <String>[];
-
-      for (final file in kotlinDir.listSync(recursive: true)) {
-        if (file is! File || !file.path.endsWith('.kt')) continue;
-
-        final content = file.readAsStringSync();
-        final lines = content.split('\n');
-
-        for (var i = 0; i < lines.length; i++) {
-          final line = lines[i].trim();
-
-          // Skip comments
-          if (line.startsWith('//') || line.startsWith('/*') || line.startsWith('*')) continue;
-
-          // Find string literals that look like user-facing text
-          // Kotlin string literals use "
-          final matches = RegExp(r'"([^\"]{5,})"').allMatches(line);
-          for (final m in matches) {
-            final text = m.group(1)!;
-            // Skip technical strings
-            if (text.startsWith('http') || text.startsWith('/')) continue;
-            if (text.startsWith('"') || text.contains('\$')) continue;
-
-            // Check if it contains non-ASCII (likely Chinese)
-            if (text.contains(RegExp(r'[\u4e00-\u9fff]'))) {
-              issues.add('${file.path}:${i + 1}: $text');
-            }
+  test('Android XML resources contain no untranslated Chinese UI copy', () {
+    final root = Directory('android/app/src/main/res');
+    expect(root.existsSync(), isTrue);
+    final cjk = RegExp(r'[\u3400-\u9fff]');
+    final findings = <String>[];
+    final files = root
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.xml'));
+    final textAttributes = RegExp(
+      r'(?:android:)?(?:label|contentDescription|hint|text|title|summary|description)\s*=\s*"([^"]*)"',
+    );
+    final textNodes = RegExp(
+      r'<(?:string|item)\b[^>]*>([\s\S]*?)</(?:string|item)>',
+    );
+    for (final file in files) {
+      final xml = file.readAsStringSync()
+          .replaceAll(RegExp(r'<!--[\s\S]*?-->'), '');
+      for (final pattern in <RegExp>[textAttributes, textNodes]) {
+        for (final match in pattern.allMatches(xml)) {
+          final value = match.group(1)!;
+          if (cjk.hasMatch(value)) {
+            findings.add('${file.path}: ${value.trim()}');
           }
         }
       }
+    }
+    expect(findings, isEmpty,
+        reason: 'Untranslated Android XML UI copy:\n${findings.join('\n')}');
+  });
 
-      if (issues.isNotEmpty) {
-        print('Kotlin files with Chinese strings:');
-        for (final issue in issues.take(10)) {
-          print('  $issue');
+  test('native Kotlin UI sinks do not contain raw Chinese literals', () {
+    final root = Directory('android/app/src/main/kotlin');
+    expect(root.existsSync(), isTrue);
+    final cjk = RegExp(r'[\u3400-\u9fff]');
+    final sinks = <RegExp>[
+      RegExp(r'\bToast\.makeText\s*\([^,]+,\s*"([^"]*)"'),
+      RegExp(
+        r'\b(?:setContentTitle|setContentText|setTicker|setText|setTitle|setMessage|setSummary|setSubtitle|setLabel|setDescription|setPositiveButton|setNegativeButton|setNeutralButton|setHint|setPrompt)\s*\(\s*"([^"]*)"',
+      ),
+      RegExp(r'\bIntent\.createChooser\s*\([^,]+,\s*"([^"]*)"'),
+      RegExp(r'\b(?:text|title|message|contentTitle|contentText|description|label|hint|summary)\s*=\s*"([^"]*)"'),
+    ];
+    final findings = <String>[];
+    final files = root.listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.kt'));
+    for (final file in files) {
+      final source = file.readAsStringSync()
+          .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+          .split('\n')
+          .map((line) => line.replaceFirst(RegExp(r'//.*$'), ''))
+          .join('\n');
+      for (final sink in sinks) {
+        for (final match in sink.allMatches(source)) {
+          final value = match.group(1)!;
+          if (cjk.hasMatch(value)) {
+            final line = source.substring(0, match.start).split('\n').length;
+            findings.add('${file.path}:$line: $value');
+          }
         }
       }
-    }, timeout: const Timeout(Duration(minutes: 1)));
-
-    test('Android strings.xml exists or strings are in Dart', () {
-      // Heracles uses Dart-side localization via i18n.dart
-      // Android strings.xml may not be the primary localization mechanism
-      final stringsXml = File('app/android/app/src/main/res/values/strings.xml');
-      if (!stringsXml.existsSync()) {
-        // This is expected - localization is handled in Dart
-        return;
-      }
-
-      final content = stringsXml.readAsStringSync();
-      // Check for hardcoded English/Chinese strings that should be localized
-      // This is a basic check - full XML parsing would be more robust
-      final chineseMatches = RegExp(r'[\u4e00-\u9fff]').allMatches(content);
-      if (chineseMatches.isNotEmpty) {
-        print('Warning: Chinese characters found in strings.xml');
-      }
-    });
+    }
+    expect(findings, isEmpty,
+        reason: 'Untranslated native UI literals:\n${findings.join('\n')}');
   });
+  test('native bridge diagnostics do not mix Russian with English UI terms', () {
+    final source = File(
+      'android/app/src/main/kotlin/com/theohowie/heracles/MainActivity.kt',
+    ).readAsStringSync();
+    expect(source, contains('Неизвестный тип мастера настройки: \$kind'));
+    expect(source, isNot(contains('Неизвестный тип onboarding')));
+  });
+
 }

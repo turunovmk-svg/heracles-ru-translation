@@ -200,7 +200,7 @@ void main() {
           reason: '★ 被拒绝的调用也要有 tool_finished 事件 —— '
               '否则 UI 的工具卡片永远停在"执行中"');
       expect(finished.first.isError, isTrue);
-      expect(finished.first.output, contains('用户拒绝'));
+      expect(finished.first.output, contains('пользователь отклонил'));
     });
   });
 
@@ -340,7 +340,7 @@ void main() {
 
         expect(gate.asks, hasLength(1),
             reason: '★ git_push 把代码推到公网 —— manual 档必须问');
-        expect(gate.risks.first, contains('推送'),
+        expect(gate.risks.first, contains('Отправка локальных коммитов'),
             reason: '弹窗风险说明要写明"推送到远程"');
       });
     });

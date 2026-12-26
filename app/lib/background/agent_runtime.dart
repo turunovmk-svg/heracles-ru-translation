@@ -333,7 +333,7 @@ class ExecutorAgentRuntime implements AgentRuntime {
     if (_inFlight != null) {
       return Future.value(const BackgroundTaskOutcome(
         ok: false,
-        error: '后台已经在跑另一个任务（单任务模型）',
+        error: 'В фоне уже выполняется другая задача (поддерживается только одна задача)',
       ));
     }
     _current = task;

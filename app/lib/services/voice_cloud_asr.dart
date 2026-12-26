@@ -11,9 +11,9 @@ import 'voice_stream.dart';
 
 /// 语音识别服务商类型。
 enum VoiceAsrProviderKind {
-  local('local', '本地离线'),
-  qwen('qwen', '千问流式语音'),
-  doubao('doubao', '豆包流式语音');
+  local('local', 'Локальное офлайн-распознавание'),
+  qwen('qwen', 'Потоковое распознавание Qwen'),
+  doubao('doubao', 'Потоковое распознавание Doubao');
 
   const VoiceAsrProviderKind(this.wireName, this.label);
 
@@ -296,7 +296,7 @@ class QwenStreamDecoder implements VoiceStreamDecoder {
   Future<void> start() async {
     final key = config.qwenApiKey.trim();
     if (key.isEmpty) {
-      throw StateError('千问 API Key 未配置');
+      throw StateError('Не указан API Key Qwen');
     }
     final url = config.qwenEndpoint.trim().isEmpty
         ? kDefaultQwenAsrEndpoint
@@ -319,7 +319,7 @@ class QwenStreamDecoder implements VoiceStreamDecoder {
       },
       onDone: () {
         if (!_started.isCompleted) {
-          _started.completeError(StateError('千问语音连接提前关闭'));
+          _started.completeError(StateError('Соединение с распознаванием речи Qwen закрыто преждевременно'));
         }
         if (!_updates.isClosed) {
           _updates.add(VoiceDecodeUpdate(_fullText, done: true));
@@ -389,7 +389,7 @@ class QwenStreamDecoder implements VoiceStreamDecoder {
           _updates.add(VoiceDecodeUpdate(_fullText, done: true));
         }
       case 'task-failed':
-        final errMsg = header?['error_message']?.toString() ?? '千问语音识别失败';
+        final errMsg = header?['error_message']?.toString() ?? 'Не удалось распознать речь через Qwen';
         if (!_started.isCompleted) {
           _started.completeError(StateError(errMsg));
         }
@@ -463,7 +463,7 @@ class DoubaoStreamDecoder implements VoiceStreamDecoder {
     final appId = config.doubaoAppId.trim();
     final token = config.doubaoAccessToken.trim();
     if (appId.isEmpty || token.isEmpty) {
-      throw StateError('豆包 App ID 或 Access Token 未配置');
+      throw StateError('Не указаны App ID или Access Token Doubao');
     }
     final url = config.doubaoEndpoint.trim().isEmpty
         ? kDefaultDoubaoAsrEndpoint

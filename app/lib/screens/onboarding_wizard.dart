@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 
 import '../models/settings.dart';
 import '../services/agent_bridge.dart';
+import '../services/friendly_error.dart';
 import '../services/device_capabilities.dart';
 import '../services/sandbox_service.dart';
 import '../services/settings_controller.dart';
@@ -163,7 +164,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
         _sandboxChecking = false;
         _sandboxReady = false;
         _termuxReady = false;
-        _sandboxError = '$e';
+        _sandboxError = FriendlyError.format(trUserMessage('$e')).message;
       });
     }
   }
@@ -183,12 +184,12 @@ class _OnboardingWizardState extends State<OnboardingWizard>
         _sandboxReady = st.installed;
         _termuxReady = st.termuxInstalled;
         if (!st.termuxInstalled && st.termuxError.isNotEmpty) {
-          _sandboxError = st.termuxError;
+          _sandboxError = FriendlyError.format(trUserMessage(st.termuxError)).message;
         }
       });
       await _loadSandbox();
     } catch (e) {
-      if (mounted) setState(() => _sandboxError = '$e');
+      if (mounted) setState(() => _sandboxError = FriendlyError.format(trUserMessage('$e')).message);
     } finally {
       if (mounted) {
         setState(() {
@@ -276,12 +277,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
       final ok = await showBwConfirmSheet(
         context,
         title: tr('删除这个提供商？'),
-        message: tr(
-          '「{name}」的配置与已保存的 API Key 都会被清除，无法恢复。',
-          args: {
-            'name': provider.name.isEmpty ? tr('(未命名)') : provider.name,
-          },
-        ),
+        message: "Настройки провайдера «${provider.name.isEmpty ? tr('(未命名)') : provider.name}» и сохранённый API-ключ будут удалены без возможности восстановления.",
         confirmLabel: tr('删除'),
         destructive: true,
       );
@@ -393,10 +389,10 @@ class _OnboardingWizardState extends State<OnboardingWizard>
       if (!mounted) return;
       setState(() {
         _voiceReady = r.ok;
-        _voiceMsg = r.ok ? '语音模型已就绪' : (r.message);
+        _voiceMsg = r.ok ? tr('语音模型已就绪') : trUserMessage(r.message ?? '语音模型初始化失败');
       });
     } catch (e) {
-      if (mounted) setState(() => _voiceMsg = '$e');
+      if (mounted) setState(() => _voiceMsg = FriendlyError.format(trUserMessage('$e')).message);
     } finally {
       if (mounted) setState(() => _voiceBusy = false);
     }
@@ -586,7 +582,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
     return ListView(
       children: [
         _pageTitle(h, '第 1 步 · 激活沙箱'),
-        const SettingsSectionLabel('沙箱'),
+        SettingsSectionLabel(tr('沙箱')),
         Padding(
           padding: const EdgeInsets.fromLTRB(HSpace.lg, 0, HSpace.lg, 10),
           child: Container(
@@ -735,7 +731,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
         if (_sandboxError != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(HSpace.lg, HSpace.sm, HSpace.lg, 0),
-            child: Text(tr('激活失败：$_sandboxError'),
+            child: Text(tr('激活失败：{error}', args: {'error': trUserMessage(_sandboxError!)}),
                 style: TextStyle(fontSize: kBodySize, color: HColors.errorOn(h.dark))),
           ),
       ],
@@ -757,7 +753,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
       padding: const EdgeInsets.symmetric(vertical: HSpace.sm),
       children: [
         _pageTitle(h, '第 2 步 · 选择外观'),
-        const SettingsSectionLabel('深浅'),
+        SettingsSectionLabel(tr('深浅')),
         SettingsDepthCards(
           value: s.appearance,
           // ★ 2026-11-27（用户追问）：「我第二步的切换深浅的动画呢？」
@@ -786,7 +782,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
             }
           },
         ),
-        const SettingsSectionLabel('主题'),
+        SettingsSectionLabel(tr('主题')),
         for (final t in AppThemeStyle.values)
           SettingsThemeCard(
             label: t.label,
@@ -982,7 +978,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
     return ListView(
       children: [
         _pageTitle(h, '第 4 步 · 操控手机确认方式'),
-        const SettingsSectionLabel('权限'),
+        SettingsSectionLabel(tr('权限')),
         SettingsCard(
           title: tr('确认方式'),
           subtitle: cur.description,
@@ -1035,36 +1031,36 @@ class _OnboardingWizardState extends State<OnboardingWizard>
     return ListView(
       children: [
         _pageTitle(h, '第 5 步 · 开启权限'),
-        const SettingsSectionLabel('权限'),
+        SettingsSectionLabel(tr('权限')),
         SettingsGroupCard(
           children: [
             row(
               key: 'files',
-              title: '文件访问',
+              title: tr('文件访问'),
               granted: (p['media'] ?? '') == 'granted',
               hint: null,
             ),
             row(
               key: 'background',
-              title: '后台运行',
+              title: tr('后台运行'),
               granted: (p['notifications'] ?? '') == 'granted' && _batteryExempt,
               hint: null,
             ),
             row(
               key: 'accessibility',
-              title: '无障碍服务',
+              title: tr('无障碍服务'),
               granted: (p['accessibility'] ?? '') == 'granted',
               hint: null,
             ),
             row(
               key: 'overlay',
-              title: '悬浮窗',
+              title: tr('悬浮窗'),
               granted: (p['overlay'] ?? '') == 'granted',
               hint: null,
             ),
             SettingsRow(
               key: const Key('perm-autostart'),
-              title: '自启动',
+              title: tr('自启动'),
               onTap: _openingSystem
                   ? null
                   : () => unawaited(_onPermission('autostart')),
@@ -1072,7 +1068,7 @@ class _OnboardingWizardState extends State<OnboardingWizard>
             ),
             row(
               key: 'battery',
-              title: '电池无限制',
+              title: tr('电池无限制'),
               granted: _batteryExempt,
               hint: null,
             ),
@@ -1183,13 +1179,13 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
       if (!mounted || !sheetCtx.mounted) return;
       setSheet(() {
         _fetchingModels = false;
-        _modelsError = e.message;
+        _modelsError = trUserMessage(e.message);
       });
     } catch (e) {
       if (!mounted || !sheetCtx.mounted) return;
       setSheet(() {
         _fetchingModels = false;
-        _modelsError = '$e';
+        _modelsError = FriendlyError.format(e.toString()).message;
       });
     }
   }
@@ -1306,7 +1302,7 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: HSpace.sm),
                       child: Text(
-                        query.isEmpty ? '还没有可选模型' : tr('未找到匹配模型'),
+                        query.isEmpty ? tr('还没有可选模型') : tr('未找到匹配模型'),
                         key: const Key('onboarding-model-empty'),
                         style: TextStyle(
                             fontSize: kBodySize, color: h.textFaint),
@@ -1354,14 +1350,14 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
     final key = _keyCtrl.text.trim();
     final name = _nameCtrl.text.trim();
     if (baseUrl.isEmpty || baseUrl == 'https://' || model.isEmpty) {
-      setState(() => _error = 'Base URL 和模型都要填');
+      setState(() => _error = tr('Base URL 和模型都要填'));
       return;
     }
     final isLocal = AppSettings.isLocalConfig(
       ModelProviderConfig(id: '', name: '', baseUrl: baseUrl, model: model),
     );
     if (key.isEmpty && !isLocal) {
-      setState(() => _error = '请填写 API Key');
+      setState(() => _error = tr('请填写 API Key'));
       return;
     }
 
@@ -1428,7 +1424,7 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
                   HTextField(
                     key: const Key('onboarding-base-url'),
                     controller: _baseUrlCtrl,
-                    label: 'Base URL',
+                    label: 'Базовый URL',
                     hint: 'https://api.deepseek.com/v1',
                     keyboardType: TextInputType.url,
                   ),
@@ -1478,7 +1474,7 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
                   HTextField(
                     key: const Key('onboarding-model'),
                     controller: _modelCtrl,
-                    label: tr('模型'),
+                    label: tr('模型名称'),
                     hint: 'deepseek-chat',
                     suffix: IosTap(
                       key: const Key('onboarding-model-pick'),
@@ -1501,7 +1497,7 @@ class _OnboardingProviderSheetState extends State<_OnboardingProviderSheet> {
                   HTextField(
                     key: const Key('onboarding-api-key'),
                     controller: _keyCtrl,
-                    label: 'API Key',
+                    label: 'API-ключ',
                     hint: 'sk-…',
                     obscureText: true,
                   ),
@@ -1640,13 +1636,13 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
       setState(() {
         _asr = next;
         _saving = false;
-        _status = '${next.kind.label}配置已保存';
+        _status = tr('已保存{name}配置', args: {'name': next.kind.label});
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _status = '$e';
+        _status = FriendlyError.format(trUserMessage('$e')).message;
       });
     }
   }
@@ -1671,7 +1667,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SettingsSectionLabel('识别服务商'),
+        SettingsSectionLabel(tr('识别服务商')),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: HSpace.lg),
           child: Column(
@@ -1708,7 +1704,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
           ),
         ),
         if (_asr.kind == VoiceAsrProviderKind.local) ...[
-          const SettingsSectionLabel('语音模型'),
+          SettingsSectionLabel(tr('语音模型')),
           Padding(
             padding: const EdgeInsets.fromLTRB(HSpace.lg, 0, HSpace.lg, 10),
             child: Container(
@@ -1753,8 +1749,8 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                             const SizedBox(height: 2),
                             Text(
                               widget.voiceReady
-                                  ? '中文 streaming zipformer · 约 24 MB · 已就绪'
-                                  : '中文 streaming zipformer · 约 24 MB',
+                                  ? tr('中文 streaming zipformer · 约 24 MB · 已就绪')
+                                  : tr('中文 streaming zipformer · 约 24 MB'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -1796,7 +1792,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
             ),
           ),
         ] else ...[
-          const SettingsSectionLabel('凭据'),
+          SettingsSectionLabel(tr('凭据')),
           Padding(
             padding: const EdgeInsets.fromLTRB(HSpace.lg, 0, HSpace.lg, 10),
             child: Container(
@@ -1813,7 +1809,7 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                     HTextField(
                       key: const Key('onboarding-asr-qwen-key'),
                       controller: _qwenKeyCtrl,
-                      label: 'DashScope API Key',
+                      label: 'Ключ API DashScope',
                       hint: 'sk-…',
                       obscureText: true,
                     ),
@@ -1821,43 +1817,43 @@ class _OnboardingVoiceSectionState extends State<_OnboardingVoiceSection> {
                     HTextField(
                       key: const Key('onboarding-asr-qwen-model'),
                       controller: _qwenModelCtrl,
-                      label: tr('模型'),
+                      label: tr('模型名称'),
                       hint: kDefaultQwenAsrModel,
                     ),
                     const SizedBox(height: HSpace.sm),
                     HTextField(
                       key: const Key('onboarding-asr-qwen-endpoint'),
                       controller: _qwenEpCtrl,
-                      label: 'WebSocket 地址',
+                      label: tr('WebSocket 地址'),
                       hint: kDefaultQwenAsrEndpoint,
                     ),
                   ] else ...[
                     HTextField(
                       key: const Key('onboarding-asr-doubao-appid'),
                       controller: _doubaoAppIdCtrl,
-                      label: 'App ID',
-                      hint: '火山引擎 App ID',
+                      label: 'ID приложения',
+                      hint: tr('火山引擎 App ID'),
                     ),
                     const SizedBox(height: HSpace.sm),
                     HTextField(
                       key: const Key('onboarding-asr-doubao-token'),
                       controller: _doubaoTokenCtrl,
-                      label: 'Access Token',
-                      hint: 'Access Key / Token',
+                      label: 'Токен доступа',
+                      hint: 'Ключ доступа / токен',
                       obscureText: true,
                     ),
                     const SizedBox(height: HSpace.sm),
                     HTextField(
                       key: const Key('onboarding-asr-doubao-resource'),
                       controller: _doubaoResCtrl,
-                      label: 'Resource ID',
+                      label: 'ID ресурса',
                       hint: kDefaultDoubaoAsrResourceId,
                     ),
                     const SizedBox(height: HSpace.sm),
                     HTextField(
                       key: const Key('onboarding-asr-doubao-endpoint'),
                       controller: _doubaoEpCtrl,
-                      label: 'WebSocket 地址',
+                      label: tr('WebSocket 地址'),
                       hint: kDefaultDoubaoAsrEndpoint,
                     ),
                   ],

@@ -368,7 +368,7 @@ class IsolatedStreamingRegistry {
     required String runId,
     required String stepId,
     String subagentId = '',
-    String title = '执行中',
+    String title = 'Выполняется',
   }) {
     final key = _stepKey(runId, stepId, subagentId: subagentId);
     final existing = _steps[key];

@@ -10,6 +10,7 @@
 library;
 
 import 'package:flutter/cupertino.dart';
+import 'package:heracles/i18n/l10n.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
@@ -102,7 +103,7 @@ class ModelCatalogRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '这个模型的上游额度（留空 = 用契约默认：窗口 128K / 输出 16384）',
+                  tr('这个模型的上游额度（留空 = 用契约默认：窗口 128K / 输出 16384）'),
                   style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                 ),
                 const SizedBox(height: 6),
@@ -112,14 +113,15 @@ class ModelCatalogRow extends StatelessWidget {
                       child: _num(
                         h,
                         contextLength,
-                        '上下文窗口，如 1M / 128K / 131072'
-                            '（默认 $contextPlaceholder）',
+                        tr('上下文窗口，如 1M / 128K / 131072（默认 {placeholder}）',
+                            args: {'placeholder': contextPlaceholder}),
                       ),
                     ),
                     const SizedBox(width: HSpace.sm),
                     Expanded(
                       child: _num(h, maxOutput,
-                          '最大输出，如 32K / 32768（默认 $maxOutputPlaceholder）'),
+                          tr('最大输出，如 32K / 32768（默认 {placeholder}）',
+                              args: {'placeholder': maxOutputPlaceholder})),
                     ),
                   ],
                 ),

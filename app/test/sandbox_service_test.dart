@@ -45,7 +45,7 @@ void main() {
 
       final raw = await const SandboxChannelClient().call('status');
       expect(raw['ok'], isFalse);
-      expect(raw['error'].toString(), contains('不可用'));
+      expect(raw['error'].toString(), contains('недоступен'));
     });
 
     test('通道抛 PlatformException → 收敛成 ok=false', () async {
@@ -59,7 +59,7 @@ void main() {
       mockSandbox((call) async => 'not a map');
       final raw = await const SandboxChannelClient().call('status');
       expect(raw['ok'], isFalse);
-      expect(raw['error'].toString(), contains('形状'));
+      expect(raw['error'].toString(), contains('неожиданный формат'));
     });
   });
 

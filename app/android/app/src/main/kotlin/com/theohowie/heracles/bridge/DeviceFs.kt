@@ -134,13 +134,13 @@ class DeviceFs(
         try {
             block()
         } catch (e: IllegalArgumentException) {
-            fail(e.message ?: "参数不合法")
+            fail("Недопустимый параметр")
         } catch (e: SecurityException) {
-            fail("没有权限访问该位置（${e.message ?: "权限被拒绝"}）")
+            fail("Нет доступа к этому расположению (доступ запрещён)")
         } catch (e: java.io.FileNotFoundException) {
-            fail("找不到文件或目录（${e.message ?: "不存在"}）")
+            fail("Файл или каталог не найден")
         } catch (e: Throwable) {
-            fail("文件操作失败：${e.javaClass.simpleName}: ${e.message}")
+            fail("Ошибка файловой операции (${e.javaClass.simpleName})")
         }
     }
 
@@ -159,32 +159,32 @@ class DeviceFs(
         val soul = File(root, "SOUL.md")
         ensureAgentFile(
             agents,
-            "# AGENTS.md —— 全局约定\n\n" +
-                "> 所有工作区共用；工作区内的 AGENTS.md 会作为项目级补充。\n" +
-                "> 不要写入密钥、密码、Token 或一次性任务细节。\n\n" +
-                "## 工作铁律\n\n" +
-                "- 先读再改：修改任何文件前先读取上下文，不猜测未读过的内容\n" +
-                "- 改后必验：有测试或检查命令时先跑通验证，再汇报结果\n" +
-                "- 严禁编造：只陈述本轮亲眼见到的文件、符号与命令输出；做不到如实说明\n" +
-                "- 最小改动：只改与任务直接相关的代码，保留无关注释与既有格式\n\n" +
-                "## 安全与边界\n\n" +
-                "- 不擅自强停用户设备上的其他应用，不改动系统权限\n" +
-                "- 涉及删除、外发消息、支付等不可逆操作前先向用户确认\n\n" +
-                "## 项目补充（可按需填写）\n\n" +
-                "- 构建 / 测试命令：\n" +
-                "- 目录约定：\n",
+            "# AGENTS.md — общие правила\n\n" +
+                "> Общие правила для всех рабочих областей; локальный AGENTS.md дополняет их на уровне проекта.\n" +
+                "> Не записывайте ключи, пароли, токены и детали разовых задач.\n\n" +
+                "## Основные правила работы\n\n" +
+                "- Сначала прочитайте, затем изменяйте: изучите контекст файла и не делайте предположений о непрочитанном содержимом\n" +
+                "- После изменений обязательно проверьте результат: запускайте доступные тесты и проверки до отчёта\n" +
+                "- Не выдумывайте факты: сообщайте только о реально проверенных файлах, символах и результатах команд; если проверить нельзя, скажите об этом\n" +
+                "- Минимальные изменения: меняйте только код, относящийся к задаче, сохраняйте посторонние комментарии и форматирование\n\n" +
+                "## Безопасность и ограничения\n\n" +
+                "- Не останавливайте принудительно другие приложения на устройстве пользователя и не меняйте системные разрешения без согласия\n" +
+                "- Перед необратимыми действиями — удалением, отправкой сообщений, платежами — сначала получите подтверждение пользователя\n\n" +
+                "## Дополнения проекта (при необходимости)\n\n" +
+                "- Команды сборки и тестирования:\n" +
+                "- Соглашения о каталогах:\n",
         )
         ensureAgentFile(
             soul,
-            "# SOUL —— 全局自我档案\n\n" +
-                "## 定位\n\n" +
-                "手机上的开发与效率智能体：务实、可靠、结果有据可查。\n\n" +
-                "## 表达偏好\n\n" +
-                "- 结论先行，汇报简明直接，不堆空话套话\n" +
-                "- 关键改动说明原因与验证方式，不确定的地方明确标出\n\n" +
-                "## 做事方式\n\n" +
-                "- 复杂任务先拆步骤再执行，每完成一步同步更新进度\n" +
-                "- 遇到阻塞或报错直接给出真实原因与可行选项\n",
+            "# SOUL — глобальный профиль агента\n\n" +
+                "## Назначение\n\n" +
+                "Агент разработки и продуктивности на телефоне: практичный, надёжный, с проверяемыми результатами.\n\n" +
+                "## Предпочтения в общении\n\n" +
+                "- Сначала вывод; отчёты краткие и прямые, без пустых фраз\n" +
+                "- Объясняйте причины важных изменений и способ проверки; явно отмечайте неопределённость\n\n" +
+                "## Рабочий подход\n\n" +
+                "- Разбивайте сложные задачи на этапы и обновляйте прогресс после каждого завершённого этапа\n" +
+                "- При блокировке или ошибке указывайте реальную причину и возможные варианты решения\n",
         )
         ok(
             "root" to root.absolutePath,
@@ -203,7 +203,7 @@ class DeviceFs(
 
     /** `fs.stat` → `{ok, exists, isDir, size, mtimeMs}` */
     suspend fun stat(path: String): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         val saf = registry.matchSaf(p)
         if (saf != null) {
             val doc = resolveSaf(saf.first, saf.second)
@@ -237,7 +237,7 @@ class DeviceFs(
      * 递归时**先到先得**地截断（不是"先数完再切"）—— SAF 下遍历本身就是要限的东西。
      */
     suspend fun list(path: String, recursive: Boolean, maxEntries: Int): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         val limit = maxEntries.coerceIn(1, HARD_MAX_ENTRIES)
         val entries = mutableListOf<Map<String, Any?>>()
         var truncated = false
@@ -245,8 +245,8 @@ class DeviceFs(
         val saf = registry.matchSaf(p)
         if (saf != null) {
             val root = resolveSaf(saf.first, saf.second)
-                ?: return@guard fail("目录不存在：${p}")
-            if (!root.isDirectory) return@guard fail("不是目录：$p")
+                ?: return@guard fail("Каталог не найден: ${p}")
+            if (!root.isDirectory) return@guard fail("Это не каталог: $p")
 
             // ⚠️ SAF 递归 = 每层一次 listFiles()，每次 listFiles() 是 N 次 IPC。
             // 所以这里**只展开一层**的预算就够：到量就停。
@@ -288,7 +288,7 @@ class DeviceFs(
         }
 
         val dir = File(p)
-        if (!dir.isDirectory) return@guard fail("目录不存在或不是目录：$p")
+        if (!dir.isDirectory) return@guard fail("Каталог не найден или это не каталог: $p")
 
         /** 递归遍历本地文件系统目录树并按数量上限收集条目。 */
         fun walk(d: File, depth: Int) {
@@ -331,8 +331,8 @@ class DeviceFs(
      * @param maxLines 最多返回多少行；`<= 0` 视为不限制
      */
     suspend fun readText(path: String, offsetLine: Int, maxLines: Int): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
-        if (offsetLine < 1) throw IllegalArgumentException("offsetLine 必须从 1 开始")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
+        if (offsetLine < 1) throw IllegalArgumentException("offsetLine должен начинаться с 1")
         val text = readTextInternal(p)
         if (text.length.toLong() > MAX_TEXT_BYTES) {
             // 超大文件：先夹字节，再按行切 —— 但**必须**如实置 truncated
@@ -363,15 +363,15 @@ class DeviceFs(
         val saf = registry.matchSaf(path)
         if (saf != null) {
             val doc = resolveSaf(saf.first, saf.second)
-                ?: throw IllegalArgumentException("文件不存在：$path")
-            if (doc.isDirectory) throw IllegalArgumentException("不是文件：$path")
+                ?: throw IllegalArgumentException("Файл не найден: $path")
+            if (doc.isDirectory) throw IllegalArgumentException("Это не файл: $path")
             val ins = context.contentResolver.openInputStream(doc.uri)
-                ?: throw IllegalStateException("无法打开：$path")
+                ?: throw IllegalStateException("Не удалось открыть: $path")
             return ins.use { it.readBytes().toString(Charsets.UTF_8) }
         }
         val f = File(path)
-        if (!f.exists()) throw IllegalArgumentException("文件不存在：$path")
-        if (f.isDirectory) throw IllegalArgumentException("不是文件：$path")
+        if (!f.exists()) throw IllegalArgumentException("Файл не найден: $path")
+        if (f.isDirectory) throw IllegalArgumentException("Это не файл: $path")
         return f.readText(Charsets.UTF_8)
     }
 
@@ -383,7 +383,7 @@ class DeviceFs(
      * 失败抛异常，由调用方决定怎么兜。
      */
     suspend fun readWholeText(path: String): String = withContext(Dispatchers.IO) {
-        readTextInternal(normalize(path) ?: throw IllegalArgumentException("路径为空"))
+        readTextInternal(normalize(path) ?: throw IllegalArgumentException("Путь не указан"))
     }
 
     // ================================================================ readTailLines
@@ -419,17 +419,17 @@ class DeviceFs(
         maxLines: Int,
         defaultLines: Int = DEFAULT_TAIL_LINES,
     ): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         val want = (if (maxLines <= 0) defaultLines else maxLines)
             .coerceIn(1, HARD_MAX_TAIL_LINES)
 
         val saf = registry.matchSaf(p)
         if (saf != null) {
             val doc = resolveSaf(saf.first, saf.second)
-                ?: throw IllegalArgumentException("文件不存在：$p")
-            if (doc.isDirectory) throw IllegalArgumentException("不是文件：$p")
+                ?: throw IllegalArgumentException("Файл не найден: $p")
+            if (doc.isDirectory) throw IllegalArgumentException("Это не файл: $p")
             val ins = context.contentResolver.openInputStream(doc.uri)
-                ?: throw IllegalStateException("无法打开：$p")
+                ?: throw IllegalStateException("Не удалось открыть: $p")
             val all = ins.use { streamTailLines(it, want) }
             return@guard ok(
                 "text" to all.joinToString("\n"),
@@ -439,8 +439,8 @@ class DeviceFs(
         }
 
         val f = File(p)
-        if (!f.exists()) throw IllegalArgumentException("文件不存在：$p")
-        if (f.isDirectory) throw IllegalArgumentException("不是文件：$p")
+        if (!f.exists()) throw IllegalArgumentException("Файл не найден: $p")
+        if (f.isDirectory) throw IllegalArgumentException("Это не файл: $p")
         if (f.length() == 0L) {
             return@guard ok("text" to "", "truncated" to false, "route" to "posix")
         }
@@ -458,18 +458,18 @@ class DeviceFs(
     }
 
     suspend fun summaryCandidates(path: String, tree: String): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         val file = File(p)
         require(file.extension == "jsonl" && file.parentFile?.name == "sessions" &&
-            file.parentFile?.parentFile?.name == ".heracles") { "无效的会话路径" }
+            file.parentFile?.parentFile?.name == ".heracles") { "Некорректный путь сеанса" }
         val saf = registry.matchSaf(p)
         val input = if (saf == null) {
             file.inputStream()
         } else {
             val doc = resolveSaf(saf.first, saf.second)
-                ?: throw IllegalArgumentException("原会话已不存在")
+                ?: throw IllegalArgumentException("Исходный сеанс больше не существует")
             context.contentResolver.openInputStream(doc.uri)
-                ?: throw IllegalStateException("无法读取原会话")
+                ?: throw IllegalStateException("Не удалось прочитать исходный сеанс")
         }
         ok("lines" to input.use { AgentSummaryHistory.candidates(it, tree) })
     }
@@ -542,24 +542,24 @@ class DeviceFs(
 
     /** `fs.readBytes` → `{ok, bytes}`（**不截断**，超限报错） */
     suspend fun readBytes(path: String): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         val saf = registry.matchSaf(p)
         if (saf != null) {
             val doc = resolveSaf(saf.first, saf.second)
-                ?: throw IllegalArgumentException("文件不存在：$p")
-            if (doc.isDirectory) throw IllegalArgumentException("不是文件：$p")
+                ?: throw IllegalArgumentException("Файл не найден: $p")
+            if (doc.isDirectory) throw IllegalArgumentException("Это не файл: $p")
             // SAF 的 length() 常返回 0（长度未知）⇒ 不能只靠它拦，读完再判
             val ins = context.contentResolver.openInputStream(doc.uri)
-                ?: throw IllegalStateException("无法打开：$p")
+                ?: throw IllegalStateException("Не удалось открыть: $p")
             val bytes = ins.use { readLimited(it, MAX_BINARY_BYTES) }
             return@guard ok("bytes" to bytes)
         }
         val f = File(p)
-        if (!f.exists()) throw IllegalArgumentException("文件不存在：$p")
-        if (f.isDirectory) throw IllegalArgumentException("不是文件：$p")
+        if (!f.exists()) throw IllegalArgumentException("Файл не найден: $p")
+        if (f.isDirectory) throw IllegalArgumentException("Это не файл: $p")
         if (f.length() > MAX_BINARY_BYTES) {
             throw IllegalArgumentException(
-                "文件过大（${f.length()}B > ${MAX_BINARY_BYTES}B）：$p —— 二进制通道不截断"
+                "Файл слишком большой (${f.length()} байт > лимита ${MAX_BINARY_BYTES} байт): $p — бинарный канал не обрезает данные"
             )
         }
         ok("bytes" to f.readBytes())
@@ -575,7 +575,7 @@ class DeviceFs(
             if (n < 0) break
             total += n
             if (total > max) {
-                throw IllegalArgumentException("内容过大（超过 ${max}B）—— 二进制通道不截断")
+                throw IllegalArgumentException("Содержимое слишком большое (более ${max} байт): бинарный канал не обрезает данные")
             }
             buf.write(chunk, 0, n)
         }
@@ -626,22 +626,22 @@ class DeviceFs(
      * 只是慢）。**绝不假装追加成功** —— 那会让会话丢行。
      */
     suspend fun appendText(path: String, text: String): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         val bytes = text.toByteArray(Charsets.UTF_8)
         if (bytes.size.toLong() > MAX_BINARY_BYTES) {
-            throw IllegalArgumentException("追加过大（${bytes.size}B）：$p")
+            throw IllegalArgumentException("Слишком большой объём данных для добавления (${bytes.size} байт): $p")
         }
 
         val saf = registry.matchSaf(p)
         if (saf != null) {
             val (entry, rel) = saf
             val fileName = rel.substringAfterLast('/')
-            if (fileName.isEmpty()) throw IllegalArgumentException("路径指向工作区根，无法追加：$p")
+            if (fileName.isEmpty()) throw IllegalArgumentException("Путь указывает на корень рабочей области; добавление невозможно: $p")
             val parentRel = rel.substringBeforeLast('/', "")
             val parent = resolveSaf(entry, parentRel)
-                ?: throw IllegalArgumentException("父目录不存在：$p")
+                ?: throw IllegalArgumentException("Родительский каталог не найден: $p")
             val existing = findChild(parent, fileName)
-                ?: throw IllegalArgumentException("文件不存在：$p（追加不会创建新文件）")
+                ?: throw IllegalArgumentException("Файл не найден: $p (операция добавления не создаёт новый файл)")
             // "wa" = write + append。不支持时抛，交给 Dart 侧回落
             //
             // ★ 2026-10-23 真机修复：**SAF 的 "wa" 会阻塞，不只是抛**。
@@ -663,7 +663,7 @@ class DeviceFs(
             //   已验证的正确路径**；POSIX 分支仍然走真追加，一点不受影响。
             val wrote = withTimeoutOrNull(SAF_APPEND_TIMEOUT_MS) {
                 val out = context.contentResolver.openOutputStream(existing.uri, "wa")
-                    ?: throw IllegalStateException("该位置不支持追加写入：$p")
+                    ?: throw IllegalStateException("Это расположение не поддерживает добавление данных: $p")
                 out.use {
                     it.write(bytes)
                     it.flush()
@@ -671,22 +671,22 @@ class DeviceFs(
                 true
             }
             if (wrote != true) {
-                throw IllegalStateException("该位置不支持追加写入（provider 超时）：$p")
+                throw IllegalStateException("Это расположение не поддерживает добавление данных (тайм-аут провайдера): $p")
             }
             return@guard ok("mode" to "append")
         }
 
         val f = File(p)
-        if (f.isDirectory) throw IllegalArgumentException("不是文件：$p")
+        if (f.isDirectory) throw IllegalArgumentException("Это не файл: $p")
         if (!f.exists()) {
             // 文件不存在**不**替它创建：调用方应先用 writeText 写首行。
             // 但如果是"父目录在、文件还没建"的第一次追加，建一个空文件是合理的
             val parent = f.parentFile
             if (parent == null || !parent.isDirectory) {
-                throw IllegalArgumentException("父目录不存在：$p（追加不会创建目录）")
+                throw IllegalArgumentException("Родительский каталог не найден: $p (операция добавления не создаёт каталог)")
             }
             if (!f.createNewFile()) {
-                throw IllegalStateException("无法创建文件：$p")
+                throw IllegalStateException("Не удалось создать файл: $p")
             }
         }
         java.io.FileOutputStream(f, /* append = */ true).use { out ->
@@ -703,27 +703,27 @@ class DeviceFs(
      * 后端写 `.heracles/sessions/x.jsonl` 时不该先自己 mkdir 一遍。
      */
     suspend fun writeBytes(path: String, bytes: ByteArray): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         if (bytes.size.toLong() > MAX_BINARY_BYTES) {
             throw IllegalArgumentException(
-                "写入过大（${bytes.size}B > ${MAX_BINARY_BYTES}B）：$p"
+                "Объём записи слишком велик (${bytes.size} байт > лимита ${MAX_BINARY_BYTES} байт): $p"
             )
         }
         val saf = registry.matchSaf(p)
         if (saf != null) {
             val (entry, rel) = saf
             val fileName = rel.substringAfterLast('/')
-            if (fileName.isEmpty()) throw IllegalArgumentException("路径指向工作区根，无法写入：$p")
+            if (fileName.isEmpty()) throw IllegalArgumentException("Путь указывает на корень рабочей области; запись невозможна: $p")
             val parentRel = rel.substringBeforeLast('/', "")
             val parent = resolveOrCreateSaf(entry, parentRel)
-                ?: throw IllegalStateException("无法创建目录：$parentRel")
+                ?: throw IllegalStateException("Не удалось создать каталог: $parentRel")
             writeSafFile(parent, fileName, bytes)
             return@guard ok()
         }
         val f = File(p)
         val parent = f.parentFile
         if (parent != null && !parent.isDirectory && !parent.mkdirs()) {
-            throw IllegalStateException("无法创建父目录：${parent.absolutePath}")
+            throw IllegalStateException("Не удалось создать родительский каталог: ${parent.absolutePath}")
         }
         // 原子写入：先写同目录临时文件再 rename，避免进程被杀导致 index.json / .jsonl 截断损坏
         val tmp = File(parent ?: f.absoluteFile.parentFile, ".${f.name}.${System.nanoTime()}.tmp")
@@ -750,11 +750,11 @@ class DeviceFs(
                     context.contentResolver.openOutputStream(existing.uri, "wt")?.use { out ->
                         out.write(bytes)
                         out.flush()
-                    } ?: throw IllegalStateException("无法打开输出流")
+                    } ?: throw IllegalStateException("Не удалось открыть поток вывода")
                 }.getOrElse {
                     throw IllegalStateException(
-                        "无法覆盖已存在的文件且无法原地重写：$fileName" +
-                            "（${it.javaClass.simpleName}: ${it.message}）"
+                        "Не удалось перезаписать существующий файл на месте: $fileName" +
+                            "(${it.javaClass.simpleName}: ${it.message})"
                     )
                 }
                 return
@@ -762,7 +762,7 @@ class DeviceFs(
         }
 
         val created = parent.createFile(mimeOf(fileName), fileName)
-            ?: throw IllegalStateException("无法创建文件：$fileName（父目录可能不可写）")
+            ?: throw IllegalStateException("Не удалось создать файл: $fileName (возможно, родительский каталог недоступен для записи)")
 
         // ★ provider 可能无视我们给的名字（实测：text/plain + hello.py → hello.py.txt）。
         //   名字不符**必须**报错：让模型写出的文件名与它以为的不一致，比直接失败更糟
@@ -774,7 +774,7 @@ class DeviceFs(
             if (retry == null || retry.name != fileName) {
                 retry?.delete()
                 throw IllegalStateException(
-                    "文件系统改写了文件名：请求 $fileName，实际 $wrong。该位置不支持原样命名。"
+                    "Файловая система изменила имя файла: запрошено $fileName, получено $wrong. Это расположение не поддерживает сохранение исходного имени."
                 )
             }
             writeToDoc(retry, bytes, fileName)
@@ -788,24 +788,24 @@ class DeviceFs(
         context.contentResolver.openOutputStream(doc.uri, "wt")?.use { out ->
             out.write(bytes)
             out.flush()
-        } ?: throw IllegalStateException("无法写入：$name")
+        } ?: throw IllegalStateException("Не удалось записать: $name")
     }
 
     // ================================================================ mkdir
 
     /** `fs.mkdir` → `{ok}`（**逐级创建**，已存在视为成功） */
     suspend fun mkdir(path: String): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         val saf = registry.matchSaf(p)
         if (saf != null) {
             resolveOrCreateSaf(saf.first, saf.second)
-                ?: throw IllegalStateException("无法创建目录：$p（SAF 授权可能不含写权限）")
+                ?: throw IllegalStateException("Не удалось создать каталог: $p (разрешение SAF может не включать право записи)")
             return@guard ok()
         }
         val f = File(p)
         if (f.isDirectory) return@guard ok()
         if (!f.mkdirs() && !f.isDirectory) {
-            throw IllegalStateException("无法创建目录：$p")
+            throw IllegalStateException("Не удалось создать каталог: $p")
         }
         ok()
     }
@@ -824,7 +824,7 @@ class DeviceFs(
      *   超过 [HARD_MAX_ENTRIES] 直接拒绝（**一个文件都没删**）。
      */
     suspend fun delete(path: String, recursive: Boolean): Map<String, Any?> = guard {
-        val p = normalize(path) ?: throw IllegalArgumentException("路径为空")
+        val p = normalize(path) ?: throw IllegalArgumentException("Путь не указан")
         val saf = registry.matchSaf(p)
         if (saf != null) {
             val doc = resolveSaf(saf.first, saf.second)
@@ -832,33 +832,33 @@ class DeviceFs(
             if (doc.isDirectory) {
                 if (!recursive) {
                     return@guard fail(
-                        "拒绝删除目录「${p}」：需要 recursive=true。\n" +
-                            "在 SAF 工作区里删除目录是**递归**的（整棵子树一起没了），" +
-                            "所以必须显式确认。"
+                        "Удаление каталога `${p}` запрещено без recursive=true.\n" +
+                            "Удаление каталога в рабочей области SAF выполняется **рекурсивно** (удаляется всё поддерево), " +
+                            "поэтому требуется явное подтверждение."
                     )
                 }
                 if (countSaf(doc, HARD_MAX_ENTRIES) > HARD_MAX_ENTRIES) {
                     return@guard fail(
-                        "目录子项过多（超过 $HARD_MAX_ENTRIES 项），已拒绝删除 —— " +
-                            "**一个文件都没有删除**。请先在文件管理器里清理。"
+                        "Слишком много элементов в каталоге (более $HARD_MAX_ENTRIES); удаление отклонено — " +
+                            "**Ни один файл не был удалён**. Сначала очистите каталог в файловом менеджере."
                     )
                 }
                 val okDeleted = runCatching { doc.delete() }.getOrDefault(false)
-                if (!okDeleted) return@guard fail("无法删除目录：$p")
+                if (!okDeleted) return@guard fail("Не удалось удалить каталог: $p")
                 return@guard ok()
             }
             val okFile = runCatching { doc.delete() }.getOrDefault(false)
-            if (!okFile) return@guard fail("无法删除文件：$p")
+            if (!okFile) return@guard fail("Не удалось удалить файл: $p")
             return@guard ok()
         }
 
         val f = File(p)
         if (!f.exists()) return@guard ok("existed" to false)
         if (f.isDirectory && !recursive) {
-            return@guard fail("「$p」是目录，删除它需要 recursive=true（会连同里面的内容一起删）")
+            return@guard fail("`$p` — каталог; для удаления требуется recursive=true (вместе со всем содержимым)")
         }
         val deleted = if (f.isDirectory) f.deleteRecursively() else f.delete()
-        if (!deleted && f.exists()) throw IllegalStateException("无法删除：$p")
+        if (!deleted && f.exists()) throw IllegalStateException("Не удалось удалить: $p")
         ok()
     }
 
@@ -889,59 +889,59 @@ class DeviceFs(
      * 并在最后如实报告它**不是原子操作**。
      */
     suspend fun rename(from: String, to: String): Map<String, Any?> = guard {
-        val src = normalize(from) ?: throw IllegalArgumentException("from 为空")
-        val dst = normalize(to) ?: throw IllegalArgumentException("to 为空")
+        val src = normalize(from) ?: throw IllegalArgumentException("параметр from не указан")
+        val dst = normalize(to) ?: throw IllegalArgumentException("параметр to не указан")
 
         val srcSaf = registry.matchSaf(src)
         val dstSaf = registry.matchSaf(dst)
 
         if (srcSaf == null && dstSaf == null) {
             val a = File(src)
-            if (!a.exists()) throw IllegalArgumentException("源不存在：$src")
+            if (!a.exists()) throw IllegalArgumentException("Источник не найден: $src")
             val b = File(dst)
-            b.parentFile?.let { if (!it.isDirectory && !it.mkdirs()) throw IllegalStateException("无法创建父目录") }
-            if (b.exists()) throw IllegalStateException("目标已存在：$dst")
-            if (!a.renameTo(b)) throw IllegalStateException("重命名失败：$src → $dst")
+            b.parentFile?.let { if (!it.isDirectory && !it.mkdirs()) throw IllegalStateException("Не удалось создать родительский каталог") }
+            if (b.exists()) throw IllegalStateException("Цель уже существует: $dst")
+            if (!a.renameTo(b)) throw IllegalStateException("Не удалось переименовать: $src → $dst")
             return@guard ok()
         }
 
         // 跨路由（POSIX → SAF 或反之）一律按"复制 + 删源"处理，且**不掩盖非原子性**
         if (srcSaf != null) {
             val doc = resolveSaf(srcSaf.first, srcSaf.second)
-                ?: throw IllegalArgumentException("源不存在：$src")
+                ?: throw IllegalArgumentException("Источник не найден: $src")
             if (doc.isDirectory) {
                 return@guard fail(
-                    "SAF 工作区不支持重命名目录：「$src」。\n" +
-                        "`DocumentFile.renameTo()` 对目录在多数 provider 上不可靠，" +
-                        "所以这里如实拒绝，而不是给你一个「看起来成功」的假象。\n" +
-                        "可以改为：逐个文件复制到新目录，再删除旧目录。"
+                    "Рабочая область SAF не поддерживает переименование каталогов: `$src`.\n" +
+                        "`DocumentFile.renameTo()` ненадёжен для каталогов у большинства провайдеров, " +
+                        "поэтому операция отклоняется, а не сообщает о ложном успехе.\n" +
+                        "Вместо этого скопируйте файлы по одному в новый каталог, затем удалите старый."
                 )
             }
         }
         val bytes = (readBytes(src)["bytes"] as? ByteArray)
-            ?: throw IllegalStateException("读取源文件失败：$src")
+            ?: throw IllegalStateException("Не удалось прочитать исходный файл: $src")
         val w = writeBytes(dst, bytes)
-        if (w["ok"] != true) throw IllegalStateException("写入目标失败：${w["error"]}")
+        if (w["ok"] != true) throw IllegalStateException("Не удалось записать в целевой путь: ${w["error"]}")
         val d = delete(src, recursive = false)
-        if (d["ok"] != true) throw IllegalStateException("已复制但无法删除源文件：$src")
+        if (d["ok"] != true) throw IllegalStateException("Файл скопирован, но исходный файл удалить не удалось: $src")
         // 如实告知：这条路不是原子操作
-        ok("note" to "已复制到新位置并删除源文件（非原子操作）")
+        ok("note" to "Скопировано в новое расположение, исходный файл удалён (операция не атомарна)")
     }
 
     // ================================================================ copy
 
     /** `fs.copy` → `{ok}`（目录**递归**复制；SAF 下走 DocumentFile 逐级建） */
     suspend fun copy(from: String, to: String): Map<String, Any?> = guard {
-        val src = normalize(from) ?: throw IllegalArgumentException("from 为空")
-        val dst = normalize(to) ?: throw IllegalArgumentException("to 为空")
-        if (src == dst) throw IllegalArgumentException("源与目标是同一个路径")
+        val src = normalize(from) ?: throw IllegalArgumentException("параметр from не указан")
+        val dst = normalize(to) ?: throw IllegalArgumentException("параметр to не указан")
+        if (src == dst) throw IllegalArgumentException("Источник и цель указывают на один путь")
 
         val srcSaf = registry.matchSaf(src)
         val srcDoc = if (srcSaf != null) {
             resolveSaf(srcSaf.first, srcSaf.second)
-                ?: throw IllegalArgumentException("源不存在：$src")
+                ?: throw IllegalArgumentException("Источник не найден: $src")
         } else {
-            if (!File(src).exists()) throw IllegalArgumentException("源不存在：$src")
+            if (!File(src).exists()) throw IllegalArgumentException("Источник не найден: $src")
             null
         }
 
@@ -950,20 +950,20 @@ class DeviceFs(
         val isDir = srcDoc?.isDirectory ?: File(src).isDirectory
         if (!isDir) {
             val bytes = (readBytes(src)["bytes"] as? ByteArray)
-                ?: throw IllegalStateException("读取源文件失败：$src")
+                ?: throw IllegalStateException("Не удалось прочитать исходный файл: $src")
             val w = writeBytes(dst, bytes)
-            if (w["ok"] != true) throw IllegalStateException("写入目标失败：${w["error"]}")
+            if (w["ok"] != true) throw IllegalStateException("Не удалось записать в целевой путь: ${w["error"]}")
             return@guard ok()
         }
 
         // 目录：递归。先建目标根，再逐个搬。
         val mk = mkdir(dst)
-        if (mk["ok"] != true) throw IllegalStateException("无法创建目标目录：${mk["error"]}")
+        if (mk["ok"] != true) throw IllegalStateException("Не удалось создать целевой каталог: ${mk["error"]}")
         val listed = list(src, recursive = true, maxEntries = HARD_MAX_ENTRIES)
-        if (listed["ok"] != true) throw IllegalStateException("列举源目录失败：${listed["error"]}")
+        if (listed["ok"] != true) throw IllegalStateException("Не удалось получить список исходного каталога: ${listed["error"]}")
         if (listed["truncated"] == true) {
             throw IllegalStateException(
-                "源目录条目超过 $HARD_MAX_ENTRIES 项，已拒绝复制 —— **一个文件都没有复制**。"
+                "В исходном каталоге больше $HARD_MAX_ENTRIES элементов; копирование отклонено — **ни один файл не скопирован**."
             )
         }
         @Suppress("UNCHECKED_CAST")
@@ -977,12 +977,12 @@ class DeviceFs(
             val target = dst.trimEnd('/') + "/" + rel
             if (e["isDir"] == true) {
                 val r = mkdir(target)
-                if (r["ok"] != true) throw IllegalStateException("无法创建目录：$target（${r["error"]}）")
+                if (r["ok"] != true) throw IllegalStateException("Не удалось создать каталог $target (${r["error"]})")
             } else {
                 val bytes = (readBytes(p)["bytes"] as? ByteArray)
-                    ?: throw IllegalStateException("读取失败：$p")
+                    ?: throw IllegalStateException("Не удалось прочитать: $p")
                 val r = writeBytes(target, bytes)
-                if (r["ok"] != true) throw IllegalStateException("写入失败：$target（${r["error"]}）")
+                if (r["ok"] != true) throw IllegalStateException("Не удалось записать $target (${r["error"]})")
             }
         }
         ok()
@@ -1112,24 +1112,24 @@ class DeviceFs(
         safPath: String,
         direction: String,
     ): Map<String, Any?> = withContext(Dispatchers.IO) {
-        val norm = normalize(safPath) ?: return@withContext fail("路径无效：$safPath")
+        val norm = normalize(safPath) ?: return@withContext fail("Недопустимый путь: $safPath")
         val matched = registry.matchSaf(norm)
-            ?: return@withContext fail("未找到已授权的外部 SAF 目录：$norm")
+            ?: return@withContext fail("Не найден авторизованный внешний каталог SAF: $norm")
         val entry = matched.first
         val treeUri = runCatching { Uri.parse(entry.treeUri) }.getOrNull()
-            ?: return@withContext fail("SAF URI 无效")
+            ?: return@withContext fail("Недопустимый SAF URI")
         val safRoot = DocumentFile.fromTreeUri(context, treeUri)
-            ?: return@withContext fail("无法打开外部目录权限，请重新选择目录")
+            ?: return@withContext fail("Не удалось открыть доступ к внешнему каталогу; выберите каталог повторно")
 
         val base = context.getExternalFilesDir(null)
-            ?: return@withContext fail("外部私有目录不可用")
+            ?: return@withContext fail("Внешний приватный каталог недоступен")
         val safeName = entry.name.trim()
             .replace(Regex("""[\\/:*?"<>|\s]+"""), "-")
             .trim('-', '.')
             .ifEmpty { "saf-mirror" }
         val mirrorRoot = File(File(base, "saf-mirrors"), safeName)
         if (!mirrorRoot.isDirectory && !mirrorRoot.mkdirs()) {
-            return@withContext fail("无法创建私有镜像目录")
+            return@withContext fail("Не удалось создать приватный каталог-зеркало")
         }
 
         var copied = 0
@@ -1210,7 +1210,7 @@ class DeviceFs(
                 pullDir(safRoot, mirrorRoot, 0)
                 registry.add(
                     path = mirrorRoot.absolutePath,
-                    name = "${entry.name}（沙箱镜像）",
+                    name = "${entry.name}(зеркало песочницы)",
                 )
             }
             ok(
@@ -1220,7 +1220,7 @@ class DeviceFs(
                 "direction" to direction,
             )
         } catch (e: Exception) {
-            fail("同步失败：${e.message ?: "未知错误"}")
+            fail("Синхронизация не удалась")
         }
     }
 
@@ -1261,7 +1261,7 @@ class DeviceFs(
     ): ResolvedReadSource {
         val ref = rawRef.trim()
         if (ref.isEmpty()) {
-            throw SourceAccessException("invalid_source", "文件来源为空")
+            throw SourceAccessException("invalid_source", "Источник файла не указан")
         }
 
         // 1. 已授权 content:// URI
@@ -1269,7 +1269,7 @@ class DeviceFs(
             val uri = try {
                 Uri.parse(ref)
             } catch (_: Exception) {
-                throw SourceAccessException("invalid_uri", "文件链接无效")
+                throw SourceAccessException("invalid_uri", "Недопустимая ссылка на файл")
             }
             val meta = queryContentMeta(uri)
             val displayName = sanitizeDisplayName(
@@ -1282,15 +1282,15 @@ class DeviceFs(
             // 先试探一次可读性，捕获授权撤销或来源已删除
             try {
                 context.contentResolver.openInputStream(uri)?.close()
-                    ?: throw SourceAccessException("source_unreadable", "无法读取所选文件，请确认文件存在并重新授权")
+                    ?: throw SourceAccessException("source_unreadable", "Не удалось прочитать выбранный файл. Проверьте, что он существует, и выдайте разрешение повторно")
             } catch (e: SecurityException) {
-                throw SourceAccessException("permission_revoked", "文件访问授权已失效，请重新授权")
+                throw SourceAccessException("permission_revoked", "Разрешение на доступ к файлу истекло; выдайте его повторно")
             } catch (e: SourceAccessException) {
                 throw e
             } catch (_: java.io.FileNotFoundException) {
-                throw SourceAccessException("not_found", "原文件不存在或已被移除")
+                throw SourceAccessException("not_found", "Исходный файл не существует или был удалён")
             } catch (_: Exception) {
-                throw SourceAccessException("source_unreadable", "无法打开原文件")
+                throw SourceAccessException("source_unreadable", "Не удалось открыть исходный файл")
             }
             return ResolvedReadSource(
                 sourceKind = "content_uri",
@@ -1302,9 +1302,9 @@ class DeviceFs(
                 openStream = {
                     try {
                         context.contentResolver.openInputStream(uri)
-                            ?: throw SourceAccessException("source_unreadable", "无法打开原文件流")
+                            ?: throw SourceAccessException("source_unreadable", "Не удалось открыть поток исходного файла")
                     } catch (e: SecurityException) {
-                        throw SourceAccessException("permission_revoked", "文件访问授权已失效，请重新授权")
+                        throw SourceAccessException("permission_revoked", "Разрешение на доступ к файлу истекло; выдайте его повторно")
                     }
                 },
             )
@@ -1312,34 +1312,34 @@ class DeviceFs(
 
         // 2. 已登记 SAF 工作区路径（命中 SAF 后失败禁止绕回本地 File）
         val normalized = normalize(ref)
-            ?: throw SourceAccessException("invalid_source", "文件路径无效")
+            ?: throw SourceAccessException("invalid_source", "Недопустимый путь к файлу")
         val saf = registry.matchSaf(normalized)
         if (saf != null) {
             val doc = try {
                 resolveSaf(saf.first, saf.second)
             } catch (_: SecurityException) {
-                throw SourceAccessException("permission_revoked", "文件夹授权已失效，请重新授权该工作区")
+                throw SourceAccessException("permission_revoked", "Разрешение на доступ к каталогу истекло; повторно авторизуйте эту рабочую область")
             } catch (_: Exception) {
-                throw SourceAccessException("saf_resolve_failed", "无法访问已授权目录中的文件，请刷新后重试")
+                throw SourceAccessException("saf_resolve_failed", "Не удалось получить доступ к файлу в авторизованном каталоге. Обновите список и повторите попытку")
             }
             if (doc == null || !doc.exists()) {
-                throw SourceAccessException("not_found", "文件不存在或已被移除")
+                throw SourceAccessException("not_found", "Файл не существует или был удалён")
             }
             if (doc.isDirectory) {
-                throw SourceAccessException("not_a_file", "无法分享或导出文件夹")
+                throw SourceAccessException("not_a_file", "Нельзя поделиться каталогом или экспортировать его как файл")
             }
             val uri = doc.uri
             try {
                 context.contentResolver.openInputStream(uri)?.close()
-                    ?: throw SourceAccessException("source_unreadable", "无法读取工作区文件")
+                    ?: throw SourceAccessException("source_unreadable", "Не удалось прочитать файл рабочей области")
             } catch (_: SecurityException) {
-                throw SourceAccessException("permission_revoked", "文件夹授权已失效，请重新授权该工作区")
+                throw SourceAccessException("permission_revoked", "Разрешение на доступ к каталогу истекло; повторно авторизуйте эту рабочую область")
             } catch (e: SourceAccessException) {
                 throw e
             } catch (_: java.io.FileNotFoundException) {
-                throw SourceAccessException("not_found", "文件不存在或已被移除")
+                throw SourceAccessException("not_found", "Файл не существует или был удалён")
             } catch (_: Exception) {
-                throw SourceAccessException("source_unreadable", "无法读取工作区文件")
+                throw SourceAccessException("source_unreadable", "Не удалось прочитать файл рабочей области")
             }
             val displayName = sanitizeDisplayName(
                 displayNameHint?.takeIf { it.isNotBlank() }
@@ -1356,9 +1356,9 @@ class DeviceFs(
                 openStream = {
                     try {
                         context.contentResolver.openInputStream(uri)
-                            ?: throw SourceAccessException("source_unreadable", "无法打开工作区文件流")
+                            ?: throw SourceAccessException("source_unreadable", "Не удалось открыть поток файла рабочей области")
                     } catch (_: SecurityException) {
-                        throw SourceAccessException("permission_revoked", "文件夹授权已失效，请重新授权该工作区")
+                        throw SourceAccessException("permission_revoked", "Разрешение на доступ к каталогу истекло; повторно авторизуйте эту рабочую область")
                     }
                 },
             )
@@ -1369,19 +1369,19 @@ class DeviceFs(
         val canonical = try {
             rawFile.canonicalFile
         } catch (_: Exception) {
-            throw SourceAccessException("invalid_source", "文件路径无效")
+            throw SourceAccessException("invalid_source", "Недопустимый путь к файлу")
         }
         if (!isAllowedLocalReadPath(canonical)) {
-            throw SourceAccessException("path_not_allowed", "无权访问该位置的文件")
+            throw SourceAccessException("path_not_allowed", "Нет разрешения на доступ к файлу в этом расположении")
         }
         if (!canonical.exists()) {
-            throw SourceAccessException("not_found", "文件不存在或已被移除")
+            throw SourceAccessException("not_found", "Файл не существует или был удалён")
         }
         if (!canonical.isFile) {
-            throw SourceAccessException("not_a_file", "无法分享或导出文件夹")
+            throw SourceAccessException("not_a_file", "Нельзя поделиться каталогом или экспортировать его как файл")
         }
         if (!canonical.canRead()) {
-            throw SourceAccessException("permission_revoked", "没有读取该文件的权限")
+            throw SourceAccessException("permission_revoked", "Нет разрешения на чтение этого файла")
         }
         val displayName = sanitizeDisplayName(
             displayNameHint?.takeIf { it.isNotBlank() } ?: canonical.name,
@@ -1434,7 +1434,7 @@ class DeviceFs(
                 }
             }
         } catch (_: SecurityException) {
-            throw SourceAccessException("permission_revoked", "文件访问授权已失效，请重新授权")
+            throw SourceAccessException("permission_revoked", "Разрешение на доступ к файлу истекло; выдайте его повторно")
         } catch (_: Exception) {
             // 部分 provider 不支持全部列，回退仅查 OpenableColumns
             try {
@@ -1456,7 +1456,7 @@ class DeviceFs(
                     }
                 }
             } catch (_: SecurityException) {
-                throw SourceAccessException("permission_revoked", "文件访问授权已失效，请重新授权")
+                throw SourceAccessException("permission_revoked", "Разрешение на доступ к файлу истекло; выдайте его повторно")
             } catch (_: Exception) {}
         }
         return ContentMeta(name, size, modified, mime)

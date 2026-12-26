@@ -31,6 +31,7 @@ import 'h_ui/h_skeleton.dart';
 import 'html_preview_view.dart';
 import 'in_app_browser_sheet.dart';
 import 'tool_call_card.dart' show MarkdownImageScope;
+import '../i18n/l10n.dart';
 
 /// 测试缝：把「打开外部链接」换掉（生产默认走 `url_launcher` 的系统浏览器）。
 ///
@@ -68,7 +69,7 @@ bool looksLikeImagePath(String path) {
 Future<void> openExternalLink(BuildContext context, String target) async {
   final uri = Uri.tryParse(target.trim());
   if (uri == null || uri.scheme.isEmpty) {
-    if (context.mounted) showIosToast(context, '链接格式不对');
+    if (context.mounted) showIosToast(context, tr('链接格式不对'));
     return;
   }
   final scheme = uri.scheme.toLowerCase();
@@ -87,7 +88,7 @@ Future<void> openExternalLink(BuildContext context, String target) async {
     opened = false;
   }
   if (!context.mounted) return;
-  if (!opened) showIosToast(context, '无法打开这个链接');
+  if (!opened) showIosToast(context, tr('无法打开这个链接'));
 }
 
 /// **打开一个文件目标的预览**。
@@ -129,7 +130,7 @@ Future<void> showFilePreview(
     }
     if (ws.isEmpty) {
       if (context.mounted) {
-        showIosToast(context, '还没有选择工作区，无法定位文件');
+        showIosToast(context, tr('还没有选择工作区，无法定位文件'));
       }
       return;
     }
@@ -330,7 +331,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
       if (stat['exists'] == false) {
         setState(() {
           _loading = false;
-          _error = '文件不存在：${widget.path}';
+          _error = 'Файл не найден: ${widget.path}';
         });
         return;
       }
@@ -386,7 +387,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
               padding: const EdgeInsets.symmetric(horizontal: HSpace.md),
               onPressed: () => setState(() => _showHtmlCode = !_showHtmlCode),
               child: Text(
-                _showHtmlCode ? '预览' : '代码',
+                _showHtmlCode ? 'Предпросмотр' : 'Код',
                 style: TextStyle(fontSize: kBodySize, color: h.text),
               ),
             ),
@@ -403,7 +404,7 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                           padding: const EdgeInsets.fromLTRB(
                               HSpace.lg, HSpace.md, HSpace.lg, HSpace.xl),
                           child: SelectableText(
-                            _text.isEmpty ? '（空文件）' : _text,
+                            _text.isEmpty ? '(пустой файл)' : _text,
                             style: TextStyle(
                               fontSize: kBodySize,
                               height: 1.55,
@@ -416,8 +417,8 @@ class _FilePreviewPageState extends State<FilePreviewPage> {
                       : _CenteredNote(
                       icon: AppIcons.file,
                       text: _size >= 0
-                          ? '这个格式不能在 App 内预览\n${formatPreviewSize(_size)}'
-                          : '这个格式不能在 App 内预览',
+                          ? 'Этот формат нельзя просмотреть в приложении\n${formatPreviewSize(_size)}'
+                          : 'Этот формат нельзя просмотреть в приложении',
                     ),
     );
   }

@@ -61,7 +61,7 @@ class DeviceSettingsCapability implements SettingsCapability {
   Future<CapabilityResult> listSettings() async {
     final ctrl = _ctrl;
     if (ctrl == null) {
-      return const CapabilityFailure('当前运行环境没有挂载实时设置控制器');
+      return const CapabilityFailure('В текущем окружении не подключён контроллер настроек');
     }
     final s = ctrl.value;
     await _imageGenService.load();
@@ -77,7 +77,7 @@ class DeviceSettingsCapability implements SettingsCapability {
       'busy_send': {'value': s.busySend.name, 'options': BusySendBehavior.values.map((e) => e.name).toList()},
       'glass_effect': {'value': s.glassEffect, 'type': 'bool'},
       'minimal_mode': {'value': s.minimalMode, 'type': 'bool'},
-      'max_turns': {'value': s.maxTurns, 'type': 'int (0=默认)'},
+      'max_turns': {'value': s.maxTurns, 'type': 'int (0=по умолчанию)'},
       'memory_global_enabled': {'value': s.memoryGlobalEnabled, 'type': 'bool'},
       'memory_pooling': {'value': s.memoryPooling, 'type': 'bool'},
       'multi_agent_enabled': {'value': s.multiAgentEnabled, 'type': 'bool'},
@@ -113,179 +113,179 @@ class DeviceSettingsCapability implements SettingsCapability {
   }) async {
     final k = key.trim();
     if (isSecretSettingKey(k)) {
-      return const CapabilityFailure('禁止通过对话读写 API Key / Token 等密钥');
+      return const CapabilityFailure('Чтение и изменение API Key / Token и других секретов через диалог запрещено');
     }
     final ctrl = _ctrl;
     if (ctrl == null) {
-      return const CapabilityFailure('当前运行环境没有挂载实时设置控制器');
+      return const CapabilityFailure('В текущем окружении не подключён контроллер настроек');
     }
 
     switch (k) {
       case 'appearance':
         final v = _parseEnum(AppAppearance.values, value);
-        if (v == null) return CapabilityFailure('无效 appearance：$value');
+        if (v == null) return CapabilityFailure('Недопустимое значение параметра appearance: $value');
         await ctrl.setAppearance(v);
-        return CapabilitySuccess('已将外观切换为 ${v.name}');
+        return CapabilitySuccess('Внешний вид переключён: ${v.name}');
       case 'theme_style':
         final v = _parseEnum(AppThemeStyle.values, value);
-        if (v == null) return CapabilityFailure('无效 theme_style：$value');
+        if (v == null) return CapabilityFailure('Недопустимое значение параметра theme_style: $value');
         await ctrl.setThemeStyle(v);
-        return CapabilitySuccess('已将主题切换为 ${v.name}');
+        return CapabilitySuccess('Стиль темы изменён: ${v.name}');
       case 'language':
         final v = _parseEnum(AppLanguage.values, value);
-        if (v == null) return CapabilityFailure('无效 language：$value（支持 zh / en）');
+        if (v == null) return CapabilityFailure('Недопустимое значение параметра language: $value (поддерживаются zh / en)');
         await ctrl.setLanguage(v);
-        return CapabilitySuccess('已将界面语言切换为 ${v.name}');
+        return CapabilitySuccess('Язык интерфейса изменён: ${v.name}');
       case 'model_output_language':
         final v = _parseEnum(AppLanguage.values, value);
-        if (v == null) return CapabilityFailure('无效 model_output_language：$value');
+        if (v == null) return CapabilityFailure('Недопустимое значение языка ответов модели: $value');
         await ctrl.setModelOutputLanguage(v);
-        return CapabilitySuccess('已将模型输出语言切换为 ${v.name}');
+        return CapabilitySuccess('Язык ответов модели изменён: ${v.name}');
       case 'font_size':
         final v = _parseDouble(value);
-        if (v == null) return CapabilityFailure('无效 font_size：$value');
+        if (v == null) return CapabilityFailure('Недопустимый размер шрифта: $value');
         final clamped = v.clamp(12.0, 20.0);
         await ctrl.setFontSize(clamped);
-        return CapabilitySuccess('已将字号调整为 $clamped');
+        return CapabilitySuccess('Размер шрифта изменён: $clamped');
       case 'step_detail':
         final v = _parseEnum(StepDetail.values, value);
-        if (v == null) return CapabilityFailure('无效 step_detail：$value');
+        if (v == null) return CapabilityFailure('Недопустимая детализация шагов: $value');
         await ctrl.setStepDetail(v);
-        return CapabilitySuccess('已将步骤详略切换为 ${v.name}');
+        return CapabilitySuccess('Детализация шагов изменена: ${v.name}');
       case 'reasoning_level':
         final v = _parseEnum(ReasoningLevel.values, value);
-        if (v == null) return CapabilityFailure('无效 reasoning_level：$value');
+        if (v == null) return CapabilityFailure('Недопустимый уровень рассуждений: $value');
         await ctrl.setReasoningLevel(v);
-        return CapabilitySuccess('已将思考档位切换为 ${v.name}');
+        return CapabilitySuccess('Уровень рассуждений изменён: ${v.name}');
       case 'busy_send':
         final v = _parseEnum(BusySendBehavior.values, value);
-        if (v == null) return CapabilityFailure('无效 busy_send：$value');
+        if (v == null) return CapabilityFailure('Недопустимый режим отправки: $value');
         await ctrl.setBusySend(v);
-        return CapabilitySuccess('已将忙碌发送策略切换为 ${v.name}');
+        return CapabilitySuccess('Режим отправки при занятости изменён: ${v.name}');
       case 'glass_effect':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setGlassEffect(v);
-        return CapabilitySuccess('已${v ? '开启' : '关闭'}毛玻璃效果');
+        return CapabilitySuccess('Эффект матового стекла ${v ? 'включён' : 'выключен'}');
       case 'minimal_mode':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setMinimalMode(v);
-        return CapabilitySuccess('已${v ? '开启' : '关闭'}简洁模式');
+        return CapabilitySuccess('Упрощённый режим ${v ? 'включён' : 'выключен'}');
       case 'max_turns':
         final v = _parseInt(value);
-        if (v == null || v < 0) return CapabilityFailure('无效 max_turns：$value');
+        if (v == null || v < 0) return CapabilityFailure('Недопустимое число ходов: $value');
         await ctrl.setMaxTurns(v);
-        return CapabilitySuccess('已将最大轮数设为 $v');
+        return CapabilitySuccess('Максимальное число ходов: $v');
       case 'memory_global_enabled':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setMemoryGlobalEnabled(v);
-        return CapabilitySuccess('已${v ? '开启' : '关闭'}全局记忆');
+        return CapabilitySuccess('Глобальная память ${v ? 'включена' : 'выключена'}');
       case 'memory_pooling':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setMemoryPooling(v);
-        return CapabilitySuccess('已${v ? '开启' : '关闭'}记忆池化');
+        return CapabilitySuccess('Объединение памяти ${v ? 'включено' : 'выключено'}');
       case 'multi_agent_enabled':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setMultiAgentEnabled(v);
-        return CapabilitySuccess('已${v ? '开启' : '关闭'}多智能体协作');
+        return CapabilitySuccess('Совместная работа агентов ${v ? 'включена' : 'выключена'}');
       case 'multi_agent_direct_chat_enabled':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setMultiAgentDirectChatEnabled(v);
-        return CapabilitySuccess('已${v ? '开启' : '关闭'}子智能体直聊');
+        return CapabilitySuccess('Прямой чат с дочерними агентами ${v ? 'включён' : 'выключен'}');
       case 'sub_agent_max_depth':
         final v = value == null ? null : _parseInt(value);
         await ctrl.setSubAgentMaxDepth(v);
-        return CapabilitySuccess('已将子智能体最大深度设为 ${v ?? '默认'}');
+        return CapabilitySuccess('Максимальная глубина дочерних агентов: ${v ?? 'по умолчанию'}');
       case 'sub_agent_max_parallel':
         final v = value == null ? null : _parseInt(value);
         await ctrl.setSubAgentMaxParallel(v);
-        return CapabilitySuccess('已将子智能体最大并发设为 ${v ?? '默认'}');
+        return CapabilitySuccess('Максимальное число параллельных дочерних агентов: ${v ?? 'по умолчанию'}');
       case 'pet_enabled':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setPetEnabled(v);
-        return CapabilitySuccess('已${v ? '显示' : '隐藏'}桌面宠物');
+        return CapabilitySuccess('Настольный питомец ${v ? 'показан' : 'скрыт'}');
       case 'pet_style_id':
         final v = value?.toString().trim() ?? '';
-        if (v.isEmpty) return const CapabilityFailure('pet_style_id 不能为空');
+        if (v.isEmpty) return const CapabilityFailure('pet_style_id не может быть пустым');
         await ctrl.setPetStyleId(v);
-        return CapabilitySuccess('已将桌面宠物切换为 $v');
+        return CapabilitySuccess('Стиль настольного питомца изменён: $v');
       case 'decision_entry_enabled':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setDecisionEntryEnabled(v);
-        return CapabilitySuccess('已${v ? '显示' : '隐藏'}顶栏决策入口');
+        return CapabilitySuccess('Кнопка решений в верхней панели ${v ? 'показана' : 'скрыта'}');
       case 'session_budget_alert_cny':
         final v = _parseDouble(value);
         if (v == null || v < 0) {
-          return CapabilityFailure('无效 session_budget_alert_cny：$value');
+          return CapabilityFailure('Недопустимый порог расходов сеанса: $value');
         }
         await ctrl.setSessionBudgetAlertCny(v);
-        return CapabilitySuccess('已将单会话费用提醒设为 ¥$v');
+        return CapabilitySuccess('Порог уведомления о расходах сеанса: ¥$v');
       case 'active_provider_id':
         final id = value?.toString().trim() ?? '';
         final found = ctrl.value.providers.any((p) => p.id == id);
-        if (!found) return CapabilityFailure('未找到提供商 id：$id');
+        if (!found) return CapabilityFailure('Поставщик с идентификатором $id не найден');
         await ctrl.setActiveProvider(id);
-        return CapabilitySuccess('已切换当前提供商为 $id');
+        return CapabilitySuccess('Текущий поставщик изменён: $id');
       case 'active_model':
         final model = value?.toString().trim() ?? '';
         final active = ctrl.value.effectiveProvider;
-        if (active == null) return const CapabilityFailure('当前没有活跃提供商');
-        if (model.isEmpty) return const CapabilityFailure('模型名不能为空');
+        if (active == null) return const CapabilityFailure('Нет активного поставщика');
+        if (model.isEmpty) return const CapabilityFailure('Название модели не может быть пустым');
         await ctrl.setProviderModel(active.id, model);
-        return CapabilitySuccess('已将当前模型切换为 $model');
+        return CapabilitySuccess('Текущая модель изменена: $model');
       case 'image_gen_enabled':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await _imageGenService.load();
         await _imageGenService.save(_imageGenService.config.copyWith(enabled: v));
-        return CapabilitySuccess('已${v ? '启用' : '关闭'}生图模型');
+        return CapabilitySuccess('Генерация изображений ${v ? 'включена' : 'выключена'}');
       case 'image_gen_reuse_active_provider':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await _imageGenService.load();
         await _imageGenService.save(
           _imageGenService.config.copyWith(reuseActiveProvider: v),
         );
-        return CapabilitySuccess('已${v ? '开启' : '关闭'}生图模型复用当前提供商密钥');
+        return CapabilitySuccess('Повторное использование ключа поставщика для генерации изображений ${v ? 'включено' : 'выключено'}');
       case 'image_gen_model':
         final model = value?.toString().trim() ?? '';
         await _imageGenService.load();
         await _imageGenService.save(_imageGenService.config.copyWith(model: model));
-        return CapabilitySuccess('已将生图模型设为 $model');
+        return CapabilitySuccess('Модель генерации изображений: $model');
       case 'permission':
         final v = _parseEnum(PermissionMode.values, value);
-        if (v == null) return CapabilityFailure('无效 permission：$value');
+        if (v == null) return CapabilityFailure('Недопустимый уровень доступа: $value');
         await ctrl.setPermission(v);
-        return CapabilitySuccess('已将权限档位切换为 ${v.name}');
+        return CapabilitySuccess('Уровень доступа изменён: ${v.name}');
       case 'confirm_mode':
         final v = _parseEnum(ConfirmMode.values, value);
-        if (v == null) return CapabilityFailure('无效 confirm_mode：$value');
+        if (v == null) return CapabilityFailure('Недопустимый режим подтверждения: $value');
         await ctrl.setConfirmMode(v);
-        return CapabilitySuccess('已将确认方式切换为 ${v.name}');
+        return CapabilitySuccess('Режим подтверждения изменён: ${v.name}');
       case 'developer_mode':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setDeveloperMode(v);
-        return CapabilitySuccess('已${v ? '开启' : '关闭'}开发者模式');
+        return CapabilitySuccess('Режим разработчика ${v ? 'включён' : 'выключен'}');
       case 'allow_self_signed_certs':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setAllowSelfSignedCerts(v);
-        return CapabilitySuccess('已${v ? '允许' : '禁止'}内网自签证书');
+        return CapabilitySuccess('Самоподписанные сертификаты локальной сети ${v ? 'разрешены' : 'запрещены'}');
       case 'privacy_redact_enabled':
         final v = _parseBool(value);
-        if (v == null) return CapabilityFailure('无效 bool：$value');
+        if (v == null) return CapabilityFailure('Ожидалось логическое значение, получено: $value');
         await ctrl.setPrivacyRedactEnabled(v);
-        return CapabilitySuccess('已${v ? '开启' : '关闭'}本地隐私脱敏');
+        return CapabilitySuccess('Локальное скрытие личных данных ${v ? 'включено' : 'выключено'}');
       default:
-        return CapabilityFailure('不支持的设置项：$k（请先调 list_settings 查看合法键名）');
+        return CapabilityFailure('Неподдерживаемый параметр: $k. Сначала вызовите list_settings, чтобы узнать допустимые ключи.');
     }
   }
 }

@@ -57,9 +57,29 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+
 import 'package:heracles_backend/heracles_backend.dart';
 
 import 'device_capabilities.dart';
+import '../i18n/l10n.dart';
+
+bool _isMissingPathError(String? error) {
+  final normalized = error?.toLowerCase() ?? '';
+  return normalized.contains('不存在') || normalized.contains('не найден') ||
+      normalized.contains('не существует') || normalized.contains('not found');
+}
+
+bool _isUnknownMethodError(String error) {
+  final normalized = error.toLowerCase();
+  return normalized.contains('未知方法') || normalized.contains('methodnotfound') ||
+      normalized.contains('method not found') || normalized.contains('не поддерживается');
+}
+
+bool _isAppendUnsupportedError(String error) {
+  final normalized = error.toLowerCase();
+  return normalized.contains('不支持追加') || normalized.contains('не поддерживает добавление данных');
+}
+
 
 // ============================================================================
 // 数据模型
@@ -178,7 +198,7 @@ class SessionStore {
     });
     final error = errorOf(result);
     if (error != null || result['lines'] is! List) {
-      throw StateError(error ?? '无法确认汇总是否已写入');
+      throw StateError(error ?? 'Не удалось подтвердить, что сводка была сохранена.');
     }
     final lines = (result['lines'] as List).cast<String>().toList();
     return compute(_summaryText, (tree, lines));
@@ -195,7 +215,7 @@ class SessionStore {
       }
       final text = entry['text'];
       if (text is String && text.isNotEmpty) return text;
-      throw StateError('原汇总内容损坏，请核查聊天记录');
+      throw StateError('Исходная сводка повреждена. Проверьте историю чата.');
     }
     return null;
   }
@@ -344,8 +364,8 @@ class SessionStore {
         sid.contains('\u0000');
     if (illegal) {
       throw ArgumentError(
-        '会话 id 非法（空串 / 含路径分隔符 / 含 `..` / NUL / 绝对路径）：'
-        '`$sessionId` —— 拒绝拼文件路径（防目录穿越）。',
+        'Недопустимый идентификатор сессии (пустой, содержит разделитель пути, `..`, NUL или является абсолютным): '
+        '`$sessionId`. Формирование пути отклонено во избежание выхода за пределы каталога.',
       );
     }
     return sid;
@@ -354,11 +374,11 @@ class SessionStore {
   /// 规范化工作区根路径格式并校验其为绝对路径。
   static String _normalizeRoot(String raw) {
     final t = raw.trim().replaceAll('\\', '/');
-    if (t.isEmpty) throw ArgumentError('workspaceRoot 不能为空');
+    if (t.isEmpty) throw ArgumentError('Путь к рабочей области не может быть пустым.');
     if (!t.startsWith('/')) {
       throw ArgumentError(
-        'workspaceRoot 必须是设备上的绝对路径（收到 `$raw`）。'
-        'SAF 工作区请传 `picker.folder` 返回的 path。',
+        'Путь к рабочей области должен быть абсолютным (получено: `$raw`). '
+        'Для SAF передайте путь, возвращённый `picker.folder`.',
       );
     }
     final cleaned = t.replaceAll(RegExp('/{2,}'), '/');
@@ -407,13 +427,13 @@ class SessionStore {
     final read = await _readIndex();
     if (read.error != null) return CapabilityFailure(read.error!);
     final list = _sorted(read.items);
-    final buf = StringBuffer('会话 ${list.length} 个：');
+    final buf = StringBuffer('Сессий: ${list.length}.');
     if (list.isEmpty) {
-      buf.write('（还没有会话）');
+      buf.write(' Пока нет ни одной сессии.');
     } else {
       for (final m in list) {
         buf.write('\n- ${m.id}  ${m.title}'
-            '${m.starred ? " [收藏]" : ""}${m.archived ? " [归档]" : ""}');
+            '${m.starred ? " [избранное]" : ""}${m.archived ? " [архив]" : ""}');
       }
     }
     return CapabilitySuccess(
@@ -487,7 +507,7 @@ class SessionStore {
       return m.copyWith(title: _titleOf(title));
     }).toList();
     if (!found) {
-      lastError = '会话不存在：$sessionId';
+      lastError = 'Сессия не найдена: $sessionId';
       return false;
     }
     return _writeIndex(updated);
@@ -505,7 +525,7 @@ class SessionStore {
     final list = await listSessions();
     final remaining = list.where((m) => m.id != sessionId).toList();
     if (remaining.length == list.length) {
-      lastError = '会话不存在：$sessionId';
+      lastError = 'Сессия не найдена: $sessionId';
       return false;
     }
     final ok = await _writeIndex(remaining);
@@ -518,7 +538,7 @@ class SessionStore {
     try {
       messagesFile = messagesPath(sessionId);
     } on ArgumentError catch (e) {
-      lastError = '会话索引已更新，但会话 id 非法，消息文件未删除：$e';
+      lastError = 'Индекс сессий обновлён, но идентификатор сессии недопустим; файл сообщений не удалён: $e';
     }
     if (messagesFile.isNotEmpty) {
       final del = await _ch.call('fs.delete', <String, Object?>{
@@ -526,9 +546,9 @@ class SessionStore {
         'recursive': false,
       });
       final delErr = errorOf(del);
-      if (delErr != null && !delErr.contains('不存在')) {
-        lastError = '会话索引已更新，但消息文件删不掉：$delErr '
-            '（残留文件：$messagesFile）';
+      if (delErr != null && !_isMissingPathError(delErr)) {
+        lastError = 'Индекс сессий обновлён, но не удалось удалить файл сообщений: ${trUserMessage(delErr)} '
+            '(остаточный файл: $messagesFile)';
       }
     }
     // 2026-10-29（记忆三作用域）：**会话删除 ⇒ 私有记忆一起删**
@@ -552,13 +572,13 @@ class SessionStore {
         'recursive': false,
       });
       final err = errorOf(del);
-      if (err != null && !err.contains('不存在')) {
+      if (err != null && !_isMissingPathError(err)) {
         lastError = '${lastError == null ? "" : "$lastError；"}'
-            '会话记忆文件删不掉：$err（残留：$path）';
+            'Не удалось удалить файл памяти сессии: ${trUserMessage(err)} (остаточный файл: $path)';
       }
     } catch (e) {
       lastError = '${lastError == null ? "" : "$lastError；"}'
-          '会话记忆文件删除异常：$e';
+          'Ошибка удаления файла памяти сессии: ${trUserMessage(e.toString())}';
     }
     await _removeSessionFromMemoryIndex(sessionId);
   }
@@ -606,7 +626,7 @@ class SessionStore {
       return m.copyWith(starred: now);
     }).toList();
     if (!found) {
-      lastError = '会话不存在：$sessionId';
+      lastError = 'Сессия не найдена: $sessionId';
       return false;
     }
     await _writeIndex(updated);
@@ -625,7 +645,7 @@ class SessionStore {
       return m.copyWith(archived: now);
     }).toList();
     if (!found) {
-      lastError = '会话不存在：$sessionId';
+      lastError = 'Сессия не найдена: $sessionId';
       return false;
     }
     await _writeIndex(updated);
@@ -678,17 +698,17 @@ class SessionStore {
     final err = errorOf(raw);
     if (err != null) {
       // 索引还不存在 = 这个工作区还没有会话。**这是正常状态，不是错误。**
-      if (err.contains('不存在')) return const _IndexRead(<Object?>[]);
-      lastError = '读取会话索引失败：$err';
+      if (_isMissingPathError(err)) return const _IndexRead(<Object?>[]);
+      lastError = 'Не удалось прочитать индекс сессий: ${trUserMessage(err)}';
       return _IndexRead(const <Object?>[], error: lastError);
     }
     if (raw['truncated'] == true) {
       // 索引被 1MB 文本上限截断 ⇒ 解析出来必然是不完整 JSON。
       // 绝不能拿它去 `_writeIndex`（那会把后面的会话全删掉）。如实失败。
       final chars = (raw['text'] as String?)?.length ?? 0;
-      lastError = '会话索引超过通道 1MB 文本上限，无法完整读取'
-          '（读回 $chars 字符）。'
-          '这通常意味着会话数量异常多，请手动清理 sessions.json。';
+      lastError = 'Индекс сессий превышает лимит канала в 1 МБ; полное чтение невозможно'
+          '(прочитано $chars символов).'
+          'Обычно это означает слишком большое число сессий. Очистите sessions.json вручную.';
       return _IndexRead(const <Object?>[], error: lastError);
     }
     final text = ((raw['text'] as String?) ?? '').trim();
@@ -696,13 +716,13 @@ class SessionStore {
     try {
       final decoded = jsonDecode(text);
       if (decoded is! List) {
-        lastError = '会话索引格式不对（期望 JSON 数组，实际是 '
-            '${decoded.runtimeType}）。文件：$indexPath';
+        lastError = 'Неверный формат индекса сессий (ожидался массив JSON, получено '
+            '${decoded.runtimeType}). Файл: $indexPath';
         return _IndexRead(const <Object?>[], error: lastError);
       }
       return _IndexRead(decoded);
     } catch (e) {
-      lastError = '会话索引不是合法 JSON：${_humanize(e)}。文件：$indexPath';
+      lastError = 'Индекс сессий содержит некорректный JSON: ${trUserMessage(_humanize(e))}. Файл: $indexPath';
       return _IndexRead(const <Object?>[], error: lastError);
     }
   }
@@ -718,7 +738,7 @@ class SessionStore {
     });
     final err = errorOf(raw);
     if (err != null) {
-      lastError = '写入会话索引失败：$err';
+      lastError = 'Не удалось записать индекс сессий: ${trUserMessage(err)}';
       return false;
     }
     return true;
@@ -811,7 +831,7 @@ class SessionStore {
     try {
       path = messagesPath(sessionId);
     } on ArgumentError catch (e) {
-      lastError = '会话 id 非法，拒绝读取会话记录：$e';
+      lastError = 'Недопустимый идентификатор сессии; чтение истории отклонено: $e';
       return _systemErrorRow(lastError!);
     }
 
@@ -839,7 +859,7 @@ class SessionStore {
       // ⚠️ 这里**不能**再调 `loadMessages(sessionId)`（不传 limit）——
       //    那会把整个文件原样返回、把分页彻底丢掉（曾经踩过）。
       //    所以这条回落路径自己读全文，然后走**同一套**窗口逻辑。
-      if (err.contains('未知方法')) {
+      if (_isUnknownMethodError(err)) {
         final full = await _ch.call('fs.readText', <String, Object?>{
           'path': path,
           'offsetLine': 1,
@@ -847,15 +867,15 @@ class SessionStore {
         });
         final ferr = errorOf(full);
         if (ferr != null) {
-          if (ferr.contains('不存在')) return <Map<String, dynamic>>[];
-          lastError = ferr;
+          if (_isMissingPathError(ferr)) return <Map<String, dynamic>>[];
+          lastError = trUserMessage(ferr);
           return _systemErrorRow(lastError!);
         }
         // 向下统一解析 + 窗口逻辑（want > 0 会自己截）
         return _parseAndWindow(full, want: want, skip: skip);
       }
-      if (err.contains('不存在')) return <Map<String, dynamic>>[];
-      lastError = err;
+      if (_isMissingPathError(err)) return <Map<String, dynamic>>[];
+      lastError = trUserMessage(err);
       return _systemErrorRow(lastError!);
     }
 
@@ -892,8 +912,8 @@ class SessionStore {
     });
     final ferr = errorOf(full);
     if (ferr != null) {
-      if (ferr.contains('不存在')) return <Map<String, dynamic>>[];
-      lastError = ferr;
+      if (_isMissingPathError(ferr)) return <Map<String, dynamic>>[];
+      lastError = trUserMessage(ferr);
       return _systemErrorRow(lastError!);
     }
     if (full['truncated'] == true) {
@@ -931,13 +951,15 @@ class SessionStore {
         skip: skip,
         hasEarlier: hasEarlier,
         truncatedAtHead: hasEarlier,
-        pagingText: '（会话记录超过通道 1MB 上限：仅为省内存加载了最近 '
-            '${ContractSession.tailLoadLines} 条；更早的消息仍在磁盘上，可继续加载。）',
+        pagingText: tr(
+          '（会话记录超过通道 1MB 上限：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上，可继续加载。）',
+          args: {'count': ContractSession.tailLoadLines},
+        ),
       );
     }
-    if (err.contains('不存在')) return <Map<String, dynamic>>[];
-    if (!err.contains('未知方法')) {
-      lastError = err;
+    if (_isMissingPathError(err)) return <Map<String, dynamic>>[];
+    if (!_isUnknownMethodError(err)) {
+      lastError = trUserMessage(err);
       return _systemErrorRow(lastError!);
     }
 
@@ -953,18 +975,19 @@ class SessionStore {
     });
     final ferr = errorOf(full);
     if (ferr != null) {
-      if (ferr.contains('不存在')) return <Map<String, dynamic>>[];
-      lastError = ferr;
+      if (_isMissingPathError(ferr)) return <Map<String, dynamic>>[];
+      lastError = trUserMessage(ferr);
       return _systemErrorRow(lastError!);
     }
     final truncated = full['truncated'] == true;
     lastLoadHasEarlier = true;
     lastLoadTruncatedAtHead = truncated;
     lastError = truncated
-        ? '通道不支持尾部读取（旧宿主），且会话超过通道 1MB 上限：'
-            '当前只拿到前 1MB，**最新消息可能未显示**。请升级 App 后重新打开会话。'
-        : '通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 '
-            '${ContractSession.tailLoadLines} 条；更早的消息仍在磁盘上。';
+        ? tr('通道不支持尾部读取（旧宿主），且会话超过通道 1MB 上限：当前只拿到前 1MB，**最新消息可能未显示**。请升级 App 后重新打开会话。')
+        : tr(
+            '通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上。',
+            args: {'count': ContractSession.tailLoadLines},
+          );
     return _parseAndWindow(
       full,
       want: ContractSession.tailLoadLines,
@@ -972,10 +995,11 @@ class SessionStore {
       hasEarlier: true,
       truncatedAtHead: truncated,
       pagingText: truncated
-          ? '（通道不支持尾部读取且记录超过 1MB：当前显示的是前 1MB 的末尾，'
-              '**最新消息可能未显示**；请升级 App。）'
-          : '（通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 '
-              '${ContractSession.tailLoadLines} 条；更早的消息仍在磁盘上。）',
+          ? tr('（通道不支持尾部读取且记录超过 1MB：当前显示的是前 1MB 的末尾，**最新消息可能未显示**；请升级 App。）')
+          : tr(
+              '（通道不支持尾部读取（旧宿主）：仅为省内存加载了最近 {count} 条；更早的消息仍在磁盘上。）',
+              args: {'count': ContractSession.tailLoadLines},
+            ),
       appendNoShowSuffix: false,
     );
   }
@@ -1057,8 +1081,8 @@ class SessionStore {
       out.insert(0, <String, dynamic>{
         'role': 'system',
         'text': pagingText ??
-            '（更早的消息未加载：只为省内存加载了最近 $want 条。'
-                '完整记录仍在磁盘上。）',
+            '(Более ранние сообщения не загружены: для экономии памяти загружены только последние $want сообщений. '
+                'Полная история остаётся на диске.)',
         'ts': 0,
         '_synthetic': 'paging',
         'hasEarlier': true,
@@ -1070,7 +1094,7 @@ class SessionStore {
       out.add(<String, dynamic>{
         'role': 'system',
         'text': appendNoShowSuffix
-            ? '${lastError!}后面的消息没有显示。'
+            ? '${lastError!} Последующие сообщения не отображены.'
             : lastError!,
         'ts': 0,
       });
@@ -1142,15 +1166,15 @@ class SessionStore {
     try {
       path = messagesPath(sessionId);
     } on ArgumentError catch (e) {
-      lastError = '会话 id 非法，拒绝写入会话记录：$e';
+      lastError = 'Недопустимый идентификатор сессии; запись истории отклонена: $e';
       return false;
     }
 
     if (_appending) {
       // 检测到并发：如实失败比悄悄丢一行好
-      lastError = '同一个会话的上一次追加还没写完（并发调用 appendMessage）。'
-          '会话是 append-only 的，并发读改写会丢行 ⇒ 已拒绝本次写入。'
-          '调用方必须把同一会话的 append 串行化。';
+      lastError = 'Предыдущее добавление в эту сессию ещё не завершено (параллельный вызов appendMessage).'
+          'История ведётся только добавлением; параллельная запись может потерять строки, поэтому операция отклонена. '
+          'Последовательные добавления одной сессии должен обеспечивать вызывающий код.';
       return false;
     }
     _appending = true;
@@ -1158,13 +1182,13 @@ class SessionStore {
       // ---- 先序列化（失败就不用碰磁盘）----
       final entry = _normalizeEntry(message);
       if (entry == null) {
-        lastError = '这一行消息缺少 role（或含不可编码对象），未写入。'
-            '`.jsonl` 每行都必须有 role，否则读方不知道该怎么画。';
+        lastError = 'В строке сообщения отсутствует role или есть несериализуемый объект; запись не выполнена.'
+            'Каждая строка `.jsonl` должна содержать role, чтобы интерфейс мог её отобразить.';
         return false;
       }
       final line = _encodeLine(entry);
       if (line == null) {
-        lastError = '这一行消息无法编码成 JSON（可能含 NaN/Infinity 或循环引用），未写入。';
+        lastError = 'Не удалось сериализовать строку сообщения в JSON (возможны NaN/Infinity или циклическая ссылка); запись не выполнена.';
         return false;
       }
 
@@ -1185,7 +1209,7 @@ class SessionStore {
         if (!ok) _reportAppendFailure(sessionId);
         return ok;
       }
-      lastError = appended.error;
+      lastError = trUserMessage(appended.error ?? '');
       _reportAppendFailure(sessionId);
       return false;
     } finally {
@@ -1218,11 +1242,11 @@ class SessionStore {
     if (err == null) return (ok: true, supported: true, error: null);
 
     // 旧 APK：通道回"未知方法：fs.appendText"
-    if (err.contains('未知方法')) {
+    if (_isUnknownMethodError(err)) {
       return (ok: false, supported: false, error: null);
     }
     // SAF provider 不支持 "wa" 追加模式 ⇒ 也回落（那条路仍正确）
-    if (err.contains('不支持追加') || err.contains('文件不存在')) {
+    if (_isAppendUnsupportedError(err) || _isMissingPathError(err)) {
       return (ok: false, supported: false, error: null);
     }
     return (ok: false, supported: true, error: err);
@@ -1245,19 +1269,19 @@ class SessionStore {
     final err = errorOf(raw);
     var existing = '';
     if (err != null) {
-      if (!err.contains('不存在')) {
-        lastError = '读取会话记录失败，未追加：$err';
+      if (!_isMissingPathError(err)) {
+        lastError = 'Не удалось прочитать историю; сообщение не добавлено: ${trUserMessage(err)}';
         return false;
       }
       // 文件还不存在 ⇒ 本次写就是"建文件 + 第一行"，合法
     } else {
       if (raw['truncated'] == true) {
-        lastError = '会话记录已超过通道 1 MB 文本上限，读不全'
-            '（当前 APK 还没有 fs.appendText 快速追加）。'
-            '**本次没有写入** —— 在"只读到前半截"的状态下拼新行再写回，'
-            '会把没读到的那部分永久删掉。\n'
-            '请升级 App，或先把旧会话归档/裁短。\n'
-            '文件：$path';
+        lastError = 'История превышает лимит канала в 1 МБ; прочитать её полностью невозможно'
+            '(в этой версии нет быстрого добавления через fs.appendText). '
+            'Запись отменена: перезапись неполного содержимого могла бы безвозвратно удалить конец истории. '
+            ''
+            'Обновите приложение или сначала архивируйте/сократите старую сессию.\n'
+            'Файл: $path';
         return false;
       }
       existing = (raw['text'] as String?) ?? '';
@@ -1269,7 +1293,7 @@ class SessionStore {
 
     // 防线：既有内容必须是新内容的**前缀**
     if (!updated.startsWith(existing)) {
-      lastError = '内部断言失败：拼接结果不是"旧内容 + 新行"，已放弃写入（会丢用户数据）。';
+      lastError = 'Внутренняя проверка не пройдена: результат не равен «старое содержимое + новая строка»; запись отменена во избежание потери данных.';
       return false;
     }
 
@@ -1279,7 +1303,7 @@ class SessionStore {
     });
     final werr = errorOf(w);
     if (werr != null) {
-      lastError = '写入会话记录失败（${_humanize(werr)}）。会话文件位置：$path';
+      lastError = 'Не удалось записать историю (${trUserMessage(_humanize(werr))}). Файл сессии: $path';
       return false;
     }
     return true;
@@ -1312,7 +1336,7 @@ class SessionStore {
   /// @return 新会话 id（建索引 / 写消息失败返回 `null`，原因在 [lastError]）
   Future<String?> seedBranch(
     List<Map<String, dynamic>> entries, {
-    String title = '分支',
+    String title = 'Ветка',
     String? sessionId,
   }) async {
     lastError = null;
@@ -1324,7 +1348,7 @@ class SessionStore {
     try {
       probe = messagesPath(newId);
     } on ArgumentError catch (e) {
-      lastError = '会话 id 非法，拒绝创建分支：$e';
+      lastError = 'Недопустимый идентификатор сессии; создание ветки отклонено: $e';
       return null;
     }
     final id = newId;
@@ -1355,7 +1379,7 @@ class SessionStore {
     });
     final err = errorOf(raw);
     if (err != null) {
-      lastError = '分支会话的消息写入失败：$err';
+      lastError = 'Не удалось записать сообщения в ветку сессии: ${trUserMessage(err)}';
       return null;
     }
     return id;
@@ -1568,7 +1592,7 @@ bool? _boolOf(Object? v) {  if (v is bool) return v;
 /// 标题兜底：空标题一律落到「新会话」。
 String _titleOf(Object? v) {
   final t = v is String ? v.trim() : '';
-  return t.isEmpty ? '新会话' : t;
+  return t.isEmpty ? 'Новая сессия' : t;
 }
 
 /// 异常 → 短人话（与能力层同口径：堆栈对模型没用）。

@@ -148,7 +148,7 @@ Stream<String> invokeGroupMemberModel({
       .where((p) => p.id == member.providerId && p.isConfigured)
       .firstOrNull;
   if (provider == null) {
-    throw Exception('服务商未配置或缺少 API Key（${member.modelId}）');
+    throw Exception('Провайдер не настроен или отсутствует API Key (${member.modelId})');
   }
 
   final dioCancel = CancelToken();
@@ -250,7 +250,7 @@ Stream<String> invokeGroupMemberModel({
   } on DioException catch (e) {
     if (e.type == DioExceptionType.cancel || cancelToken.isCancelled) return;
     final code = e.response?.statusCode;
-    throw Exception(code != null ? 'HTTP $code' : '网络连接失败');
+    throw Exception(code != null ? 'HTTP $code' : 'Ошибка сетевого подключения');
   }
 
   final stream = resp.data?.stream;

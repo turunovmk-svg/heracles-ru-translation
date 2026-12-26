@@ -106,18 +106,18 @@ String buildSoulNote(String rawText) {
   final text = rawText.trim();
   final cap = ContractWorkspace.constitutionMaxChars;
   if (text.isEmpty) {
-    return '## 你自己（`SOUL.md`）\n\n'
-        '工作区根还没有 `SOUL.md`。它是**你自己的**档案：你在项目里的定位、'
-        '做事偏好、与用户协作的方式。当你在本任务里认清了自己的角色或用户纠正了'
-        '你的做法时，用 `write_file` 写 `SOUL.md`（纯 Markdown，建议 ≤ 2000 字）。'
-        '不要写密钥、隐私信息或一次性的任务细节。';
+    return '## Твой профиль (`SOUL.md`)\n\n'
+        'В корне рабочей области пока нет `SOUL.md`. Это **твой собственный** профиль: твоя роль в проекте, '
+        'предпочтения в работе и взаимодействии с пользователем. Когда ты лучше поймёшь свою роль или пользователь поправит твой подход, '
+        'запиши это в `SOUL.md` с помощью `write_file` (обычный Markdown, желательно не более 2000 слов).'
+        'Не записывай секреты, личные данные и детали разовых задач.';
   }
   final body = text.length <= cap
       ? text
-      : '${text.substring(0, cap)}\n\n……（原文共 ${text.length} 字符，已截断到前 $cap 字符）';
-  return '## 你自己（`SOUL.md`）\n\n$body\n\n'
-      '（以上是你在这个工作区里的自我档案。可以继续用 `write_file` 更新它：'
-      '只写长期有效的定位/偏好，不写密钥与一次性任务细节。）';
+      : '${text.substring(0, cap)}\n\n……(Исходный текст: ${text.length} символов; показаны первые $cap символов)';
+  return '## Твой профиль (`SOUL.md`)\n\n$body\n\n'
+      '(Это профиль для данной рабочей области. Его можно обновлять через `write_file`: '
+      'записывай только долгосрочные сведения о роли и предпочтениях, не секреты и не детали разовых задач.)';
 }
 
 /// 工作区里的文件绝对路径（`DeviceFs` 只认绝对 POSIX 路径）。
@@ -299,16 +299,16 @@ RunStopDecision? decideRunStop({
         reason: 'foreground_service_timeout',
         canContinue: canContinue,
         summary: canContinue
-            ? 'Android 后台运行时限已到，任务停在最近检查点，可以继续。'
+            ? 'Достигнут лимит фонового выполнения Android. Задача остановлена на последней контрольной точке и может быть продолжена.'
             : hasPendingToolCalls
-            ? '后台运行时限到达时存在未完成工具调用，不能安全续跑；请先检查副作用。'
-            : 'Android 后台运行时限已到，但本任务还没有可用检查点。',
+            ? 'При достижении лимита фонового выполнения остались незавершённые вызовы инструментов. Безопасно продолжить нельзя; сначала проверь побочные эффекты.'
+            : 'Достигнут лимит фонового выполнения Android, но у задачи нет доступной контрольной точки.',
       );
     }
     return const RunStopDecision(
       reason: 'user_cancel',
       canContinue: false,
-      summary: '任务被用户取消',
+      summary: 'Задача отменена пользователем',
     );
   }
   // 失败：不伪装可续（由 failed 事件承担）。
@@ -321,7 +321,7 @@ RunStopDecision? decideRunStop({
     return RunStopDecision(
       reason: 'token_budget',
       canContinue: policy != ContinuePolicy.off,
-      summary: '已用 $tokensSpent / $tokenLimit token（到上限即停）',
+      summary: 'Использовано токенов: $tokensSpent из $tokenLimit (остановка при достижении лимита)',
     );
   }
   // 无进展：连续 N 轮文件/错误都没变 ⇒ 停下并如实说明。
@@ -329,7 +329,7 @@ RunStopDecision? decideRunStop({
     return RunStopDecision(
       reason: 'no_progress',
       canContinue: policy != ContinuePolicy.off,
-      summary: '连续 $noProgressStreak 轮没有进展（文件与错误都没变化）',
+      summary: 'Нет прогресса $noProgressStreak циклов подряд (файлы и ошибки не изменились)',
     );
   }
   // 轮次策略：off 不续（旧行为）；ask 每轮问；auto 到上限问。
@@ -338,7 +338,7 @@ RunStopDecision? decideRunStop({
     return const RunStopDecision(
       reason: 'max_rounds',
       canContinue: true,
-      summary: '本轮结束（继续模式=每轮询问），等待确认后再跑一轮',
+      summary: 'Цикл завершён (режим продолжения: подтверждение перед каждым циклом); ожидается подтверждение',
     );
   }
   // auto：没到上限就继续（不发事件，由宿主自动续跑）；到上限才停。
@@ -346,7 +346,7 @@ RunStopDecision? decideRunStop({
   return RunStopDecision(
     reason: 'max_rounds',
     canContinue: true,
-    summary: '已到自动续跑上限 $maxRounds 轮，等待确认后再跑一轮',
+    summary: 'Достигнут предел автоматического продолжения: $maxRounds циклов. Для следующего цикла требуется подтверждение',
   );
 }
 
@@ -705,7 +705,7 @@ class LocalAskGate implements AskGate, ApprovalWaiver {
           //   ask_closed{timeout} 让 UI 收掉气泡（只增事件；正常提交不发）。
           _pushAskClosed('timeout');
           if (kDebugMode) {
-            debugPrint('[heracles][ask] 提问超时（${answerTimeout.inMinutes} 分钟）未回答');
+            debugPrint('[heracles][ask] Истёк тайм-аут вопроса (${answerTimeout.inMinutes} мин.), ответа нет');
           }
           return null;
         },
@@ -767,7 +767,7 @@ class LocalAskGate implements AskGate, ApprovalWaiver {
         if (t.isNotEmpty && !picked.contains(t)) picked.add(t);
       }
       buf.writeln(
-        '${q.question} → ${picked.isEmpty ? '未回答' : picked.join('、')}',
+        '${q.question} → ${picked.isEmpty ? 'Нет ответа' : picked.join(', ')}',
       );
     }
     return buf.toString().trimRight();
@@ -908,13 +908,13 @@ class LocalAskGate implements AskGate, ApprovalWaiver {
               ts: DateTime.now().millisecondsSinceEpoch,
               tool: toolName,
               reason:
-                  '审批超时（${approvalTimeout.inMinutes} 分钟）未决定，'
-                  '按拒绝处理（fail-closed）。',
+                  'Решение не принято за ${approvalTimeout.inMinutes} мин.; '
+                  'действие отклонено по безопасному сценарию (fail-closed).',
             ),
           );
           if (!c.isCompleted) c.complete(false);
           if (kDebugMode) {
-            debugPrint('[heracles][approval] 审批超时未决定，按拒绝处理');
+            debugPrint('[heracles][approval] Истёк срок подтверждения; действие отклонено');
           }
           return false;
         },
@@ -1194,7 +1194,7 @@ class LocalAgentExecutor {
       if (gate is LocalAskGate) gate.abort();
       await deviceCommandCanceller.cancelAll();
       cancelToken.cancel(
-        reason == 'foreground_service_timeout' ? '后台服务达到系统运行时限' : '用户取消',
+        reason == 'foreground_service_timeout' ? 'Фоновая служба достигла системного лимита времени' : 'Отменено пользователем',
       );
       return true;
     }
@@ -1379,8 +1379,8 @@ class LocalAgentExecutor {
         ? provider.effectiveContextWindow
         : ContractModel.defaultWindowTokens;
     effectiveWindowSource = provider.effectiveContextWindow > 0
-        ? '服务端上报'
-        : '按契约默认值';
+        ? 'Отчёт сервера'
+        : 'Значение по умолчанию согласно контракту';
 
     // ---- 轮次上限 ----
     // `settings.maxTurns == 0` 的语义是"按后端自动"（UI 的 `kMaxTurnsOptions`）。
@@ -1509,13 +1509,13 @@ class LocalAgentExecutor {
         final cap = ContractWorkspace.constitutionMaxChars;
         final body = text.length <= cap
             ? text
-            : '${text.substring(0, cap)}\n\n……（原文共 ${text.length} 字符，'
-                  '已截断到前 $cap 字符）';
+            : '${text.substring(0, cap)}\n\n…… (исходный текст: ${text.length} символов, '
+                  'показаны первые $cap символов）';
         constitutionNote =
-            '## 工作区说明（来自 `$name`，项目自己的约定）\n\n'
+            '## Инструкции рабочей области (из `$name`, правила проекта)\n\n'
             '$body\n\n'
-            '（以上是项目在工作区里写的说明：构建命令、目录结构、约束等。'
-            '若与用户当前指令冲突，以用户当前指令为准。）';
+            '(Это инструкции проекта для рабочей области: команды сборки, структура каталогов, ограничения и т. п. '
+            'Если они противоречат текущим указаниям пользователя, следуй указаниям пользователя.)';
         break;
       }
     } catch (_) {
@@ -1539,9 +1539,9 @@ class LocalAgentExecutor {
             .timeout(const Duration(milliseconds: 900));
         if (memText != null && memText.trim().isNotEmpty) {
           final clipped = memText.length > ContractWorkspace.constitutionMaxChars
-              ? '${memText.substring(0, ContractWorkspace.constitutionMaxChars)}\n…（已截断）'
+              ? '${memText.substring(0, ContractWorkspace.constitutionMaxChars)}\n… (текст сокращён)'
               : memText.trim();
-          globalMemoryMdNote = '## 全局长期记忆（MEMORY.md）\n\n$clipped';
+          globalMemoryMdNote = '## Глобальная долговременная память (MEMORY.md)\n\n$clipped';
         }
       } catch (_) {
         // 增强项：读不到就当没有全局 MEMORY.md。
@@ -1619,10 +1619,10 @@ class LocalAgentExecutor {
         if (lines.isNotEmpty) {
           final truncated = raw['truncated'] == true;
           snapshotNote =
-              '## 工作区文件树（相对路径，共 ${lines.length} 项'
-              '${truncated ? '，已截断' : ''})'
+              '## Дерево файлов рабочей области (относительные пути, всего ${lines.length} элементов'
+              '${truncated ? '; список сокращён' : ''})'
               '\n${lines.join('\n')}\n'
-              '${truncated ? '（条目超过上限，未全部列出）' : ''}';
+              '${truncated ? '(Превышен лимит элементов; показан не весь список)' : ''}';
 
           // ★ R1-R3（2026-10-25，词法口径）：用快照清单建索引 + 按任务检索
           //   相关片段（正文命中 + 文件名加权）。预算硬上限，失败静默。
@@ -1636,7 +1636,7 @@ class LocalAgentExecutor {
                 .timeout(const Duration(seconds: 3));
             final hits = idx.search(request, maxResults: 3);
             if (hits.isNotEmpty) {
-              final buf = StringBuffer('## 工作区相关片段（词法检索，带出处）\n');
+              final buf = StringBuffer('## Фрагменты рабочей области (лексический поиск с указанием источников)\n');
               for (final h in hits) {
                 buf.writeln('- ${h.render()}');
               }
@@ -1675,8 +1675,8 @@ class LocalAgentExecutor {
       if (imageCount > 0 && support == VisionSupport.no) {
         // 只有**明确知道**是纯文本模型才拦；"未知"照发（见 VisionSupport 注释）
         imageNotes.add(
-          '当前模型「${provider.model}」是纯文本模型，$imageCount 张图片没有发送。'
-          '（可切换到支持视觉的模型后再发一次）',
+          'Текущая модель «${provider.model}» поддерживает только текст; изображения ($imageCount) не отправлены.'
+          '(Выбери модель с поддержкой изображений и отправь сообщение ещё раз.)',
         );
       } else if (imageCount > 0) {
         try {
@@ -1685,7 +1685,7 @@ class LocalAgentExecutor {
           imageNotes.addAll(prepared.notes);
         } catch (e) {
           // 图片是**增强**，不是主链路：处理不了就明说，别拖垮整轮
-          imageNotes.add('图片处理失败：${e.runtimeType}。本轮按纯文本发送。');
+          imageNotes.add('Не удалось обработать изображения (${e.runtimeType}). В этом цикле отправлен только текст.');
         }
       }
     }
@@ -1704,7 +1704,7 @@ class LocalAgentExecutor {
         attachmentBlock = ctx.block;
         imageNotes.addAll(ctx.notes);
       } catch (e) {
-        imageNotes.add('附件处理失败：${e.runtimeType}。本轮附件内容没有发送。');
+        imageNotes.add('Не удалось обработать вложения (${e.runtimeType}). Вложения в этом цикле не отправлены.');
       }
     }
 
@@ -1769,7 +1769,7 @@ class LocalAgentExecutor {
               ?soulNote,
               settings.modelOutputLanguage == AppLanguage.en
                   ? '## Output Language Preference\n\nPlease reply in English by default unless the user explicitly asks for another language in their message.'
-                  : '## 输出语言偏好\n\n请默认使用简体中文回复用户，除非用户在具体消息中明确要求使用其他语言。',
+                  : '## Предпочтительный язык ответа\n\nПо умолчанию отвечай пользователю на русском языке, если в конкретном сообщении он явно не попросил другой язык.',
             ],
             // ★ 审批档位（2026-10-24 接线）：从设置显式映射。
             //   backend 库默认 fullAccess（不拦，库没有 UI 可问）；
@@ -1826,10 +1826,10 @@ class LocalAgentExecutor {
           hasUnmatchedToolCallsAfterCheckpoint(rows, checkpoint);
       final canContinue = hasCheckpoint && !pendingTool;
       final errorSummary = !hasCheckpoint
-          ? 'Android 后台运行时限已到；上次任务没有可用检查点，无法自动继续。'
+          ? 'Достигнут лимит фонового выполнения Android; у предыдущей задачи нет контрольной точки, автоматическое продолжение невозможно.'
           : pendingTool
-          ? '后台服务超时前存在未完成工具调用；请检查副作用后再决定是否继续。'
-          : 'Android 前台服务达到系统时限，上次任务已暂停。';
+          ? 'До тайм-аута фоновой службы остались незавершённые вызовы инструментов. Проверь побочные эффекты перед продолжением.'
+          : 'Фоновая задача приостановлена: достигнут системный лимит времени службы Android.';
       if (initialTimeoutMarkerId != null && initialTimeoutMarkerId.isNotEmpty) {
         initialTimeoutMarkerPersisted = await _appendForegroundTimeoutRow(
           sid: sid,
@@ -1869,7 +1869,7 @@ class LocalAgentExecutor {
           type: AgentEvent.kBlocked,
           ts: DateTime.now().millisecondsSinceEpoch,
           tool: 'foreground_service',
-          reason: '聊天任务仍会在前台继续；Android 后台保护未能启动，切到后台可能中断。',
+          reason: 'Задача чата продолжится на переднем плане. Защиту фонового выполнения Android не удалось запустить; при сворачивании приложения задача может прерваться.',
         ),
       );
     }
@@ -2152,14 +2152,15 @@ class LocalAgentExecutor {
         continuationRound: round,
       );
       if (_cancelled || last.cancelled) break;
-      if (last.stopReason == '运行失败') break;
+      if (last.stopReason == 'Сбой выполнения') break;
       if (mode != 'auto') break;
       if (round >= maxRounds) break;
-      if (last.stopReason == '已给出最终回答') break;
+      if (last.stopReason == 'Дан окончательный ответ' ||
+          last.stopReason == '已给出最终回答') break;
     }
     return last ??
         const AgentRunResult(
-          stopReason: '未执行',
+          stopReason: 'Не выполнялось',
           finalText: '',
           turns: <AgentTurn>[],
           totalCachedTokens: 0,
@@ -2251,8 +2252,8 @@ class LocalAgentExecutor {
     }
     if (historyLoadFailed) {
       imageNotes.add(
-        '本轮没能读到上一轮对话（会话历史读取失败/超时）。'
-        '如果用户说"继续"，请先问一句上一轮做到哪了，不要凭空重做。',
+        'Не удалось прочитать предыдущий цикл диалога (ошибка или тайм-аут при чтении истории сеанса).'
+        'Если пользователь просит «продолжить», сначала уточни, на чём остановился предыдущий цикл. Не начинай работу заново наугад.',
       );
     }
 
@@ -2771,15 +2772,15 @@ class LocalAgentExecutor {
         if (!failed) {
           tr.failed(
             _cancelReason == 'foreground_service_timeout'
-                ? 'Android 后台运行时限已到，任务已暂停。'
-                : '任务已取消。',
+                ? 'Достигнут лимит фонового выполнения Android; задача приостановлена.'
+                : 'Задача отменена.',
           );
         }
       }
       // ★ 2026-10-22 真机修复：**这里不能关流** ——
       //   变更报告（`kChanges`）要在流关闭**之前**发，
       //   否则 `controller.add` 抛 `Bad state: Cannot add new events
-      //   after calling close`，整次 run 被标成"运行失败"（真机复现过）。
+      //   after calling close`，整次 run 被标成"Сбой выполнения"（真机复现过）。
       //   关流挪到下面收尾动作全部做完之后。
     }
 
@@ -2816,7 +2817,7 @@ class LocalAgentExecutor {
 
     // 失败记录紧邻收尾阶段追加；append failure 是 best-effort，不得覆盖原 run 结果。
     if (failed && !cancelled) {
-      await _appendRunFailureRow(sid: sid, message: failureMessage ?? '运行失败');
+      await _appendRunFailureRow(sid: sid, message: failureMessage ?? 'Сбой выполнения');
     }
 
     // ---- 会话用量汇总行（T1-5，2026-10-31）----
@@ -2940,7 +2941,7 @@ class LocalAgentExecutor {
       await _appendForegroundTimeoutRow(
         sid: sid,
         markerId: _cancelMarkerId!,
-        summary: decision!.summary ?? 'Android 前台服务达到系统时限，任务已暂停。',
+        summary: decision!.summary ?? 'Задача приостановлена: достигнут системный лимит времени службы Android.',
       );
     }
 
@@ -2985,11 +2986,11 @@ class LocalAgentExecutor {
     return AgentRunResult(
       stopReason: cancelled
           ? (_cancelReason == 'foreground_service_timeout'
-                ? '后台服务运行时限到达'
-                : '已取消')
+                ? 'Достигнут лимит времени фоновой службы'
+                : 'Отменено')
           : failed
-          ? '运行失败'
-          : '已给出最终回答',
+          ? 'Сбой выполнения'
+          : 'Дан окончательный ответ',
       finalText: finalText,
       turns: tr.turnRecords,
       totalCachedTokens: tr.totalCached,
@@ -3004,7 +3005,7 @@ class LocalAgentExecutor {
       //   失败原因必须随结果返回 —— 后台 Engine 的 `_runTaskOnce` 只认
       //   `failureReason`，以前它恒为 null ⇒ 402/网络错误被当成"成功"，
       //   UI 只看到 run 结束、没有回答也没有报错。
-      failureReason: failed ? (failureMessage ?? '运行失败') : null,
+      failureReason: failed ? (failureMessage ?? 'Сбой выполнения') : null,
     );
   }
 
@@ -3069,9 +3070,9 @@ class LocalAgentExecutor {
 
   /// 续跑内部说明的**唯一定义**（实例方法也调它）。
   static String continuationNoteStatic(int round) =>
-      '【自动续跑第 $round 轮】上一轮的输出还没完成任务。请接着上一轮的历史继续，'
-      '不要重复已完成的工作；先确认当前进展（看计划/文件/测试），再继续下一步。'
-      '如果你判断任务已经完成，请直接给出最终回答。';
+      '【Автоматическое продолжение, цикл $round】Предыдущий вывод не завершил задачу. Продолжай на основе истории предыдущего цикла, '
+      'не повторяй уже выполненную работу; сначала проверь текущее состояние (план, файлы, тесты), затем переходи к следующему шагу.'
+      'Если считаешь задачу завершённой, сразу дай итоговый ответ.';
 
   /// 续跑模式（V0.4，2026-11-02 用户裁定）：**固定自动 3 轮，不开放设置**。
   ///
@@ -3224,7 +3225,7 @@ class LocalAgentExecutor {
         tokensSpent: 0,
         tokensLimit: ContractRunContinue.runTokenLimit,
         canContinue: true,
-        errorSummary: '上次任务被系统停止（不是出错），可从上次进度继续',
+        errorSummary: 'Предыдущая задача остановлена системой (это не ошибка); можно продолжить с сохранённого прогресса',
       );
       await processKilledConsume?.call();
     } catch (_) {
@@ -3248,7 +3249,7 @@ class LocalAgentExecutor {
   /// 从用户请求里取一个会话标题（取首行、截断）。
   String _titleOf(String request) {
     final firstLine = request.split('\n').first.trim();
-    if (firstLine.isEmpty) return '新会话';
+    if (firstLine.isEmpty) return 'Новый чат';
     return firstLine.length <= 24
         ? firstLine
         : '${firstLine.substring(0, 24)}…';
@@ -3276,7 +3277,7 @@ class LocalAgentExecutor {
     return text;
   }
 
-  /// 向会话追加一条系统级运行失败记录（best-effort，失败不抛异常）。
+  /// 向会话追加一条系统级Сбой выполнения记录（best-effort，失败不抛异常）。
   Future<bool> _appendRunFailureRow({
     required String sid,
     required String message,
@@ -3284,7 +3285,7 @@ class LocalAgentExecutor {
     try {
       return await sessionStore.appendMessage(sid, <String, dynamic>{
         'role': 'system',
-        'text': '运行失败：${_sanitizeRunFailureMessage(message)}',
+        'text': 'Сбой выполнения：${_sanitizeRunFailureMessage(message)}',
         'ts': DateTime.now().millisecondsSinceEpoch,
       });
     } catch (_) {
@@ -3594,8 +3595,8 @@ class _Translator {
       AgentTurn(
         index: _turn,
         verdict: _curTool == null
-            ? (_curText.isEmpty ? '本轮无输出' : '给出回答')
-            : (_curToolOk == true ? '工具成功' : '工具失败'),
+            ? (_curText.isEmpty ? 'В этом цикле нет вывода' : 'Ответ сформирован')
+            : (_curToolOk == true ? 'Инструмент выполнен успешно' : 'Ошибка инструмента'),
         tool: _curTool,
         args: _curToolArgs,
         result: _curToolResult,
@@ -3624,10 +3625,10 @@ class _Translator {
     return steady.reduce((a, b) => a + b) / steady.length;
   }
 
-  /// 本轮正文快照（settleTurn 判"本轮无输出"用）。
+  /// 本轮正文快照（settleTurn 判"В этом цикле нет вывода"用）。
   String get _curText => _text.toString();
 
-  /// 本轮步骤的标题（`分析需求` / `本轮输出`）—— 落盘时一起写上。
+  /// 本轮步骤的标题（`Анализ запроса` / `Вывод текущего цикла`）—— 落盘时一起写上。
   String _title = '';
 
   /// 本轮是否已经"说过话"（有正文/思考，或已补过一句摘要）。
@@ -3672,11 +3673,11 @@ class _Translator {
     // 所以：
     // · **不再发 `kTurnStarted`**（那条进度行彻底消失）
     // · 只发 `kStepStarted`，标题按**先到的那条通道**定：
-    //   先来思考 ⇒ 「分析需求」（用户原话：**思考也是一个工具，
-    //   只不过叫"分析需求"** —— 所以它和工具行同一形状、同一层级）；
-    //   直接出正文 ⇒ 「本轮输出」
-    // 本轮步骤的标题（落盘用 —— UI 靠它区分「分析需求」与「本轮输出」）
-    _title = reasoning ? '分析需求' : '本轮输出';
+    //   先来思考 ⇒ 「Анализ запроса」（用户原话：**思考也是一个工具，
+    //   只不过叫"Анализ запроса"** —— 所以它和工具行同一形状、同一层级）；
+    //   直接出正文 ⇒ 「Вывод текущего цикла」
+    // 本轮步骤的标题（落盘用 —— UI 靠它区分「Анализ запроса」与「Вывод текущего цикла」）
+    _title = reasoning ? 'Анализ запроса' : 'Вывод текущего цикла';
     _sink(
       AgentEvent(
         type: AgentEvent.kStepStarted,
@@ -3726,7 +3727,7 @@ class _Translator {
   ///
   /// ## 为什么 [_text]（累积缓冲）仍然**同步**写
   ///
-  /// 它喂的是 `step_ended.summary` 与 `settleTurn` 的"本轮无输出"判定。
+  /// 它喂的是 `step_ended.summary` 与 `settleTurn` 的"В этом цикле нет вывода"判定。
   /// 若也异步化，收尾时可能读到半句 —— 摘要就会缺尾。
   /// ⇒ 累积同步、只把"播出去"这一步切片。
   void text(String delta) {
@@ -3811,35 +3812,35 @@ class _Translator {
         ? ''
         : ' `${rawPath.split('/').where((s) => s.isNotEmpty).lastOrNull ?? rawPath}`';
     return switch (toolName) {
-      'list_files' => '我先看看工作区里有什么$name。',
-      'find_files' => '我先找一下符合条件的文件$name。',
-      'grep_files' => '我先搜一下关键词，定位到具体位置。',
-      'read_file' => '我读一下$name 的内容，确认清楚再动手。',
-      'write_file' => '我把内容写进$name。',
-      'edit' => '我把$name 里对应的那几行改掉。',
-      'apply_patch' => '我按补丁把$name 改好。',
-      'mkdir' => '我先把目录建出来$name。',
-      'delete_path' => '我把$name 删掉。',
-      'move_path' => '我把$name 挪到新位置。',
-      'copy_path' => '我把$name 复制一份。',
-      'run_shell_command' => '我跑一条命令确认一下。',
-      'web_fetch' => '我抓一下这个网页看内容。',
-      'check_device_state' => '我先看下设备电量与温度。',
+      'list_files' => 'Сначала посмотрю, что находится в рабочей области$name.',
+      'find_files' => 'Сначала найду файлы, соответствующие условиям$name.',
+      'grep_files' => 'Сначала найду ключевые слова и определю нужное место.',
+      'read_file' => 'Прочитаю содержимое $name и разберусь перед изменениями.',
+      'write_file' => 'Запишу содержимое в $name.',
+      'edit' => 'Изменю нужные строки в $name.',
+      'apply_patch' => 'Применю патч к $name.',
+      'mkdir' => 'Создам каталог $name.',
+      'delete_path' => 'Удалю $name.',
+      'move_path' => 'Перемещу $name в новое место.',
+      'copy_path' => 'Скопирую $name.',
+      'run_shell_command' => 'Запущу команду для проверки.',
+      'web_fetch' => 'Загружу страницу и посмотрю её содержимое.',
+      'check_device_state' => 'Проверю заряд батареи и температуру устройства.',
       'phone_ui' => switch ((args['action'] ?? '').toString()) {
-        'launch_app' => '我先打开目标 App。',
-        'observe' => '我看一下当前手机界面。',
-        'tap' => '我点一下屏幕上的目标。',
-        'type' => '我把内容填进当前输入框。',
-        'swipe' => '我滑动界面找下一步。',
-        'wait' => '我等界面稳定后继续。',
-        _ => '我继续操作手机界面。',
+        'launch_app' => 'Открою нужное приложение.',
+        'observe' => 'Осмотрю текущий экран телефона.',
+        'tap' => 'Нажму на нужный элемент экрана.',
+        'type' => 'Введу текст в текущее поле.',
+        'swipe' => 'Прокручу экран, чтобы найти следующий шаг.',
+        'wait' => 'Подожду, пока интерфейс стабилизируется, и продолжу.',
+        _ => 'Продолжу взаимодействие с интерфейсом телефона.',
       },
-      'write_todos' => '我先把待办列出来，理一下步骤。',
-      'ask_user' => '我需要先跟你确认一件事。',
-      'save_memory' => '我把这条记到长期记忆里。',
-      'build_apk' => '我试着把 APK 构建出来。',
-      'apk_decompile' => '我先把 APK 解开来看看。',
-      _ => '我调用 `$toolName` 处理这一步。',
+      'write_todos' => 'Сначала составлю список задач и упорядочу шаги.',
+      'ask_user' => 'Сначала мне нужно кое-что у тебя уточнить.',
+      'save_memory' => 'Сохраню это в долговременной памяти.',
+      'build_apk' => 'Попробую собрать APK.',
+      'apk_decompile' => 'Сначала распакую APK и изучу его.',
+      _ => 'Для этого шага вызову `$toolName`.',
     };
   }
 
@@ -3922,8 +3923,8 @@ class _Translator {
         ts: _now,
         tool: 'model_fallback',
         reason:
-            '模型 $from 失败，已自动切换到 $to 继续任务。'
-            '（原因：$reason）',
+            'Модель $from завершилась с ошибкой; для продолжения задачи автоматически переключаюсь на $to.'
+            '(Причина: $reason)',
       ),
     );
   }
@@ -3940,8 +3941,8 @@ class _Translator {
         ts: _now,
         tool: 'budget_warning',
         reason:
-            '⚠️ 工具调用预算已用 $used/$limit 次 —— 接近熔断线，'
-            '任务可能做不完。可以点停止把需求拆小，或让它先收尾汇报。',
+            '⚠️ Использовано вызовов инструментов: $used из $limit — лимит почти исчерпан; '
+            'задача может не завершиться. Нажми «Остановить», чтобы уменьшить объём задачи, или попроси сначала завершить текущий этап и отчитаться.',
       ),
     );
   }
@@ -4004,7 +4005,7 @@ class _Translator {
         type: AgentEvent.kInterrupted,
         ts: _now,
         message:
-            '（插话未送达：本轮已结束，未发送 —— 请重新发送：'
+            '(Сообщение не доставлено: текущий цикл уже завершён, сообщение не отправлено. Отправь его ещё раз: '
             '${texts.join("；")}）',
       ),
     );
@@ -4044,7 +4045,7 @@ class _Translator {
   /// · 直接 `_sink`，按到达顺序插进事件流
   ///
   /// ⚠️ **不要在这里 `endStep`**：压缩发生在模型调用**之前**，
-  /// 此刻本轮还没有任何正文，强制收尾会把"本轮输出"封成一个空步骤。
+  /// 此刻本轮还没有任何正文，强制收尾会把"Вывод текущего цикла"封成一个空步骤。
   void contextCompressed({
     required int beforeMessages,
     required int afterMessages,

@@ -561,7 +561,7 @@ class HeraclesAgent {
         usedApi: false,
         keptNotes: 0,
         droppedNotes: 0,
-        failureReason: '当前没有会话状态（还没跑过任何一轮），无可压缩的内容',
+        failureReason: 'Состояние сеанса отсутствует: ни одного раунда ещё не запускалось, сжимать нечего',
       );
     }
     return compressor.compactNow(st, focus: focus);
@@ -838,15 +838,15 @@ class HeraclesAgent {
   }) async {
     // `client` 注入点（测试替身用）；生产不传 ⇒ 按配置现建。
     final llm = client ?? buildClientFor(config);
-    final system = '你是开发会话的摘要器。把用户给出的会话记录压缩成要点摘要，'
-        '供智能体下次继续工作使用。\n'
-        '必须保留：\n'
-        '1. 用户的目标与约束；\n'
-        '2. 已修改/创建的文件，各自改了什么；\n'
-        '3. 关键结论（文件名、行号、报错原文、命令返回值）；\n'
-        '4. 未完成事项与卡点。\n'
-        '丢弃：寒暄、重复、与任务无关的过程叙述。\n'
-        '直接输出摘要正文，不要开场白和标题，全文不超过 $maxChars 字符。'
+    final system = 'Ты суммаризатор сессий разработки. Сожми историю, предоставленную пользователем, в краткий список тезисов, '
+        'чтобы агент мог продолжить работу в следующем сеансе и сохранить незавершённые задачи.\n'
+        'Обязательно сохрани:\n'
+        '1. Цели и ограничения пользователя;\n'
+        '2. Изменённые и созданные файлы и описание изменений в каждом;\n'
+        '3. Ключевые выводы (имена файлов, номера строк, исходный текст ошибок, результаты команд);\n'
+        '4. Незавершённые задачи и блокеры.\n'
+        'Отбрось приветствия, повторы и описание процесса, не относящееся к задаче.\n'
+        'Выведи только текст сводки, без вступления и заголовка, не более $maxChars символов.'
         '${_focusClause(focus)}';
     final msg = await llm.generate(
       [
@@ -875,10 +875,12 @@ class HeraclesAgent {
     final llm = client ?? buildClientFor(config);
     final msg = await llm.generate(
       [
-        SystemMessage('你是记忆提炼器。从开发会话记录里提炼"值得跨会话保留的'
-            '事实"（项目约定、用户偏好、踩过的坑），每行一条、以 "- " 开头，'
-            '最多 $max 条。只收确定性结论，不收过程叙述；'
-            '没有值得记的就输出空。不要输出任何其他内容。'),
+        SystemMessage(
+          'Ты извлекаешь долговременную память. Выдели из истории разработки факты, которые стоит сохранить между сеансами — '
+          'соглашения проекта, предпочтения пользователя и выявленные ловушки. Один факт на строку с префиксом "- ", '
+          'не более $max пунктов. Сохраняй только достоверные выводы, не описание процесса; '
+          'если сохранять нечего, выведи пустую строку. Не добавляй ничего другого.',
+        ),
         UserMessage.text(transcript),
       ],
       modelConfig: ModelConfig(model: config.modelName, maxTokens: 512),
@@ -912,12 +914,12 @@ class HeraclesAgent {
       final header = existing is CapabilitySuccess &&
               existing.data.trim().isNotEmpty
           ? '\n\n---\n'
-          : '# 任务笔记（自动沉淀：每次上下文压缩时追加）\n';
+          : '# Заметки по задаче (автоматически дополняются при каждом сжатии контекста)\n';
       final ts = DateTime.now().toIso8601String();
       final note = '$header'
-          '## $ts（压缩：$beforeMessages 条 / $beforeTokens→$afterTokens token）\n'
-          '--- 以下为压缩时的保留段要点（完整的中间结论在模型记忆里）：\n'
-          '（此节为压缩事件记录；详细快照见模型 episodic memory）\n';
+          '## $ts (сжатие: сообщений $beforeMessages / токенов $beforeTokens→$afterTokens)\n'
+          '--- Ниже — ключевые пункты, сохранённые при сжатии (полные промежуточные выводы находятся в памяти модели):\n'
+          '(этот раздел — журнал событий сжатия; подробный снимок находится в episodic memory модели)\n';
       // read+write 全量覆盖式追加（能力层无 append 原语）—— 笔记量小，可接受
       await ws.write(
           path,
@@ -1180,16 +1182,16 @@ class HeraclesAgent {
     final prompts = <String>[
       defaultSystemPrompt(_caps),
       if (_options.enableSubAgents && _options.delegationHandler != null)
-        '可在同一轮调用 delegate_task 派发最多三个独立任务。'
-        '只传必要背景和工具权限。派发后自动挂起，收到结果后验证证据并汇总。'
-        '用户可随时插话。需要时调用 update_subtask、send_agent_message 或 control_agent。'
+        'За один раунд можно вызвать delegate_task и распределить до трёх независимых задач.'
+        'Передавайте только необходимый контекст и разрешения инструментов. После распределения выполнение приостанавливается; получив результаты, проверьте доказательства и подготовьте сводку.'
+        'Пользователь может вмешаться в любой момент. При необходимости вызывайте update_subtask, send_agent_message или control_agent.'
       else if (_options.enableSubAgents)
-        '## 多智能体团队协作（Lead 模式）\n'
-            '- 你是团队 **Lead（主控智能体）**，直接与用户对话并协调团队成员（`researcher` 只读调研员、`coder` 实现员、`reviewer` 审查员）。\n'
-            '- 遇到多模块调研、实现+审查流水线、或可拆分并行的复杂任务时，优先调用 `spawn_agents` 组建团队协作。\n'
-            '- 若下游任务依赖上游产出（如先 `researcher` 调研再 `coder` 实现再 `reviewer` 审查），在任务上填 `depends_on`（如 `["researcher"]` / `["coder"]`），系统会自动分波次执行并把上游 `team_handoff` 交付包传递给下游队友。\n'
-            '- 若用户消息以 `@调研员` / `@实现员` / `@审查员`（或 `@researcher` / `@coder` / `@reviewer`）开头，直接通过 `spawn_agents` 派发给对应角色并如实转达其回复。\n'
-            '- 团队成员全部完成后，由你作为 Lead 汇总结论并交付给用户。',
+        '## Командная работа нескольких агентов (режим Lead)\n'
+            '- Ты **Lead (главный агент)**: общайся с пользователем и координируй команду (`researcher` — исследователь только для чтения, `coder` — разработчик, `reviewer` — рецензент).\n'
+            '- Для исследования нескольких модулей, цепочки «реализация + проверка» или сложной параллельной задачи используй `spawn_agents` для организации команды.\n'
+            '- Если задача зависит от результата предыдущего участника (например, `researcher` → `coder` → `reviewer`), укажи `depends_on` (например, `["researcher"]` или `["coder"]`). Система выполнит задачи волнами и передаст пакет `team_handoff` следующему участнику.\n'
+            '- Если сообщение пользователя начинается с `@исследователь`, `@разработчик`, `@рецензент` или `@researcher` / `@coder` / `@reviewer`, передай задачу соответствующей роли через `spawn_agents` и точно передай её ответ.\n'
+            '- Когда все участники закончат, собери выводы как Lead и передай результат пользователю.',
       ..._options.systemPrompts,
     ];
 
@@ -1762,9 +1764,9 @@ class HeraclesAgent {
             '${i + 1}. [${planSteps[i].status.name}] ${planSteps[i].description}',
         ];
         restoredPlanNote =
-            '\n\n[未完成计划恢复] 上一轮任务中断前还有未完成步骤：\n${lines.join('\n')}\n'
-            '如果用户是在让你继续该任务，请从未完成步骤继续推进，并在完成各步骤时用 `write_todos` 更新状态（全部完成时把全部步骤标为 completed）；'
-            '如果用户发起了全新的无关任务，请用 `write_todos` 替换为新计划或传空列表清空旧计划。';
+            '\n\n[Восстановление незавершённого плана] Перед прерыванием предыдущей задачи остались шаги: \n${lines.join('\n')}\n'
+            'Если пользователь просит продолжить эту задачу, продолжай с незавершённых шагов и обновляй статусы через `write_todos` по мере выполнения (после завершения пометь все шаги как completed); '
+            'если пользователь начал новую независимую задачу, замени план через `write_todos` или передай пустой список, чтобы очистить старый план.';
       }
     }
     // ★ H3/K2/P4（2026-10-25）：verifyCommand 配置后，写/编辑成功自动跑
@@ -1785,9 +1787,9 @@ class HeraclesAgent {
                   ..add(!passed);
                 return switch (r) {
                   CapabilitySuccess(:final data) =>
-                    '通过。输出尾部：${data.length > 800 ? data.substring(data.length - 800) : data}',
-                  CapabilityFailure(:final reason) => '失败：$reason',
-                  _ => '通过（无输出）',
+                    'Успешно. Конец вывода: ${data.length > 800 ? data.substring(data.length - 800) : data}',
+                  CapabilityFailure(:final reason) => 'Ошибка: $reason',
+                  _ => 'Успешно (нет вывода)',
                 };
               }
             : null;
@@ -2020,9 +2022,9 @@ class HeraclesAgent {
             };
             if (ut.trim().isEmpty) continue;
             final who = switch (m) {
-              UserMessage() => '用户',
-              ModelMessage() => '助手',
-              FunctionExecutionResultMessage() => '工具',
+              UserMessage() => 'Пользователь',
+              ModelMessage() => 'Ассистент',
+              FunctionExecutionResultMessage() => 'Инструмент',
               _ => '',
             };
             transcript.writeln('$who：${ut.trim()}');
@@ -2073,12 +2075,12 @@ class HeraclesAgent {
       if (!waitingForChildren) {
         emitPlanClosed(
           reachedGoal: allPlanStepsClosed,
-          reason: allPlanStepsClosed ? null : '任务已结束，但计划里还有未完成的步骤',
+          reason: allPlanStepsClosed ? null : 'Задача завершена, но в плане остались незавершённые шаги',
         );
       }
       emit(HeraclesFinished(
         finalText: waitingForChildren
-            ? '已开始并行处理，完成后会在本会话汇总。'
+            ? 'Параллельная обработка началась; результаты будут собраны в этом сеансе.'
             : _lastText(agent, turnStartIndex, captured: lastTurnText),
         turns: _state!.totalLoopCount,
         totalToolCalls: totalToolCalls,
@@ -2153,8 +2155,8 @@ class HeraclesAgent {
       emitPlanClosed(
         reachedGoal: false,
         reason: e.code == AgentExceptionCode.cancelled
-            ? '用户停止'
-            : (budgetReached ? '任务被中断：$reason' : '运行失败：$reason'),
+            ? 'Остановлено пользователем'
+            : (budgetReached ? 'Выполнение прервано: $reason' : 'Ошибка выполнения: $reason'),
       );
       emitRunStoppedForFailure(
         reason,
@@ -2165,7 +2167,7 @@ class HeraclesAgent {
       wallClock.stop();
       final reason = budgetReached
           ? _budgetMessage(_options.maxToolCalls, totalToolCalls)
-          : (frameworkError ?? '运行出错：$e');
+          : (frameworkError ?? 'Ошибка выполнения');
       final wasCancelled = cancelToken?.isCancelled ?? false;
       if (!budgetReached &&
           !wasCancelled &&
@@ -2219,7 +2221,7 @@ class HeraclesAgent {
       // ★ B8 P0：通用异常收尾同样先播计划终态（同一个 helper 保证只发一次）。
       emitPlanClosed(
         reachedGoal: false,
-        reason: budgetReached ? '任务被中断：$reason' : '运行失败：$reason',
+        reason: budgetReached ? 'Выполнение прервано: $reason' : 'Ошибка выполнения: $reason',
       );
       emitRunStoppedForFailure(reason, cancelled: false);
       emit(HeraclesFailed(reason));
@@ -2246,9 +2248,9 @@ class HeraclesAgent {
   /// 三个要素缺一不可：**已到上限**（数字）/ **任务未完成** / **下一步怎么办**。
   /// 旧实现这里什么都不说（预算没接线），用户只看到"任务停下来了"。
   String _budgetMessage(int limit, int actual) =>
-      '已达工具调用上限 $limit，任务未完成。'
-      '（本次实际发起 $actual 次工具调用；上限是防止一次任务无限挥霍调用次数的硬预算，'
-      'ADR-033。）请把需求拆成更小的步骤重试，或明确指出你希望我继续做哪一部分。';
+      'Достигнут лимит вызовов инструментов ($limit); задача не завершена.'
+      ' (За этот запуск выполнено вызовов инструментов: $actual. Лимит предотвращает бесконечный расход вызовов; '
+      'ADR-033.) Разбейте задачу на меньшие шаги и повторите попытку либо уточните, какую часть продолжить.';
 
   /// 从 `ModelUsage.originalUsage`（provider 原始 map）里取**真实上报**的缓存命中数。
   ///
@@ -2453,14 +2455,14 @@ class HeraclesAgent {
         //   「检测到循环：完全相同的调用连续重复」而实际是 `Maximum turns reached (40)`，
         //   完全误导（他没在循环，只是任务太大/每轮固定开销太高）。
         AgentExceptionCode.loopDetection => describeLoopFailure(e.message),
-        AgentExceptionCode.cancelled => '任务已取消。',
-        AgentExceptionCode.stopByController => '任务被停止规则拦截。',
-        AgentExceptionCode.resumeFailed => '无法恢复上次中断的任务：${e.message}',
+        AgentExceptionCode.cancelled => 'Задача отменена.',
+        AgentExceptionCode.stopByController => 'Задача остановлена правилом остановки.',
+        AgentExceptionCode.resumeFailed => 'Не удалось возобновить прерванную задачу: ${e.message}',
         AgentExceptionCode.unknown =>
-          '任务异常：${describeFailureMessage(e.message)}',
+          'Ошибка задачи: ${describeFailureMessage(e.message)}',
       };
     }
-    return '任务异常：${describeFailureMessage(e.toString())}';
+    return 'Ошибка задачи: ${describeFailureMessage(e.toString())}';
   }
   /// **worker 子代理工厂**（H6，2026-10-24）—— 干净上下文的执行者。
   ///
@@ -2586,7 +2588,7 @@ class HeraclesAgent {
                 title: role.label,
                 status: e.result.isError ? 'tool_error' : 'tool_done',
                 tool: e.result.name,
-                detail: e.result.isError ? '执行出错' : '完成',
+                detail: e.result.isError ? 'Ошибка выполнения' : 'Завершено',
                 toolCalls: toolCount,
               ),
             );
@@ -2598,7 +2600,7 @@ class HeraclesAgent {
               final summary = text.length > 240 ? text.substring(0, 240) : text;
               emitFinished(
                 ok: true,
-                summary: summary.isEmpty ? '执行完成' : summary,
+                summary: summary.isEmpty ? 'Выполнение завершено' : summary,
               );
             }
           });
@@ -2668,42 +2670,42 @@ class HeraclesAgent {
       name: 'spawn_agents',
       parameterMode: ToolParameterMode.object,
       description:
-          '并行派发 1~$effectiveMaxParallel 个专职子代理协同执行子任务。'
-          '支持三种角色：researcher（纯只读调研）、coder（编码实现，建议声明 scope_paths 以便无冲突并行）、'
-          'reviewer（只读审查与运行测试）。每个子代理拥有独立干净上下文（看不到主对话），'
-          '请把任务背景和预期产出写清楚。',
+          'Распределяет от 1 до $effectiveMaxParallel независимых подзадач между специализированными агентами.'
+          'Поддерживает роли: researcher (исследование только для чтения), coder (реализация; укажите scope_paths для параллельной работы без конфликтов), '
+          'reviewer (проверка и запуск тестов только для чтения). Каждый подагент работает в отдельном контексте и не видит основной диалог; '
+          'чётко опишите контекст задачи и ожидаемый результат.',
       parameters: {
         'type': 'object',
         'properties': {
           'tasks': {
             'type': 'array',
-            'description': '要派发的 1~$effectiveMaxParallel 个子任务数组',
+            'description': 'Массив из 1–$effectiveMaxParallel подзадач для распределения',
             'items': {
               'type': 'object',
               'properties': {
                 'role': {
                   'type': 'string',
                   'enum': ['researcher', 'coder', 'reviewer'],
-                  'description': '子代理角色',
+                  'description': 'Роль подагента',
                 },
                 'title': {
                   'type': 'string',
-                  'description': '简短任务标题（4~16字，展示在进度卡片上）',
+                  'description': 'Краткий заголовок задачи (4–16 символов, отображается в карточке прогресса)',
                 },
                 'prompt': {
                   'type': 'string',
-                  'description': '自包含的完整任务说明与交付要求',
+                  'description': 'Полное автономное описание задачи и требования к результату',
                 },
                 'scope_paths': {
                   'type': 'array',
                   'items': {'type': 'string'},
-                  'description': 'coder 声明要改的相对路径或目录（无重叠可并行）',
+                  'description': 'Относительные пути или каталоги, которые изменит coder (непересекающиеся пути можно обрабатывать параллельно)',
                 },
                 'depends_on': {
                   'type': 'array',
                   'items': {'type': 'string'},
                   'description':
-                      '依赖的上游角色 ID（如 researcher / coder）或上游任务标题；系统会分波次并自动把上游交付包传递给本任务',
+                      'ID роли-предшественника (например, researcher / coder) или заголовок предыдущей задачи; система выполнит задачи волнами и передаст результат этой задаче автоматически',
                 },
               },
               'required': ['role', 'title', 'prompt'],
@@ -2715,7 +2717,7 @@ class HeraclesAgent {
       executable: (Map<String, dynamic> args) async {
         final rawTasks = args['tasks'];
         if (rawTasks is! List || rawTasks.isEmpty) {
-          return jsonEncode({'ok': false, 'error': 'tasks 不能为空'});
+          return jsonEncode({'ok': false, 'error': 'Поле tasks не должно быть пустым'});
         }
 
         final specs = <SubAgentTaskSpec>[];
@@ -2744,7 +2746,7 @@ class HeraclesAgent {
           );
         }
         if (specs.isEmpty) {
-          return jsonEncode({'ok': false, 'error': '没有有效的子任务'});
+          return jsonEncode({'ok': false, 'error': 'Нет допустимых подзадач'});
         }
 
         final waves = SubAgentScheduler.planWaves(
@@ -2778,23 +2780,23 @@ class HeraclesAgent {
                 name: 'team_handoff',
                 parameterMode: ToolParameterMode.object,
                 description:
-                    '向团队内另一位成员（researcher / coder / reviewer / lead）交付你的调研结论、改动清单或待验证产物。',
+                    'Передаёт результаты исследования, список изменений или артефакты для проверки другому участнику команды (researcher / coder / reviewer / lead).',
                 parameters: const {
                   'type': 'object',
                   'properties': {
                     'to_role': {
                       'type': 'string',
                       'enum': ['researcher', 'coder', 'reviewer', 'lead'],
-                      'description': '接收交付的目标角色',
+                      'description': 'Роль получателя',
                     },
                     'summary': {
                       'type': 'string',
-                      'description': '交付摘要（关键结论、路径、注意事项）',
+                      'description': 'Сводка передачи (ключевые выводы, пути и примечания)',
                     },
                     'artifacts': {
                       'type': 'array',
                       'items': {'type': 'string'},
-                      'description': '相关文件路径或符号列表（可选）',
+                      'description': 'Список связанных путей или символов (необязательно)',
                     },
                   },
                   'required': ['to_role', 'summary'],
@@ -2807,10 +2809,10 @@ class HeraclesAgent {
                       ? rawArtifacts.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList()
                       : const <String>[];
                   final targetLabel = switch (toRole) {
-                    'researcher' => '调研员',
-                    'coder' => '实现员',
-                    'reviewer' => '审查员',
-                    _ => '主控 Lead',
+                    'researcher' => 'Исследователь',
+                    'coder' => 'Разработчик',
+                    'reviewer' => 'Рецензент',
+                    _ => 'Главный агент Lead',
                   };
                   teamHandoffs.add(<String, Object?>{
                     'from_role': spec.role.id,
@@ -2911,12 +2913,12 @@ class HeraclesAgent {
                 final fullOut = _flattenContent(e.result.content).trim();
                 final rawOut = fullOut.replaceAll(RegExp(r'\s+'), ' ');
                 final preview = rawOut.isEmpty
-                    ? (e.result.isError ? '执行出错' : '完成')
+                    ? (e.result.isError ? 'Ошибка выполнения' : 'Завершено')
                     : (rawOut.length > 72
                         ? '${rawOut.substring(0, 71)}…'
                         : rawOut);
                 final clippedResult = fullOut.length > 4000
-                    ? '${fullOut.substring(0, 4000)}\n…(已截断)'
+                    ? '${fullOut.substring(0, 4000)}\n…(обрезано)'
                     : fullOut;
                 emit(
                   HeraclesSubAgentProgress(
@@ -2939,8 +2941,8 @@ class HeraclesAgent {
                   final arts = (h['artifacts'] as List<dynamic>? ?? const [])
                       .join(', ');
                   inboxParts.add(
-                    '- 来自 ${h['from_label']}（${h['from_title']}）：${h['summary']}'
-                    '${arts.isNotEmpty ? '\n  产物：$arts' : ''}',
+                    '- От ${h['from_label']} (${h['from_title']}): ${h['summary']}'
+                    '${arts.isNotEmpty ? '\n  Артефакты: $arts' : ''}',
                   );
                 }
               }
@@ -2954,7 +2956,7 @@ class HeraclesAgent {
                   });
                   if (matched) {
                     inboxParts.add(
-                      '- 上游队友 ${prev.role.label}（${prev.title}）产出：\n${prev.summary}',
+                      '- Результат предыдущего участника ${prev.role.label} (${prev.title}):\n${prev.summary}',
                     );
                   }
                 }
@@ -3061,10 +3063,10 @@ class HeraclesAgent {
                     break;
                   }
                 }
-                if (summary.isEmpty) summary = '（子代理未返回正文）';
+                if (summary.isEmpty) summary = '(Подагент не вернул текст)';
               } catch (e) {
                 ok = false;
-                summary = '子代理执行失败：$e';
+                summary = 'Не удалось выполнить подзадачу';
               } finally {
                 sw.stop();
                 activeSubControllers.remove(subController);
@@ -3119,8 +3121,8 @@ class HeraclesAgent {
   /// 构建隔离上下文的通用 `worker` 子代理，只向主上下文返回最终结论。
   SubAgent _workerSubAgent() => SubAgent(
         name: 'worker',
-        description: '通用工作者：在干净上下文里执行研究、探索、批量核对类子任务，'
-            '只把最终结论带回来。task_description 必须自包含（worker 看不到主对话）。',
+        description: 'Универсальный исполнитель: выполняет исследовательские, поисковые и массовые проверочные подзадачи в отдельном контексте, '
+            'возвращает только итоговые выводы. task_description должен быть самодостаточным (worker не видит основной диалог).',
         agentFactory: (parent) {
           final workerState = AgentState(
             sessionId:
@@ -3215,7 +3217,7 @@ class _ToolBudgetHook extends AgentHook {
     if (_count > maxToolCalls) {
       onExceeded();
       return ToolCallHookResult.abort(
-        reason: '工具调用已达上限 $maxToolCalls',
+        reason: 'Достигнут лимит вызовов инструментов: $maxToolCalls',
       );
     }
     return ToolCallHookResult.proceed(context.call);
@@ -3248,10 +3250,10 @@ class _PlanGateHook extends AgentHook {
     }
     return ToolCallHookResult.deny(content: [
       TextPart(
-        '未执行：当前开启了"计划前置"模式 —— 动手之前必须先用 '
-        '`write_todos` 把任务拆成清单（当前目标/步骤/顺序），'
-        '然后按清单执行。你可以先用读取类工具了解情况，'
-        '但改任何东西之前先列计划。',
+        'Не выполнено: включён режим «сначала план». Перед изменениями сначала используйте '
+        '`write_todos`, чтобы составить список цели, шагов и их порядка, '
+        'а затем выполняйте задачи по списку. Сначала можно использовать инструменты чтения, '
+        'но до любых изменений план обязателен.',
       ),
     ]);
   }
@@ -3277,10 +3279,10 @@ class _ReflectionHook extends AgentHook {
         return Future.value(ToolResultHookResult.proceed(
           injectedMessages: [
             UserMessage.text(
-              '[反思指令] 你已连续 $threshold 次工具失败。停下来想清楚：'
-              '(1) 逐条核对上面的失败原因，找出共同的根因；'
-              '(2) 换一种不同的方法（不是原样重试）；'
-              '(3) 如果这条路确实走不通，如实告诉用户卡在哪。',
+              '[Инструкция для анализа] Инструменты завершились с ошибкой $threshold раз подряд. Остановись и проанализируй: '
+              '(1) проверь причины ошибок выше и найди общую первопричину; '
+              '(2) выбери другой подход, не повторяй ту же попытку; '
+              '(3) если путь действительно не работает, честно сообщи пользователю, что мешает продолжить.',
             ),
           ],
         ));
@@ -3442,9 +3444,9 @@ class _SteerHook extends AgentHook {
     return TurnCompletionHookResult.continueWith([
       UserMessage.text(text),
       UserMessage.text(
-        '[系统提醒：防串台] 如果用户刚发的这条是一个新的独立任务（而非对当前任务的补充或纠偏），'
-        '请只完成这个新任务并告诉用户结果；不要在完成后擅自继续做上一个未完成的任务，'
-        '而是在回答末尾提醒用户上一个任务还没做完、目前做到哪一步，并询问「需要继续做吗？」。',
+        '[Системное напоминание: разделение задач] Если последнее сообщение пользователя — новая независимая задача, а не дополнение или уточнение текущей, '
+        'выполни только новую задачу и сообщи результат. Не продолжай автоматически предыдущую незавершённую задачу, '
+        'а в конце ответа напомни, что предыдущая задача не завершена, укажи текущий прогресс и спроси: «Продолжить?»',
       ),
     ]);
   }
@@ -3501,7 +3503,7 @@ class _ThoughtOnlyGateHook extends AgentHook {
         stop == 'max_tokens' ||
         stop == 'max_completion_tokens';
     final tokenNote =
-        completionTokens == null ? '' : '，本轮输出 $completionTokens tokens';
+        completionTokens == null ? '' : ', вывод текущего раунда: $completionTokens токенов';
 
     // ---- 还有预算：推它一把（说清"只分析不行，必须动手"）----
     final remaining =
@@ -3509,14 +3511,14 @@ class _ThoughtOnlyGateHook extends AgentHook {
     if (remaining > 0) {
       return TurnCompletionHookResult.continueWith([
         UserMessage.text(
-          '[系统提醒] 你上一轮**只输出了思考**：没有任何正文，也没有调用任何工具'
+          '[Системное напоминание] В предыдущем раунде ты вывел только размышления: не было ни ответа пользователю, ни вызова инструментов'
           '（stop_reason=$stop$tokenNote）。'
-          '用户看到的只有「思考完成」，任务一点没推进。\n'
-          '现在请立刻动手，二选一：\n'
-          '1) 调用工具推进任务（例如 write_file / run_shell_command / read_file）；\n'
-          '2) 如果确实做完了或做不了，用**正文**明确告诉用户结论与原因。\n'
-          '${truncated ? '⚠️ 上一轮被输出上限截断：这次只做**最小的一步**，'
-              '不要在思考里长篇铺陈。' : ''}',
+          'Пользователь видит только «размышление завершено», а задача не продвинулась.\n'
+          'Сейчас немедленно выбери один из вариантов:\n'
+          '1) вызови инструмент для выполнения задачи (например, write_file / run_shell_command / read_file);\n'
+          '2) если задача завершена или невыполнима, явно сообщи пользователю вывод и причину в ответе.\n'
+          '${truncated ? '⚠️ Предыдущий раунд обрезан лимитом вывода: сейчас выполни только минимальный шаг, '
+              'не расписывай длинные рассуждения.' : ''}',
         ),
       ]);
     }
@@ -3524,10 +3526,10 @@ class _ThoughtOnlyGateHook extends AgentHook {
     // ---- 预算用尽：可见失败（绝不沉默收尾）----
     throw AgentException(
       AgentExceptionCode.unknown,
-      '模型连续 ${context.continuationCount + 1} 轮**只输出思考**，'
-          '既没有正文也没有工具调用，任务没有推进'
+      'Модель ${context.continuationCount + 1} раундов подряд выводит только размышления, '
+          'не давая ответа и не вызывая инструменты; задача не продвигается'
           '（stop_reason=$stop$tokenNote）。'
-          '${truncated ? '疑似输出上限被思考吃光：建议把任务拆小、调低思考强度，或换模型重试。' : '建议换个更明确的下发方式，或换模型重试。'}',
+          '${truncated ? 'Похоже, лимит вывода исчерпан размышлениями: разбей задачу на части, снизь уровень рассуждений или выбери другую модель.' : 'Попробуй сформулировать задачу яснее или выбрать другую модель.'}',
     );
   }
 }
@@ -3556,8 +3558,8 @@ class _VerifyGateHook extends AgentHook {
     if (_lastVerifyFailed.isNotEmpty && _lastVerifyFailed.first) {
       return TurnCompletionHookResult.continueWith([
         UserMessage.text(
-          '[自动验证未通过] 刚才的验证命令失败了（见上方工具结果）。'
-          '请修复问题后重新验证；确认通过后再给出最终回答。',
+          '[Автоматическая проверка не пройдена] Последняя команда проверки завершилась ошибкой (см. результат инструмента выше).'
+          'Исправь проблему и повтори проверку; дай итоговый ответ только после успешного результата.',
         ),
       ]);
     }
@@ -3759,7 +3761,7 @@ class _ApprovalHook extends AgentHook {
           _argsMapOf(context.call.arguments)['key']?.toString().trim() ?? '';
       if (rawKey.isNotEmpty && isSecretSettingKey(rawKey)) {
         return ToolCallHookResult.deny(content: [
-          TextPart('禁止通过对话读取或修改 API Key / Token 等密钥设置。'),
+          TextPart('Запрещено читать или изменять API Key / Token и другие секреты через обычный диалог.'),
         ]);
       }
       final isSensitive = kSensitiveSettingKeys.contains(rawKey);
@@ -3786,9 +3788,9 @@ class _ApprovalHook extends AgentHook {
     if (g == null) {
       return ToolCallHookResult.deny(content: [
         TextPart(
-          '未执行：`$tool` 在当前档位下需要用户批准，'
-          '但这个环境没有可用的审批通道（无 UI）。按 fail-closed 原则拒绝执行；'
-          '请改用不需要该操作的方式，或告诉用户无法继续的原因。',
+          'Не выполнено: для инструмента `$tool` на текущем уровне требуется подтверждение пользователя, '
+          'но в этой среде нет канала подтверждения (UI). По принципу fail-closed выполнение отклонено; '
+          'используй способ без этого действия или объясни пользователю, почему продолжить нельзя.',
         ),
       ]);
     }
@@ -3807,9 +3809,9 @@ class _ApprovalHook extends AgentHook {
     }
     return ToolCallHookResult.deny(content: [
       TextPart(
-        '未执行：用户拒绝了这次 `$tool` 调用（超时或关闭弹窗也按拒绝计）。'
-        '**不要原样重试同一调用** —— 那只会再次弹窗打扰用户；'
-        '请换一种不需要该操作的方式完成任务，或在最终回答里说明被拒后无法继续的部分。',
+        'Не выполнено: пользователь отклонил вызов `$tool` (тайм-аут или закрытие диалога также считаются отказом).'
+        '**Не повторяй тот же вызов без изменений** — это снова покажет диалог пользователю; '
+        'найди способ выполнить задачу без этого действия или укажи в итоговом ответе, что именно нельзя завершить после отказа.',
       ),
     ]);
   }
@@ -3835,13 +3837,13 @@ class _ApprovalHook extends AgentHook {
 
   /// 弹窗顶部的原因行（一句人话 + 参数短预览；完整参数由宿主弹窗展示）。
   String _summaryOf(String tool, Map<String, String> args) {
-    if (args.isEmpty) return '模型请求执行 `$tool`。';
+    if (args.isEmpty) return 'Модель запрашивает выполнение `$tool`.';
     final preview = args.entries
         .take(3)
         .map((e) => '${e.key}=${_clip(e.value, 120)}')
         .join('；');
-    final more = args.length > 3 ? ' 等 ${args.length} 项参数' : '';
-    return '模型请求执行 `$tool`（$preview$more）。';
+    final more = args.length > 3 ? ' и ещё параметров: ${args.length}' : '';
+    return 'Модель запрашивает выполнение `$tool` ($preview$more).';
   }
 
   /// 将字符串截断至指定最大长度，超出部分以省略号替代。
@@ -3863,40 +3865,40 @@ class _ApprovalHook extends AgentHook {
       // 旧文案「在工作区里执行任意 shell 命令 —— 可能碰到工作区外的文件」是
       // **用户可见的错误事实**：agent 的命令默认在**沙箱**里跑（需要动 Android
       // 本身时才落手机 shell），沙箱与用户工作区是两套文件系统。
-      return '在沙箱中执行任意 shell 命令 —— 沙箱与用户工作区是两套文件系统，'
-          '命令读写的是沙箱内文件（需要动 Android 本身的命令会落到手机 shell）；'
-          'kill/force-stop 类已被硬禁令拦截。';
+      return 'Выполнение произвольной shell-команды в песочнице — у песочницы и рабочей области пользователя разные файловые системы, '
+          'команда читает и изменяет файлы песочницы (команды для самой Android-системы выполняются в shell устройства); '
+          'команды типа kill/force-stop блокируются строгим запретом.';
     }
     if (_destructive.contains(tool)) {
-      return '删除/移动/复制操作，不可逆或难逆 —— 删错数据找不回来。';
+      return 'Удаление, перемещение и копирование могут быть необратимы: ошибочно удалённые данные не восстановить.';
     }
     if (_deviceUi.contains(tool)) {
-      return '操作你手机的真实界面（点击/输入/滑动）—— 可能触发真实副作用（下单、发消息、付款）。';
+      return 'Управление реальным интерфейсом телефона (нажатия, ввод, свайпы) может вызвать реальные последствия: заказ, отправку сообщения или оплату.';
     }
     if (_apk.contains(tool)) {
-      return '构建/签名/安装 APK —— 写入沙箱外 staging、安装直接动设备。';
+      return 'Сборка, подпись и установка APK записывают данные за пределами песочницы; установка напрямую изменяет устройство.';
     }
     // ---- git（Step 2）----
     if (tool == 'git_push') {
-      return '★ 把本地提交**推送到远程仓库** —— 代码会离开这台设备。'
-          '推到公开仓库等于对外发布，推之前确认里面没有密钥。';
+      return '★ **Отправка локальных коммитов в удалённый репозиторий** передаёт код за пределы устройства.'
+          ' Публикация в открытом репозитории делает код общедоступным; перед отправкой проверь отсутствие секретов.';
     }
     if (tool == 'git_clone') {
-      return '从远程仓库克隆到本地 —— 会写入大量文件，占用存储。';
+      return 'Клонирование удалённого репозитория создаёт много локальных файлов и занимает место.';
     }
     if (tool == 'git_pull' || tool == 'git_fetch') {
-      return '从远程拉取更新 —— `pull` 会覆盖本地文件（只做快进，不自动合并）。';
+      return 'Получение обновлений из удалённого репозитория: `pull` изменяет локальные файлы (только fast-forward, автоматического слияния нет).';
     }
     if (tool == 'git_checkout') {
-      return '切换分支 —— 会**覆盖工作区文件**。有未提交改动时会被拒绝。';
+      return 'Переключение ветки может **перезаписать файлы рабочей области**; при незакоммиченных изменениях операция отклоняется.';
     }
     if (tool == 'git_commit' || tool == 'git_stage' || tool == 'git_unstage') {
-      return '修改本地 git 仓库状态（暂存区 / 提交历史）—— 不碰工作区文件。';
+      return 'Изменение состояния локального Git-репозитория (индекс или история коммитов) без изменения файлов рабочей области.';
     }
     if (tool == 'git_init') {
-      return '在工作区里初始化一个 git 仓库（创建 `.git/` 目录）。';
+      return 'Инициализация Git-репозитория в рабочей области (создание каталога `.git/`).';
     }
-    return '会修改工作区内的文件（写/编辑/建目录）。';
+    return 'Изменяет файлы рабочей области (запись, редактирование, создание каталогов).';
   }
 
   /// 操作对象是否在工作区内（INTERFACE.md N1 的 workspaceInside 字段）。
@@ -4078,15 +4080,15 @@ class FailureStopClassification {
 /// 拆出来是为了能单测：话术必须区分"轮次用尽"和"真的死循环"。
 String describeLoopFailure(String message) {
   if (_isTurnsExhausted(message)) {
-    return '轮次用尽：这一轮跑满了设定的最大轮次（原始信息：'
-        '${_clipForFailure(message, 80)}）。'
-        '常见原因是任务太大、或每轮固定开销（系统提示 + 工具定义）吃掉了额度 —— '
-        '可以：把任务拆成更小的步骤、在设置里提高「最大轮次」，或换更省 token 的做法。';
+    return 'Лимит раундов исчерпан: достигнуто установленное максимальное число раундов (исходные данные: '
+        '${_clipForFailure(message, 80)}). '
+        'Частые причины — слишком большая задача или расходы каждого раунда на системный prompt и описания инструментов; '
+        'разбей задачу на шаги, увеличь «Максимум раундов» в настройках или выбери более экономный по токенам подход.';
   }
-  return '检测到循环：模型把**完全相同的调用**连续重复了多次'
-      '（${_clipForFailure(message, 120)}）。'
-      '任务已停止以避免空转；如果任务还没做完，请把需求拆成更小的步骤再试。'
-      '注意：在同一个文件上连续做**不同**的编辑属于正常推进，不会触发这条。';
+  return 'Обнаружен цикл: модель несколько раз подряд повторила **одинаковый вызов** '
+      '(${_clipForFailure(message, 120)}). '
+      'Выполнение остановлено, чтобы избежать холостых повторов. Если задача не завершена, разбей её на более мелкие шаги и повтори попытку. '
+      'Примечание: несколько разных правок одного файла подряд — нормальный процесс и не считаются циклом.';
 }
 /// focus 条款：空串（行为与旧版一致）或一段明确的「本次重点」说明。
 ///
@@ -4095,20 +4097,20 @@ String describeLoopFailure(String message) {
 String _focusClause(String? focus) {
   final t = (focus ?? '').trim();
   if (t.isEmpty) return '';
-  return '\n\n## 本次压缩的重点（用户指定）\n$t\n'
-      '围绕这个重点取舍细节，但**目标、用户约束、涉及文件、未决问题**仍然必须保留。';
+  return '\n\n## Фокус текущего сжатия (задан пользователем)\n$t\n'
+      'Удели внимание этому фокусу, но обязательно сохрани **цели, ограничения пользователя, затронутые файлы и нерешённые вопросы**.';
 }
 
 /// 判断 `loopDetection` 异常消息是否属于最大轮次耗尽。
 bool _isTurnsExhausted(String message) {
   final m = message.toLowerCase();
-  return m.contains('maximum turns') || message.contains('轮次');
+  return m.contains('maximum turns') || message.contains('轮次') || m.contains('лимит раундов') || m.contains('раундов исчерпан');
 }
 
-/// 将底层错误或网络异常原始消息分类翻译为用户可读的中文失败说明。
+/// Преобразует исходные ошибки и сетевые исключения в понятные пользователю сообщения на русском языке.
 String describeFailureMessage(String raw) {
   final s = raw.trim();
-  if (s.isEmpty) return '后端没有给出失败原因（空消息）';
+  if (s.isEmpty) return 'Сервер не указал причину ошибки (пустое сообщение)';
   final lower = s.toLowerCase();
 
   // ---- 0) 余额不足（402）—— 必须说人话并给出充值入口、且**绝不重试** ----
@@ -4120,13 +4122,13 @@ String describeFailureMessage(String raw) {
   if (lower.contains('insufficient_balance') ||
       lower.contains('insufficient balance') ||
       lower.contains('payment required') ||
-      s.contains('余额不足')) {
+      s.contains('余额不足') || lower.contains('недостаточно средств') || lower.contains('баланс недостаточен')) {
     final url = RegExp(r'https?://[^"\s)]+').firstMatch(s)?.group(0);
-    return '账户余额不足：模型服务拒绝了这次请求（HTTP 402）。'
-        '${url == null ? '' : '充值地址：$url ；'}'
+    return 'Недостаточно средств на счёте: сервис модели отклонил запрос (HTTP 402). '
+        '${url == null ? '' : 'Пополнение счёта: $url; '}'
         // ⚠️ 文案里刻意**不出现「网络」二字**：前端 humanize 会据此把原因改写成
         //    「网络连接失败」（真踩过：402 被说成没网）。
-        '充值后重发即可 —— 与断网无关，充值到账后重发这条消息就行。';
+        'Пополните счёт и повторите отправку. После зачисления средств запрос можно отправить снова.';
   }
 
   // ---- 1) 超时（最常见：推理模型在大上下文上想太久）----
@@ -4134,12 +4136,12 @@ String describeFailureMessage(String raw) {
       lower.contains('timeout') ||
       lower.contains('timed out') ||
       lower.contains('timedout') ||
-      s.contains('超时')) {
+      s.contains('超时') || lower.contains('тайм-аут') || lower.contains('превышено время ожидания')) {
     final m = RegExp(r'longer than (\d+:\d+:\d+(?:\.\d+)?)').firstMatch(lower);
-    final limit = m == null ? '请求时限' : '${m.group(1)} 上限';
-    return '模型响应超时：$limit 内没有收到任何数据（本地已按配置自动重试）。'
-        '常见原因是上下文太大、模型思考太久，或中转站排队；'
-        '可精简上下文或把任务拆小后重试。';
+    final limit = m == null ? 'лимит времени запроса' : '${m.group(1)} (лимит)';
+    return 'Истекло время ожидания ответа модели: данные не поступили в течение $limit (локальный повторный запрос уже выполнен согласно настройкам). '
+        'Частые причины: слишком большой контекст, длительное рассуждение модели или очередь на прокси-сервисе; '
+        'сократите контекст или разбейте задачу на меньшие шаги и повторите попытку.';
   }
 
   // ---- 2) 对端提前中断（不是"你没网"，而是这次请求被对面掐了）----
@@ -4150,9 +4152,9 @@ String describeFailureMessage(String raw) {
       lower.contains('stream was reset') ||
       lower.contains('unexpected end of stream') ||
       lower.contains('premature')) {
-    return '连接被对端提前中断：服务端或代理在这次请求返回完整响应前就关闭了连接'
-        '（常见于请求体过大、被网关拦截或长连接被中间设备剪断）。'
-        '可减少一次塞入的上下文后重试。';
+    return 'Соединение неожиданно закрыто удалённой стороной: сервер или прокси завершил его до получения полного ответа'
+        ' (обычно из-за слишком большого запроса, блокировки шлюзом или разрыва длительного соединения промежуточным устройством). '
+        'Уменьшите объём контекста в одном запросе и повторите попытку.';
   }
 
   // ---- 3) DNS：这才是真正的网络问题 ----
@@ -4160,8 +4162,8 @@ String describeFailureMessage(String raw) {
       lower.contains('no address associated') ||
       lower.contains('nodename nor servname') ||
       lower.contains('name or service not known') ||
-      lower.contains('dns')) {
-    return '网络域名解析失败（DNS）：请检查网络、代理或 Base URL 是否拼写正确。';
+      lower.contains('dns') || lower.contains('не удалось разрешить имя') || lower.contains('ошибка dns')) {
+    return 'Не удалось разрешить доменное имя (DNS). Проверьте подключение, прокси и правильность Base URL.';
   }
 
   // ---- 4) TLS / 证书 ----
@@ -4169,7 +4171,7 @@ String describeFailureMessage(String raw) {
       lower.contains('handshake') ||
       lower.contains('tls') ||
       lower.contains('ssl')) {
-    return 'TLS 握手/证书校验失败：常见于自签证书、企业代理或系统时间不正确。';
+    return 'Не удалось выполнить TLS-рукопожатие или проверить сертификат. Возможные причины: самоподписанный сертификат, корпоративный прокси или неверное системное время.';
   }
 
   // ---- 5) HTTP 状态码（有码就先给码）----
@@ -4178,7 +4180,7 @@ String describeFailureMessage(String raw) {
   //   以前这里按 160 字符截 ⇒ 真机上是 `"type":"ne…` 这样的半截 JSON。
   final codeMatch = RegExp(r'\b(4\d{2}|5\d{2})\b').firstMatch(s);
   if (codeMatch != null && lower.contains('openai')) {
-    return '模型服务返回 HTTP ${codeMatch.group(1)}：'
+    return 'Сервис модели вернул HTTP ${codeMatch.group(1)}: '
         '${_clipForFailureLines(s)}';
   }
 
@@ -4199,7 +4201,7 @@ String _clipForFailureLines(String s, {int maxLines = 10}) {
   final lines = text.split('\n');
   if (lines.length <= maxLines) return text;
   return '${lines.take(maxLines).join('\n')}\n'
-      '…（共 ${lines.length} 行，已截断）';
+      '… (всего строк: ${lines.length}; текст обрезан)';
 }
 /// 失败文案里的原文截断（不引入省略号歧义：有截断才加 `…`）。
 String _clipForFailure(String s, int max) {
@@ -4242,39 +4244,43 @@ FailureStopClassification classifyFailureStop({
   final retriesExhausted = retryCount >= ContractRunContinue.maxNetworkRetries;
   final retryText = lastRetryReason ?? '';
   if (retriesExhausted &&
-      (retryText.contains('timeout') ||
-          retryText.contains('Timeout') ||
-          retryText.contains('超时'))) {
+      (retryText.toLowerCase().contains('timeout') ||
+          retryText.contains('超时') ||
+          retryText.toLowerCase().contains('тайм-аут') ||
+          retryText.toLowerCase().contains('время ожидания'))) {
     return FailureStopClassification(
       reason: RunStopReason.providerTimeout,
       canContinue: canContinueWhenOn,
     );
   }
   if (retriesExhausted &&
-      (retryText.contains('network') ||
-          retryText.contains('Network') ||
-          retryText.contains('connection') ||
-          retryText.contains('连接'))) {
+      (retryText.toLowerCase().contains('network') ||
+          retryText.toLowerCase().contains('connection') ||
+          retryText.contains('连接') ||
+          retryText.toLowerCase().contains('сеть') ||
+          retryText.toLowerCase().contains('соедин'))) {
     return FailureStopClassification(
       reason: RunStopReason.network,
       canContinue: canContinueWhenOn,
     );
   }
-  if (reason.contains('Maximum turns') || reason.contains('最大轮次')) {
+  if (reason.toLowerCase().contains('maximum turns') || reason.contains('最大轮次') || reason.toLowerCase().contains('лимит раундов')) {
     return FailureStopClassification(
       reason: RunStopReason.maxRounds,
       canContinue: canContinueWhenOn,
     );
   }
-  if (reason.contains('timeout') || reason.contains('超时')) {
+  if (reason.toLowerCase().contains('timeout') || reason.contains('超时') || reason.toLowerCase().contains('тайм-аут') || reason.toLowerCase().contains('время ожидания')) {
     return FailureStopClassification(
       reason: RunStopReason.providerTimeout,
       canContinue: canContinueWhenOn,
     );
   }
-  if (reason.contains('network') ||
-      reason.contains('Network') ||
-      reason.contains('连接')) {
+  if (reason.toLowerCase().contains('network') ||
+      reason.toLowerCase().contains('connection') ||
+      reason.contains('连接') ||
+      reason.toLowerCase().contains('сеть') ||
+      reason.toLowerCase().contains('соедин')) {
     return FailureStopClassification(
       reason: RunStopReason.network,
       canContinue: canContinueWhenOn,
@@ -4583,7 +4589,7 @@ class _ViewImageInjectionHook extends AgentHook {
       result: context.result,
       injectedMessages: [
         UserMessage([
-          TextPart('[$name] 以下是工作区图像 `${item.path}` 的画面内容，请结合画面细节进行检查：'),
+          TextPart('[$name] Ниже — содержимое изображения из рабочей области `${item.path}`. Проанализируй детали изображения:'),
           ImagePart(item.image.base64Data, item.image.mimeType),
         ]),
       ],

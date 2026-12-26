@@ -121,7 +121,7 @@ class SkillsBridge(private val context: Context) {
         errors: MutableList<String>,
     ) {
         if (depth > MAX_DEPTH) {
-            errors.add("${dir.absolutePath}: 目录层级超过 $MAX_DEPTH 层，已跳过")
+            errors.add("${dir.absolutePath}: глубина каталога превышает $MAX_DEPTH уровней; пропущено")
             return
         }
         val children = dir.listFiles() ?: return
@@ -133,11 +133,11 @@ class SkillsBridge(private val context: Context) {
             }
             if (f.name != "SKILL.md") continue
             if (f.length() > MAX_FILE_BYTES) {
-                errors.add("${f.absolutePath}: 文件超过 ${MAX_FILE_BYTES / 1024} KB，已跳过")
+                errors.add("${f.absolutePath}: файл превышает ${MAX_FILE_BYTES / 1024} КБ; пропущен")
                 continue
             }
             val raw = runCatching { f.readText() }.getOrElse {
-                errors.add("${f.absolutePath}: 读取失败（${it.javaClass.simpleName}）")
+                errors.add("${f.absolutePath}: не удалось прочитать (${it.javaClass.simpleName})")
                 return@getOrElse null
             } ?: continue
             out.add(mapOf("path" to f.absolutePath, "raw" to raw))
@@ -149,7 +149,7 @@ class SkillsBridge(private val context: Context) {
     /** 写 `name → enabled`（**不校验技能是否存在** —— Dart 侧已确认过）。 */
     fun setEnabled(name: String, enabled: Boolean): Map<String, Any?> {
         if (name.isBlank()) {
-            return mapOf("ok" to false, "error" to "技能名不能为空", "code" to ERR_NOT_FOUND)
+            return mapOf("ok" to false, "error" to "Имя навыка не может быть пустым", "code" to ERR_NOT_FOUND)
         }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val all = runCatching { JSONObject(prefs.getString(KEY_ENABLED, "{}") ?: "{}") }
@@ -190,9 +190,9 @@ class SkillsBridge(private val context: Context) {
     fun install(workspace: String, source: String): Map<String, Any?> {
         // 2026-11-27：技能**装进全局目录**（所有工作区共用），workspace 参数保留兼容。
         val root = writeRoot()
-            ?: return failure(ERR_NO_WORKSPACE, "没有可用的工作区路径：$workspace 不可写")
+            ?: return failure(ERR_NO_WORKSPACE, "Нет доступного пути рабочей области: $workspace недоступен для записи")
         val src = source.trim()
-        if (src.isEmpty()) return failure(ERR_SOURCE_INVALID, "安装来源不能为空")
+        if (src.isEmpty()) return failure(ERR_SOURCE_INVALID, "Источник установки не может быть пустым")
 
         // 纯 Kotlin 原生类型（不能回 org.json，见 [list] 的注释）。
         val installed = mutableListOf<Map<String, Any?>>()
@@ -206,7 +206,7 @@ class SkillsBridge(private val context: Context) {
                 } else {
                     val path = writeSkill(root, slugFor(urlFileName(src), r.text!!), r.text)
                     if (path == null) {
-                        errors.add("$src: 写入技能目录失败")
+                        errors.add("$src: не удалось записать в каталог навыка")
                     } else {
                         installed.add(mapOf("path" to path, "raw" to r.text))
                     }
@@ -216,17 +216,17 @@ class SkillsBridge(private val context: Context) {
             src.startsWith("/") -> {
                 val f = File(src)
                 when {
-                    !f.exists() -> return failure(ERR_SOURCE_INVALID, "来源不存在：$src")
+                    !f.exists() -> return failure(ERR_SOURCE_INVALID, "Источник не найден: $src")
                     f.isFile -> {
                         if (f.length() > MAX_FILE_BYTES) {
-                            return failure(ERR_TOO_LARGE, "文件超过 ${MAX_FILE_BYTES / 1024} KB：$src")
+                            return failure(ERR_TOO_LARGE, "Файл превышает лимит ${MAX_FILE_BYTES / 1024} КБ: $src")
                         }
                         val text = runCatching { f.readText() }.getOrElse {
-                            return failure(ERR_SOURCE_UNREACHABLE, "读取失败：$src（${it.javaClass.simpleName}）")
+                            return failure(ERR_SOURCE_UNREACHABLE, "Не удалось прочитать источник $src (${it.javaClass.simpleName})")
                         }
                         val path = writeSkill(root, slugFor(f.parentFile?.name ?: "skill", text), text)
                         if (path == null) {
-                            errors.add("$src: 写入技能目录失败")
+                            errors.add("$src: не удалось записать в каталог навыка")
                         } else {
                             installed.add(mapOf("path" to path, "raw" to text))
                         }
@@ -236,7 +236,7 @@ class SkillsBridge(private val context: Context) {
                         val found = mutableListOf<Map<String, Any?>>()
                         collect(f, 1, found, errors)
                         if (found.isEmpty() && errors.isEmpty()) {
-                            errors.add("$src: 目录里没有找到 SKILL.md")
+                            errors.add("$src: в каталоге не найден SKILL.md")
                         }
                         for (o in found) {
                             val text = o["raw"] as? String ?: ""
@@ -244,7 +244,7 @@ class SkillsBridge(private val context: Context) {
                             val slug = slugFor(File(srcPath).parentFile?.name ?: "skill", text)
                             val path = writeSkill(root, slug, text)
                             if (path == null) {
-                                errors.add("$srcPath: 写入技能目录失败")
+                                errors.add("$srcPath: не удалось записать в каталог навыка")
                             } else {
                                 installed.add(mapOf("path" to path, "raw" to text))
                             }
@@ -256,7 +256,7 @@ class SkillsBridge(private val context: Context) {
             // http:// / file:// / 相对路径一律拒绝：明文与相对路径都是"来源不可信"
             else -> return failure(
                 ERR_SOURCE_INVALID,
-                "来源必须是 https:// 链接或绝对路径（$src）",
+                "Источник должен быть HTTPS-ссылкой или абсолютным путём: $src",
             )
         }
 
@@ -277,7 +277,7 @@ class SkillsBridge(private val context: Context) {
      */
     fun remove(workspace: String, name: String, path: String?): Map<String, Any?> {
         val root = writeRoot()
-            ?: return failure(ERR_NO_WORKSPACE, "没有可用的工作区路径：$workspace 不可写")
+            ?: return failure(ERR_NO_WORKSPACE, "Нет доступного пути рабочей области: $workspace недоступен для записи")
 
         val target: File = if (!path.isNullOrBlank()) {
             val f = File(path)
@@ -287,20 +287,20 @@ class SkillsBridge(private val context: Context) {
             val inLegacy = legacy != null &&
                 f.absolutePath.startsWith(legacy.absolutePath + File.separator)
             if (!inGlobal && !inLegacy) {
-                return failure(ERR_SOURCE_INVALID, "拒绝删除技能目录之外的文件：$path")
+                return failure(ERR_SOURCE_INVALID, "Запрещено удалять файл вне каталога навыков: $path")
             }
-            f.parentFile ?: return failure(ERR_NOT_FOUND, "找不到技能目录：$path")
+            f.parentFile ?: return failure(ERR_NOT_FOUND, "Каталог навыков не найден: $path")
         } else {
-            if (name.isBlank()) return failure(ERR_NOT_FOUND, "要给 name 或 path 才能卸载")
-            findByDeclaredName(root, name) ?: return failure(ERR_NOT_FOUND, "找不到技能：$name")
+            if (name.isBlank()) return failure(ERR_NOT_FOUND, "Для удаления укажите name или path")
+            findByDeclaredName(root, name) ?: return failure(ERR_NOT_FOUND, "Навык не найден: $name")
         }
 
-        if (!target.exists()) return failure(ERR_NOT_FOUND, "技能目录不存在：${target.absolutePath}")
+        if (!target.exists()) return failure(ERR_NOT_FOUND, "Каталог навыка не существует: ${target.absolutePath}")
         val ok = target.deleteRecursively()
         return if (ok) {
             mapOf("ok" to true, "removed" to true)
         } else {
-            failure(ERR_SOURCE_UNREACHABLE, "删除失败（文件被占用？）：${target.absolutePath}")
+            failure(ERR_SOURCE_UNREACHABLE, "Не удалось удалить файл (возможно, он занят): ${target.absolutePath}")
         }
     }
 
@@ -390,12 +390,12 @@ class SkillsBridge(private val context: Context) {
             if (code != 200) return Download(null, "HTTP $code")
             val bytes = conn.inputStream.use { it.readBytes() }
             if (bytes.size > MAX_FILE_BYTES) {
-                return Download(null, "文件超过 ${MAX_FILE_BYTES / 1024} KB")
+                return Download(null, "Файл превышает лимит ${MAX_FILE_BYTES / 1024} КБ")
             }
             Download(String(bytes, Charsets.UTF_8), null)
         } catch (e: Exception) {
             // ⚠️ 只报异常类型，不拼 URL 全文（可能带临时 token）
-            Download(null, "下载失败（${e.javaClass.simpleName}）")
+            Download(null, "Не удалось загрузить файл (${e.javaClass.simpleName})")
         } finally {
             runCatching { conn?.disconnect() }
         }

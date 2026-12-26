@@ -31,6 +31,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
+import 'friendly_error.dart';
 import '../models/settings.dart';
 import 'agent_bridge.dart';
 import 'automation_runner.dart';
@@ -163,7 +164,7 @@ class AutomationWiring {
     if (provider == null) {
       return const AutomationExecOutcome(
         ok: false,
-        error: '没有可用的模型配置（请先在设置里填写 API Key 与模型）',
+        error: 'Нет доступной конфигурации модели. Укажите API Key и модель в настройках.',
       );
     }
 
@@ -174,7 +175,7 @@ class AutomationWiring {
     if (ws == null) {
       return const AutomationExecOutcome(
         ok: false,
-        error: '没有可用的工作区（请先在侧边栏添加或选择工作区）',
+        error: 'Нет доступной рабочей области. Добавьте или выберите её на боковой панели.',
       );
     }
 
@@ -205,10 +206,14 @@ class AutomationWiring {
         // 不许"跑完就算成功" —— 那会把超时/取消记成成功。
         final reason = r.failureReason;
         if (reason != null && reason.trim().isNotEmpty) {
-          return AutomationExecOutcome(ok: false, error: reason, durationMs: elapsed);
+          return AutomationExecOutcome(
+            ok: false,
+            error: FriendlyError.format(reason).message,
+            durationMs: elapsed,
+          );
         }
         if (r.cancelled) {
-          return AutomationExecOutcome(ok: false, error: '任务被取消', durationMs: elapsed);
+          return AutomationExecOutcome(ok: false, error: 'Задача отменена', durationMs: elapsed);
         }
         return AutomationExecOutcome(ok: true, durationMs: elapsed);
       } finally {
@@ -216,7 +221,7 @@ class AutomationWiring {
       }
     } catch (e) {
       final elapsed = DateTime.now().millisecondsSinceEpoch - started;
-      return AutomationExecOutcome(ok: false, error: '执行异常：$e', durationMs: elapsed);
+      return AutomationExecOutcome(ok: false, error: 'Ошибка выполнения: ${FriendlyError.format(e.toString()).message}', durationMs: elapsed);
     }
   }
 
