@@ -207,6 +207,7 @@ void main() {
           reason: 'Provider editor contains untranslated text',
         );
 
+        await tester.ensureVisible(find.byKey(const Key('onboarding-model-pick')));
         await tester.tap(find.byKey(const Key('onboarding-model-pick')));
         await tester.pumpAndSettle();
         expect(find.text('Выбрать модель'), findsOneWidget);
