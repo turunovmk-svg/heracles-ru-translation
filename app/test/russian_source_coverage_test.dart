@@ -243,27 +243,25 @@ void main() {
         .listSync(recursive: true)
         .whereType<File>()
         .where((file) => file.path.endsWith('.dart'));
-    final literalRun = RegExp(
-      r"""\btr\s*\(\s*((?:"[^"]*"|'[^']*')\s*)+""",
-    );
+    final literalRuns = <RegExp>[
+      RegExp(r"\btrIfNeeded\s*\(\s*'((?:\\.|[^'\\])*)'"),
+      RegExp(r'\btrIfNeeded\s*\(\s*"((?:\\.|[^"\\])*)"'),
+    ];
     final cjk = RegExp(r'[\u3400-\u9fff]');
-    final literalPart = RegExp(r"""("[^"]*"|'[^']*')""");
+    final missing = <String>{};
     final missing = <String>{};
 
     for (final file in files) {
       final source = file.readAsStringSync();
-      for (final match in literalRun.allMatches(source)) {
-        final token = literalPart.firstMatch(match.group(1)!)?.group(1);
-        if (token == null) continue;
-        final key = token
-            .substring(1, token.length - 1)
-            .replaceAll(r'\n', '\n');
-        if (cjk.hasMatch(key) && !hasRussianTranslation(key)) {
-          missing.add(key);
+      for (final literalRun in literalRuns) {
+        for (final match in literalRun.allMatches(source)) {
+          final key = match.group(1)!.replaceAll(r'\n', '\n');
+          if (cjk.hasMatch(key) && !hasRussianTranslation(key)) {
+            missing.add(key);
+          }
         }
       }
     }
-
     expect(
       missing,
       isEmpty,
