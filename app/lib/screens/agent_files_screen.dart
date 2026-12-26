@@ -646,8 +646,11 @@ class _AgentFileEditPageState extends State<AgentFileEditPage> {
                     key: Key('agent-preset-$i'),
                     h: h,
                     selected: _ctrl.text.trim() == presets[i].content.trim(),
-                    title: tr(presets[i].title),
-                    subtitle: tr(presets[i].subtitle),
+                    // Preset copy is authored in Russian already; passing it
+                    // through tr() again treats the Russian value as a source key
+                    // and renders the missing-translation fallback.
+                    title: presets[i].title,
+                    subtitle: presets[i].subtitle,
                     onTap: () => Navigator.of(sheetCtx).pop(presets[i]),
                   ),
                 ],
