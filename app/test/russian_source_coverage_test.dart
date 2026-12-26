@@ -44,6 +44,17 @@ String _withoutDartInterpolations(String value) {
 }
 
 void main() {
+  test('production startup forces Russian before the first frame', () {
+    final source = File('lib/main.dart').readAsStringSync();
+    final forceRussian = source.indexOf("setAppLocale('ru');");
+    final firstRunApp = source.indexOf('runApp(');
+
+    expect(forceRussian, greaterThanOrEqualTo(0));
+    expect(firstRunApp, greaterThan(forceRussian));
+    expect(source, isNot(contains('setAppLocale(settings.value.language.name)')));
+    expect(source, contains('locale: widget.locale'));
+  });
+
   test('shared UI localization preserves already-translated and dynamic text', () {
     setAppLocale('ru');
     expect(trIfNeeded('重置沙箱？'), tr('重置沙箱？'));
