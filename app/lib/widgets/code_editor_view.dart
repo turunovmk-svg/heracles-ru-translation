@@ -150,7 +150,7 @@ class _CodePreviewEditorViewState extends State<CodePreviewEditorView> {
 
   String get _langBadge {
     final dot = widget.fileName.lastIndexOf('.');
-    if (dot < 0 || dot == widget.fileName.length - 1) return 'TEXT';
+    if (dot < 0 || dot == widget.fileName.length - 1) return 'ТЕКСТ';
     return widget.fileName.substring(dot + 1).toUpperCase();
   }
 
