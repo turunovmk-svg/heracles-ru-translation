@@ -188,38 +188,39 @@ void main() {
       );
     }
 
-    final literalRun = RegExp(
-      r'''\btr\s*\(\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*)+''',
-    );
-    final literalPart = RegExp(r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')''');
+    final literalRuns = <RegExp>[
+      RegExp(r"\\btr\\s*\\(\\s*((?:'(?:\\\\.|[^'\\\\])*'\\s*)+)"),
+      RegExp(r'\\btr\\s*\\(\\s*((?:"(?:\\\\.|[^"\\\\])*"\\s*)+)'),
+    ];
+    final literalParts = <RegExp>[
+      RegExp(r"'((?:\\\\.|[^'\\\\])*)'"),
+      RegExp(r'"((?:\\\\.|[^"\\\\])*)"'),
+    ];
     final missing = <String>{};
     final alreadyRussianKeys = <String>{};
 
     for (final file in files) {
       final source = file.readAsStringSync();
-      for (final match in literalRun.allMatches(source)) {
-        final run = match.group(1)!;
-        final pieces = literalPart
-            .allMatches(run)
-            .map((part) {
-              final token = part.group(1)!;
-              return token
-                  .substring(1, token.length - 1)
-                  .replaceAll(r'\n', '\n');
-            })
-            .toList();
-        final key = pieces.join();
-        // Interpolated keys need runtime-specific values and are covered by
-        // focused placeholder tests instead of this literal-only scanner.
-        // Every literal tr() key needs a dictionary entry, even if its source
-        // text is already English or Russian; otherwise tr() shows the fallback.
-        if (key.contains(String.fromCharCode(36))) continue;
-        if (RegExp(r'[\u0400-\u04ff]').hasMatch(key) &&
-            !RegExp(r'[\u3400-\u9fff]').hasMatch(key)) {
-          final line = source.substring(0, match.start).split('\n').length;
-          alreadyRussianKeys.add('${file.path}:$line: $key');
+      for (var quoteStyle = 0; quoteStyle < literalRuns.length; quoteStyle++) {
+        for (final match in literalRuns[quoteStyle].allMatches(source)) {
+          final run = match.group(1)!;
+          final pieces = literalParts[quoteStyle]
+              .allMatches(run)
+              .map((part) => part.group(1)!.replaceAll(r'\\n', '\\n'))
+              .toList();
+          final key = pieces.join();
+          // Interpolated keys need runtime-specific values and are covered by
+          // focused placeholder tests instead of this literal-only scanner.
+          // Every literal tr() key needs a dictionary entry, even if its source
+          // text is already English or Russian; otherwise tr() shows the fallback.
+          if (key.contains(String.fromCharCode(36))) continue;
+          if (RegExp(r'[\\u0400-\\u04ff]').hasMatch(key) &&
+              !RegExp(r'[\\u3400-\\u9fff]').hasMatch(key)) {
+            final line = source.substring(0, match.start).split('\\n').length;
+            alreadyRussianKeys.add('${file.path}:$line: $key');
+          }
+          if (!hasRussianTranslation(key)) missing.add(key);
         }
-        if (!hasRussianTranslation(key)) missing.add(key);
       }
     }
 
