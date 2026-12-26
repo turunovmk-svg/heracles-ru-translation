@@ -175,23 +175,23 @@ void main() {
     test('dynamic error details never leak untranslated text into Russian UI', () {
       final english = trUserMessage('安装失败：Connection refused');
       expect(english,
-          'Не удалось установить: Сообщение недоступно на русском языке');
+          'Не удалось установить: Неизвестная ошибка; попробуйте снова');
       expect(english, isNot(contains('Connection refused')));
       expect(RegExp(r'[\u3400-\u9fff]').hasMatch(english), isFalse);
 
       final mixed = trUserMessage('安装失败：Ошибка: connection refused');
       expect(mixed,
-          'Не удалось установить: Сообщение недоступно на русском языке');
+          'Не удалось установить: Неизвестная ошибка; попробуйте снова');
       expect(mixed, isNot(contains('connection refused')));
       expect(RegExp(r'[\u3400-\u9fff]').hasMatch(mixed), isFalse);
       final writeFailure = trUserMessage('写入技能目录失败（Permission denied）');
       expect(writeFailure,
-          'Не удалось записать в каталог навыков: Сообщение недоступно на русском языке');
+          'Не удалось записать в каталог навыков: Неизвестная ошибка; попробуйте снова');
       expect(writeFailure, isNot(contains('Permission denied')));
 
       final backupFailure = trUserMessage('解析备份失败：Invalid archive');
       expect(backupFailure,
-          'Не удалось разобрать резервную копию: Сообщение недоступно на русском языке');
+          'Не удалось разобрать резервную копию: Неизвестная ошибка; попробуйте снова');
       expect(backupFailure, isNot(contains('Invalid archive')));
     });
 
