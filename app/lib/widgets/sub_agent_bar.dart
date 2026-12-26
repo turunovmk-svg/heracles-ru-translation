@@ -7,6 +7,7 @@ import 'package:heracles_backend/sub_agent.dart' as hsr;
 import '../i18n/l10n.dart';
 import '../services/sub_agent_controller.dart';
 import '../services/friendly_error.dart';
+import 'tool_call_card.dart';
 import '../theme/cupertino_kit.dart';
 
 class SubAgentBar extends StatefulWidget {
@@ -176,6 +177,27 @@ class _SubAgentBarState extends State<SubAgentBar> {
     }
   }
 
+  String _statusLabel(Object? value) => switch (value?.toString().toUpperCase()) {
+    'CREATED' => 'Создана',
+    'QUEUED' => 'В очереди',
+    'RUNNING' => 'Выполняется',
+    'WAITING_INPUT' => 'Ожидает ввода',
+    'WAITING_APPROVAL' => 'Ожидает подтверждения',
+    'PAUSED' => 'Приостановлена',
+    'INTERRUPTED' => 'Прервана',
+    'COMPLETED' => 'Завершена',
+    'FAILED' => 'Ошибка',
+    'CANCELLED' => 'Отменена',
+    _ => 'Неизвестный статус',
+  };
+
+  String _actionLabel(Object? value) {
+    final raw = value?.toString().trim() ?? '';
+    if (raw.isEmpty) return 'Нет активного действия';
+    final label = friendlyToolName(raw);
+    return label == raw ? 'Инструмент: $raw' : label;
+  }
+
   Future<void> details(hsr.Data a) async {
     late final hsr.Data data;
     try {
@@ -338,7 +360,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               SelectableText(
-                                '${q['profile_id']} · ${q['agent_id']}\n${q['reason']}\n${q['tool_name']}\n${q['arguments_json']}',
+                                '${q['profile_id']} · ${q['agent_id']}\n${trUserMessage(q['reason']?.toString() ?? '')}\n${friendlyToolName(q['tool_name']?.toString() ?? '')}\n${q['arguments_json']}',
                               ),
                               Wrap(
                                 children: [
