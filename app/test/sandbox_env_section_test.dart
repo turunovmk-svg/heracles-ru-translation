@@ -175,18 +175,18 @@ void main() {
     await tester.pumpWidget(_wrap(SandboxEnvSection(service: fake)));
     await tester.pumpAndSettle();
 
-    expect(find.text('已实现（L1 进程级）'), findsOneWidget);
+    expect(find.text('Реализовано (уровень L1, изоляция процесса)'), findsOneWidget);
     await _installViaSheet(tester, 'python3');
 
     final note = tester.widget<Text>(
         find.byKey(const Key('sandbox-env-python3-note')));
-    expect(note.data, contains('已安装'));
-    expect(note.data, contains('版本 3.12.1'));
+    expect(note.data, contains('Установлено'));
+    expect(note.data, contains('Версия 3.12.1'));
     expect(note.data, contains('60 MB'));
     // 重查后状态变已安装：出现在「已安装环境」列表
     final status = tester.widget<Text>(
         find.byKey(const Key('sandbox-env-python3-status')));
-    expect(status.data, '已安装');
+    expect(status.data, 'Установлено');
     expect(find.byKey(const Key('sandbox-env-python3-remove')), findsOneWidget);
   });
 
@@ -231,7 +231,7 @@ void main() {
 
     final note =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-bun-note')));
-    expect(note.data, contains('版本未校验'));
+    expect(note.data, contains('Версия не проверена'));
     expect(note.data, isNot(contains('版本 1')));
   });
 
@@ -247,7 +247,7 @@ void main() {
 
     final note =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-node-note')));
-    expect(note.data, contains('已移除'));
+    expect(note.data, contains('Удалено'));
     expect(find.byKey(const Key('sandbox-env-node')), findsNothing,
         reason: '卸载成功后必须从已安装列表消失');
     expect(find.byKey(const Key('sandbox-env-empty')), findsOneWidget,
@@ -268,7 +268,7 @@ void main() {
 
     final note =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-node-note')));
-    expect(note.data, contains('移除失败'));
+    expect(note.data, contains('Не удалось удалить'));
     expect(find.byKey(const Key('sandbox-env-node')), findsOneWidget,
         reason: '卸载失败时环境仍在，列表不能把它抹掉');
   });
@@ -288,7 +288,7 @@ void main() {
 
     final tier =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-tier')));
-    expect(tier.data, contains('未实现'));
+    expect(tier.data, contains('Не реализовано'));
     expect(find.byKey(const Key('sandbox-env-tier-note')), findsOneWidget);
     // 安装入口禁用（点击不弹层）
     final add = tester
@@ -318,10 +318,10 @@ void main() {
     expect(note.data, contains('политик'));
     expect(note.data, contains('жёсткой изоляции'));
     expect(note.data, isNot(matches(RegExp(r'[\u3400-\u9fff]'))));
-    expect(note.data, contains('prompt injection'));
+    expect(note.data, contains('атаки с внедрением промпта'));
     final net =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-network')));
-    expect(net.data, contains('自由出网'));
+    expect(net.data, contains('Свободный доступ в сеть'));
   });
 
   testWidgets('★★ 通道未实现 ⇒ 「当前版本不支持环境管理」+ 原因（不画假开关）',
@@ -331,7 +331,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('sandbox-env-degrade')), findsOneWidget);
-    expect(find.textContaining('当前版本不支持环境管理'), findsWidgets);
+    expect(find.textContaining('Эта версия не поддерживает управление окружением'), findsWidgets);
     expect(find.byKey(const Key('sandbox-env-install')), findsNothing,
         reason: '降级时不许出现可点的安装假开关');
     expect(find.byKey(const Key('sandbox-env-node-remove')), findsNothing,
@@ -368,6 +368,6 @@ void main() {
 
     final project =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-project')));
-    expect(project.data, contains('认不出项目类型'));
+    expect(project.data, contains('Не удалось определить тип проекта'));
   });
 }
