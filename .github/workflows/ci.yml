@@ -4,14 +4,14 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main, master, fix/russian-locale-actually-applied]
   pull_request:
     branches: [main, master]
 
 # Use the same concurrency key for branch pushes and their pull_request events.
 # A newer localization commit supersedes stale runs so the latest SHA gets validated.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
