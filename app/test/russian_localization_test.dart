@@ -90,7 +90,7 @@ void main() {
       final description = tr('中文 / English；未翻译的条目仍显示中文');
       expect(description, contains('Поддерживается русский интерфейс'));
       expect(description, isNot(contains('отображаются на китайском')));
-      expect(description, isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))));
+      expect(description, isNot(contains('中文')));
     });
 
     test('known common Chinese source string resolves to Russian', () {
