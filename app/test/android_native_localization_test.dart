@@ -41,7 +41,7 @@ void main() {
     final sinks = <RegExp>[
       RegExp(r'\bToast\.makeText\s*\([^,]+,\s*"([^"]*)"'),
       RegExp(
-        r'\b(?:setContentTitle|setContentText|setTicker|setText|setTitle|setMessage|setSummary|setSubtitle|setLabel|setDescription|setPositiveButton|setNegativeButton|setNeutralButton|setItems|setSingleChoiceItems|setMultiChoiceItems|setHint|setPrompt)\s*\([^,]*,?\s*"([^"]*)" ',
+        r'\b(?:setContentTitle|setContentText|setTicker|setText|setTitle|setMessage|setSummary|setSubtitle|setLabel|setDescription|setPositiveButton|setNegativeButton|setNeutralButton|setItems|setSingleChoiceItems|setMultiChoiceItems|setHint|setPrompt)\s*\([^,]*,?\s*"([^"]*)"'),
       ),
       RegExp(r'\bIntent\.createChooser\s*\([^,]+,\s*"([^"]*)"'),
       RegExp(r'\b(?:text|title|message|contentTitle|contentText|description|label|hint|summary)\s*=\s*"([^"]*)"'),
