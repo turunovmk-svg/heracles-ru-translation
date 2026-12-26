@@ -39,7 +39,7 @@ void main() {
       expect(backgroundTaskStatusLabel('weird_state'), 'Неизвестный статус');
       expect(backgroundTaskStatusLabel('未知状态'), 'Неизвестный статус');
       expect(backgroundTaskStatusLabel(''), 'Неизвестный статус');
-      expect(backgroundTaskStatusLabel('weird_state'), isNot(contains(RegExp(r'[\\u3400-\\u9fff]'))));
+      expect(backgroundTaskStatusLabel('weird_state'), isNot(contains(RegExp(r'[\u3400-\u9fff]'))));
     });
 
     test('只有活动状态才显示操作按钮', () {
