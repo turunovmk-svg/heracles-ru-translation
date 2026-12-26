@@ -4020,6 +4020,15 @@ void main() {
       RegExp(r"\b(?:ChoiceChip|FilterChip|InputChip|ActionChip|Chip|HChip)\s*\([^)]*?\b(?:label|tooltip|avatarLabel)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:HSectionHeader|HSectionTitle|HEmptyState|HStatusBadge)\s*\([^)]*?\b(?:title|subtitle|label|message)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:showIosToast|showHToast)\s*\([^,]+,\s*" + literal),
+      // Additional Material/Cupertino presentation sinks used by dialogs and
+      // transient status UI. Keep these direct-literal patterns narrow: a
+      // translated `tr(...)` call must not be mistaken for a raw string.
+      RegExp(r"\bSnackBar\s*\([^)]*?\bcontent\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bMaterialBanner\s*\([^)]*?\bcontent\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:CupertinoButton|CupertinoDialogAction)\s*\([^)]*?\b(?:child|text)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:DrawerHeader|AboutListTile)\s*\([^)]*?\b(?:child|applicationName)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:TextFormField|FormField)\s*\([^)]*?\b(?:labelText|hintText|errorText|helperText)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:HIconButton|HActionButton|HMenuItem|HListTile|HNavigationItem)\s*\([^)]*?\b(?:label|title|subtitle|tooltip|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
     ];
     final bypassed = <String>[];
 
