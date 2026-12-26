@@ -37,16 +37,16 @@ List<Tool> buildFileTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '相对工作区的目录路径，如 "src/lib"。省略 = 工作区根目录。',
+            'description': '相对目录；省略为工作区根目录。',
           },
           'recursive': {
             'type': 'boolean',
-            'description': '是否递归列出子目录。默认 false。',
+            'description': '递归列出子目录。',
             'default': false,
           },
           'max_entries': {
             'type': 'integer',
-            'description': '最多返回多少项，默认 200。超过时如实告知被截断的数量。',
+            'description': '返回项上限；超限会注明截断数量。',
             'default': 200,
             'minimum': 1,
             'maximum': 10000,
@@ -73,17 +73,17 @@ List<Tool> buildFileTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '相对工作区路径',
+            'description': '相对工作区路径。',
           },
           'offset': {
             'type': 'integer',
-            'description': '起始行（从1开始）',
+            'description': '起始行（从 1 开始）。',
             'default': 1,
             'minimum': 1,
           },
           'limit': {
             'type': 'integer',
-            'description': '读取行数（0=到末尾）',
+            'description': '读取行数；0 表示到末尾。',
             'default': 0,
             'minimum': 0,
             'maximum': 1000000,
@@ -124,11 +124,11 @@ List<Tool> buildFileTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '相对工作区路径',
+            'description': '相对工作区路径。',
           },
           'content': {
             'type': 'string',
-            'description': '完整文件内容',
+            'description': '文件内容。',
           },
         },
         'required': ['path', 'content'],
@@ -195,15 +195,15 @@ List<Tool> buildFileTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '相对工作区的文件路径。',
+            'description': '相对文件路径。',
           },
           'old_string': {
             'type': 'string',
-            'description': '要被替换的原文。必须与文件内容逐字符一致（含缩进）。',
+            'description': '原文，须与文件逐字符一致（含缩进）。',
           },
           'new_string': {
             'type': 'string',
-            'description': '替换后的新文本。',
+            'description': '替换后的文本。',
           },
         },
         'required': ['path', 'old_string', 'new_string'],
@@ -245,11 +245,11 @@ List<Tool> buildFileTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '相对工作区的文件路径。',
+            'description': '相对文件路径。',
           },
           'patch': {
             'type': 'string',
-            'description': 'unified diff 格式的补丁内容。',
+            'description': 'unified diff 补丁。',
           },
         },
         'required': ['path', 'patch'],
@@ -287,7 +287,7 @@ List<Tool> buildFileTools(
         'properties': {
           'path': {
             'type': 'string',
-            'description': '相对工作区的目录路径。',
+            'description': '相对目录路径。',
           },
         },
         'required': ['path'],
@@ -308,11 +308,11 @@ List<Tool> buildFileTools(
         'properties': {
           'pattern': {
             'type': 'string',
-            'description': 'glob 模式，如 "**/*.kt"。',
+            'description': 'glob 模式，如 **/*.kt。',
           },
           'max_results': {
             'type': 'integer',
-            'description': '最多返回多少个文件，默认 200。',
+            'description': '结果上限，默认 200。',
             'default': 200,
             'minimum': 1,
             'maximum': 10000,
@@ -340,16 +340,16 @@ List<Tool> buildFileTools(
         'properties': {
           'pattern': {
             'type': 'string',
-            'description': '正则表达式，如 "class\\s+\\w+Tool"。',
+            'description': '正则表达式。',
           },
           'path_filter': {
             'type': 'string',
-            'description': '限定搜索路径的 glob，如 "src/**/*.kt"。空 = 整个工作区。',
+            'description': '路径 glob；空为整个工作区。',
             'default': '',
           },
           'max_results': {
             'type': 'integer',
-            'description': '最多返回多少条匹配，默认 200。',
+            'description': '结果上限，默认 200。',
             'default': 200,
             'minimum': 1,
             'maximum': 10000,

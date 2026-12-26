@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
+import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/services/agent_bridge.dart';
 import 'package:heracles/services/bot_service.dart';
 import 'package:heracles/services/device_capabilities.dart';
@@ -59,6 +60,25 @@ void main() {
     );
   });
 
+  test('机器人通道状态标签使用俄语', () {
+    setAppLocale('ru');
+    final expected = <String, String>{
+      ContractBot.statusConnected: 'Подключено',
+      ContractBot.statusConnecting: 'Подключение…',
+      ContractBot.statusFailed: 'Ошибка',
+      ContractBot.statusDisabled: 'Отключено',
+      'unknown': 'Не настроено',
+    };
+    for (final entry in expected.entries) {
+      final snapshot = BotChannelSnapshot(
+        kind: BotChannelKind.wechatClaw,
+        status: entry.key,
+        enabled: true,
+      );
+      expect(snapshot.statusLabel, entry.value, reason: entry.key);
+    }
+  });
+
   test('机器人会话 ID 为单层安全文件名（不含斜杠）且标题可读', () {
     const msg = BotInboundMessage(
       channel: ContractBot.channelWechatClaw,
@@ -73,7 +93,38 @@ void main() {
     final sid = BotService.storageSessionIdFor(msg);
     expect(sid, isNot(contains('/')));
     expect(sid, startsWith('bot-wechat_claw-private-'));
-    expect(BotService.sessionTitleFor(msg), '微信 ClawBot · 私聊');
+    expect(BotService.sessionTitleFor(msg), 'WeChat ClawBot · Личный чат');
+    const feishuMsg = BotInboundMessage(
+      channel: ContractBot.channelFeishu,
+      messageId: 'm2',
+      chatType: BotChatType.private,
+      peerId: 'feishu_user_1',
+      senderId: 'feishu_user_1',
+      text: '检查项目',
+      ts: 1765000000001,
+    );
+    expect(BotService.sessionTitleFor(feishuMsg), 'Бот Feishu · Личный чат');
+    const qqOfficialGroupMsg = BotInboundMessage(
+      channel: ContractBot.channelQqOfficial,
+      messageId: 'm3',
+      chatType: BotChatType.group,
+      peerId: 'qq_group_1',
+      senderId: 'qq_user_1',
+      text: '检查项目',
+      ts: 1765000000002,
+    );
+    expect(BotService.sessionTitleFor(qqOfficialGroupMsg),
+        'Официальный бот QQ · Групповой чат');
+    const qqOneBotMsg = BotInboundMessage(
+      channel: ContractBot.channelQqOneBot,
+      messageId: 'm4',
+      chatType: BotChatType.private,
+      peerId: 'qq_user_2',
+      senderId: 'qq_user_2',
+      text: '检查项目',
+      ts: 1765000000003,
+    );
+    expect(BotService.sessionTitleFor(qqOneBotMsg), 'Бот QQ · Личный чат');
   });
 
   test('SessionStore.ensureSession 在默认工作区登记机器人会话且幂等', () async {
@@ -108,13 +159,13 @@ void main() {
       channel: DeviceChannelClient(),
     );
 
-    await store.ensureSession('bot-wechat_claw-private-u1', '微信 ClawBot · 私聊');
-    await store.ensureSession('bot-wechat_claw-private-u1', '微信 ClawBot · 私聊');
+    await store.ensureSession('bot-wechat_claw-private-u1', 'WeChat ClawBot · Личный чат');
+    await store.ensureSession('bot-wechat_claw-private-u1', 'WeChat ClawBot · Личный чат');
 
     final sessions = await store.listSessions();
     expect(sessions, hasLength(1));
     expect(sessions.first.id, 'bot-wechat_claw-private-u1');
-    expect(sessions.first.title, '微信 ClawBot · 私聊');
+    expect(sessions.first.title, 'WeChat ClawBot · Личный чат');
   });
 
   test('BotService.extractMediaDirectives 提取文件与图片发送指令并剥离正文', () {

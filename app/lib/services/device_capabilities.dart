@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:heracles_backend/heracles_backend.dart';
+import '../i18n/l10n.dart';
+import 'friendly_error.dart';
 
 import 'agent_docs_service.dart';
 import 'memory_service.dart';
@@ -144,21 +146,21 @@ class DeviceChannelClient {
       return <String, Object?>{
         'ok': false,
         'error':
-            '设备通道 `$channelName` 不可用（App 没有挂上原生实现，'
-            '或当前跑在纯 Dart 环境里）。文件 / 命令 / 温度这类设备能力全部不可用。',
+            'Канал устройства `$channelName` недоступен (нативная реализация приложения не подключена, '
+            'либо приложение запущено в среде только с Dart). Функции устройства — файлы, команды и температура — недоступны.',
       };
     } on PlatformException catch (e) {
       // 契约规定通道不该抛 —— 但"不该"不是"不会"，兜住比让 agent 崩了好。
       return <String, Object?>{
         'ok': false,
         'error':
-            '设备通道抛出异常（本不该发生，$kDeviceBridgeBugHint）：'
-            '${e.code}${e.message == null ? "" : " ${e.message}"}',
+            'Канал устройства выбросил исключение (этого не должно происходить, $kDeviceBridgeBugHint）：'
+            '${e.code}: ${FriendlyError.format(e.message ?? e.code).message}',
       };
     } catch (e) {
       return <String, Object?>{
         'ok': false,
-        'error': '调用设备通道 $method 时出错（$kDeviceBridgeBugHint）：$e',
+        'error': 'Ошибка вызова метода канала устройства $method ($kDeviceBridgeBugHint）：${trUserMessage(e.toString())}',
       };
     }
 
@@ -168,8 +170,8 @@ class DeviceChannelClient {
     return <String, Object?>{
       'ok': false,
       'error':
-          '设备通道 $method 返回了意料之外的形状（${raw.runtimeType}），'
-          '预期是 Map。这是原生侧的 bug。',
+          'Канал устройства $method вернул неожиданный тип данных (${raw.runtimeType}），'
+          'Ожидалась Map. Это ошибка нативной части.',
     };
   }
 }
@@ -230,7 +232,7 @@ class DevicePhoneAutomationCapability implements PhoneAutomationCapability {
   /// 从通道响应中提取错误文本。
   String _error(Map<String, Object?> raw) {
     final error = (raw['error'] as String?)?.trim() ?? '';
-    return error.isEmpty ? '手机接管通道失败（无错误详情）。' : error;
+    return error.isEmpty ? 'Не удалось управлять телефоном: канал не вернул подробности ошибки.' : error;
   }
 
   /// 将通道失败响应转换为 `CapabilityFailure`。
@@ -262,7 +264,7 @@ class DevicePhoneAutomationCapability implements PhoneAutomationCapability {
     }
     final xml = raw['xml'] as String? ?? '';
     if (xml.isEmpty) {
-      return const CapabilityFailure('无障碍观察没有返回界面 XML。', isRetryable: true);
+      return const CapabilityFailure('Средство наблюдения доступности не вернуло XML интерфейса.', isRetryable: true);
     }
     return CapabilitySuccess(
       xml,
@@ -287,7 +289,7 @@ class DevicePhoneAutomationCapability implements PhoneAutomationCapability {
       return _failure(raw, isRetryable: true);
     }
     return CapabilitySuccess(
-      (raw['message'] as String?) ?? '动作已执行。',
+      (raw['message'] as String?) ?? 'Действие выполнено.',
       metadata: <String, dynamic>{'surface': 'accessibility'},
     );
   }
@@ -305,7 +307,7 @@ class DevicePhoneAutomationCapability implements PhoneAutomationCapability {
     final pkg = (raw['package'] as String?)?.trim() ?? '';
     final shown = label.isEmpty ? pkg : '$label（$pkg）';
     return CapabilitySuccess(
-      '已启动 $shown。',
+      'Запущено приложение: $shown.',
       metadata: <String, dynamic>{
         'surface': 'accessibility',
         'package': pkg,
@@ -443,15 +445,15 @@ class DevicePhoneAutomationCapability implements PhoneAutomationCapability {
 }
 
 /// 通道违反契约时的统一提示尾巴（便于 logcat / 用户报障时对上号）。
-const String kDeviceBridgeBugHint = '请把这条报给开发者';
+const String kDeviceBridgeBugHint = 'Сообщите об этом разработчику';
 
 /// 从通道返回里取人话错误；`ok == true` 返回 `null`。
 String? errorOf(Map<String, Object?> raw) {
   if (raw['ok'] == true) return null;
   final dynamic e = raw['error'];
   if (e is String && e.trim().isNotEmpty) return e;
-  return '设备通道返回了失败，但没有给出原因（`ok:false` 且缺 `error` 字段）—— '
-      '这是原生侧的 bug，$kDeviceBridgeBugHint。';
+  return 'Канал устройства сообщил об ошибке, но не указал причину (`ok:false`, поле `error` отсутствует) — '
+      'это ошибка нативной части. $kDeviceBridgeBugHint。';
 }
 
 // ============================================================================
@@ -529,12 +531,12 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
   static String _normalizeRoot(String raw) {
     final t = raw.trim().replaceAll('\\', '/');
     if (t.isEmpty) {
-      throw ArgumentError('workspaceRoot 不能为空');
+      throw ArgumentError('Параметр workspaceRoot не должен быть пустым');
     }
     if (!t.startsWith('/')) {
       throw ArgumentError(
-        'workspaceRoot 必须是设备上的绝对路径（收到 `$raw`）。'
-        'SAF 工作区请传 `picker.folder` 返回的 path。',
+        '`workspaceRoot` должен быть абсолютным путём на устройстве (получено `$raw`).'
+        'Для рабочей области SAF передайте путь из `picker.folder`.',
       );
     }
     final trimmed = t.replaceAll(RegExp('/{2,}'), '/');
@@ -568,8 +570,8 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
         raw.startsWith('/') || RegExp(r'^[A-Za-z]:[\\/]').hasMatch(path);
     if (looksAbsolute) {
       _lastError =
-          '只接受相对工作区的路径，收到绝对路径 `$path`。'
-          '请改成相对路径（例如 `src/main.dart`）。';
+          'Допускаются только относительные пути внутри рабочей области; получен абсолютный путь `$path`. '
+          'Укажите относительный путь, например `src/main.dart`.';
       return null;
     }
 
@@ -579,8 +581,8 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
       if (seg == '..') {
         if (parts.isEmpty) {
           _lastError =
-              '路径 `$path` 越出了工作区根目录（`$_root`）。'
-              '工作区以外的文件不可访问。';
+              'Путь `$path` выходит за пределы корня рабочей области (`$_root`). '
+              'Файлы за пределами рабочей области недоступны.';
           return null;
         }
         parts.removeLast();
@@ -593,7 +595,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
   }
 
   /// 构造包含最近一次路径解析错误信息的失败结果。
-  CapabilityFailure _fail() => CapabilityFailure(_lastError ?? '路径无法解析（未知原因）。');
+  CapabilityFailure _fail() => CapabilityFailure(_lastError ?? 'Не удалось разрешить путь (причина неизвестна).');
 
   /// 绝对路径 → 相对工作区的展示形式（`''` → `.`）。
   String relativeOf(String absolute) {
@@ -634,9 +636,9 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
 
     final buf = StringBuffer();
     final shown = path.trim().isEmpty ? '.' : path.trim();
-    buf.writeln('工作区目录：`$shown`${recursive ? "（递归）" : ""}');
+    buf.writeln('Каталог рабочей области: `$shown`${recursive ? "(рекурсивно)" : ""}');
     if (entries.isEmpty) {
-      buf.writeln('（空目录）');
+      buf.writeln('(Пустой каталог)');
     } else {
       for (final e in entries) {
         buf.writeln(_describeEntry(e));
@@ -645,8 +647,8 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (truncated) {
       buf.writeln();
       buf.writeln(
-        '⚠️ 已截断：最多返回 $limit 项（另有未列出的条目）。'
-        '需要更精确的结果请用 find_files 按模式查找。',
+        '⚠️ Результат обрезан: показано не более $limit элементов; есть и другие записи.'
+        'Для более точного поиска используйте `find_files` с шаблоном.',
       );
     }
     return CapabilitySuccess(
@@ -686,8 +688,8 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
   /// 将文件或目录条目格式化为可读的单行描述。
   String _describeEntry(_FsEntry e) {
     final rel = relativeOf(e.path);
-    if (e.isDir) return '[目录] $rel/';
-    return '[文件] $rel (${_formatSize(e.size)})';
+    if (e.isDir) return '[Каталог] $rel/';
+    return '[Файл] $rel (${_formatSize(e.size)})';
   }
 
   // ------------------------------------------------------------------ read
@@ -703,7 +705,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (abs == null) return _fail();
     if (offset < 1) {
       return const CapabilityFailure(
-        'offset 必须从 1 开始（行号是 1-based）。',
+        'Параметр offset должен начинаться с 1 (нумерация строк начинается с 1).',
         isRetryable: true,
       );
     }
@@ -719,19 +721,19 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (statErr != null) return CapabilityFailure(statErr);
     if (stat['exists'] != true) {
       return CapabilityFailure(
-        '文件不存在：`${path.trim()}`。先用 list_files / find_files 确认路径。',
+        'Файл не найден: `${path.trim()}`. Сначала проверьте путь с помощью `list_files` или `find_files`.',
         isRetryable: true,
       );
     }
     if (stat['isDir'] == true) {
-      return CapabilityFailure('`${path.trim()}` 是目录，不是文件。列目录请用 list_files。');
+      return CapabilityFailure('`${path.trim()}` — каталог, а не файл. Для просмотра каталога используйте `list_files`.');
     }
     final size = _asInt(stat['size']) ?? 0;
     if (size > _Limits.maxReadFileBytes) {
       return CapabilityFailure(
-        '文件太大（${_formatSize(size)}，上限 '
+        'Файл слишком большой (${_formatSize(size)}, лимит '
         '${_formatSize(_Limits.maxReadFileBytes)}）：`${path.trim()}`。'
-        '请用 find_files / grep_files 定位，或换一个更小的文件。',
+        'Найдите нужный фрагмент через `find_files` или `grep_files` либо выберите файл поменьше.',
       );
     }
 
@@ -744,9 +746,9 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final lines = const LineSplitter().convert(r.text);
     if (lines.isEmpty) {
       return CapabilitySuccess(
-        '（文件为空，或该区间没有内容）—— `$shown`\n'
-        '⚠️ 通道不返回总行数，所以无法区分"文件是空的"与"起始行 $offset 超出了末尾"。'
-        '要确认的话用 offset=1 从头读。',
+        '(Файл пуст или в этом диапазоне нет содержимого) — `$shown`\n'
+        '⚠️ Канал не сообщает общее число строк, поэтому нельзя отличитьпустой файл от ситуации, когда строка $offset находится за концом файла.'
+        'Чтобы проверить, начните чтение с `offset=1`.',
         metadata: <String, dynamic>{'lines': 0, 'truncated': r.truncated},
       );
     }
@@ -759,8 +761,8 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (r.truncated) {
       buf.writeln();
       buf.writeln(
-        '（只显示了第 $offset–$lastLine 行；文件还有更多内容没有返回。'
-        '继续读用 offset=${lastLine + 1}。）',
+        '(Показаны строки $offset–$lastLine; в файле есть дополнительные строки. '
+        'Чтобы продолжить чтение, используйте offset=${lastLine + 1}.)',
       );
     }
     if (size > _Limits.channelTextBytes) {
@@ -768,9 +770,9 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
       // 否则模型会以为是自己的 offset/limit 写错了。
       buf.writeln();
       buf.writeln(
-        '（注：这个文件 ${_formatSize(size)}，超过设备通道 '
-        '${_formatSize(_Limits.channelTextBytes)} 的文本读取上限 —— '
-        '超过该上限的部分读不回来。更深的内容请用 grep_files 定位行号后用 offset 精确读。）',
+        '(Примечание: размер файла ${_formatSize(size)} превышает лимит канала устройства '
+        '${_formatSize(_Limits.channelTextBytes)}  на чтение текста — '
+        'данные сверх этого лимита недоступны. Найдите нужные строки через grep_files и прочитайте их с помощью offset.)',
       );
     }
     return CapabilitySuccess(
@@ -836,19 +838,19 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
             ]
           : const <int>[];
       if (list.isEmpty) {
-        return const CapabilityFailure('读取二进制失败（通道未返回 bytes）');
+        return const CapabilityFailure('Не удалось прочитать двоичные данные: канал не вернул bytes.');
       }
       if (list.length > maxBytes) {
-        return CapabilityFailure('文件过大（${list.length} 字节，上限 $maxBytes）——请先拆分');
+        return CapabilityFailure('Файл слишком большой (${list.length} байт, лимит $maxBytes). Сначала разделите его на части.');
       }
       return CapabilitySuccess(
-        '已读取 ${list.length} 字节',
+        'Прочитано байт: ${list.length}',
         metadata: {'bytes': list},
       );
     } on MissingPluginException {
-      return const CapabilityFailure('当前环境不支持二进制读取（通道缺失）');
+      return const CapabilityFailure('Текущая среда не поддерживает чтение двоичных данных: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('读取二进制失败：${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось прочитать двоичные данные: ${FriendlyError.format(e.message ?? e.code).message}');
     }
   }
 
@@ -865,10 +867,10 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final abs = resolve(path);
     if (abs == null) return _fail();
     if (bytes.isEmpty) {
-      return const CapabilityFailure('要写入的内容为空（0 字节）——拒绝创建空文件');
+      return const CapabilityFailure('Нет данных для записи (0 байт). Создание пустого файла отклонено.');
     }
     if (bytes.length > maxBytes) {
-      return CapabilityFailure('写入过大（${bytes.length} 字节，上限 $maxBytes）——请拆分');
+      return CapabilityFailure('Объём записи слишком велик (${bytes.length} байт, лимит $maxBytes). Разделите данные на части.');
     }
     final existed = await exists(path);
     try {
@@ -880,15 +882,15 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
       });
       final err = errorOf(raw);
       if (err != null) return CapabilityFailure(err);
-      final verb = existed ? '覆盖' : '创建';
+      final verb = existed ? 'перезаписан' : 'создан';
       return CapabilitySuccess(
-        '已$verb $path（${bytes.length} 字节）',
+        'Файл $path: $verb, ${bytes.length} байт.',
         metadata: {'bytes': bytes.length, 'created': !existed},
       );
     } on MissingPluginException {
-      return const CapabilityFailure('当前环境不支持二进制写入（通道缺失）');
+      return const CapabilityFailure('Текущая среда не поддерживает запись двоичных данных: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('写入二进制失败：${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось записать двоичные данные: ${FriendlyError.format(e.message ?? e.code).message}');
     }
   }
 
@@ -921,7 +923,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
       final bytes = (raw['bytes'] as num?)?.toInt() ?? 0;
       final fmt = (raw['format'] as String?) ?? 'png';
       return CapabilitySuccess(
-        '已将 $htmlPath 渲染为 $outputPath（$w×$h，${fmt.toUpperCase()}，$bytes 字节）。',
+        'HTML $htmlPath преобразован в изображение $outputPath ($w×$h, ${fmt.toUpperCase()}, $bytes байт).',
         metadata: <String, dynamic>{
           'path': outputPath,
           'width': w,
@@ -931,9 +933,9 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
         },
       );
     } on MissingPluginException {
-      return const CapabilityFailure('当前环境不支持 HTML 渲染为图片（通道缺失）');
+      return const CapabilityFailure('Текущая среда не поддерживает преобразование HTML в изображение: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('HTML 渲染为图片失败：${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось преобразовать HTML в изображение: ${FriendlyError.format(e.message ?? e.code).message}');
     }
   }
   // ------------------------------------------------------------------ write
@@ -956,7 +958,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final bytes = utf8.encode(content).length;
     final shown = path.trim().isEmpty ? '.' : path.trim();
     return CapabilitySuccess(
-      '${existed ? "已覆盖写入" : "已创建"} `$shown`（${_formatSize(bytes)}）。',
+      '${existed ? "Файл перезаписан" : "Файл создан"} `$shown`（${_formatSize(bytes)}）。',
       metadata: <String, dynamic>{'bytes': bytes, 'created': !existed},
     );
   }
@@ -974,7 +976,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (abs == null) return _fail();
     if (oldText.isEmpty) {
       return const CapabilityFailure(
-        '`old_string` 不能为空。要新建文件请用 write_file。',
+        'Параметр `old_string` не должен быть пустым. Для создания файла используйте `write_file`.',
         isRetryable: true,
       );
     }
@@ -984,10 +986,10 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (r.truncated) {
       // 截断时做文本替换会**改坏一个我们没看全的文件** ⇒ 必须拒绝，说清原因。
       return CapabilityFailure(
-        '`${path.trim()}` 超过了通道的 1MB 文本上限，只读回了前面一部分。'
-        '在没读全的情况下做替换可能把文件改坏，所以拒绝执行。'
-        '请用 read_file 分段确认要改的位置，再用 write_file 整体重写，'
-        '或先把文件拆小。',
+        'Файл `${path.trim()}` превышает текстовый лимит канала в 1 МБ; прочитана только начальная часть. '
+        'Замена без полного чтения может повредить файл, поэтому операция отклонена. '
+        'Используйте read_file для проверки нужных фрагментов, затем перезапишите файл через write_file, '
+        'либо сначала разделите файл на части.',
       );
     }
 
@@ -996,17 +998,17 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (hits == 0) {
       final near = _closestLine(original, oldText);
       return CapabilityFailure(
-        '在 `$path` 里找不到 `old_string`（0 处命中）。'
-        'old_string 必须与文件内容**逐字符一致**（含缩进与换行）。'
-        '${near == null ? "" : "文件里最接近的一行是：`$near`。"}'
-        '请先用 read_file 看清实际内容再改。',
+        'В `$path` не найден `old_string` (совпадений: 0). '
+        '`old_string` должен в точности совпадать с содержимым файладолжен совпадать посимвольно, включая отступы и переносы строк.'
+        '${near == null ? "" : "Ближайшая строка в файле: `$near`. "}'
+        'Сначала изучите фактическое содержимое с помощью `read_file`, затем внесите изменения.',
       );
     }
     if (hits > 1) {
       return CapabilityFailure(
-        '`old_string` 在 `$path` 里命中了 $hits 处，无法确定改哪一处。'
-        '请把 old_string 写长一些（带上足够的上文/下文），使它唯一。'
-        '要整体重写请用 write_file。',
+        'В `$path` найдено $hits совпадений `old_string`; невозможно определить, какое менять. '
+        'Уточните `old_string`, добавив контекст до и после; добавьте достаточно контекста до и после, чтобы совпадение было единственным.'
+        'Для полной перезаписи используйте `write_file`.',
       );
     }
 
@@ -1019,7 +1021,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (werr != null) return CapabilityFailure(werr);
 
     return CapabilitySuccess(
-      '已修改 `$path`（1 处替换，${_lineDelta(original, updated)}）。',
+      'Файл `$path` изменён (замена в одном месте; ${_lineDelta(original, updated)}).',
       metadata: <String, dynamic>{
         'replacements': 1,
         'bytesBefore': utf8.encode(original).length,
@@ -1077,8 +1079,8 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final b = const LineSplitter().convert(before).length;
     final a = const LineSplitter().convert(after).length;
     final d = a - b;
-    if (d == 0) return '行数不变（$a 行）';
-    return d > 0 ? '新增 $d 行（$b→$a 行）' : '删除 ${-d} 行（$b→$a 行）';
+    if (d == 0) return 'Число строк не изменилось ($a).';
+    return d > 0 ? 'Добавлено строк: $d ($b → $a).' : 'Удалено строк: ${-d} ($b → $a).';
   }
 
   // ------------------------------------------------------------ applyPatch
@@ -1109,16 +1111,16 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (r.error != null) return CapabilityFailure(r.error!);
     if (r.truncated) {
       return CapabilityFailure(
-        '`${path.trim()}` 超过了通道的 1MB 文本上限，补丁只能在读全的文件上打。'
-        '已拒绝（把半个文件打上补丁会静默改坏代码）。',
+        'Файл `${path.trim()}` превышает текстовый лимит канала в 1 МБ; патч можно применять только к полностью прочитанному файлу. '
+        'Операция отклонена: патч к неполному файлу может незаметно повредить код.',
       );
     }
 
     final hunks = _parseHunks(patch);
     if (hunks.isEmpty) {
       return const CapabilityFailure(
-        '补丁里没有找到任何 `@@ -a,b +c,d @@` 头。'
-        'apply_patch 只接受 unified diff 格式；单处小改直接用 edit 更省事。',
+        'В патче не найден заголовок `@@ -a,b +c,d @@`.'
+        'apply_patch принимает только формат unified diff; для небольшого изменения используйте edit.',
         isRetryable: true,
       );
     }
@@ -1141,7 +1143,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (werr != null) return CapabilityFailure(werr);
 
     return CapabilitySuccess(
-      '已应用 ${hunks.length} 个 hunk 到 `$path`（${_lineDelta(original, updated)}）。',
+      'К `$path` применено блоков патча: ${hunks.length} (${_lineDelta(original, updated)}).',
       metadata: <String, dynamic>{'hunks': hunks.length},
     );
   }
@@ -1223,13 +1225,13 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
         slice.add(lines[i]);
       }
       return _HunkOutcome.error(
-        '补丁第 $hunkNo 个 hunk 匹配不上（`$path`）。\n'
-        '它声称从第 ${hunk.oldStart} 行开始，期望读到 ${expected.length} 行：\n'
+        'Блок патча №$hunkNo не совпал с содержимым（`$path`）。\n'
+        'В патче указан старт с строки ${hunk.oldStart}; ожидалось строк: ${expected.length}：\n'
         '${_preview(expected)}\n'
-        '但文件第 ${actualAt + 1} 行附近实际是：\n'
+        'Фактическое содержимое около строки ${actualAt + 1}：\n'
         '${_preview(slice)}\n'
-        '请先 read_file 看清当前内容，再按实际内容重写补丁。'
-        '（不会"尽力猜"——猜错会静默改坏代码。）',
+        'Сначала прочитайте актуальное содержимое через read_file и перестройте патч по нему.'
+        '(Ничего не угадываем: неверное предположение может незаметно повредить код.)',
       );
     }
 
@@ -1252,9 +1254,9 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
 
   /// 生成用于错误提示的最多 8 行代码片段预览。
   String _preview(List<String> lines) {
-    if (lines.isEmpty) return '  （空）';
+    if (lines.isEmpty) return '  (пусто)';
     final shown = lines.take(8).map((l) => '  | $l').join('\n');
-    return lines.length > 8 ? '$shown\n  | …（共 ${lines.length} 行）' : shown;
+    return lines.length > 8 ? '$shown\n  | … (всего строк: ${lines.length})' : shown;
   }
 
   // -------------------------------------------------------- mkdir / exists
@@ -1270,7 +1272,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final err = errorOf(raw);
     if (err != null) return CapabilityFailure(err);
     return CapabilitySuccess(
-      existed ? '目录已存在：`${path.trim()}`' : '已创建目录 `${path.trim()}`',
+      existed ? 'Каталог уже существует: `${path.trim()}`' : 'Создан каталог `${path.trim()}`',
     );
   }
 
@@ -1293,7 +1295,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (abs == null) return _fail();
     if (abs == _root) {
       // 与 backend 一致：拒绝删工作区根本身（删除不可恢复）
-      return const CapabilityFailure('拒绝删除工作区根目录本身。要清理内容请指定具体的子目录或文件。');
+      return const CapabilityFailure('Нельзя удалить корневой каталог рабочей области. Для очистки укажите конкретную папку или файл.');
     }
 
     final raw = await _ch.call('fs.delete', <String, Object?>{
@@ -1306,9 +1308,9 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     final err = errorOf(raw);
     if (err != null) return CapabilityFailure(err);
     if (raw['existed'] == false) {
-      return CapabilityFailure('路径不存在：`${path.trim()}`（没有可删除的东西）。');
+      return CapabilityFailure('Путь не существует: `${path.trim()}`. Удалять нечего.');
     }
-    return CapabilitySuccess('已删除 `${path.trim()}`${recursive ? "（递归）" : ""}。');
+    return CapabilitySuccess('Удалено: `${path.trim()}`${recursive ? " (рекурсивно)" : ""}.');
   }
 
   // --------------------------------------------------------- move / copy
@@ -1332,9 +1334,9 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
 
     final note = raw['note'];
     final extra = (note is String && note.trim().isNotEmpty)
-        ? '（注意：$note）'
+        ? '(Примечание: $note)'
         : '';
-    return CapabilitySuccess('已移动 `${from.trim()}` → `${to.trim()}`。$extra');
+    return CapabilitySuccess('Перемещено `${from.trim()}` → `${to.trim()}`. $extra');
   }
 
   /// 在工作区内复制文件或目录。
@@ -1351,7 +1353,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     });
     final err = errorOf(raw);
     if (err != null) return CapabilityFailure(err);
-    return CapabilitySuccess('已复制 `${from.trim()}` → `${to.trim()}`。');
+    return CapabilitySuccess('Скопировано `${from.trim()}` → `${to.trim()}`.');
   }
 
   // ------------------------------------------------------------ findFiles
@@ -1364,7 +1366,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
   }) async {
     if (pattern.trim().isEmpty) {
       return const CapabilityFailure(
-        '`pattern` 不能为空。例：`**/*.dart`。',
+        'Параметр `pattern` не должен быть пустым. Пример: `**/*.dart`.',
         isRetryable: true,
       );
     }
@@ -1398,11 +1400,11 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
 
     final buf = StringBuffer();
     buf.writeln(
-      'glob `$pattern` 找到 ${hits.length} 个文件'
-      '${truncated ? "（已截断）" : ""}：',
+      'glob `$pattern`: найдено файлов — ${hits.length}'
+      '${truncated ? "(результат обрезан)" : ""}: ',
     );
     if (hits.isEmpty) {
-      buf.writeln('（没有匹配。模式区分大小写；`**` 匹配任意层目录。）');
+      buf.writeln('(Совпадений нет. Шаблон чувствителен к регистру; `**` соответствует каталогам любой глубины.)');
     } else {
       for (final h in hits) {
         buf.writeln(h);
@@ -1411,14 +1413,14 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (treeTruncated) {
       buf.writeln();
       buf.writeln(
-        '⚠️ 结果被截断，可能还有更多：目录条目超过通道上限 '
-        '${_Limits.channelHardMaxEntries} 项，工作区比这更大。',
+        '⚠️ Результат обрезан; возможно, есть ещё записи: число элементов каталога превышает лимит канала '
+        '${_Limits.channelHardMaxEntries}; рабочая область больше этого лимита.',
       );
     } else if (truncated) {
       buf.writeln();
       buf.writeln(
-        '⚠️ 结果被截断，可能还有更多：最多返回 $maxResults 个文件。'
-        '请用更精确的模式缩小范围。',
+        '⚠️ Результат обрезан; возвращено не более $maxResults файлов.'
+        'Используйте более точный шаблон.',
       );
     }
     return CapabilitySuccess(
@@ -1458,7 +1460,7 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
       re = RegExp(pattern);
     } catch (e) {
       return CapabilityFailure(
-        '正则表达式无法编译：`$pattern`（${_humanize(e)}）。请检查括号/转义。',
+        'Не удалось скомпилировать регулярное выражение `$pattern`（${trUserMessage(_humanize(e))}）。Проверьте скобки и экранирование.',
         isRetryable: true,
       );
     }
@@ -1528,11 +1530,11 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
 
     final buf = StringBuffer();
     buf.writeln(
-      '正则 `$pattern` 找到 ${out.length} 条匹配'
-      '（搜索了 $searchedFiles 个文件${truncated ? "，已截断" : ""}）：',
+      'Регулярное выражение `$pattern`: найдено совпадений — ${out.length}'
+      '(проверено файлов: $searchedFiles${truncated ? ", результат обрезан" : ""}): ',
     );
     if (out.isEmpty) {
-      buf.writeln('（没有匹配。）');
+      buf.writeln('(Совпадений нет.)');
     } else {
       for (final line in out) {
         buf.writeln(line);
@@ -1541,21 +1543,21 @@ class DeviceWorkspaceCapability implements WorkspaceCapability {
     if (treeTruncated) {
       buf.writeln();
       buf.writeln(
-        '⚠️ 结果被截断，可能还有更多：目录条目超过通道上限 '
-        '${_Limits.channelHardMaxEntries} 项。',
+        '⚠️ Результат обрезан; возможно, есть ещё записи: число элементов каталога превышает лимит канала '
+        '${_Limits.channelHardMaxEntries} элементов.',
       );
     } else if (truncated) {
       buf.writeln();
       buf.writeln(
-        '⚠️ 结果被截断，可能还有更多：'
-        '本次最多扫 ${_Limits.grepMaxFilesPerCall} 个文件 / 返回 $maxResults 条匹配。'
-        '请用更精确的正则或 path_filter 缩小范围。',
+        '⚠️ Результат обрезан; возможно, есть дополнительные результаты: '
+        'За один вызов проверяется не более ${_Limits.grepMaxFilesPerCall} файлов и возвращается не более $maxResults совпадений. '
+        'Используйте более точное регулярное выражение или path_filter.',
       );
     }
     if (skippedTooBig > 0) {
       buf.writeln(
-        '（跳过 $skippedTooBig 个文件：超过通道 1MB 文本上限，'
-        '读不全所以不做内容判断。）',
+        '(Пропущено файлов: $skippedTooBig — они превышают текстовый лимит канала в 1 МБ; '
+        'содержимое прочитать полностью нельзя, поэтому оно не анализировалось.)',
       );
     }
     return CapabilitySuccess(
@@ -1758,7 +1760,7 @@ class DeviceShellCapability implements ShellCapability {
     void Function(String chunk)? onOutput,
   }) async {
     if (command.trim().isEmpty) {
-      return const CapabilityFailure('命令为空。', isRetryable: true);
+      return const CapabilityFailure('Команда не должна быть пустой.', isRetryable: true);
     }
 
     final canceller = _commandCanceller;
@@ -1768,7 +1770,7 @@ class DeviceShellCapability implements ShellCapability {
             await _ch.call('exec.cancel', <String, Object?>{'executionId': id});
           });
     if (executionId == null) {
-      return const CapabilityFailure('Run 已取消，设备命令未启动。', isRetryable: false);
+      return const CapabilityFailure('Запуск отменён: команда на устройстве не выполнялась.', isRetryable: false);
     }
 
     late final Map<String, Object?> raw;
@@ -1798,8 +1800,7 @@ class DeviceShellCapability implements ShellCapability {
       final err = errorOf(raw);
       if (err != null) return CapabilityFailure(err);
       return const CapabilityFailure(
-        '设备通道的 exec.run 没有返回退出码（code 字段缺失）—— '
-        '这个响应形状不对，属原生侧 bug，请把这条报给开发者。',
+        'Ответ канала exec.run имеет неверный формат: отсутствует код завершения. Сообщите об этом разработчику.',
       );
     }
 
@@ -1829,7 +1830,7 @@ class DeviceShellCapability implements ShellCapability {
 
     if (cancelled) {
       return CapabilityFailure(
-        '${text.trimRight()}\n\n设备命令已随 Agent Run 取消。',
+        '${text.trimRight()}\n\nКоманда на устройстве отменена вместе с запуском агента.',
         isRetryable: false,
       );
     }
@@ -1845,10 +1846,10 @@ class DeviceShellCapability implements ShellCapability {
     if (timedOut) {
       return CapabilityFailure(
         '${text.trimRight()}\n\n'
-        '⚠️ 命令超时（${timeout.inSeconds} 秒），已终止**本命令自己启动的那个子进程**。'
-        '设备上其它应用一个都没有被动过（产品硬约束）。\n'
-        '下一步：确认设备温度是否过高（温度熔断是设计行为），'
-        '或把 timeout_seconds 调大后重试；长输出建议改成写文件再用 read_file 分段读。',
+        '⚠️ Время выполнения команды истекло (${timeout.inSeconds} с); завершёнтолько дочерний процесс, запущенный этой командой.'
+        'Другие приложения на устройстве не затронуты(обязательное ограничение продукта).\n'
+        'Далее: проверьте, не перегрелось ли устройство(срабатывание тепловой защиты предусмотрено конструкцией), '
+        'либо увеличьте timeout_seconds и повторите попытку. Длинный вывод лучше записать в файл и читать частями через read_file.',
         isRetryable: true,
       );
     }
@@ -1857,10 +1858,10 @@ class DeviceShellCapability implements ShellCapability {
     if (code == _Limits.exitNoShell) {
       return CapabilityFailure(
         '${text.trimRight()}\n\n'
-        '⚠️ 设备上没有可用的 shell 通道（EXIT_NO_SHELL = ${_Limits.exitNoShell}），'
-        '命令**根本没有执行**。\n'
-        '这不是命令写错了，也不是超时：需要先在 App 里启动 Stellar 或 Shizuku 服务'
-        '（设备权限页可以看状态），然后重试。',
+        '⚠️ На устройстве нет доступного shell-канала（EXIT_NO_SHELL = ${_Limits.exitNoShell}），'
+        'Команда **вообще не запускалась**.\n'
+        'Это не ошибка команды и не тайм-аут: сначала запустите в приложении службу Stellar или Shizuku'
+        '(статус можно проверить на странице разрешений устройства), затем повторите попытку.',
         isRetryable: false,
       );
     }
@@ -1869,7 +1870,7 @@ class DeviceShellCapability implements ShellCapability {
     if (code != 0) {
       return CapabilityFailure(
         '${text.trimRight()}\n\n'
-        '（命令退出码：$code —— 命令执行了，但没有成功返回。）',
+        '(Код завершения команды: $code — команда выполнялась, но завершилась с ошибкой.)',
         isRetryable: true,
       );
     }
@@ -1900,23 +1901,23 @@ class DeviceShellCapability implements ShellCapability {
       buf.write(stderr);
     }
     if (buf.isEmpty) {
-      buf.write(timedOut ? '（超时，无输出）' : '（无输出）');
+      buf.write(timedOut ? '(Время ожидания истекло, вывода нет)' : '(Нет вывода)');
     }
     if (channelError != null && channelError.trim().isNotEmpty) {
       buf.writeln();
-      buf.writeln('（通道说明：${channelError.trim()}）');
+      buf.writeln('(Сообщение канала: ${channelError.trim()})');
     }
     if (truncated) {
       buf.writeln();
       buf.writeln(
-        '⚠️ 输出已截断：stdout / stderr 各自上限 1MB。'
+        '⚠️ Вывод обрезан: лимит для stdout и stderr — по 1 МБ на каждый поток.'
         '${truncatedNote?.trim().isNotEmpty == true ? truncatedNote!.trim() : ""}'
-        '需要看完整输出请把命令改成输出到文件，再用 read_file 分段读。',
+        'Чтобы получить полный вывод, перенаправьте его в файл и прочитайте частями через `read_file`.',
       );
     }
     if (durationMs != null && durationMs >= 0) {
       buf.writeln();
-      buf.writeln('（耗时 ${durationMs}ms）');
+      buf.writeln('(Время выполнения: ${durationMs} мс)');
     }
     return buf.toString();
   }
@@ -1977,12 +1978,12 @@ class HealthSnapshot {
 /// [isCharging] 的 KDoc 里说清这一点。
 /// **技能安装能力**（2026-11-30）。
 ///
-/// 用户裁定「技能是全局的」：agent 通过 `install_skill` 装的技能必须落在
-/// **App 私有目录的全局技能目录**（`<filesDir>/skills`），所有工作区共用。
+/// 用户裁定「技能是Глобальная память的」：agent 通过 `install_skill` 装的技能必须落在
+/// **App 私有目录的Глобальная память技能目录**（`<filesDir>/skills`），所有工作区共用。
 ///
 /// ## 为什么这一层在 App 侧
 ///
-/// backend 是纯 Dart 包，拿不到 `filesDir`。全局路径由宿主给
+/// backend 是纯 Dart 包，拿不到 `filesDir`。Глобальная память路径由宿主给
 /// （`SkillsBridge.skillsHome`），写入复用 [SkillInstaller] —— 与用户在
 /// 技能页手动安装走**同一套解析与落盘实现**（不让两条路径产出不同文件）。
 class DeviceSkillsCapability implements SkillsCapability {
@@ -1991,7 +1992,7 @@ class DeviceSkillsCapability implements SkillsCapability {
 
   final SkillInstaller _installer;
 
-  /// 将技能内容组装为 SKILL.md 并安装到全局技能目录。
+  /// 将技能内容组装为 SKILL.md 并安装到Глобальная память技能目录。
   @override
   Future<CapabilityResult> installSkill({
     required String name,
@@ -2001,7 +2002,7 @@ class DeviceSkillsCapability implements SkillsCapability {
     final root = await SkillsService.globalHome();
     if (root == null || root.trim().isEmpty) {
       return const CapabilityFailure(
-        '宿主没有返回全局技能目录，装不了技能（请确认 App 版本支持技能页）。',
+        'Хост не вернул общий каталог навыков, поэтому установка невозможна. Проверьте, поддерживает ли ваша версия приложения экран навыков.',
       );
     }
     // 与「技能页手动安装」同样的标准形态：一个 SKILL.md 走 parseSkillPackage。
@@ -2020,7 +2021,7 @@ class DeviceSkillsCapability implements SkillsCapability {
       return CapabilityFailure(outcome.message);
     }
     return CapabilitySuccess(
-      '已装上「${outcome.installedName ?? name}」',
+      'Установлено: «${outcome.installedName ?? name}»',
       metadata: <String, Object?>{
         'path': outcome.installedDir ?? '',
         'name': outcome.installedName ?? name,
@@ -2185,7 +2186,7 @@ class ChannelSandboxCapability implements SandboxCapability {
     final p = workspacePath.trim().replaceAll('\\', '/');
     final parts = p.split('/').where((s) => s.isNotEmpty).toList();
     final base = parts.isEmpty ? '' : parts.last;
-    return '用户工作区（读写；$base；len=${p.length}）';
+    return 'Рабочая область пользователя (чтение и запись; $base; длина=${p.length})';
   }
 
   /// 确保 `userws` 挂载（幂等；每实例一次）。
@@ -2202,7 +2203,7 @@ class ChannelSandboxCapability implements SandboxCapability {
       return _userws = const _UserWorkspaceMount.saf();
     }
     if (_userwsTried) {
-      return _userws ?? _UserWorkspaceMount.failed('挂载状态未知（未注册成功）');
+      return _userws ?? _UserWorkspaceMount.failed('Состояние подключения неизвестно: регистрация не выполнена');
     }
     _userwsTried = true;
 
@@ -2227,7 +2228,7 @@ class ChannelSandboxCapability implements SandboxCapability {
       );
       if (!r.ok) {
         return _userws = _UserWorkspaceMount.failed(
-          r.error.trim().isEmpty ? '挂载注册失败（宿主未给出原因）' : r.error,
+          r.error.trim().isEmpty ? 'Не удалось зарегистрировать подключение: хост не указал причину' : r.error,
         );
       }
       return _userws = _UserWorkspaceMount.mounted();
@@ -2240,16 +2241,16 @@ class ChannelSandboxCapability implements SandboxCapability {
   /// 给模型看的一句执行面提示（`null` = 不需要提示）。
   String? _userWorkspaceNote(_UserWorkspaceMount m) {
     if (m.failedReason != null) {
-      return '【执行面提示】用户工作区挂载失败（${m.failedReason}）——'
-          '本命令在沙箱 `/workspace` 执行，**看不到用户工作区文件**；'
-          '用户工作区请用 read_file / list_files / grep_files 等文件工具。';
+      return '[Подсказка среды выполнения] Не удалось подключить рабочую область пользователя（${m.failedReason}）——'
+          'эта команда выполняется в песочнице `/workspace` и **не видит файлы рабочей области пользователя**; '
+          'для файлов рабочей области используйте read_file / list_files / grep_files.';
     }
     if (m.isSaf && !_safNoteShown) {
       _safNoteShown = true;
-      return '【执行面提示】当前工作区是 **SAF 授权目录（没有物理路径，无法 bind 进沙箱）**，'
-          'shell 在沙箱 `/workspace` 执行 —— 那是沙箱自己的文件系统，'
-          '**与用户工作区是两套 FS**；用户工作区文件请用 read_file / list_files 等文件工具，'
-          '不要在 shell 里找它们。';
+      return '[Подсказка среды выполнения] Текущая рабочая область — **каталог SAF без физического пути, который нельзя подключить к песочнице**，'
+          'shell выполняется в `/workspace` песочницы — это её собственная файловая система, '
+          '**она не совпадает с рабочей областью пользователя**; используйте read_file / list_files для доступа к пользовательским файлам, '
+          'Не ищите эти файлы через оболочку.';
     }
     return null;
   }
@@ -2282,8 +2283,8 @@ class ChannelSandboxCapability implements SandboxCapability {
   }) async {
     if (!await ensureReady()) {
       return const CapabilityFailure(
-        '沙箱基础环境未能就绪（内置 rootfs 解包失败）。'
-        '请检查设备存储空间，或在设置里重置沙箱后重试。',
+        'Не удалось подготовить среду песочницы: распаковка встроенного rootfs завершилась ошибкой.'
+        'Проверьте свободное место на устройстве или сбросьте песочницу в настройках и повторите попытку.',
         isRetryable: true,
       );
     }
@@ -2352,7 +2353,7 @@ class ChannelSandboxCapability implements SandboxCapability {
       );
       if (!submit.ok) {
         return CapabilityFailure(
-          submit.error ?? '沙箱拒绝了这次执行',
+          submit.error ?? 'Песочница отклонила выполнение',
           isRetryable: true,
         );
       }
@@ -2377,12 +2378,12 @@ class ChannelSandboxCapability implements SandboxCapability {
         ]).timeout(timeout + const Duration(seconds: 30));
       } on TimeoutException {
         return CapabilityFailure(
-          '沙箱命令超时（${timeout.inSeconds}s）—— 已在沙箱侧取消',
+          'Время ожидания команды в песочнице истекло (${timeout.inSeconds} с); выполнение отменено в песочнице',
           isRetryable: true,
         );
       } on _SandboxRunFailure catch (e) {
         return CapabilityFailure(
-          '沙箱执行失败（code=${e.error.code}）：${e.error.message}',
+          'Ошибка выполнения в песочнице (код ${e.error.code}): ${e.error.message}',
           isRetryable: e.error.code == 2,
         );
       }
@@ -2392,14 +2393,14 @@ class ChannelSandboxCapability implements SandboxCapability {
         stdoutBuf.toString(),
         if (stderrBuf.isNotEmpty) '[stderr]\n${stderrBuf.toString()}',
       ].where((s) => s.isNotEmpty).join('\n');
-      final body = rawText.isEmpty ? '（命令无输出，退出码 ${result.exitCode}）' : rawText;
+      final body = rawText.isEmpty ? '(Команда не вывела текст; код завершения: ${result.exitCode})' : rawText;
       // ★ B5：SAF / 挂载失败时把"两套 FS"的事实说在输出最前面（每条实例只提示一次）
       final note = _userWorkspaceNote(userws);
       final text = note == null ? body : '$note\n$body';
 
       if (result.timedOut) {
         return CapabilityFailure(
-          '沙箱命令超时（${timeout.inSeconds}s）${body.isEmpty ? '' : '\n$body'}',
+          'Команда в песочнице превысила лимит времени (${timeout.inSeconds} с)${body.isEmpty ? '' : '\n$body'}',
           isRetryable: true,
         );
       }
@@ -2441,12 +2442,12 @@ class ChannelSandboxCapability implements SandboxCapability {
     _safNoteShown = false;
     if (!st.installed) {
       return CapabilityFailure(
-        '重置后沙箱未就绪（rootfs 摘要：${st.rootfsSummary}）—— 请重试或检查存储空间',
+        'После сброса песочница не готова (сводка rootfs: ${st.rootfsSummary}). Повторите попытку или проверьте свободное место.',
         isRetryable: true,
       );
     }
     return CapabilitySuccess(
-      snapshot.isEmpty ? '已重置：清空并重装基础环境' : '已回滚到快照 `$snapshot`',
+      snapshot.isEmpty ? 'Сброшено: базовая среда очищена и установлена заново' : 'Восстановлен снимок `$snapshot`',
       metadata: {'installed': st.installed, 'summary': st.rootfsSummary},
     );
   }
@@ -2548,7 +2549,7 @@ class DeviceApkCapability implements ApkCapability {
       capability: 'apk-build',
       downloadBytes: t2Bytes,
       summary: 'JDK 17 + Gradle + android.jar',
-      benefit: '可以在沙箱内直接编译 APK（装好后编译不再需要联网）',
+      benefit: 'Можно собирать APK прямо в песочнице; после установки инструментов интернет для сборки не нужен',
     );
   }
 
@@ -2557,8 +2558,8 @@ class DeviceApkCapability implements ApkCapability {
   /// 文里点名"旧 Kotlin 引擎已随 `:toolchain` 模块删除"：模型读到这句就知道
   /// **不是它自己参数写错了**，也就不会陷入"换个写法再试一次"的循环。
   static const String _notImplementedReason =
-      'APK 构建/逆向能力在 Dart 后端尚未接线（旧 Kotlin 引擎已随 :toolchain 模块删除）。'
-      '见 docs/nextwork.md。';
+      'Сборка и анализ APK пока не подключены в Dart-бэкенде (старый Kotlin-движок удалён вместе с модулем :toolchain).'
+      'См. docs/nextwork.md.';
 
   static const CapabilityFailure _notImplemented = CapabilityFailure(
     _notImplementedReason,
@@ -2571,7 +2572,7 @@ class DeviceApkCapability implements ApkCapability {
     required String projectDir,
     void Function(String step)? onStep,
   }) async {
-    onStep?.call('APK 构建：未接线');
+    onStep?.call('Сборка APK: пока не подключена');
     return _notImplemented;
   }
 
@@ -2587,7 +2588,7 @@ class DeviceApkCapability implements ApkCapability {
     required String outApkPath,
     void Function(String step)? onStep,
   }) async {
-    onStep?.call('APK 重打包：未接线');
+    onStep?.call('Перепаковка APK: пока не подключена');
     return _notImplemented;
   }
 
@@ -2681,8 +2682,8 @@ class DeviceWebCapability implements WebCapability {
     final ep = searchEndpoint.trim();
     if (ep.isEmpty) {
       return const CapabilityFailure(
-        '尚未配置搜索服务：请在设置里填写搜索 endpoint 后重试'
-        '（当前版本仅支持免鉴权搜索服务，无需 API Key）。',
+        'Служба поиска не настроена: укажите endpoint в настройках и повторите попытку'
+        '(Текущая версия поддерживает только поиск без авторизации; API Key не требуется).',
         isRetryable: false,
       );
     }
@@ -2692,7 +2693,7 @@ class DeviceWebCapability implements WebCapability {
         ep,
       ).replace(queryParameters: {'q': query, 'limit': '$limit'});
     } catch (e) {
-      return CapabilityFailure('搜索 endpoint 非法：`$ep`（${_humanize(e)}）');
+      return CapabilityFailure('Некорректный endpoint поиска `$ep`（${_humanize(e)}）');
     }
     // 搜索 endpoint 也必须过 SSRF 闸（同一套纪律）
     final rejection = await checkUrl(uri);
@@ -2702,14 +2703,14 @@ class DeviceWebCapability implements WebCapability {
 
     final fetched = await _fetchRaw(uri);
     if (fetched.error != null) {
-      return CapabilityFailure('搜索请求失败：${fetched.error}', isRetryable: true);
+      return CapabilityFailure('Ошибка поискового запроса: ${fetched.error}', isRetryable: true);
     }
     final body = _decodeBody(fetched.body, fetched.charset);
     try {
       final decoded = jsonDecode(body);
       final results = decoded is Map ? decoded['results'] : null;
       if (results is! List || results.isEmpty) {
-        return const CapabilityFailure('搜索服务返回空结果（没有可用条目）。');
+        return const CapabilityFailure('Поисковая служба вернула пустой результат.');
       }
       final lines = <String>[];
       for (final raw in results.take(limit)) {
@@ -2718,14 +2719,14 @@ class DeviceWebCapability implements WebCapability {
         final snippet = (raw['snippet'] as String?)?.trim() ?? '';
         final url = (raw['url'] as String?)?.trim() ?? '';
         if (url.isEmpty) continue; // ★ 没有来源的条目不展示（无法核对）
-        lines.add('${lines.length + 1}. $title\n   $snippet\n   来源：$url');
+        lines.add('${lines.length + 1}. $title\n   $snippet\n   Источник: $url');
       }
       if (lines.isEmpty) {
-        return const CapabilityFailure('搜索服务返回的条目缺少来源 URL（无法核对，已丢弃）。');
+        return const CapabilityFailure('В результатах поиска отсутствует URL источника; непроверяемая запись отброшена.');
       }
       return CapabilitySuccess(lines.join('\n'));
     } catch (e) {
-      return CapabilityFailure('搜索服务返回格式不合法（${_humanize(e)}）。');
+      return CapabilityFailure('Поисковая служба вернула данные в неверном формате (${_humanize(e)}).');
     }
   }
 
@@ -2740,7 +2741,7 @@ class DeviceWebCapability implements WebCapability {
       uri = Uri.parse(url.trim());
     } catch (e) {
       return CapabilityFailure(
-        'URL 解析失败：`$url`（${_humanize(e)}）。请给出完整地址（含 https://）。',
+        'Не удалось разобрать URL `$url` (${_humanize(e)}). Укажите полный адрес, включая https://.',
         isRetryable: true,
       );
     }
@@ -2769,8 +2770,8 @@ class DeviceWebCapability implements WebCapability {
     } else {
       // 非文本（图片 / 压缩包 / PDF）：**不猜**，如实说抓不了
       return CapabilityFailure(
-        '这个地址不是文本内容（Content-Type: ${fetched.contentType.isEmpty ? "未知" : fetched.contentType}），'
-        'web_fetch 只能把文本页面转成可读文本，不解析二进制。',
+        'Этот адрес не возвращает текст(Content-Type: ${fetched.contentType.isEmpty ? "неизвестно" : fetched.contentType}), '
+        'Инструмент `web_fetch` преобразует текстовые страницы в читаемый текст и не обрабатывает двоичные данные.',
         isRetryable: false,
       );
     }
@@ -2778,10 +2779,10 @@ class DeviceWebCapability implements WebCapability {
     final trimmed = text.trim();
     final buf = StringBuffer();
     if (trimmed.isEmpty) {
-      buf.writeln('（页面抓到了，但抽不出文本内容 —— 可能是纯脚本页面或空页。）');
+      buf.writeln('(Страница загружена, но текст извлечь не удалось. Возможно, это пустая страница или страница только со скриптами.)');
       buf.writeln('URL：${uri.toString()}');
       buf.writeln(
-        'Content-Type：${fetched.contentType.isEmpty ? "未知" : fetched.contentType}',
+        'Content-Type: ${fetched.contentType.isEmpty ? "неизвестно" : fetched.contentType}',
       );
     } else if (trimmed.length <= maxChars) {
       buf.write(trimmed);
@@ -2790,15 +2791,15 @@ class DeviceWebCapability implements WebCapability {
       buf.writeln();
       buf.writeln();
       buf.writeln(
-        '⚠️ 已截断：只返回前 $maxChars 个字符'
-        '（全文约 ${trimmed.length} 字符）。需要后面的内容请换更具体的页面。',
+        '⚠️ Результат обрезан: возвращены только первые $maxChars символов'
+        '(примерный размер полного текста — ${trimmed.length} символов). Чтобы получить продолжение, укажите более конкретную страницу.',
       );
     }
     if (fetched.truncated) {
       buf.writeln();
       buf.writeln(
-        '⚠️ 下载被截断：响应体超过 '
-        '${_formatSize(_Limits.webMaxResponseBytes)} 上限，只读了前面一部分。',
+        '⚠️ Загрузка обрезана: размер ответа превышает '
+        'лимит ${_formatSize(_Limits.webMaxResponseBytes)}; прочитана только начальная часть.',
       );
     }
 
@@ -2821,15 +2822,15 @@ class DeviceWebCapability implements WebCapability {
   /// 它应该被测试直接钉住，而不是只能通过"真的发一次请求"来验证。
   static Future<String?> checkUrl(Uri uri) async {
     if (uri.scheme != 'http' && uri.scheme != 'https') {
-      return '只允许抓取 http / https 地址，收到的是 `${uri.scheme}`。'
-          '（`file:` / `content:` / `ftp:` 等一律拒绝 —— 那可能是读取本机文件的通道。）';
+      return 'Разрешены только адреса HTTP/HTTPS; получена схема `${uri.scheme}`.'
+          '(`file:`, `content:`, `ftp:` и другие схемы запрещены — они могут открыть доступ к локальным файлам.)';
     }
     if (uri.host.trim().isEmpty) {
-      return 'URL 里没有主机名：`$uri`。';
+      return 'В URL отсутствует имя хоста: `$uri`.';
     }
     if (uri.userInfo.isNotEmpty) {
       // 带账号密码的 URL 会把凭据写进日志/错误信息；正常网页抓取用不到
-      return 'URL 里带了账号密码（user:pass@），出于安全一律拒绝。请改用不需要凭据的地址。';
+      return 'URL содержит имя пользователя или пароль(user:pass@); доступ запрещён из соображений безопасности. Используйте адрес без встроенных учётных данных.';
     }
 
     final host = uri.host.toLowerCase();
@@ -2840,8 +2841,8 @@ class DeviceWebCapability implements WebCapability {
         host.endsWith('.local') ||
         host == 'metadata' ||
         host.endsWith('.internal')) {
-      return '拒绝访问 `$host`：这是本机 / 内网域名，'
-          'web_fetch 不允许读内网与本机服务（防止网页内容诱导读取内网）。';
+      return 'Доступ к `$host` запрещён: это локальный или внутренний адрес. '
+          'web_fetch не может обращаться к локальным и внутренним службам(защита от попыток веб-страниц заставить приложение читать внутреннюю сеть).';
     }
 
     // (2) IP 字面量
@@ -2855,10 +2856,10 @@ class DeviceWebCapability implements WebCapability {
       try {
         addrs = await InternetAddress.lookup(host);
       } catch (e) {
-        return '解析不了主机名 `$host`（${_humanize(e)}）。请检查地址拼写或网络。';
+        return 'Не удалось разрешить имя хоста `$host`(${_humanize(e)}). Проверьте адрес и подключение к сети.';
       }
       if (addrs.isEmpty) {
-        return '主机名 `$host` 没有解析出任何地址。';
+        return 'Для имени хоста `$host` не найден ни один IP-адрес.';
       }
       for (final addr in addrs) {
         final why = _blockedAddressReason(addr);
@@ -2869,7 +2870,7 @@ class DeviceWebCapability implements WebCapability {
     }
 
     if (uri.port < 0 || uri.port > 65535) {
-      return '端口不合法：${uri.port}。';
+      return 'Недопустимый номер порта: ${uri.port}.';
     }
     return null;
   }
@@ -2882,22 +2883,22 @@ class DeviceWebCapability implements WebCapability {
     final bytes = addr.rawAddress;
     if (bytes.length == 4) {
       final b0 = bytes[0], b1 = bytes[1], b2 = bytes[2];
-      if (b0 == 0) return '保留段 0.0.0.0/8';
-      if (b0 == 10) return '私有网段 10.0.0.0/8';
-      if (b0 == 127) return '回环地址 127.0.0.0/8';
+      if (b0 == 0) return 'Зарезервированный диапазон 0.0.0.0/8';
+      if (b0 == 10) return 'Частная сеть 10.0.0.0/8';
+      if (b0 == 127) return 'Loopback-адрес 127.0.0.0/8';
       if (b0 == 169 && b1 == 254) {
-        return '链路本地 / 云元数据段 169.254.0.0/16（含 169.254.169.254）';
+        return 'Локальный сегмент / метаданные облака 169.254.0.0/16 (включая 169.254.169.254)';
       }
-      if (b0 == 172 && b1 >= 16 && b1 <= 31) return '私有网段 172.16.0.0/12';
-      if (b0 == 192 && b1 == 168) return '私有网段 192.168.0.0/16';
-      if (b0 == 100 && b1 >= 64 && b1 <= 127) return '运营商 NAT 段 100.64.0.0/10';
-      if (b0 == 198 && (b1 == 18 || b1 == 19)) return '基准测试段 198.18.0.0/15';
-      if (b0 == 192 && b1 == 0 && b2 == 0) return '保留段 192.0.0.0/24';
-      if (b0 == 192 && b1 == 0 && b2 == 2) return '文档段 192.0.2.0/24';
-      if (b0 == 198 && b1 == 51 && b2 == 100) return '文档段 198.51.100.0/24';
-      if (b0 == 203 && b1 == 0 && b2 == 113) return '文档段 203.0.113.0/24';
-      if (b0 == 255) return '广播地址 255.255.255.255';
-      if (b0 >= 224) return '组播 / 保留段 224.0.0.0/4';
+      if (b0 == 172 && b1 >= 16 && b1 <= 31) return 'Частная сеть 172.16.0.0/12';
+      if (b0 == 192 && b1 == 168) return 'Частная сеть 192.168.0.0/16';
+      if (b0 == 100 && b1 >= 64 && b1 <= 127) return 'Диапазон NAT операторов 100.64.0.0/10';
+      if (b0 == 198 && (b1 == 18 || b1 == 19)) return 'Диапазон тестирования 198.18.0.0/15';
+      if (b0 == 192 && b1 == 0 && b2 == 0) return 'Зарезервированный диапазон 192.0.0.0/24';
+      if (b0 == 192 && b1 == 0 && b2 == 2) return 'Документационный диапазон 192.0.2.0/24';
+      if (b0 == 198 && b1 == 51 && b2 == 100) return 'Документационный диапазон 198.51.100.0/24';
+      if (b0 == 203 && b1 == 0 && b2 == 113) return 'Документационный диапазон 203.0.113.0/24';
+      if (b0 == 255) return 'Широковещательный адрес 255.255.255.255';
+      if (b0 >= 224) return 'Многоадресный / зарезервированный диапазон 224.0.0.0/4';
       return null;
     }
     if (bytes.length == 16) {
@@ -2910,27 +2911,27 @@ class DeviceWebCapability implements WebCapability {
       }
       // ::1（回环）
       if (bytes.take(15).every((b) => b == 0) && bytes[15] == 1) {
-        return 'IPv6 回环地址 ::1';
+        return 'IPv6 loopback-адрес ::1';
       }
       // fc00::/7（ULA）
-      if ((bytes[0] & 0xfe) == 0xfc) return 'IPv6 唯一本地地址 fc00::/7';
+      if ((bytes[0] & 0xfe) == 0xfc) return 'IPv6-адрес локального назначения fc00::/7';
       // fe80::/10（链路本地）
       if (bytes[0] == 0xfe && (bytes[1] & 0xc0) == 0x80) {
-        return 'IPv6 链路本地地址 fe80::/10';
+        return 'IPv6 link-local-адрес fe80::/10';
       }
       // 只放行全球单播 2000::/3
-      if ((bytes[0] & 0xe0) != 0x20) return 'IPv6 非全球单播地址（2000::/3 之外）';
+      if ((bytes[0] & 0xe0) != 0x20) return 'IPv6-адрес вне глобального unicast-диапазона 2000::/3';
       return null;
     }
-    return '无法识别的地址长度（${bytes.length}B）';
+    return 'Неизвестная длина адреса (${bytes.length} байт)';
   }
 
   /// 构造 SSRF 拦截后返回给模型的安全拒绝说明。
   static String _blockedMessage(String what, String why) =>
-      '拒绝访问 `$what`：$why。\n'
-      'web_fetch 不允许访问本机 / 内网 / 云元数据地址 —— '
-      '这是产品级安全要求（模型可能被网页内容诱导去读内网服务，提示注入）。'
-      '如果你确实需要抓公网内容，请给出公开可访问的 http(s) 地址。';
+      'Доступ к `$what` запрещён: $why.\n'
+      'web_fetch не может обращаться к локальным, внутренним адресам и адресам метаданных облака —— '
+      'Это обязательное требование безопасности(содержимое веб-страницы может пытаться заставить модель обратиться к внутренней сети — prompt injection).'
+      'Для получения общедоступного содержимого укажите публичный URL с http(s).';
 
   // ------------------------------------------------------------------ 请求
 
@@ -2950,7 +2951,7 @@ class DeviceWebCapability implements WebCapability {
         if (hop > 0) {
           final why = await checkUrl(current);
           if (why != null) {
-            return _FetchedPage.error('重定向到被拒绝的地址：$why');
+            return _FetchedPage.error('Перенаправление на запрещённый адрес: $why');
           }
         }
 
@@ -2970,7 +2971,7 @@ class DeviceWebCapability implements WebCapability {
           final next = current.resolve(location);
           if (next.scheme != 'http' && next.scheme != 'https') {
             return _FetchedPage.error(
-              '重定向到了非 http(s) 地址（`${next.scheme}`），已拒绝。',
+              'Перенаправление на схему, отличную от http(s)(`${next.scheme}`); перенаправление отклонено.',
             );
           }
           current = next;
@@ -3001,16 +3002,16 @@ class DeviceWebCapability implements WebCapability {
           truncated: truncated,
         );
       }
-      return _FetchedPage.error('重定向次数超过 $_maxRedirects 跳，已放弃（可能是循环重定向）。');
+      return _FetchedPage.error('Превышено число перенаправлений ($_maxRedirects); запрос остановлен(возможен цикл перенаправлений).');
     } on TimeoutException {
       return _FetchedPage.error(
-        '抓取超时（${_Limits.webTimeoutSeconds} 秒）：`$uri`。'
-        '页面太大或网络太慢，可以换一个更轻的地址。',
+        'Тайм-аут загрузки (${_Limits.webTimeoutSeconds} с)：`$uri`。'
+        'Страница слишком большая или соединение медленное. Попробуйте более лёгкий адрес.',
       );
     } on SocketException catch (e) {
-      return _FetchedPage.error('网络连接失败：${e.message}（`$uri`）。');
+      return _FetchedPage.error('Ошибка сети: ${e.message}（`$uri`）。');
     } catch (e) {
-      return _FetchedPage.error('抓取失败：${_humanize(e)}（`$uri`）。');
+      return _FetchedPage.error('Не удалось загрузить страницу: ${_humanize(e)}（`$uri`）。');
     } finally {
       client.close(force: true);
     }
@@ -3125,18 +3126,20 @@ class DeviceNotificationCapability implements NotificationCapability {
         'body': body,
         if (id != null && id.isNotEmpty) 'id': id,
       });
-      if (m == null) return const CapabilityFailure('通知通道无响应（未发送）');
+      if (m == null) return const CapabilityFailure('Канал уведомлений не ответил; уведомление не отправлено.');
       if (m['ok'] == true) {
-        return CapabilitySuccess((m['message'] as String?) ?? '已发送通知');
+        return CapabilitySuccess((m['message'] as String?) ?? 'Уведомление отправлено');
       }
       return CapabilityFailure(
-        (m['error'] as String?) ?? '发送通知失败（原因未知）',
+        (m['error'] as String?) == null
+            ? 'Не удалось отправить уведомление: причина неизвестна.'
+            : FriendlyError.format(m['error'] as String).message,
         isRetryable: false,
       );
     } on MissingPluginException {
-      return const CapabilityFailure('当前环境不支持本地通知（通道缺失）');
+      return const CapabilityFailure('Текущая среда не поддерживает локальные уведомления: канал недоступен.');
     } on PlatformException catch (e) {
-      return CapabilityFailure('发送通知失败：${e.message ?? e.code}');
+      return CapabilityFailure('Не удалось отправить уведомление: ${FriendlyError.format(e.message ?? e.code).message}');
     }
   }
 }
@@ -3173,14 +3176,14 @@ class _FetchedPage {
 
 /// **记忆能力 → 三作用域记忆（session / workspace / global 只读）**。
 ///
-/// 由旧的 `FileMemoryCapability`（单文件全局 + 256KB 写闸）改造而来。
+/// 由旧的 `FileMemoryCapability`（单文件Глобальная память + 256KB 写闸）改造而来。
 ///
 /// ## 与旧实现的关键差异（对照 `docs/INTERFACE.md` §N12）
 ///
 /// | 维度 | 旧 | 新 |
 /// |---|---|---|
-/// | 作用域 | 只有一份 App 全局 | session / workspace / global 三层 |
-/// | 写谁 | agent 直写全局（一次误写污染所有会话） | agent 写 session（默认）/workspace；**global 只读**，只能 [proposeGlobal] |
+/// | 作用域 | 只有一份 App Глобальная память | session / workspace / global 三层 |
+/// | 写谁 | agent 直写Глобальная память（一次误写污染所有会话） | agent 写 session（默认）/workspace；**global 只读**，只能 [proposeGlobal] |
 /// | 存储 | `<externalFilesDir>/heracles/memory.md` | `<工作区>/.heracles/memory/*.jsonl` + Kotlin 的 global.jsonl |
 /// | 上限 | 256 KB 硬写闸（到顶拒写） | 按作用域的**软预算**（超限淘汰，不拒写） |
 /// | 寻址 | 无 | 构造时绑定 `(workspacePath, sessionId)`，服务层 8 步强校验 |
@@ -3194,7 +3197,7 @@ class _FetchedPage {
 /// ## 没有会话 id 时
 ///
 /// `sessionId == null` ⇒ `appendScoped(session)` 会**明确失败**（fail-closed），
-/// 而不是偷偷写进全局/工作区。save_memory 的 `scope=workspace` 仍可用；
+/// 而不是偷偷写进Глобальная память/工作区。save_memory 的 `scope=workspace` 仍可用；
 /// `read()` 会退到 workspace（读不到就空串）。
 class ScopedMemoryCapability extends MemoryCapability {
   ScopedMemoryCapability({
@@ -3228,9 +3231,9 @@ class ScopedMemoryCapability extends MemoryCapability {
 
   /// 作用域中文名（结果文案用）。
   static String _scopeLabel(MemoryScope scope) => switch (scope) {
-    MemoryScope.session => '本会话私有',
-    MemoryScope.workspace => '本工作区共享',
-    MemoryScope.global => '全局',
+    MemoryScope.session => 'Только для этого сеанса',
+    MemoryScope.workspace => 'Общее для рабочей области',
+    MemoryScope.global => 'Глобальная память',
   };
 
   /// 概念路径（排障用；路径规则唯一来源是 [ScopedMemoryService]）。
@@ -3275,22 +3278,22 @@ class ScopedMemoryCapability extends MemoryCapability {
     final n = note.trim();
     if (n.isEmpty) {
       return const CapabilityFailure(
-        '要记住的内容是空的。请给一句具体的项目知识或用户偏好。',
+        'Нечего сохранять. Укажите конкретное знание о проекте или предпочтение пользователя.',
         isRetryable: true,
       );
     }
-    // 不变量 I4：全局对 agent 只读（能力层再挡一次，纵深防御）。
+    // 不变量 I4：Глобальная память对 agent 只读（能力层再挡一次，纵深防御）。
     if (scope == MemoryScope.global) {
       return const CapabilityFailure(
-        '全局记忆只读：模型不能直接写入。若要建议用户长期记住（跨工作区），'
-        '请调用 propose_global_memory（进入待用户确认的候选列表）。',
+        'Глобальная память доступна только для чтения: модель не может записывать в неё напрямую. Чтобы предложить сохранить сведения между рабочими областями, '
+        'вызовите propose_global_memory; предложение будет ждать подтверждения пользователя.',
         isRetryable: false,
       );
     }
     if (scope == MemoryScope.session && sessionId == null) {
       return const CapabilityFailure(
-        '当前上下文没有会话 id，无法写会话私有记忆。'
-        '可改用 scope=workspace（本工作区所有会话共享），或先进入一个会话。',
+        'В текущем контексте нет идентификатора сеанса, поэтому нельзя записать память только для него. '
+        'Выберите scope=workspace (доступно всем сеансам рабочей области) или сначала откройте сеанс.',
         isRetryable: false,
       );
     }
@@ -3298,9 +3301,9 @@ class ScopedMemoryCapability extends MemoryCapability {
       final out = await service.append(_addressOf(scope), n, kind: kind);
       final evicted = out.evicted.length;
       return CapabilitySuccess(
-        '已记入${_scopeLabel(scope)}记忆（现在 ${out.entries} 条 / ${out.bytes} 字节）。'
-        '${scope == MemoryScope.session ? "只在当前会话可见。" : "本工作区所有会话共享。"}'
-        '${evicted > 0 ? "（为腾出空间淘汰了 $evicted 条旧记忆）" : ""}',
+        'Сохранено в памяти «${_scopeLabel(scope)}» (записей: ${out.entries}, байт: ${out.bytes}).'
+        '${scope == MemoryScope.session ? "Видно только в текущем сеансе." : "Общее для всех сеансов рабочей области."}'
+        '${evicted > 0 ? "(для освобождения места удалено старых записей: $evicted)" : ""}',
         metadata: <String, dynamic>{
           'scope': scope.wireName,
           'bytes': out.bytes,
@@ -3318,11 +3321,11 @@ class ScopedMemoryCapability extends MemoryCapability {
             e.code != MemoryErrorCode.secretRejected,
       );
     } catch (e) {
-      return CapabilityFailure('写入长期记忆失败：$e', isRetryable: true);
+      return CapabilityFailure('Не удалось записать долгосрочную память: ${trUserMessage(e.toString())}', isRetryable: true);
     }
   }
 
-  /// **提议**一条全局记忆（agent 写 global 的唯一通道）。
+  /// **提议**一条Глобальная память记忆（agent 写 global 的唯一通道）。
   @override
   Future<CapabilityResult> proposeGlobal(
     String note, {
@@ -3330,19 +3333,19 @@ class ScopedMemoryCapability extends MemoryCapability {
   }) async {
     final n = note.trim();
     if (n.isEmpty) {
-      return const CapabilityFailure('要提议的内容是空的。', isRetryable: true);
+      return const CapabilityFailure('Нечего предлагать для сохранения.', isRetryable: true);
     }
     try {
       final out = await service.proposeGlobal(n, kind: kind);
       return CapabilitySuccess(
-        '已记录为候选（${out.id ?? "待确认"}），'
-        '等待用户在记忆页确认后才会成为全局记忆。',
+        'Добавлено в список предложений (${out.id ?? "ожидает подтверждения"}); '
+        'запись станет глобальной памятью только после подтверждения пользователем на странице памяти.',
         metadata: <String, dynamic>{'id': out.id, 'scope': 'global'},
       );
     } on MemoryServiceError catch (e) {
       return CapabilityFailure(e.message, isRetryable: true);
     } catch (e) {
-      return CapabilityFailure('提议全局记忆失败：$e', isRetryable: true);
+      return CapabilityFailure('Не удалось предложить запись в глобальную память: ${trUserMessage(e.toString())}', isRetryable: true);
     }
   }
 
@@ -3350,7 +3353,7 @@ class ScopedMemoryCapability extends MemoryCapability {
   Future<CapabilityResult> clearScope(MemoryScope scope) async {
     try {
       final out = await service.userClear(_addressOf(scope));
-      return CapabilitySuccess('已清空（现在 ${out.entries} 条）。');
+      return CapabilitySuccess('Очищено (записей осталось: ${out.entries}).');
     } on MemoryServiceError catch (e) {
       return CapabilityFailure(e.message, isRetryable: false);
     }
@@ -3410,7 +3413,7 @@ Capabilities buildDeviceCapabilities({
   /// **当前会话 id**（2026-10-29）：会话私有记忆的寻址锚点。
   ///
   /// `null` ⇒ 记忆能力只能读/写 workspace 作用域（`save_memory` 默认的
-  /// session 会**明确失败**，而不是偷偷落到全局/工作区）。
+  /// session 会**明确失败**，而不是偷偷落到Глобальная память/工作区）。
   /// 跑 agent 时由 `LocalAgentExecutor` 传入已解析的 sid。
   String? memorySessionId,
 
@@ -3427,7 +3430,7 @@ Capabilities buildDeviceCapabilities({
   ///    secure storage 是异步 IO。为了读一个字符串把它改成 `Future`，
   ///    会让所有测试/CLI 调用点跟着变形，收益却是零 —— 装配层不该做 IO。
   /// 2. 装配函数是**纯的**：同样的入参永远给出同样的能力组合。一旦在这里
-  ///    读全局存储，单元测试就会依赖真机 KeyStore 的残留状态。
+  ///    读Глобальная память存储，单元测试就会依赖真机 KeyStore 的残留状态。
   /// 3. 读失败要**能被上层看见**（"存储坏了" ≠ "没配置"），而这里没有
   ///    把错误往上抛的位置：返回值是 `Capabilities`，不是结果类型。
   ///    交给调用方（`local_agent` / 设置页）去 `read()`，它知道该显示什么。
@@ -3465,10 +3468,10 @@ Capabilities buildDeviceCapabilities({
 }) {
   final ch = channel ?? const DeviceChannelClient();
   return Capabilities(
-    // ★ 2026-11-30：技能安装走**全局**目录（用户裁定「技能是全局的」）。
+    // ★ 2026-11-30：技能安装走**Глобальная память**目录（用户裁定「技能是Глобальная память的」）。
     //   backend 的 install_skill 优先用这条能力；没有它才回落工作区兼容目录。
     skills: includeSkills ? const DeviceSkillsCapability() : null,
-    // ★ 2026-12-05：全局 AGENTS.md / SOUL.md 写入（App 根目录，不受工作区限制）。
+    // ★ 2026-12-05：Глобальная память AGENTS.md / SOUL.md 写入（App 根目录，不受工作区限制）。
     agentDocs: includeAgentDocs
         ? DeviceAgentDocsCapability(service: AgentDocsService(client: ch))
         : null,

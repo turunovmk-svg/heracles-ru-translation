@@ -261,7 +261,7 @@ void main() {
       await pumpChat(tester);
       await openSession(tester, '会话坏');
 
-      expect(find.textContaining('磁盘 I/O 错误'), findsOneWidget,
+      expect(find.textContaining('Неизвестная ошибка; попробуйте снова'), findsOneWidget,
           reason: '读失败的提示必须显示，否则用户以为记录真的没了');
       expect(find.text('加载更早消息'), findsNothing,
           reason: '读失败 ≠ 还有更早的消息（不许误报分页入口）');

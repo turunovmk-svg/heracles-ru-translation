@@ -67,6 +67,25 @@ void main() {
     expect(removed, 'img1');
   });
 
+  testWidgets('без расширения файла используется русская подпись', (tester) async {
+    await tester.pumpWidget(wrap(InputBar(
+      onSend: (_) {},
+      attachments: const [
+        HAttachment(
+          id: 'no-ext',
+          name: 'README',
+          path: '/x/README',
+          kind: AttachmentKind.text,
+          sizeBytes: 10,
+        ),
+      ],
+    )));
+    await tester.pump();
+
+    expect(find.text('ФАЙЛ'), findsOneWidget);
+    expect(find.text('FILE'), findsNothing);
+  });
+
   testWidgets('文件附件显示方形 tile（徽标 + 名），点 × 回调删除', (tester) async {
     String? removed;
     await tester.pumpWidget(wrap(InputBar(

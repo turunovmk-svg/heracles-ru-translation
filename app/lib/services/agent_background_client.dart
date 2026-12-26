@@ -72,7 +72,7 @@ class AgentBackgroundClient {
       {'task': task.toJson()},
     );
     if (raw == null) {
-      return const BackgroundTaskOutcome(ok: false, error: '后台执行没有返回结果');
+      return const BackgroundTaskOutcome(ok: false, error: 'Фоновое выполнение не вернуло результат');
     }
     return BackgroundTaskOutcome(
       ok: raw['ok'] == true,
@@ -160,15 +160,15 @@ String? backgroundTaskProgressText(BackgroundTaskEvent e) {
   final tool = (e.message ?? '').trim();
   switch (e.kind) {
     case 'started':
-      return '后台执行中…';
+      return 'Выполнение в фоне…';
     case 'step':
-      return tool.isEmpty ? '执行第 ${e.step ?? '?'} 步' : '正在：$tool';
+      return tool.isEmpty ? 'Шаг ${e.step ?? '?'}' : 'Выполняется: $tool';
     case 'network_wait':
-      return tool.isEmpty ? '网络中断，等待重试…' : tool;
+      return tool.isEmpty ? 'Соединение потеряно; ожидание повтора…' : tool;
     case 'network_retry':
-      return '正在重试…';
+      return 'Повторная попытка…';
     case 'paused':
-      return '已暂停';
+      return 'Приостановлено';
     default:
       return null;
   }

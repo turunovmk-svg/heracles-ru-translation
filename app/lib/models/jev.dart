@@ -24,18 +24,18 @@ library;
 /// 决策来源。**持久化用 `name`，只许往后加、不许改名/重排**
 /// （与全仓枚举落盘铁律一致）。
 enum JevSource {
-  cloud('云端'),
-  local08('本地 0.8B'),
-  local2b('本地 2B');
+  cloud('Облако'),
+  local08('Локальная 0,8B'),
+  local2b('Локальная 2B');
 
   const JevSource(this.label);
   final String label;
 
   /// 顶栏状态行的短标签（宽度有限）。
   String get shortLabel => switch (this) {
-    JevSource.cloud => '云端',
-    JevSource.local08 => '本地 0.8B',
-    JevSource.local2b => '本地 2B',
+    JevSource.cloud => 'Облако',
+    JevSource.local08 => 'Локальная 0,8B',
+    JevSource.local2b => 'Локальная 2B',
   };
 
   /// 按枚举名解析决策来源，未知值回退为 [JevSource.cloud]。
@@ -49,10 +49,10 @@ enum JevReasonSource {
   none(''),
 
   /// 云端 AutoThink 模型在不确定时生成的思考（`return_thought`）。
-  modelThought('理由来自决策模型的思考'),
+  modelThought('Обоснование из рассуждения модели решений'),
 
   /// 由当前对话模型补写的一两句。
-  llm('理由由对话模型补写');
+  llm('Обоснование дополнено диалоговой моделью');
 
   const JevReasonSource(this.caption);
   final String caption;
@@ -235,7 +235,7 @@ class JevDeviceProfile {
 
   /// 从宿主通道返回的原始 Map 构建 [JevDeviceProfile]。
   factory JevDeviceProfile.fromMap(Map<dynamic, dynamic> m) => JevDeviceProfile(
-    model: m['model'] as String? ?? '未知机型',
+    model: m['model'] as String? ?? 'Неизвестная модель',
     totalRamMb: (m['totalRamMb'] as num?)?.toInt() ?? 0,
     freeStorageMb: (m['freeStorageMb'] as num?)?.toInt() ?? 0,
     appFilesDir: m['appFilesDir'] as String? ?? '',
@@ -281,29 +281,31 @@ JevRecommendation recommendJev(JevDeviceProfile p) {
   if (p.totalRamMb >= 6144 && p.freeStorageMb >= 3277) {
     return JevRecommendation(
       tier: JevTier.local2b,
-      headline: '最优方案：本地 2B',
+      headline: 'Оптимальный вариант: локальная модель 2B',
       detail:
-          '运行内存 ${ramGb.toStringAsFixed(0)} GB、可用存储 '
-          '${freeGb.toStringAsFixed(0)} GB，都够 2B（Q8 权重 2.0 GB）；'
-          '决策质量明显好于 0.8B。',
+          'ОЗУ: ${ramGb.toStringAsFixed(0)} ГБ, свободно на диске: '
+          '${freeGb.toStringAsFixed(0)} ГБ. Этого достаточно для 2B '
+          '(веса Q8 — 2,0 ГБ); качество решений заметно выше, чем у 0,8B.',
     );
   }
   if (p.totalRamMb >= 3584 && p.freeStorageMb >= 1229) {
     return JevRecommendation(
       tier: JevTier.local08,
-      headline: '最优方案：本地 0.8B',
+      headline: 'Оптимальный вариант: локальная модель 0,8B',
       detail:
-          '运行内存 ${ramGb.toStringAsFixed(1)} GB 跑不动 2B，'
-          '但够 0.8B（Q4 权重约 0.5 GB）；要更强的决策可以走云端。',
+          'ОЗУ: ${ramGb.toStringAsFixed(1)} ГБ — недостаточно для 2B, '
+          'но достаточно для 0,8B (веса Q4 — около 0,5 ГБ). '
+          'Для более сильной модели можно использовать облако.',
     );
   }
   return JevRecommendation(
     tier: JevTier.cloudOnly,
-    headline: '本机不支持本地模型，建议云端',
+    headline: 'Устройство не поддерживает локальную модель; рекомендуется облако',
     detail:
-        '运行内存 ${ramGb.toStringAsFixed(1)} GB 或可用存储 '
-        '${freeGb.toStringAsFixed(1)} GB 不足（本地最低 0.8B 需约 '
-        '3.5 GB 内存与 1.2 GB 存储），云端不受本机配置限制。',
+        'ОЗУ: ${ramGb.toStringAsFixed(1)} ГБ или свободного места на диске: '
+        '${freeGb.toStringAsFixed(1)} ГБ недостаточно. Для локальной модели '
+        '0,8B нужно около 3,5 ГБ ОЗУ и 1,2 ГБ свободного места; облачная '
+        'модель не зависит от конфигурации устройства.',
   );
 }
 
@@ -344,8 +346,8 @@ const kJevModelSpecs = <JevModelSpec>[
   JevModelSpec(
     source: JevSource.local08,
     displayName: 'StartLux-Decision 0.8B',
-    quantLabel: 'Q4_K_M 量化',
-    sizeLabel: '约 0.5 GB',
+    quantLabel: 'Квантование Q4_K_M',
+    sizeLabel: 'около 0,5 ГБ',
     approxBytes: 530000000,
     ggufRepo: 'startlux-models/StartLux-Decision-v1.1-0.8B-Instant-GGUF',
     ggufFile: 'StartLux-Decision-v1.1-0.8B-Instant-Q4_K_M.gguf',
@@ -355,8 +357,8 @@ const kJevModelSpecs = <JevModelSpec>[
   JevModelSpec(
     source: JevSource.local2b,
     displayName: 'StartLux-Decision 2B',
-    quantLabel: 'Q8_0 量化',
-    sizeLabel: '2.0 GB',
+    quantLabel: 'Квантование Q8_0',
+    sizeLabel: '2,0 ГБ',
     approxBytes: 2010000000,
     ggufRepo: 'startlux-models/StartLux-Decision-v1.1-2B-Instant-GGUF',
     ggufFile: 'StartLux-Decision-v1.1-2B-Instant-Q8_0.gguf',

@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:heracles_backend/heracles_backend.dart' show readDocument;
 
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import '../services/agent_bridge.dart';
 import '../services/device_capabilities.dart';
 import '../theme/app_theme.dart';
@@ -379,7 +380,7 @@ Future<FilePreviewData> loadFilePreviewData(
           path: path,
           name: name,
           kind: kind,
-          error: doc.error ?? tr('暂无法解析此文档'),
+          error: FriendlyError.format(doc.error ?? tr('暂无法解析此文档')).message,
         );
       }
       final extracted = doc.text.trim();
@@ -456,7 +457,7 @@ Future<FilePreviewData> loadFilePreviewData(
             path: path,
             name: name,
             kind: kind,
-            error: doc.error ?? tr('暂无法解析此演示文稿'),
+            error: FriendlyError.format(doc.error ?? tr('暂无法解析此演示文稿')).message,
           );
         }
         return FilePreviewData(
@@ -478,7 +479,7 @@ Future<FilePreviewData> loadFilePreviewData(
           path: path,
           name: name,
           kind: kind,
-          error: doc.error ?? tr('暂无法解析此文档'),
+          error: FriendlyError.format(doc.error ?? tr('暂无法解析此文档')).message,
         );
       }
       final extracted = doc.text.trim();
@@ -566,7 +567,7 @@ Future<FilePreviewData> loadFilePreviewData(
       path: path,
       name: name,
       kind: kind,
-      error: '$e',
+      error: FriendlyError.format(e.toString()).message,
     );
   }
 }
@@ -799,7 +800,7 @@ class FilePreviewBody extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Text(
-          data.error!,
+          FriendlyError.format(data.error!).message,
           style: TextStyle(fontSize: kBodySize, color: h.accent),
         ),
       );
@@ -869,7 +870,7 @@ class FilePreviewBody extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                tr('已显示前 ${pages.length} 页（共 $total 页）'),
+                tr('已显示前 {shown} 页（共 {total} 页）', args: {'shown': pages.length, 'total': total}),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: kBodySize, color: h.textDim),
               ),
@@ -1583,7 +1584,7 @@ FilePdfExportEligibility evaluatePdfExportEligibility(
     return const FilePdfExportEligibility(
       eligible: false,
       mode: PdfExportMode.unsupported,
-      reason: '文件路径为空',
+      reason: 'Путь к файлу не указан',
     );
   }
   final kind = data?.kind ?? classifyPreviewFile(target);
@@ -1604,13 +1605,13 @@ FilePdfExportEligibility evaluatePdfExportEligibility(
       const FilePdfExportEligibility(
         eligible: false,
         mode: PdfExportMode.unsupported,
-        reason: '复杂版式文件暂不支持原排版导出 PDF，可直接分享原文件',
+        reason: 'Экспорт в PDF с сохранением сложной исходной вёрстки пока не поддерживается. Можно поделиться исходным файлом.',
       ),
     PreviewFileKind.image || PreviewFileKind.binary =>
       const FilePdfExportEligibility(
         eligible: false,
         mode: PdfExportMode.unsupported,
-        reason: '当前文件类型不支持按文本导出 PDF，可直接分享原文件',
+        reason: 'Для этого типа файла экспорт в PDF как текста не поддерживается. Можно поделиться исходным файлом.',
       ),
   };
 }
@@ -1626,7 +1627,7 @@ Future<ShareFileResult> runPreviewShareAction({
     displayName: displayName,
   );
   if (!res.ok && !res.isCancelled) {
-    onToast?.call(res.error ?? '分享失败');
+    onToast?.call(FriendlyError.format(res.error ?? 'Не удалось поделиться файлом').message);
   }
   return res;
 }
@@ -1640,7 +1641,7 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
 }) async {
   final eligibility = evaluatePdfExportEligibility(data, path);
   if (!eligibility.eligible) {
-    onToast?.call(eligibility.reason ?? '当前文件不支持导出 PDF');
+    onToast?.call(trUserMessage(eligibility.reason ?? 'Экспорт этого файла в PDF не поддерживается'));
     return null;
   }
   final sourceRef = (data?.path ?? path).trim();
@@ -1650,7 +1651,7 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
   );
   if (!prep.ok || prep.opId == null || prep.opId!.isEmpty) {
     if (!prep.isCancelled) {
-      onToast?.call(prep.error ?? '生成 PDF 失败');
+      onToast?.call(FriendlyError.format(prep.error ?? 'Не удалось создать PDF').message);
     }
     return null;
   }
@@ -1660,9 +1661,9 @@ Future<SaveFileResult?> runPreviewPdfExportAction({
   }
   if (saved.isSaved) {
     final savedName = (saved.savedName ?? prep.fileName ?? name).trim();
-    onToast?.call('已保存：$savedName');
+    onToast?.call(tr('已保存：{name}', args: {'name': savedName}));
   } else {
-    onToast?.call(saved.error ?? '保存 PDF 失败');
+    onToast?.call(FriendlyError.format(saved.error ?? 'Не удалось сохранить PDF').message);
   }
   return saved;
 }

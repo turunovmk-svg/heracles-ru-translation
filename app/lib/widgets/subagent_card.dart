@@ -15,9 +15,23 @@ import 'package:flutter/material.dart';
 
 import '../i18n/l10n.dart';
 import '../theme/app_theme.dart';
+
 import '../theme/cupertino_kit.dart';
 import 'h_ui/h_ui.dart';
 import 'tool_call_card.dart' show MarkdownLite;
+
+String _safeSubAgentSummary(String value) {
+  final text = value.trim();
+  if (text.isEmpty) return text;
+  final hasCjk = RegExp(r'[\u3400-\u9fff]').hasMatch(text);
+  final hasCyrillic = RegExp(r'[\u0400-\u04ff]').hasMatch(text);
+  final hasLatin = RegExp(r'[A-Za-z]').hasMatch(text);
+  if (hasCjk || (!hasCyrillic && hasLatin)) {
+    return 'Сводка недоступна на русском языке';
+  }
+  return text;
+}
+
 
 /// 从 `spawn_agents` / `delegate_task` 工具结果 JSON 解析历史子代理列表（用于重开历史会话后仍可点进查看）。
 List<SubAgentRunItem> parseSubAgentsFromToolResult(
@@ -39,7 +53,7 @@ List<SubAgentRunItem> parseSubAgentsFromToolResult(
           (decoded['profile_id'] ?? args?['profile_id'] ?? 'researcher')
               .toString()
               .trim();
-      final title = (decoded['objective'] ?? args?['objective'] ?? '子任务')
+      final title = (decoded['objective'] ?? args?['objective'] ?? 'Подзадача')
           .toString()
           .trim();
       final model = (decoded['model_id'] ?? decoded['model'] ?? '').toString();
@@ -100,7 +114,7 @@ List<SubAgentRunItem> parseSubAgentsFromToolResult(
           elapsedMs: elapsedMs,
           toolCalls: toolCalls,
           handoffCount: myHandoffs.length,
-          currentAction: ok ? '已完成 · $toolCalls 次工具' : '执行失败',
+          currentAction: ok ? 'Завершено · вызовов инструментов: $toolCalls' : 'Ошибка выполнения',
           steps: steps,
           summary: summary,
         ),
@@ -170,7 +184,7 @@ class _AgentRoleBadge extends StatelessWidget {
     final lower = role.trim().toLowerCase();
     final (String label, Color fg, Color bg) = switch (lower) {
       'lead' => (
-          tr('Lead'),
+          tr('主智能体'),
           h.bg,
           h.text,
         ),
@@ -292,13 +306,13 @@ class _SubAgentTeamSheetBody extends StatelessWidget {
   final void Function(SubAgentRunItem item) onSelect;
 
   /// 将毫秒耗时格式化为中文时长文本。
-  String _fmtZhDuration(int ms) {
-    if (ms <= 0) return '0秒';
+  String _fmtDuration(int ms) {
+    if (ms <= 0) return '0 с';
     final totalSec = (ms / 1000).round();
-    if (totalSec < 60) return '$totalSec秒';
+    if (totalSec < 60) return '$totalSec с';
     final m = totalSec ~/ 60;
     final s = totalSec % 60;
-    return '$m分$s秒';
+    return '$m мин $s с';
   }
 
   /// 构建团队成员列表与共享任务列表视图。
@@ -533,7 +547,7 @@ class _SubAgentTeamSheetBody extends StatelessWidget {
                           Text(
                             item.running
                                 ? tr('运行中')
-                                : _fmtZhDuration(item.elapsedMs),
+                                : _fmtDuration(item.elapsedMs),
                             style: TextStyle(
                               fontSize: kBodySize,
                               color: h.textDim,
@@ -954,10 +968,10 @@ class SubAgentGroupCard extends StatefulWidget {
   /// 全部子代理完成后，允许用户手动关闭进度卡。
   final VoidCallback? onDismiss;
 
-  /// 将毫秒耗时格式化为简短的英文时长字符串。
+  /// Форматирует длительность в компактные русские единицы измерения.
   static String fmtDuration(int ms) {
-    if (ms < 1000) return '${ms}ms';
-    return '${(ms / 1000).toStringAsFixed(1)}s';
+    if (ms < 1000) return '${ms} мс';
+    return '${(ms / 1000).toStringAsFixed(1)} с';
   }
 
   /// 创建并绑定进度卡状态对象。
@@ -1235,7 +1249,7 @@ class _SubAgentDetailBodyState extends State<_SubAgentDetailBody> {
   Widget _buildContent(BuildContext context, SubAgentRunItem item) {
     final h = Hue.of(context);
     final bodyText = item.summary.isNotEmpty
-        ? item.summary
+        ? _safeSubAgentSummary(item.summary)
         : (item.streamText.isNotEmpty
             ? item.streamText
             : (item.running ? tr('子代理正在执行…') : tr('（无输出）')));

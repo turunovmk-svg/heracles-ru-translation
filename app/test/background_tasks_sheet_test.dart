@@ -10,28 +10,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heracles/theme/app_theme.dart';
+import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/widgets/background_tasks_sheet.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() {
+    resetTranslationCache();
+    setAppLocale('ru');
+  });
+
   group('状态人话（纯函数）', () {
     test('已知状态都有中文文案', () {
-      expect(backgroundTaskStatusLabel('running'), '执行中');
-      expect(backgroundTaskStatusLabel('paused'), '已暂停');
-      expect(backgroundTaskStatusLabel('completed'), '已完成');
-      expect(backgroundTaskStatusLabel('failed'), '失败');
-      expect(backgroundTaskStatusLabel('cancelled'), '已取消');
-      expect(backgroundTaskStatusLabel('waiting_for_network'), '等待网络');
-      expect(backgroundTaskStatusLabel('waiting_for_unlock'), '等待解锁');
+      expect(backgroundTaskStatusLabel('running'), 'Выполняется');
+      expect(backgroundTaskStatusLabel('paused'), 'Приостановлено');
+      expect(backgroundTaskStatusLabel('completed'), 'Завершено');
+      expect(backgroundTaskStatusLabel('failed'), 'Ошибка');
+      expect(backgroundTaskStatusLabel('cancelled'), 'Отменено');
+      expect(backgroundTaskStatusLabel('waiting_for_network'), 'Ожидание сети');
+      expect(backgroundTaskStatusLabel('waiting_for_unlock'), 'Ожидание разблокировки');
       // 等待解锁也算"活动"（用户可以停止它），但它不是可点「继续」的状态
       expect(backgroundTaskIsActive('waiting_for_unlock'), isTrue);
-      expect(backgroundTaskStatusLabel('needs_review'), '待确认');
+      expect(backgroundTaskStatusLabel('needs_review'), 'Требуется подтверждение');
     });
 
-    test('未知状态原样显示，空值说"状态未知"（不编）', () {
-      expect(backgroundTaskStatusLabel('weird_state'), 'weird_state');
-      expect(backgroundTaskStatusLabel(''), '状态未知');
+    test('未知状态也使用俄语文案，不泄漏后端原始值', () {
+      expect(backgroundTaskStatusLabel('weird_state'), 'Неизвестный статус');
+      expect(backgroundTaskStatusLabel('未知状态'), 'Неизвестный статус');
+      expect(backgroundTaskStatusLabel(''), 'Неизвестный статус');
+      expect(backgroundTaskStatusLabel('weird_state'), isNot(contains(RegExp(r'[\u3400-\u9fff]'))));
     });
 
     test('只有活动状态才显示操作按钮', () {
@@ -41,6 +49,21 @@ void main() {
       expect(backgroundTaskIsActive('completed'), isFalse);
       expect(backgroundTaskIsActive('cancelled'), isFalse);
       expect(backgroundTaskIsActive('failed'), isFalse);
+    });
+  });
+
+  group('подписи фоновых задач остаются на русском', () {
+    test('системные ошибки и названия инструментов локализуются, результаты модели сохраняются', () {
+      final error = backgroundTaskDetailLabel(
+        result: '',
+        error: '上次中断前的操作可能已经生效',
+        message: '',
+      );
+      expect(error, isNotEmpty);
+      expect(error, isNot(contains('上次中断前的操作可能已经生效')));
+      expect(error, isNot(contains(RegExp(r'[\u3400-\u9fff]'))));
+      expect(backgroundTaskDetailLabel(result: '', error: '', message: 'write_file'), 'Изменение кода файла');
+      expect(backgroundTaskDetailLabel(result: 'Task completed', error: '', message: ''), 'Task completed');
     });
   });
 
@@ -120,12 +143,12 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('后台任务'), findsOneWidget);
+      expect(find.text('Фоновые задачи'), findsOneWidget);
       expect(find.text('写一个网页'), findsOneWidget);
-      expect(find.textContaining('执行中'), findsWidgets);
-      expect(find.textContaining('第 3 步'), findsWidgets);
+      expect(find.textContaining('Выполняется'), findsWidgets);
+      expect(find.textContaining('Шаг 3'), findsWidgets);
       expect(find.text('整理文件'), findsOneWidget);
-      expect(find.textContaining('已完成'), findsWidgets);
+      expect(find.textContaining('Завершено'), findsWidgets);
       // 只有 running 那行有「停止」；completed 行没有
       expect(find.byKey(const Key('bg-task-stop')), findsOneWidget);
     });

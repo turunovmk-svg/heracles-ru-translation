@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import '../services/device_capabilities.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
@@ -149,7 +150,7 @@ class _CodePreviewEditorViewState extends State<CodePreviewEditorView> {
 
   String get _langBadge {
     final dot = widget.fileName.lastIndexOf('.');
-    if (dot < 0 || dot == widget.fileName.length - 1) return 'TEXT';
+    if (dot < 0 || dot == widget.fileName.length - 1) return 'ТЕКСТ';
     return widget.fileName.substring(dot + 1).toUpperCase();
   }
 
@@ -165,7 +166,7 @@ class _CodePreviewEditorViewState extends State<CodePreviewEditorView> {
           'text': nextText,
         });
         if (raw['ok'] == false) {
-          err = raw['error']?.toString() ?? '保存失败';
+          err = FriendlyError.format(raw['error']?.toString() ?? 'Не удалось сохранить файл').message;
         }
       } catch (_) {
         // 桌面测试或直接可读写的路径兜底
@@ -173,7 +174,7 @@ class _CodePreviewEditorViewState extends State<CodePreviewEditorView> {
         if (f.parent.existsSync()) {
           await f.writeAsString(nextText);
         } else {
-          err = '写入通道不可用';
+          err = 'Канал записи недоступен';
         }
       }
       if (!mounted) return;

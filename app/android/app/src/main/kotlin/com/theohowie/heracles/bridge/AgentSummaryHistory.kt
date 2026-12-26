@@ -12,7 +12,7 @@ internal object AgentSummaryHistory {
     private const val MAX_RESULT_CHARS = 1024 * 1024
 
     fun candidates(input: InputStream, tree: String): List<String> {
-        require(tree.isNotBlank()) { "任务树 ID 为空" }
+        require(tree.isNotBlank()) { "Идентификатор дерева задач не указан" }
         val decoder = Charsets.UTF_8.newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT)
             .onUnmappableCharacter(CodingErrorAction.REPORT)
@@ -27,19 +27,19 @@ internal object AgentSummaryHistory {
             var start = 0
             for (end in 0..count) {
                 if (end < count && chunk[end] != '\n') continue
-                require(line.length + end - start <= MAX_LINE_CHARS) { "会话单行过长，无法确认是否已写入汇总" }
+                require(line.length + end - start <= MAX_LINE_CHARS) { "Строка сеанса слишком длинная; нельзя подтвердить, записана ли она в сводку" }
                 line.append(chunk, start, end - start)
                 if (end == count) break
                 if (line.contains(tree) && line.contains("root_task_id")) {
                     size += line.length
-                    require(size <= MAX_RESULT_CHARS) { "待核对的汇总记录过大" }
+                    require(size <= MAX_RESULT_CHARS) { "Слишком большая запись сводки для проверки" }
                     matches.add(line.toString())
                 }
                 line.setLength(0)
                 start = end + 1
             }
         }
-        require(line.isEmpty()) { "会话末行不完整，请先核查原会话" }
+        require(line.isEmpty()) { "Последняя строка сеанса неполная; сначала проверьте исходный сеанс" }
         return matches
     }
 }

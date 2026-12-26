@@ -72,6 +72,7 @@ Map<String, String> get enScreens => const <String, String>{
       '始终开启': 'Always on',
       '智能体': 'Agent',
       '模型': 'Models',
+      '模型名称': 'Model',
       '记忆': 'Memory',
       '全局记忆': 'Global memory',
       '会话私有记忆只在该会话里生效 · 进入某个会话查看':

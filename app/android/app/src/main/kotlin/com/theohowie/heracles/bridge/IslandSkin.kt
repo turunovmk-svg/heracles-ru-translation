@@ -73,13 +73,12 @@ object IslandSkin {
     fun colorize(text: String): CharSequence {
         val ss = SpannableString(text)
         val keywords = listOf(
-            "执行失败" to COLOR_FAILED,
-            "更新任务" to COLOR_UPDATE,
-            "已完成" to COLOR_DONE,
-            "正在执行" to COLOR_RUNNING,
-            "处理中" to COLOR_RUNNING,
-            "等待中" to COLOR_WAIT,
-            "下一步" to COLOR_TEXT_DIM,
+            "Ошибка" to COLOR_FAILED,
+            "План обновлён" to COLOR_UPDATE,
+            "Готово" to COLOR_DONE,
+            "Выполняется" to COLOR_RUNNING,
+            "Ожидание" to COLOR_WAIT,
+            "Далее" to COLOR_TEXT_DIM,
         )
         // 只给每行的前缀着色（避免正文里偶然出现同名词被染色）。
         var lineStart = 0
@@ -110,10 +109,10 @@ object IslandSkin {
 
     /** 收起态那颗小圆点的颜色（跟着状态走）。 */
     fun dotColor(text: String): Int = when {
-        text.contains("执行失败") -> COLOR_FAILED
-        text.contains("等待中") -> COLOR_WAIT
-        text.contains("更新任务") -> COLOR_UPDATE
-        text.contains("已完成") -> COLOR_DONE
+        text.contains("Ошибка") -> COLOR_FAILED
+        text.contains("Ожидание") -> COLOR_WAIT
+        text.contains("План обновлён") -> COLOR_UPDATE
+        text.contains("Готово") -> COLOR_DONE
         else -> COLOR_RUNNING
     }
 }

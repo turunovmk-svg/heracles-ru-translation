@@ -46,17 +46,17 @@ object ApprovalNotifier {
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "需要你审批",
+                "Требуется подтверждение",
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "模型要执行敏感操作时提醒你回来批准"
+                description = "Напоминание о подтверждении чувствительных действий модели"
                 enableVibration(true)
             },
         )
     }
 
     /**
-     * 发一条"需要你审批"的提醒。
+     * 发一条"Требуется подтверждение"的提醒。
      *
      * @param callId 审批调用 id（同一 id 覆盖，避免堆一串）
      * @param title  一句话标题（不含敏感原文）
@@ -97,12 +97,12 @@ object ApprovalNotifier {
 
             val allowAction = Notification.Action.Builder(
                 Icon.createWithResource(ctx, android.R.drawable.ic_menu_send),
-                "允许一次",
+                "Разрешить один раз",
                 actionIntent("once", callId.hashCode() * 31 + 1),
             ).build()
             val denyAction = Notification.Action.Builder(
                 Icon.createWithResource(ctx, android.R.drawable.ic_menu_close_clear_cancel),
-                "拒绝",
+                "Отклонить",
                 actionIntent("deny", callId.hashCode() * 31 + 2),
             ).build()
 

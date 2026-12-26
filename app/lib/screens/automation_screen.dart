@@ -22,6 +22,7 @@ import '../services/agent_bridge.dart';
 import '../widgets/automation_task_sheet.dart';
 import '../services/settings_controller.dart';
 import '../services/automation_schedule_math.dart';
+import '../services/friendly_error.dart';
 import '../models/settings.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
@@ -83,7 +84,7 @@ class _AutomationScreenState extends State<AutomationScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '读取自动化任务失败：$e';
+        _error = tr('读取自动化任务失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
       });
     }
   }
@@ -167,7 +168,7 @@ class _AutomationScreenState extends State<AutomationScreen> {
       if (!ok) {
         setState(() {
           _busy = false;
-          _error = '保存失败：后端拒绝或通道不可用（未写入）';
+          _error = tr('保存失败：后端拒绝或通道不可用（未写入）');
         });
         return;
       }
@@ -178,7 +179,7 @@ class _AutomationScreenState extends State<AutomationScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = '保存失败：$e';
+        _error = tr('保存失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
       });
     }
   }
@@ -333,10 +334,10 @@ class _AutomationScreenState extends State<AutomationScreen> {
           : '${when.hour.toString().padLeft(2, '0')}:'
               '${when.minute.toString().padLeft(2, '0')}';
       if (ok) {
-        parts.add('上次 $hhmm 成功');
+        parts.add(tr('上次 {time} 成功', args: {'time': hhmm}));
       } else {
         final err = (t['lastError'] as String?)?.trim() ?? '';
-        parts.add(err.isEmpty ? '上次 $hhmm 失败' : '失败：$err');
+        parts.add(err.isEmpty ? tr('上次 {time} 失败', args: {'time': hhmm}) : tr('失败：{error}', args: {'error': trUserMessage(err)}));
       }
     }
     return parts.join(' · ');

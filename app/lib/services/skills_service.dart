@@ -210,7 +210,7 @@ class SkillsService {
   static const String errChannelMissing = 'E_SKILLS_CHANNEL_MISSING';
 
   static const String _noWorkspaceMessage =
-      '还没有选择工作区，读不到（也装不了、删不了）工作区里的技能。请先选择工作区。';
+      'Рабочая область не выбрана: навыки недоступны для просмотра, установки и удаления. Сначала выберите рабочую область.';
 
   // ==========================================================================
   // 对外 API
@@ -264,11 +264,11 @@ class SkillsService {
 
     final data = reply.data;
     if (data == null) {
-      return _failedSnapshot('宿主没有返回技能清单（通道返回 null）。');
+      return _failedSnapshot('Приложение не вернуло список навыков (канал вернул null).');
     }
     if (data['ok'] != true) {
       return _failedSnapshot(
-        _errorOf(data, '宿主未能列出工作区里的技能。'),
+        _errorOf(data, 'Приложение не смогло получить список навыков рабочей области.'),
         code: _codeOf(data),
       );
     }
@@ -282,13 +282,13 @@ class SkillsService {
       for (final e in entries) {
         // 不要 `$e`：那里的 raw 含技能正文，拼进错误就是正文外泄。
         if (e is! Map) {
-          errors.add('宿主返回了一条无法识别的技能条目（已跳过）。');
+          errors.add('Приложение вернуло неизвестную запись навыка; запись пропущена.');
           continue;
         }
         final path = e['path'];
         final raw = e['raw'];
         if (path is! String || raw is! String) {
-          errors.add('宿主返回的技能条目缺少 path/raw（已跳过）。');
+          errors.add('В записи навыка отсутствуют path/raw; запись пропущена.');
           continue;
         }
         final parsed = parseSkillMd(raw, source: ContractSkills.sourceUser);
@@ -308,7 +308,7 @@ class SkillsService {
         );
       }
     } else if (entries != null) {
-      errors.add('宿主返回的 entries 不是列表（已按空清单处理）。');
+      errors.add('Приложение вернуло список навыков в неверном формате; обработан как пустой список.');
     }
 
     final snapshot = SkillsSnapshot(
@@ -326,7 +326,7 @@ class SkillsService {
   Future<SkillOpResult> setSkillEnabled(String name, bool enabled) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
-      return const SkillOpResult.fail('技能名不能为空。');
+      return const SkillOpResult.fail('Название навыка не может быть пустым.');
     }
 
     final reply = await _invoke(
@@ -342,11 +342,11 @@ class SkillsService {
 
     final data = reply.data;
     if (data == null) {
-      return const SkillOpResult.fail('宿主没有返回结果（通道返回 null）。');
+      return const SkillOpResult.fail('Приложение не вернуло результат (канал вернул null).');
     }
     if (data['ok'] != true) {
       return SkillOpResult.fail(
-        _errorOf(data, '宿主未能保存「$trimmed」的启停状态。'),
+        _errorOf(data, 'Не удалось сохранить состояние навыка «$trimmed».'),
         code: _codeOf(data),
       );
     }
@@ -377,14 +377,14 @@ class SkillsService {
     if (reply.missing) {
       return const InstallResult(
         ok: false,
-        error: '当前版本的应用没有提供技能通道，无法安装技能。请升级 App。',
+        error: 'Эта версия приложения не поддерживает канал навыков и не может их устанавливать. Обновите приложение.',
         code: errChannelMissing,
       );
     }
 
     final data = reply.data;
     if (data == null) {
-      return const InstallResult(ok: false, error: '宿主没有返回结果（通道返回 null）。');
+      return const InstallResult(ok: false, error: 'Приложение не вернуло результат (канал вернул null).');
     }
 
     final errors = _stringListOf(data['errors']);
@@ -392,7 +392,7 @@ class SkillsService {
       return InstallResult(
         ok: false,
         errors: errors,
-        error: _errorOf(data, '安装技能失败。'),
+        error: _errorOf(data, 'Не удалось установить навык.'),
         code: _codeOf(data),
       );
     }
@@ -403,13 +403,13 @@ class SkillsService {
     if (entries is List) {
       for (final e in entries) {
         if (e is! Map) {
-          errors.add('宿主返回了一条无法识别的安装结果（已跳过）。');
+          errors.add('Приложение вернуло неизвестный результат установки; запись пропущена.');
           continue;
         }
         final path = e['path'];
         final raw = e['raw'];
         if (path is! String || raw is! String) {
-          errors.add('宿主返回的安装结果缺少 path/raw（已跳过）。');
+          errors.add('В результате установки отсутствуют path/raw; запись пропущена.');
           continue;
         }
         final parsed = parseSkillMd(raw, source: ContractSkills.sourceUser);
@@ -435,8 +435,8 @@ class SkillsService {
       final rolledBack = await _rollback(ws, bad.path);
       errors.add(
         rolledBack
-            ? '${bad.path}: ${bad.error}（已回滚删除）'
-            : '${bad.path}: ${bad.error}（回滚失败，文件可能仍在磁盘上，请手动删除）',
+            ? '${bad.path}: ${bad.error} (файл с ошибкой удалён при откате)'
+            : '${bad.path}: ${bad.error} (откат не удался; файл может остаться на диске — удалите его вручную)',
       );
     }
 
@@ -455,13 +455,13 @@ class SkillsService {
   Future<RemoveSkillResult> removeSkill(String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
-      return const RemoveSkillResult.fail('技能名不能为空。');
+      return const RemoveSkillResult.fail('Название навыка не может быть пустым.');
     }
 
     final builtin = builtinSkillEntries();
     if (builtin.any((e) => e.name == trimmed)) {
       return const RemoveSkillResult.fail(
-        '内置技能随 App 一起发布，不能卸载；如果想让它不生效，请关闭开关。',
+        'Встроенный навык поставляется с приложением и не удаляется. Чтобы отключить его, выключите переключатель.',
       );
     }
 
@@ -482,24 +482,24 @@ class SkillsService {
     final reply = await _invoke(ContractSkills.removeMethod, arguments);
     if (reply.missing) {
       return const RemoveSkillResult.fail(
-        '当前版本的应用没有提供技能通道，无法卸载技能。请升级 App。',
+        'Эта версия приложения не поддерживает канал навыков и не может их удалять. Обновите приложение.',
         code: errChannelMissing,
       );
     }
 
     final data = reply.data;
     if (data == null) {
-      return const RemoveSkillResult.fail('宿主没有返回结果（通道返回 null）。');
+      return const RemoveSkillResult.fail('Приложение не вернуло результат (канал вернул null).');
     }
     if (data['ok'] != true) {
       return RemoveSkillResult.fail(
-        _errorOf(data, '宿主未能卸载「$trimmed」。'),
+        _errorOf(data, 'Не удалось удалить навык «$trimmed».'),
         code: _codeOf(data),
       );
     }
     if (data['removed'] != true) {
       return const RemoveSkillResult.fail(
-        '宿主没有找到要卸载的技能（可能已经被删除或改名）。',
+        'Навык для удаления не найден: возможно, он уже удалён или переименован.',
         code: ContractSkills.errNotFound,
       );
     }
@@ -527,7 +527,7 @@ class SkillsService {
       return _Reply(<String, Object?>{
         'ok': false,
         'error': (e.message ?? '').trim().isEmpty
-            ? '技能通道调用失败（${e.code}）。'
+            ? 'Не удалось вызвать канал навыков (${e.code}).'
             : e.message,
         'code': e.code,
       });
@@ -664,5 +664,5 @@ class SkillsService {
   }
 
   static const String _channelMissingMessage =
-      '当前版本的应用没有提供技能通道（旧版本宿主），读不到工作区里的用户技能；内置技能仍可查看。升级 App 后可管理自定义技能。';
+      'Эта версия приложения не поддерживает канал навыков (устаревший хост): пользовательские навыки рабочей области недоступны. Встроенные навыки можно просматривать. Обновите приложение, чтобы управлять пользовательскими навыками.';
 }

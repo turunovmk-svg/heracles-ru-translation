@@ -231,7 +231,7 @@ void main() {
 
       final ok = await store.deleteSession('s1791611999999');
       expect(ok, isFalse);
-      expect(store.lastError, contains('不存在'));
+      expect(store.lastError, contains('не найдена'));
       expect(files, equals(before), reason: '不存在的会话不许触发任何删除副作用');
     });
 
@@ -349,7 +349,7 @@ void main() {
 
       final ok = await store.deleteSession('../evil');
       expect(ok, isTrue, reason: '坏会话仍可从索引移除（否则 UI 永远卡着它）');
-      expect(store.lastError, contains('非法'),
+      expect(store.lastError, contains('недопустим'),
           reason: '必须如实记"id 非法、文件未删"，不能静默');
       // ★ 一个文件都不许少（除了被删会话自己的 index 行）
       expect(files.containsKey('/ws/.heracles/memory/evil.jsonl'), isTrue);

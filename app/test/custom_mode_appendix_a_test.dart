@@ -96,31 +96,31 @@ void main() {
     );
 
     expect(find.text('报价对比 · v1.0.0'), findsOneWidget);
-    expect(find.text('保存并启用'), findsOneWidget);
+    expect(find.text('Сохранить и включить'), findsOneWidget);
 
     // 预览态输入负价格 → 拒绝
     await tester.enterText(find.byType(TextField).at(0), '坏商家');
     await tester.enterText(find.byType(TextField).at(1), '-5');
-    await tester.tap(find.text('添加'));
+    await tester.tap(find.text('Добавить'));
     await tester.pump();
-    expect(find.textContaining('不能小于 0'), findsOneWidget);
+    expect(find.textContaining('Значение не может быть меньше 0'), findsOneWidget);
 
     // 预览态输入 10 / 2 / 2 → 两条并列最低高亮，且未污染真实存储
     for (final item in [('A', '10'), ('B', '2'), ('C', '2')]) {
       await tester.enterText(find.byType(TextField).at(0), item.$1);
       await tester.enterText(find.byType(TextField).at(1), item.$2);
-      await tester.tap(find.text('添加'));
+      await tester.tap(find.text('Добавить'));
       await tester.pump();
     }
-    expect(find.text('最低'), findsNWidgets(2));
+    expect(find.text('Минимум'), findsNWidgets(2));
     expect(CustomModeStore.instance.installedFeatures, isEmpty);
 
-    // 点击「保存并启用」
-    await tester.ensureVisible(find.text('保存并启用'));
+    // Нажимаем «Сохранить и включить»
+    await tester.ensureVisible(find.text('Сохранить и включить'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('保存并启用'));
+    await tester.tap(find.text('Сохранить и включить'));
     await tester.pump();
-    expect(find.text('已保存并启用'), findsOneWidget);
+    expect(find.text('Сохранено и включено'), findsOneWidget);
     expect(CustomModeStore.instance.sidebarFeatures.length, 1);
 
     // 验证侧边栏动态挂载「报价对比」
@@ -162,18 +162,18 @@ void main() {
         ),
       ),
     );
-    expect(find.byTooltip('语音输入'), findsOneWidget);
+    expect(find.byTooltip('Голосовой ввод'), findsOneWidget);
 
     // 隐藏语音输入
     final hideRes = store.hideBuiltinEntry('builtin.voice_input');
     expect(hideRes.ok, isTrue);
     await tester.pump();
-    expect(find.byTooltip('语音输入'), findsNothing);
+    expect(find.byTooltip('Голосовой ввод'), findsNothing);
 
     // 恢复语音输入
     store.restoreBuiltinEntry('builtin.voice_input');
     await tester.pump();
-    expect(find.byTooltip('语音输入'), findsOneWidget);
+    expect(find.byTooltip('Голосовой ввод'), findsOneWidget);
   });
 
   test('变更记录撤销、版本回退保留数据与安全模式生效', () {

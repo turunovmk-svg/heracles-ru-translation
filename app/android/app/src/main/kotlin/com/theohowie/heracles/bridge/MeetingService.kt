@@ -8,6 +8,8 @@ import android.os.PowerManager
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
+internal fun meetingServiceFailureMessage() = "Не удалось выполнить команду службы встречи"
+
 class MeetingService : Service() {
     companion object {
         private const val CHANNEL = "heracles/meeting"
@@ -29,7 +31,7 @@ class MeetingService : Service() {
                         }
                         result.success(null)
                     } catch (e: RuntimeException) {
-                        result.error("meeting_service", e.message, null)
+                        result.error("meeting_service", meetingServiceFailureMessage(), null)
                     }
                 }
             }
@@ -50,7 +52,7 @@ class MeetingService : Service() {
         val progress = intent?.getStringExtra("progress").orEmpty()
         val english = progress.startsWith("en|")
         manager.createNotificationChannel(NotificationChannel(
-            CHANNEL, if (english) "Meeting progress" else "会议进度", NotificationManager.IMPORTANCE_LOW
+            CHANNEL, if (english) "Прогресс встречи" else "Прогресс встречи", NotificationManager.IMPORTANCE_LOW
         ))
         val mode = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         fun action(name: String, label: String) = Notification.Action.Builder(
@@ -63,10 +65,10 @@ class MeetingService : Service() {
         }
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(if (english) "Heracles · Meeting in progress" else "Heracles · 会议进行中")
+            .setContentTitle(if (english) "Heracles · встреча идёт" else "Heracles · встреча идёт")
             .setContentText(progress.removePrefix("en|"))
             .setContentIntent(open).setOnlyAlertOnce(true).setOngoing(true)
-            .addAction(action("pause", if (english) "Pause" else "暂停")).addAction(action("stop", if (english) "Stop" else "停止")).build()
+            .addAction(action("pause", if (english) "Пауза" else "Пауза")).addAction(action("stop", if (english) "Остановить" else "Остановить")).build()
         startForeground(ID, notification)
         if (wake?.isHeld != true) {
             wake = (getSystemService(POWER_SERVICE) as PowerManager)

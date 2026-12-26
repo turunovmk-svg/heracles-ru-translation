@@ -207,7 +207,7 @@ void main() {
     final reason = failed.single.reason;
     expect(
       reason,
-      anyOf(contains('思考'), contains('正文'), contains('工具调用')),
+      anyOf(contains('размышления'), contains('ответа'), contains('инструментов')),
       reason: '理由必须说清"模型只输出思考、没有动手"，而不是含糊的未知错误；实际=$reason',
     );
   });

@@ -365,9 +365,9 @@ void main() {
       final failed = events.whereType<HeraclesFailed>();
       expect(failed, isNotEmpty,
           reason: '★ 预算超限必须以失败收尾，不能悄悄停（UI 会以为任务正常结束）');
-      expect(failed.single.reason, contains('上限'),
+      expect(failed.single.reason, contains('Достигнут лимит'),
           reason: '要说清是"到了上限"，不是"检测到循环"（那是另一种终止）');
-      expect(failed.single.reason, contains('未完成'),
+      expect(failed.single.reason, contains('задача не завершена'),
           reason: '必须明确告诉用户任务没做完');
     });
 

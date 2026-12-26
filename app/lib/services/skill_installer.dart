@@ -108,14 +108,14 @@ Map<String, String> readZipEntries(Uint8List bytes) {
     }
   }
   if (eocd == null) {
-    throw const FormatException('不是有效的 zip 文件（找不到目录区）');
+    throw const FormatException('Это не корректный ZIP-файл: каталог записей не найден');
   }
   final count = _u16(bytes, eocd + 10);
   var offset = _u32(bytes, eocd + 16);
 
   for (var n = 0; n < count; n++) {
     if (_u32(bytes, offset) != 0x02014b50) {
-      throw const FormatException('zip 目录项损坏');
+      throw const FormatException('Повреждена запись каталога ZIP');
     }
     final method = _u16(bytes, offset + 10);
     final compSize = _u32(bytes, offset + 20);
@@ -133,7 +133,7 @@ Map<String, String> readZipEntries(Uint8List bytes) {
 
     // 本地文件头：长度可能不同（数据描述符），按本地头算数据起点。
     if (_u32(bytes, localOffset) != 0x04034b50) {
-      throw FormatException('zip 本地文件头损坏：$name');
+      throw FormatException('Повреждён локальный заголовок ZIP-файла: $name');
     }
     final lNameLen = _u16(bytes, localOffset + 26);
     final lExtraLen = _u16(bytes, localOffset + 28);
@@ -151,7 +151,7 @@ Map<String, String> readZipEntries(Uint8List bytes) {
           allowMalformed: true,
         );
       default:
-        throw FormatException('zip 里的 $name 用了不支持的压缩方式（$method）');
+        throw FormatException('Файл $name в ZIP использует неподдерживаемый метод сжатия ($method)');
     }
   }
   return out;
@@ -180,11 +180,11 @@ class SkillInstaller {
     if (skillsRoot.trim().isEmpty) {
       return const SkillInstallOutcome(
         ok: false,
-        message: '拿不到技能目录（宿主未返回全局技能路径）',
+        message: 'Не удалось получить каталог навыков: хост не вернул глобальный путь',
       );
     }
     if (files.isEmpty) {
-      return const SkillInstallOutcome(ok: false, message: '没有选择任何文件');
+      return const SkillInstallOutcome(ok: false, message: 'Файлы не выбраны');
     }
 
     // ---- 1) 读内容（zip 解包 / 文本直读）----
@@ -197,7 +197,7 @@ class SkillInstaller {
           final bytes = await File(f.path).readAsBytes();
           final entries = readZipEntries(bytes);
           if (entries.isEmpty) {
-            readErrors.add('${f.name}: zip 里没有文件');
+            readErrors.add('${f.name}: в ZIP нет файлов');
             continue;
           }
           packageFiles.addAll(entries.entries
@@ -208,14 +208,14 @@ class SkillInstaller {
           packageFiles.add(SkillPackageFile(f.name, text));
         }
       } catch (e) {
-        readErrors.add('${f.name}: 读取失败（${_short(e)}）');
+        readErrors.add('${f.name}: не удалось прочитать (${_short(e)})');
       }
     }
 
     if (packageFiles.isEmpty) {
       return SkillInstallOutcome(
         ok: false,
-        message: '一个文件都没读出来',
+        message: 'Не удалось прочитать ни одного файла',
         errors: readErrors,
       );
     }
@@ -250,13 +250,13 @@ class SkillInstaller {
     if (skillsRoot.trim().isEmpty) {
       return const SkillInstallOutcome(
         ok: false,
-        message: '拿不到技能目录（宿主未返回全局技能路径）',
+        message: 'Не удалось получить каталог навыков: хост не вернул глобальный путь',
       );
     }
     if (packageFiles.isEmpty) {
       return SkillInstallOutcome(
         ok: false,
-        message: '没有可安装的技能文件',
+        message: 'Нет файлов навыков для установки',
         errors: readErrors,
       );
     }
@@ -265,7 +265,7 @@ class SkillInstaller {
     if (!parsed.ok) {
       return SkillInstallOutcome(
         ok: false,
-        message: parsed.error ?? '认不出这是技能包',
+        message: parsed.error ?? 'Не удалось распознать пакет навыка',
         format: parsed.format,
         errors: readErrors,
       );
@@ -283,7 +283,7 @@ class SkillInstaller {
       for (final extra in parsed.extraFiles) {
         final safe = _safeRelative(extra);
         if (safe == null) {
-          readErrors.add('$extra: 跳过（非法路径）');
+          readErrors.add('$extra: пропущено (недопустимый путь)');
           continue;
         }
         final target = File('${dir.path}/$safe');
@@ -297,7 +297,7 @@ class SkillInstaller {
     } catch (e) {
       return SkillInstallOutcome(
         ok: false,
-        message: '写入技能目录失败（${_short(e)}）',
+        message: 'Не удалось записать в каталог навыков (${_short(e)})',
         format: parsed.format,
         errors: readErrors,
       );
@@ -305,7 +305,7 @@ class SkillInstaller {
 
     return SkillInstallOutcome(
       ok: true,
-      message: '已装上「${skill.name}」',
+      message: 'Навык «${skill.name}» установлен',
       installedName: skill.name,
       installedDir: dir.path,
       format: parsed.format,

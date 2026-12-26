@@ -15,12 +15,13 @@ List<Tool> buildBrowserTools(ToolFactory f, Capabilities caps) {
   return [
     f.build(
       name: 'browser_action',
-      description: '操控内置浏览器及读 JS 报错。',
+      description: '浏览器操作/JS 错误。',
       parameters: const <String, dynamic>{
         'type': 'object',
         'properties': <String, dynamic>{
           'action': {
             'type': 'string',
+            'description': '动作。',
             'enum': [
               'navigate',
               'click',
@@ -31,10 +32,10 @@ List<Tool> buildBrowserTools(ToolFactory f, Capabilities caps) {
               'console_logs',
             ],
           },
-          'url': {'type': 'string'},
-          'selector': {'type': 'string'},
-          'text': {'type': 'string'},
-          'direction': {'type': 'string'},
+          'url': {'type': 'string', 'description': 'URL。'},
+          'selector': {'type': 'string', 'description': 'CSS 选择器。'},
+          'text': {'type': 'string', 'description': '文本。'},
+          'direction': {'type': 'string', 'description': '滚动方向。'},
         },
         'required': ['action'],
       },

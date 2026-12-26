@@ -75,7 +75,7 @@ class VoiceInputController extends ChangeNotifier {
     final voice = VoiceModelController.shared();
     if (asrConfig.isCloud) {
       if (!asrConfig.isConfigured) {
-        toast('请先在 设置 → 语音识别 配置${asrConfig.kind.label}凭据');
+        toast('Сначала настройте учётные данные ${asrConfig.kind.label}: Настройки → Распознавание речи');
         return;
       }
     } else {
@@ -84,7 +84,7 @@ class VoiceInputController extends ChangeNotifier {
       VoiceModelController.registerEngineRelease(_releaseStreamingEngine);
       // ★ T0-2 真卸载闸门：用户卸载过 ⇒ 明确人话提示，**不录音、不解压、不转写**。
       if (voice.voiceUninstalled || !voice.voiceEnabled) {
-        toast('语音模型已卸载：设置 → 语音识别 里可重新安装');
+        toast('Голосовая модель удалена. Переустановите её: Настройки → Распознавание речи');
         return;
       }
       // ★ 每次点麦克风都重新看一次磁盘：模型可能在设置页刚下完、或某处被
@@ -100,7 +100,7 @@ class VoiceInputController extends ChangeNotifier {
         final ensured = await voice.ensureStreamingReady();
         // 双保险：解压期间用户可能刚好点了卸载。
         if (ensured.uninstalled) {
-          toast('语音模型已卸载：设置 → 语音识别 里可重新安装');
+          toast('Голосовая модель удалена. Её можно установить снова в «Настройки → Распознавание речи»');
           return;
         }
       }
@@ -112,14 +112,14 @@ class VoiceInputController extends ChangeNotifier {
       final wholeReady = voice.installed && voice.engineReady;
       if (!streamingReady && !wholeReady) {
         if (!voice.installed) {
-          toast('先下载语音模型：设置 → 语音识别');
+          toast('Сначала загрузите голосовую модель: Настройки → Распознавание речи');
           return;
         }
         if (voice.prepareError != null) {
           toast(voice.prepareError!);
         } else {
           if (!voice.preparing) unawaited(voice.prepareEngine());
-          toast('语音模型正在准备，稍候再点麦克风');
+          toast('Голосовая модель подготавливается. Подождите и нажмите на микрофон ещё раз.');
         }
         return;
       }
@@ -136,17 +136,17 @@ class VoiceInputController extends ChangeNotifier {
     final perms = await bridge.devicePermissions();
     if (perms['microphone'] != 'granted') {
       await bridge.requestPermission('microphone');
-      toast('请先允许麦克风权限，再点一次麦克风');
+      toast('Разрешите доступ к микрофону, затем нажмите на него ещё раз.');
       return;
     }
 
     final started = await bridge.startVoiceRecord();
     if (started == null) {
-      toast('录音不可用：宿主未实现录音桥');
+      toast('Запись недоступна: приложение не поддерживает аудиомост');
       return;
     }
     if (started['ok'] == false) {
-      toast('录音失败：${started['error'] ?? '未知原因'}');
+      toast('Не удалось записать звук: ${started['error'] ?? 'причина неизвестна'}');
       return;
     }
     phase = VoiceInputPhase.recording;
@@ -162,8 +162,8 @@ class VoiceInputController extends ChangeNotifier {
     );
     toast(
       streamed
-          ? '录音中，再点一次麦克风结束'
-          : '录音中（流式不可用，用整段识别），再点一次麦克风结束',
+          ? 'Идёт запись. Нажмите на микрофон ещё раз, чтобы завершить.'
+          : 'Идёт запись (потоковое распознавание недоступно, будет использована запись целиком). Нажмите на микрофон ещё раз, чтобы завершить.',
     );
     _maxTimer?.cancel();
     _maxTimer = Timer(const Duration(seconds: 60), () {
@@ -212,14 +212,14 @@ class VoiceInputController extends ChangeNotifier {
       },
       onUnavailable: (reason) {
         // 旧包/通道报错：如实提示一次，停录时自然走整段识别。
-        toast('流式不可用，用整段识别');
+        toast('Потоковое распознавание недоступно; будет использована запись целиком.');
       },
     );
     try {
       await runner.start();
     } catch (_) {
       await runner.dispose();
-      toast('流式不可用，用整段识别');
+      toast('Потоковый режим недоступен; используется распознавание всей записи');
       return false;
     }
     // 加载期间已经判不可用（事件通道立刻报错）⇒ 也不接管本次录音。
@@ -248,11 +248,11 @@ class VoiceInputController extends ChangeNotifier {
     try {
       final stopped = await AgentBridge().stopVoiceRecord();
       if (stopped == null) {
-        toast('录音不可用：宿主未实现录音桥');
+        toast('Запись звука недоступна: хост не реализовал аудиомост');
         return;
       }
       if (stopped['ok'] == false) {
-        toast('${stopped['error'] ?? '录音失败'}');
+        toast('${stopped['error'] ?? 'Не удалось записать звук'}');
         return;
       }
       wavPath = (stopped['path'] as String?) ?? '';
@@ -261,7 +261,7 @@ class VoiceInputController extends ChangeNotifier {
         // 等解码器把尾音解完（内部有兜底超时，不会卡住 UI）。
         final finalText = (await runner.stop()).trim();
         if (finalText.isEmpty) {
-          toast('没听清，请再试一次');
+          toast('Не удалось разобрать речь. Попробуйте ещё раз.');
         } else if (!AgentBridge.hasVoicePartialListener) {
           // 前端还没接草稿展示 ⇒ 代填，保证"点麦克风就能出字"不回归。
           // 前端接上 `AgentBridge.voicePartials` 后自动不再代填（避免双写）。
@@ -273,26 +273,26 @@ class VoiceInputController extends ChangeNotifier {
         final voice = VoiceModelController.shared();
         // T0-2：卸载后即使残留 WAV 也绝不转写（VoiceAsr 里还有一道硬闸）。
         if (voice.voiceUninstalled || !voice.voiceEnabled) {
-          toast('语音模型已卸载：设置 → 语音识别 里可重新安装');
+          toast('Голосовая модель удалена. Её можно установить снова в «Настройки → Распознавание речи»');
           return;
         }
         if (!voice.installed || !voice.engineReady) {
-          toast('流式不可用，且整段识别模型未准备');
+          toast('Потоковое распознавание недоступно, а модель распознавания целой записи не готова.');
           return;
         }
         if (wavPath.isEmpty) {
-          toast('录音失败：没拿到录音文件');
+          toast('Не удалось записать звук: аудиофайл не получен.');
           return;
         }
         final text = await VoiceAsr.transcribeWav(wavPath);
         if (text.isEmpty) {
-          toast('没听清，请再试一次');
+          toast('Не удалось разобрать речь. Попробуйте ещё раз.');
         } else {
           insertTextAtCursor(target, text);
         }
       }
     } catch (e) {
-      toast('识别失败：$e');
+      toast('Ошибка распознавания: $e');
     } finally {
       _stopping = false;
       if (wavPath.isNotEmpty) {

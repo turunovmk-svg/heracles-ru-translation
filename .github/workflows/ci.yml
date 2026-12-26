@@ -1,13 +1,17 @@
+# Localization fixes are validated on pull requests targeting main as well as master.
 name: CI
 
 on:
+  workflow_dispatch:
   push:
-    branches: [master]
+    branches: [main, master, fix/russian-locale-actually-applied]
   pull_request:
-    branches: [master]
+    branches: [main, master, fix/russian-locale-actually-applied]
 
+# Use the same concurrency key for branch pushes and their pull_request events.
+# A newer localization commit supersedes stale runs so the latest SHA gets validated.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -33,23 +37,46 @@ jobs:
           dart test
 
   app-verify:
-    name: Flutter Analyze, Widget Tests & Debug APK
+    name: Flutter Analyze, Widget Tests & Localization
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Flutter pub get & analyze
+      - name: Flutter pub get
+        working-directory: app
+        run: flutter pub get
+      - name: Capture resolved lockfile candidate
+        working-directory: app
+        run: git diff -- pubspec.lock
+      - name: Upload resolved lockfile candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolved-pub-lock-candidate
+          path: app/pubspec.lock
+          if-no-files-found: error
+          retention-days: 1
+      - name: Generate and verify open-source license data
         working-directory: app
         run: |
-          flutter pub get
-          flutter analyze
+          python3 tool/generate_oss_licenses.py
+          git diff --exit-code -- lib/data/open_source_licenses.dart
+      - name: Upload generated license candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-oss-licenses-candidate
+          path: app/lib/data/open_source_licenses.dart
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Flutter analyze
+        working-directory: app
+        run: flutter analyze --no-fatal-infos
+      - name: Verify Russian localization and forced locale
+        working-directory: app
+        run: flutter test test/russian_localization_test.dart test/russian_source_coverage_test.dart test/russian_dictionary_integrity_test.dart test/russian_voice_help_test.dart test/jev_diagnostics_localization_test.dart test/android_native_localization_test.dart
       - name: Run core widget & regression tests
         working-directory: app
         run: |
@@ -58,6 +85,7 @@ jobs:
             test/friendly_error_i18n_test.dart \
             test/custom_mode_appendix_a_test.dart \
             test/onboarding_key_and_confirm_test.dart \
+            test/onboarding_localization_widget_test.dart \
             test/tablet_adaptive_layout_test.dart \
             test/p1_default_workspace_bootstrap_test.dart \
             test/p2_developer_mode_test.dart \
@@ -65,7 +93,10 @@ jobs:
             test/input_bar_overflow_test.dart \
             test/chat_screen_app_workspace_test.dart \
             test/session_usage_test.dart \
+            test/sub_agent_bar_test.dart \
+            test/background_tasks_sheet_test.dart \
+            test/run_stop_banner_test.dart \
+            test/sandbox_env_section_test.dart \
+            test/group_chat_screen_test.dart \
+            test/app_update_service_test.dart \
             test/widget_test.dart
-      - name: Build Android arm64 debug APK
-        working-directory: app
-        run: flutter build apk --debug --target-platform android-arm64

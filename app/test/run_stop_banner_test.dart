@@ -26,7 +26,7 @@ void main() {
   RunStopInfo info({
     int? spent = 127969,
     int? limit = 0,
-    bool canContinue = false,
+    bool? canContinue = false,
     String reason = 'network',
   }) =>
       RunStopInfo(
@@ -38,6 +38,23 @@ void main() {
         canContinue: canContinue,
       );
 
+  test('unknown run failure summaries never leak foreign-language text', () {
+    for (final raw in ['RuntimeError: obscure failure', '未知异常错误']) {
+      final summary = humanizeRunFailure(raw);
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(summary), isFalse);
+      expect(RegExp(r'[\u0400-\u04ff]').hasMatch(summary), isTrue);
+      expect(summary.toLowerCase(), isNot(contains('backend')));
+    }
+  });
+
+  test('stop banner fallback reasons are fully Russian', () {
+    expect(humanizeRunFailure(''), 'Запуск завершился ошибкой: причина не указана');
+    expect(
+      info(canContinue: null).continueDisabledReason,
+      'Система не сообщила, можно ли продолжить',
+    );
+  });
+
   testWidgets('上限 0 ⇒ 只写「已用 N tokens」，不写「上限 0」', (tester) async {
     await tester.pumpWidget(wrap(RunStopBanner(
       info: info(limit: 0),
@@ -45,8 +62,8 @@ void main() {
       onDismiss: () {},
     )));
 
-    expect(find.textContaining('已用 127969'), findsOneWidget);
-    expect(find.textContaining('上限 0'), findsNothing,
+    expect(find.textContaining('Использовано токенов: 127969'), findsOneWidget);
+    expect(find.textContaining('лимит 0'), findsNothing,
         reason: '上限没读到就是没读到，不许写成 0');
   });
 
@@ -56,7 +73,7 @@ void main() {
       onContinue: () {},
       onDismiss: () {},
     )));
-    expect(find.textContaining('已用 127969 / 上限 500000'), findsOneWidget);
+    expect(find.textContaining('Использовано 127969 / лимит 500000'), findsOneWidget);
   });
 
   testWidgets('不支持续跑 + 提供重试 ⇒ 出现「重试」按钮，点了回调', (tester) async {

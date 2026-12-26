@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../models/jev.dart';
 import '../services/jev_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import '../theme/pressable.dart';
@@ -145,30 +146,24 @@ JevHintKind jevHintKindOf(JevDiagnostics d) {
 /// 分类文案（每类都写清下一步查什么；失败绝不画成成功）。
 String jevHintCopy(JevHintKind kind) => switch (kind) {
   JevHintKind.paramShape =>
-    '参数形状不对：请求体要按文档用 state + questions 形状（应用已按文档'
-        '发送），题数 1–16 道、请求体 ≤1MiB。仍反复出现时把 traceId 与'
-        '原始响应体一并报给平台。',
+    tr('参数形状不对：请求体要按文档用 state + questions 形状（应用已按文档发送），题数 1–16 道、请求体 ≤1MiB。仍反复出现时把 traceId 与原始响应体一并报给平台。'),
   JevHintKind.upstreamLimit =>
-    '上游限制：平台侧限流、容量或请求体积超限 —— 稍后重试或缩短输入；'
-        '反复出现时带 traceId 找平台。',
+    tr('上游限制：平台侧限流、容量或请求体积超限 —— 稍后重试或缩短输入；反复出现时带 traceId 找平台。'),
   JevHintKind.modelPermission =>
-    '模型权限：账号可能没有 $kJevDefaultModel 的调用权限（「获取可用模型」'
-        '的目录里查不到它时尤其可能）。',
+    tr('模型权限：账号可能没有 {model} 的调用权限（「获取可用模型」的目录里查不到它时尤其可能）。', args: {'model': kJevDefaultModel}),
   JevHintKind.auth =>
-    '鉴权失败：密钥无效、过期或没填 —— 检查 API 密钥（sk_ 开头）。'
-        '平台先验鉴权再验参数，所以密钥不对时看不到 422（无 Key 三发全 401）。',
+    tr('鉴权失败：密钥无效、过期或没填 —— 检查 API 密钥（sk_ 开头）。平台先验鉴权再验参数，所以密钥不对时看不到 422（无 Key 三发全 401）。'),
   JevHintKind.endpoint =>
-    '端点不对（404）：推荐 https://tokenrhythm.studio/v1/decision，'
-        '或填到 https://tokenrhythm.studio/v1 让应用自动补 /decision。',
+    tr('端点不对（404）：推荐 https://tokenrhythm.studio/v1/decision，或填到 https://tokenrhythm.studio/v1 让应用自动补 /decision。'),
   JevHintKind.none => '',
 };
 
 /// 422 的三类常见原因 —— 三类都要列出来，避免把 422 说成单一原因
 /// （平台文档：422 = 参数形状 / 上游限制；无 Key 时鉴权先于校验 ⇒ 401）。
 const String kJev422Categories =
-    '422 三类常见原因：① 参数形状（state + questions 报文形状）'
-    ' ② 上游限制（题数 >16 / 请求体 >1MiB / 上游过载、限流）'
-    ' ③ 模型权限（账号没有 $kJevDefaultModel 的权限）';
+    'Три частые причины HTTP 422: ① неверный формат параметров (структура state + questions)'
+    ' ② ограничения сервера (более 16 вопросов / тело запроса >1 MiB / перегрузка или лимиты)'
+    ' ③ права модели (у аккаунта нет доступа к {model})';
 
 /// 结果区默认那一行结论（成功/失败都只一行，技术细节收进「详情」）。
 String jevOutcomeHeadline(JevTestReport r) {
@@ -176,26 +171,26 @@ String jevOutcomeHeadline(JevTestReport r) {
     final res = r.result!;
     final pct = (res.confidence * 100).toStringAsFixed(0);
     final sec = (res.diagnostics.elapsedMs / 1000).toStringAsFixed(1);
-    return '连接成功：决策服务返回「${res.recommended ? tr('是') : '否'}」，'
-        '置信度 $pct% · 耗时 $sec 秒';
+    return tr('连接成功：决策服务返回「{decision}」，置信度 {pct}% · 耗时 {sec} 秒',
+        args: {'decision': res.recommended ? tr('是') : tr('否'), 'pct': pct, 'sec': sec});
   }
   final d = r.diagnostics;
   final status = d?.httpStatus;
   final kind = d == null ? JevHintKind.none : jevHintKindOf(d);
   final label = switch (kind) {
-    JevHintKind.paramShape => '参数形状不符合平台要求',
-    JevHintKind.upstreamLimit => '上游限制',
-    JevHintKind.modelPermission => '模型权限不足',
-    JevHintKind.auth => '密钥无效或未授权',
-    JevHintKind.endpoint => '接口地址不对',
+    JevHintKind.paramShape => tr('参数形状不符合平台要求'),
+    JevHintKind.upstreamLimit => tr('上游限制'),
+    JevHintKind.modelPermission => tr('模型权限不足'),
+    JevHintKind.auth => tr('密钥无效或未授权'),
+    JevHintKind.endpoint => tr('接口地址不对'),
     JevHintKind.none => '',
   };
   final reason = r.failureMessage?.trim() ?? '';
   if (status == null) {
-    if (label.isNotEmpty) return '连接失败：$label';
-    return reason.isEmpty ? tr('连接失败') : '连接失败：$reason';
+    if (label.isNotEmpty) return tr('连接失败：{label}', args: {'label': label});
+    return reason.isEmpty ? tr('连接失败') : tr('连接失败：{reason}', args: {'reason': trUserMessage(reason)});
   }
-  final head = '连接失败（HTTP $status）';
+  final head = tr('连接失败（HTTP {status}）', args: {'status': status});
   return label.isEmpty ? head : '$head：$label';
 }
 
@@ -205,22 +200,22 @@ List<String> jevDiagnosticLines(JevTestReport r) {
   final d = r.diagnostics;
   if (d == null) {
     return [
-      '请求 URL：${r.endpoint.trim().isEmpty ? '—' : r.endpoint}',
-      'HTTP 码：—（请求没有发出：${r.failureMessage ?? tr('本地前置检查未通过')}）',
-      'traceId：（无）',
+      'URL запроса: ${r.endpoint.trim().isEmpty ? '—' : r.endpoint}',
+      'Код HTTP: — (запрос не отправлен: ${trUserMessage(r.failureMessage ?? tr('本地前置检查未通过'))})',
+      'traceId: (нет)',
     ];
   }
   final transport = d.transportError;
   final statusText = d.httpStatus != null
       ? '${d.httpStatus}'
-      : '—（没有拿到 HTTP 响应${transport == null ? '' : '：$transport'}）';
+      : '— (HTTP-ответ не получен${transport == null ? '' : ': ${trUserMessage(transport)}'})';
   return [
-    '请求 URL：${d.resolvedEndpoint.trim().isEmpty ? '—' : d.resolvedEndpoint}',
-    'HTTP 码：$statusText',
-    '耗时：${(d.elapsedMs / 1000).toStringAsFixed(1)} 秒',
-    'code：${d.serverCode ?? '—'}',
-    'message：${d.serverMessage ?? '—'}',
-    'traceId：${d.traceId ?? tr('（无）')}',
+    'URL запроса: ${d.resolvedEndpoint.trim().isEmpty ? '—' : d.resolvedEndpoint}',
+    'Код HTTP: $statusText',
+    'Время: ${(d.elapsedMs / 1000).toStringAsFixed(1)} с',
+    'Код сервера: ${d.serverCode ?? '—'}',
+    'Сообщение сервера: ${trUserMessage(d.serverMessage ?? '—')}',
+    'traceId: ${d.traceId ?? tr('（无）')}',
   ];
 }
 
@@ -238,22 +233,22 @@ bool jevRawBodyTruncated(String body) => body.length > kJevRawBodyLimit;
 
 /// 「被截断了」的显式标注（展示与复制共用）。
 String jevRawBodyTruncationNote(String body) =>
-    '（原始响应体共 ${body.length} 字符，已截断到 $kJevRawBodyLimit）';
+    '(исходное тело ответа: ${body.length} символов; обрезано до $kJevRawBodyLimit)';
 
 /// 「复制详情」拷的纯文本：结论 + 固定行 + 原始响应体（截断标记）+ 提示。
 String jevDiagnosticsText(JevTestReport r) {
   final b = StringBuffer()
-    ..writeln('JEV 决策连接诊断')
-    ..writeln('结论：${jevOutcomeHeadline(r)}');
+    ..writeln('Диагностика подключения JEV')
+    ..writeln('Результат: ${jevOutcomeHeadline(r)}');
   for (final line in jevDiagnosticLines(r)) {
     b.writeln(line);
   }
   final body = r.diagnostics?.rawBody ?? '';
   if (body.trim().isEmpty) {
-    b.writeln('原始响应体：（无）');
+    b.writeln('Исходное тело ответа: (нет)');
   } else {
     b
-      ..writeln('原始响应体：')
+      ..writeln('Исходное тело ответа:')
       ..writeln(jevRawBodyPreview(body));
     if (jevRawBodyTruncated(body)) {
       b.writeln(jevRawBodyTruncationNote(body));
@@ -262,7 +257,7 @@ String jevDiagnosticsText(JevTestReport r) {
   final hint = jevHintCopy(
     r.diagnostics == null ? JevHintKind.none : jevHintKindOf(r.diagnostics!),
   );
-  if (hint.isNotEmpty) b.writeln('排障提示：$hint');
+  if (hint.isNotEmpty) b.writeln(tr('排障提示：{hint}', args: {'hint': hint}));
   return b.toString();
 }
 
@@ -386,7 +381,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
     final baseUrl = _urlCtrl.text.trim();
     final apiKey = _keyCtrl.text.trim();
     if (baseUrl.isEmpty) {
-      setState(() => _modelsError = '先填接口地址');
+      setState(() => _modelsError = 'Сначала укажите адрес API');
       return;
     }
     setState(() {
@@ -405,17 +400,17 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
         _modelCatalog = models;
         _catalogHint = models.contains(kJevDefaultModel)
             ? null
-            : '目录里没有 $kJevDefaultModel —— 这个密钥可能没有该模型的权限'
-                '（平台目录只回可用的模型）。';
+            : 'В каталоге нет модели $kJevDefaultModel — возможно, у ключа нет доступа к этой модели'
+                '(каталог платформы возвращает только доступные модели).';
       });
       if (!mounted) return;
-      showIosToast(context, '找到 ${models.length} 个模型，点一下填入');
+      showIosToast(context, tr('找到 {count} 个模型，点一下填入', args: {'count': models.length}));
     } on JevException catch (e) {
       if (!mounted) return;
-      setState(() => _modelsError = e.message);
+      setState(() => _modelsError = trUserMessage(e.message));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _modelsError = '$e');
+      setState(() => _modelsError = FriendlyError.format(e.toString()).message);
     } finally {
       if (mounted) setState(() => _loadingModels = false);
     }
@@ -435,7 +430,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
     final resolution = JevCloudClient.resolveEndpoint(baseUrl);
     if (baseUrl.isEmpty) {
       setState(() {
-        _preflightError = resolution.hint ?? tr('先填接口地址');
+        _preflightError = resolution.hint ?? 'Сначала укажите адрес API';
         _report = null;
       });
       return;
@@ -446,7 +441,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
       _report = null;
       _diagExpanded = false;
     });
-    const question = '连通性测试：路口信号灯为红色，前方有行人，现在是否应停车？';
+    const question = 'Проверка соединения: на перекрёстке красный сигнал, впереди пешеход. Нужно ли остановиться?';
     final probe = widget.decideProbe;
     try {
       final result = probe != null
@@ -488,7 +483,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
       setState(() {
         _report = JevTestReport(
           endpoint: resolution.url,
-          failureMessage: '$e',
+          failureMessage: FriendlyError.format(e.toString()).message,
         );
         _diagExpanded = false;
       });
@@ -541,7 +536,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
               _groupLabel(h, tr('云端')),
               _field(
                 h,
-                '接口地址',
+                'Адрес API',
                 _urlCtrl,
                 fieldKey: const ValueKey('jev-url-field'),
                 hint: tr('预置基元律动：https://tokenrhythm.studio/v1/decision'),
@@ -553,7 +548,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
               const SizedBox(height: HSpace.md),
               _field(
                 h,
-                'API 密钥',
+                'API-ключ',
                 _keyCtrl,
                 fieldKey: const ValueKey('jev-key-field'),
                 hint: tr('平台密钥，sk_ 开头'),
@@ -572,7 +567,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
               const SizedBox(height: HSpace.md),
               _field(
                 h,
-                '模型',
+                'Модель',
                 _modelCtrl,
                 fieldKey: const ValueKey('jev-model-field'),
                 hint: tr('基元律动固定 NeoHorse-Jev-4B'),
@@ -651,7 +646,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
                   SizedBox(
                     width: 140,
                     child: IosButton(
-                      label: _testing ? tr('测试中…') : '测试连接',
+                      label: _testing ? tr('测试中…') : tr('测试连接'),
                       filled: false,
                       color: h.accent,
                       busy: _testing,
@@ -693,7 +688,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
     final resolution = JevCloudClient.resolveEndpoint(raw);
     final text = raw.isEmpty
         ? tr('将请求：POST （先填接口地址）')
-        : '将请求：POST ${resolution.url}';
+        : 'Будет отправлен запрос: POST ${resolution.url}';
     final hint = resolution.hint?.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -733,8 +728,8 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
         children: [
           if (wrong)
             Text(
-              '模型 ID 固定为 $kJevDefaultModel：平台只认这一个决策模型，'
-              '填别的会在发送时被强制纠正。',
+              'ID модели фиксирован: $kJevDefaultModel. Платформа принимает только эту модель принятия решений; '
+              'другой ID будет автоматически заменён перед отправкой.',
               key: const ValueKey('jev-model-fixed-warning'),
               style: TextStyle(fontSize: kBodySize, height: 1.45, color: warn),
             ),
@@ -787,7 +782,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
           if (d != null) ...[
             const SizedBox(height: 4),
             Text(
-              'traceId：${d.traceId ?? tr('（无）')}',
+              'traceId: ${d.traceId ?? tr('（无）')}',
               key: const ValueKey('jev-outcome-trace'),
               style: TextStyle(fontSize: kBodySize, height: 1.4, color: h.textFaint),
             ),
@@ -803,7 +798,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
           if (is422) ...[
             const SizedBox(height: 4),
             Text(
-              kJev422Categories,
+              kJev422Categories.replaceAll('{model}', kJevDefaultModel),
               key: const ValueKey('jev-422-categories'),
               style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
             ),
@@ -811,7 +806,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
           if (platformHint.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              '平台提示：$platformHint',
+              'Сообщение платформы: $platformHint',
               key: const ValueKey('jev-platform-hint'),
               style: TextStyle(fontSize: kBodySize, height: 1.5, color: h.textFaint),
             ),
@@ -822,7 +817,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
               IosTap(
                 onTap: () => setState(() => _diagExpanded = !_diagExpanded),
                 child: Text(
-                  _diagExpanded ? tr('收起') : '详情',
+                  _diagExpanded ? 'Свернуть' : 'Подробнее',
                   key: const ValueKey('jev-detail-toggle'),
                   style: TextStyle(fontSize: kBodySize, color: h.accent),
                 ),
@@ -865,7 +860,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
   Widget _rawBodyBlock(Hue h, JevDiagnostics? d) {
     final body = d?.rawBody ?? '';
     if (body.trim().isEmpty) {
-      return Text(tr('原始响应体：（无）'),
+      return Text('Исходное тело ответа: (нет)',
         key: const ValueKey('jev-raw-body-empty'),
         style: TextStyle(fontSize: kBodySize, height: 1.4, color: h.textDim),
       );
@@ -874,7 +869,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr('原始响应体：'),
+        Text('Исходное тело ответа:',
           style: TextStyle(fontSize: kBodySize, height: 1.4, color: h.textDim),
         ),
         if (truncated)
@@ -969,7 +964,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
                     const SizedBox(height: 1),
                     Text(
                       downloaded > 0
-                          ? '本机检测 · 已下载 $downloaded 个本地模型'
+                          ? 'Проверка устройства · загружено локальных моделей: $downloaded'
                           : tr('本机检测 · 本地模型下载与管理'),
                       style: TextStyle(fontSize: kBodySize, color: h.textFaint),
                     ),

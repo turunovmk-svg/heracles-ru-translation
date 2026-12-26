@@ -32,6 +32,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:heracles/i18n/l10n.dart';
+
 /// 目标状态。
 enum GoalStatus {
   /// 进行中：注入上下文 + 允许自动续轮。
@@ -354,7 +356,7 @@ String? recoverUserText(String raw) {
   if (t.isEmpty) return null;
 
   // ---- 目标模式注入：`## 当前任务目标 …` + `---` + 用户原话 ----
-  if (t.startsWith('## 当前任务目标')) {
+  if (t.startsWith('## Цель текущей задачи') || t.startsWith('## 当前任务目标')) {
     final sep = t.indexOf('\n---\n');
     if (sep < 0) return null;
     final rest = t.substring(sep + 5).trim();
@@ -362,21 +364,32 @@ String? recoverUserText(String raw) {
   }
 
   // ---- 技能注入：`## 本轮使用技能 …` + 技能全文 + `---` + 用户要求 ----
-  if (t.startsWith('## 本轮使用技能')) {
+  if (t.startsWith('## Навык для этого раунда') || t.startsWith('## 本轮使用技能')) {
     final sep = t.lastIndexOf('\n---\n');
     if (sep < 0) return null;
     final head = t.substring(0, sep);
-    final skillName = RegExp(r'## 本轮使用技能：(\S+)').firstMatch(head)?.group(1);
-    final rest = t.substring(sep + 5).trim();
+    final skillName = RegExp(r'## (?:Навык для этого раунда|本轮使用技能)[:：]\s*(\S+)').firstMatch(head)?.group(1);
+    var rest = t.substring(sep + 5).trim();
+    if (rest.startsWith('Пользовательские требования:')) {
+      rest = rest.substring('Пользовательские требования:'.length).trim();
+    } else if (rest.startsWith('用户定制需求：')) {
+      rest = rest.substring('用户定制需求：'.length).trim();
+    }
     if (skillName == null) return rest.isEmpty ? null : rest;
-    // 还原成用户实际下的命令：`/技能名 要求`
+    // Restore the user's original command: `/skill-name request`.
     return rest.isEmpty ? '/$skillName' : '/$skillName $rest';
   }
 
   // ---- `/plan` 的包装提示：还原成 `/plan 要求` ----
-  const planPrefix = '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。';
-  if (t.startsWith(planPrefix)) {
-    final rest = t.substring(planPrefix.length).trim();
+  const planPrefix = 'Сначала составьте план выполнения задачи и запишите его через write_todos, затем приступайте к работе.';
+  const legacyPlanPrefix = '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。';
+  if (t.startsWith(planPrefix) || t.startsWith(legacyPlanPrefix)) {
+    final prefix = t.startsWith(planPrefix) ? planPrefix : legacyPlanPrefix;
+    final rest = t.substring(prefix.length).trim();
+    if (rest.startsWith('Требования:')) {
+      final ask = rest.substring('Требования:'.length).trim();
+      return ask.isEmpty ? '/plan' : '/plan $ask';
+    }
     if (rest.startsWith('要求：')) {
       final ask = rest.substring('要求：'.length).trim();
       return ask.isEmpty ? '/plan' : '/plan $ask';
@@ -440,7 +453,7 @@ SessionGoal applyGoalDirective(SessionGoal goal, GoalDirective? directive) {
       criteria: nextCriteria,
       steps: nextSteps,
       status: used >= goal.maxRounds ? GoalStatus.paused : goal.status,
-      blockedReason: used >= goal.maxRounds ? '轮次预算用尽，等你决定' : '',
+      blockedReason: used >= goal.maxRounds ? 'Исчерпан лимит циклов; требуется ваше решение' : '',
     );
   }
 
@@ -468,8 +481,8 @@ SessionGoal applyGoalDirective(SessionGoal goal, GoalDirective? directive) {
       status: used >= goal.maxRounds ? GoalStatus.paused : GoalStatus.active,
       lastEvidence: evidence,
       blockedReason: !hasEvidence
-          ? '模型声称完成但没有给出证据，已按"未完成"处理'
-          : '还有步骤未完成，已按"未完成"处理',
+          ? 'Модель заявила о завершении без доказательств; задача считается незавершённой'
+          : 'Остались незавершённые шаги; задача считается незавершённой',
     );
   }
 
@@ -482,7 +495,7 @@ SessionGoal applyGoalDirective(SessionGoal goal, GoalDirective? directive) {
       lastEvidence: evidence,
       blockedReason: directive.blockedReason.isNotEmpty
           ? directive.blockedReason
-          : (evidence.isNotEmpty ? evidence : '模型报告无法继续'),
+          : (evidence.isNotEmpty ? evidence : 'Модель сообщила, что не может продолжить'),
     );
   }
 
@@ -493,7 +506,7 @@ SessionGoal applyGoalDirective(SessionGoal goal, GoalDirective? directive) {
     roundsUsed: used,
     status: used >= goal.maxRounds ? GoalStatus.paused : GoalStatus.active,
     lastEvidence: evidence,
-    blockedReason: used >= goal.maxRounds ? '轮次预算用尽，等你决定' : '',
+    blockedReason: used >= goal.maxRounds ? 'Исчерпан лимит циклов; требуется ваше решение' : '',
   );
 }
 
@@ -506,7 +519,7 @@ SessionGoal applyGoalDirective(SessionGoal goal, GoalDirective? directive) {
 /// 面板三处必须**同一个口径**，不允许各拼一份。
 String goalStepProgressLabel(SessionGoal g) {
   if (!g.hasSteps) return '';
-  return '进行中 ${g.activeSteps} · 待处理 ${g.pendingSteps} · 已完成 ${g.doneSteps}';
+  return '${tr('进行中')} ${g.activeSteps} · ${tr('待处理')} ${g.pendingSteps} · ${tr('已完成')} ${g.doneSteps}';
 }
 
 /// **目标上下文注入文本**（发给模型的那份，**不进用户气泡**）。
@@ -514,46 +527,47 @@ String goalStepProgressLabel(SessionGoal g) {
 /// 只描述"现在是什么状态、这轮要交付什么"，不写鼓励话（AGENTS：不要说明性文案）。
 String buildGoalPrompt(SessionGoal goal, {int round = 0}) {
   final b = StringBuffer()
-    ..writeln('## 当前任务目标（Goal Mode，状态：${_statusLabel(goal.status)}）')
-    ..writeln('目标：${goal.objective}')
-    ..writeln('轮次：${goal.roundsUsed}/${goal.maxRounds}');
+    ..writeln('## Цель текущей задачи (режим цели, статус: ${_statusLabel(goal.status)})')
+    ..writeln('Цель: ${goal.objective}')
+    ..writeln('Цикл: ${goal.roundsUsed}/${goal.maxRounds}')
+    ..writeln('Все объяснения для пользователя, шаги, критерии, доказательства и причины блокировки должны быть на русском. Метки GOAL_* и значения статусов оставьте без изменений.');
   if (goal.criteria.isNotEmpty) {
-    b.writeln('完成判据（全部满足才算完成）：');
+    b.writeln('Критерии завершения (необходимо выполнить все):');
     for (final c in goal.criteria) {
       b.writeln('- $c');
     }
   } else {
-    b.writeln('完成判据：**尚未定义** —— 本轮必须先给出可验证的判据'
-        '（GOAL_CRITERIA，用 | 分隔）。');
+    b.writeln('Критерии завершения: **ещё не заданы** — сначала укажите проверяемые критерии в этом цикле'
+        '(GOAL_CRITERIA, разделитель — |).');
   }
   if (goal.steps.isNotEmpty) {
-    b.writeln('步骤进度：');
+    b.writeln('Прогресс по шагам:');
     for (final s in goal.steps) {
       b.writeln('- ${s.done ? '[x]' : '[ ]'} ${s.text}');
     }
   } else {
-    b.writeln('步骤：**尚未拆分** —— 本轮先给步骤（GOAL_STEPS，用 | 分隔）。');
+    b.writeln('Шаги: **ещё не определены** — сначала перечислите шаги в этом цикле (GOAL_STEPS, разделитель — |).');
   }
   if (goal.blockedReason.isNotEmpty) {
-    b.writeln('上次卡点：${goal.blockedReason}');
+    b.writeln('Последняя причина блокировки: ${goal.blockedReason}');
   }
   b
     ..writeln()
-    ..writeln('本轮结束**必须**在回复最后输出（逐行，不要加别的修饰）：')
+    ..writeln('В конце ответа **обязательно** выведите следующие строки, по одной на строку, без дополнительного текста:')
     ..writeln('GOAL_STATUS: CONTINUE | DONE | BLOCKED')
-    ..writeln('GOAL_EVIDENCE: <支撑判定的证据：工具结果/文件路径/测试输出>')
-    ..writeln('GOAL_STEPS: [x] 已完成的步骤 | [ ] 未完成的步骤')
-    ..writeln('GOAL_BLOCKED: <仅 BLOCKED 时写原因>')
-    ..writeln('（DONE 必须有证据，且步骤全完成；否则会被判为未完成。）');
+    ..writeln('GOAL_EVIDENCE: <доказательства: результат инструмента/путь к файлу/вывод теста>')
+    ..writeln('GOAL_STEPS: [x] завершённые шаги | [ ] незавершённые шаги')
+    ..writeln('GOAL_BLOCKED: <причина только для BLOCKED>')
+    ..writeln('(Для DONE нужны доказательства и все завершённые шаги; иначе задача останется незавершённой.)');
   return b.toString();
 }
 
 /// 将目标状态映射为中文展示标签。
 String _statusLabel(GoalStatus s) => switch (s) {
-      GoalStatus.active => '进行中',
-      GoalStatus.paused => '已暂停',
-      GoalStatus.done => '已完成',
-      GoalStatus.cancelled => '已取消',
+      GoalStatus.active => 'В процессе',
+      GoalStatus.paused => 'Приостановлена',
+      GoalStatus.done => 'Завершена',
+      GoalStatus.cancelled => 'Отменена',
     };
 
 /// 目标存储（按会话持久化）。

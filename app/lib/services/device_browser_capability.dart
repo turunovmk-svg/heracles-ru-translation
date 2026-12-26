@@ -56,7 +56,7 @@ class DeviceBrowserCapability implements BrowserCapability {
     final d = activeDelegate;
     if (d == null) {
       return Future<CapabilityResult>.value(
-        const CapabilityFailure('内置浏览器尚未打开，请先打开「内置浏览器」后重试'),
+        const CapabilityFailure('Встроенный браузер не открыт. Откройте его и повторите попытку.'),
       );
     }
     return d.navigate(url);
@@ -67,7 +67,7 @@ class DeviceBrowserCapability implements BrowserCapability {
     final d = activeDelegate;
     if (d == null) {
       return Future<CapabilityResult>.value(
-        const CapabilityFailure('内置浏览器尚未打开'),
+        const CapabilityFailure('Встроенный браузер не открыт'),
       );
     }
     return d.click(selector);
@@ -78,7 +78,7 @@ class DeviceBrowserCapability implements BrowserCapability {
     final d = activeDelegate;
     if (d == null) {
       return Future<CapabilityResult>.value(
-        const CapabilityFailure('内置浏览器尚未打开'),
+        const CapabilityFailure('Встроенный браузер не открыт'),
       );
     }
     return d.inputText(selector, text);
@@ -89,7 +89,7 @@ class DeviceBrowserCapability implements BrowserCapability {
     final d = activeDelegate;
     if (d == null) {
       return Future<CapabilityResult>.value(
-        const CapabilityFailure('内置浏览器尚未打开'),
+        const CapabilityFailure('Встроенный браузер не открыт'),
       );
     }
     return d.scroll(direction);
@@ -100,7 +100,7 @@ class DeviceBrowserCapability implements BrowserCapability {
     final d = activeDelegate;
     if (d == null) {
       return Future<CapabilityResult>.value(
-        const CapabilityFailure('内置浏览器尚未打开'),
+        const CapabilityFailure('Встроенный браузер не открыт'),
       );
     }
     return d.readDom();
@@ -111,7 +111,7 @@ class DeviceBrowserCapability implements BrowserCapability {
     final d = activeDelegate;
     if (d == null) {
       return Future<CapabilityResult>.value(
-        const CapabilityFailure('内置浏览器尚未打开'),
+        const CapabilityFailure('Встроенный браузер не открыт'),
       );
     }
     return d.screenshot();
@@ -121,7 +121,7 @@ class DeviceBrowserCapability implements BrowserCapability {
   Future<CapabilityResult> readConsoleLogs() async {
     final logs = _logBuffer.snapshot();
     if (logs.isEmpty) {
-      return const CapabilitySuccess('当前没有捕获到 JS 控制台错误日志');
+      return const CapabilitySuccess('Ошибок консоли JavaScript пока нет');
     }
     return CapabilitySuccess(
       logs.join('\n'),

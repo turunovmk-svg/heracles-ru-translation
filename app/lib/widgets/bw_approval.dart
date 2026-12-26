@@ -190,15 +190,15 @@ class _FullAccessConfirmSheetState extends State<_FullAccessConfirmSheet> {
             ),
             const SizedBox(height: 6),
             for (final line in [
-              '· 直接删除、移动任意文件',
-              '· 执行任意命令',
-              '· 修改工作区之外的路径',
-              '· 以上操作都不再询问，且不可撤销',
+              '· Удалять и перемещать любые файлы',
+              '· Выполнять любые команды',
+              '· Изменять пути за пределами рабочей области',
+              '· Выполнять эти действия без подтверждения; отменить их нельзя',
             ])
               Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: Text(
-                  tr(line),
+                  line,
                   style:
                       TextStyle(fontSize: kBodySize, height: 1.5, color: h.textDim),
                 ),
@@ -284,9 +284,9 @@ Future<void> showApprovalModeSheet(
 }) async {
   final h = Hue.of(context);
   const descriptions = {
-    PermissionMode.manual: '删除、执行命令、修改工作区外的文件，每次都先问你。',
-    PermissionMode.workspaceAuto: '已授权工作区内的改动自动执行，区外操作仍然询问。',
-    PermissionMode.fullAccess: '所有操作直接执行，不再询问。',
+    PermissionMode.manual: 'Перед удалением файлов, выполнением команд и изменением файлов вне рабочей области ассистент каждый раз запрашивает подтверждение.',
+    PermissionMode.workspaceAuto: 'Изменения в разрешённой рабочей области выполняются автоматически; для действий за её пределами требуется подтверждение.',
+    PermissionMode.fullAccess: 'Все действия выполняются без дополнительных запросов подтверждения.',
   };
   final picked = await showModalBottomSheet<PermissionMode>(
     enableDrag: false,
@@ -316,7 +316,7 @@ Future<void> showApprovalModeSheet(
               _ApprovalModeRow(
                 h: h,
                 mode: mode,
-                description: tr(descriptions[mode]!),
+                description: descriptions[mode]!,
                 selected: mode == current,
                 onTap: () async {
                   if (mode != PermissionMode.fullAccess) {
@@ -638,7 +638,7 @@ enum ApprovalDecision { deny, once, always, stop, task }
 ///
 /// 关闭审批**就是**一次决定（按拒绝处理），必须说出来 ——
 /// 用户报的正是"弹层一关，模型就把这件事拒了，而我根本不知道"。
-const String kApprovalDismissedToast = '已按拒绝处理';
+const String kApprovalDismissedToast = 'Запрос закрыт и считается отклонённым';
 
 /// 审批请求弹窗：拒绝 / 允许一次 / 始终允许（可带「停止任务」）。
 ///
@@ -729,7 +729,7 @@ Future<void> _onApprovalBackPressed(
     destructive: true,
   );
   if (!discard || !sheetCtx.mounted) return;
-  showIosToast(sheetCtx, tr(kApprovalDismissedToast));
+  showIosToast(sheetCtx, kApprovalDismissedToast);
   Navigator.of(sheetCtx).pop(ApprovalDecision.deny);
 }
 
@@ -984,7 +984,7 @@ Future<bool> showBwConfirmSheet(
   required String title,
   String? message,
   required String confirmLabel,
-  String? cancelLabel = '取消',
+  String? cancelLabel = 'Отмена',
   bool destructive = false,
 }) async {
   final h = Hue.of(context);
@@ -1003,13 +1003,13 @@ Future<bool> showBwConfirmSheet(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              tr(title),
+              trIfNeeded(title),
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             if (message != null && message.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                tr(message),
+                trIfNeeded(message),
                 style: TextStyle(fontSize: kBodySize, height: 1.55, color: h.textDim),
               ),
             ],
@@ -1018,12 +1018,12 @@ Future<bool> showBwConfirmSheet(
               children: [
                 if (cancelLabel != null)
                   HButton(
-                    label: tr(cancelLabel),
+                    label: trIfNeeded(cancelLabel),
                     variant: HButtonVariant.secondary,
                     onPressed: () => Navigator.of(sheetCtx).pop(false),
                   ),
                 HButton(
-                  label: tr(confirmLabel),
+                  label: trIfNeeded(confirmLabel),
                   variant: destructive
                       ? HButtonVariant.danger
                       : HButtonVariant.primary,
@@ -1047,7 +1047,7 @@ Future<String?> showBwTextInputSheet(
   required String title,
   String initial = '',
   String placeholder = '',
-  String confirmLabel = '保存',
+  String confirmLabel = 'Сохранить',
   String? clearLabel,
 }) {
   final h = Hue.of(context);
@@ -1122,7 +1122,7 @@ class _BwTextInputSheetState extends State<_BwTextInputSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                tr(widget.title),
+                trIfNeeded(widget.title),
                 style:
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
@@ -1130,7 +1130,7 @@ class _BwTextInputSheetState extends State<_BwTextInputSheet> {
               HTextField(
                 controller: _ctl,
                 autofocus: true,
-                hint: tr(widget.placeholder),
+                hint: trIfNeeded(widget.placeholder),
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 14),
@@ -1138,7 +1138,7 @@ class _BwTextInputSheetState extends State<_BwTextInputSheet> {
                 children: [
                   if (widget.clearLabel != null)
                     HButton(
-                      label: tr(widget.clearLabel!),
+                      label: trIfNeeded(widget.clearLabel!),
                       variant: HButtonVariant.outlined,
                       onPressed: () => Navigator.of(context).pop(''),
                     ),
@@ -1148,7 +1148,7 @@ class _BwTextInputSheetState extends State<_BwTextInputSheet> {
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   HButton(
-                    label: tr(widget.confirmLabel),
+                    label: trIfNeeded(widget.confirmLabel),
                     variant: HButtonVariant.primary,
                     onPressed: _submit,
                   ),
@@ -1211,7 +1211,7 @@ class AskSheetResult {
 }
 
 /// 收起提问后的轻提示文案（2026-10-30 P0：不再按"未回答"回传，只是收起）。
-const String kAskCollapsedToast = '已暂时收起，可点「回答」继续';
+const String kAskCollapsedToast = 'Вопрос временно свёрнут. Нажмите «Ответить», чтобы продолжить';
 
 /// 返回：题目 id → 答案列表；`answers == null` = 弹层被**收起**（不提交，带草稿）。
 Future<AskSheetResult?> showAskGateSheet(

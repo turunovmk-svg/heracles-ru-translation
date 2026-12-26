@@ -25,6 +25,7 @@ import '../widgets/h_ui/h_button.dart';
 import '../widgets/h_ui/h_skeleton.dart';
 
 import 'package:heracles/i18n/l10n.dart';
+import '../services/friendly_error.dart';
 
 class SkillsScreen extends StatefulWidget {
   const SkillsScreen({
@@ -118,20 +119,20 @@ class _SkillsScreenState extends State<SkillsScreen> {
         _installing = false;
         _installOk = out.ok;
         _installMsg = out.ok
-            ? '${out.message}（${_formatLabel(out.format)}）'
-            : out.message;
+            ? '${trUserMessage(out.message)}（${_formatLabel(out.format)}）'
+            : trUserMessage(out.message);
       });
       if (out.ok) await _reload();
       if (!mounted) return;
       if (out.errors.isNotEmpty) {
-        showIosToast(context, out.errors.first);
+        showIosToast(context, trUserMessage(out.errors.first));
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _installing = false;
         _installOk = false;
-        _installMsg = '安装失败：$e';
+        _installMsg = 'Не удалось установить: ${FriendlyError.format(e.toString()).message}';
       });
     }
   }
@@ -140,10 +141,10 @@ class _SkillsScreenState extends State<SkillsScreen> {
   String _formatLabel(String format) => switch (format) {
         'skill-md' => 'SKILL.md',
         'yaml+md' => 'skill.yaml + skill.md',
-        'yaml-only' => 'skill.yaml（内嵌正文）',
+        'yaml-only' => 'skill.yaml (встроенный текст)',
         'manifest' => 'manifest.json',
-        'md-plain' => '纯 md 技能',
-        _ => format.isEmpty ? '技能包' : format,
+        'md-plain' => 'Навык в формате Markdown',
+        _ => format.isEmpty ? 'Пакет навыков' : format,
       };
 
   /// 当前会话的工作区绝对路径（只为**兼容**旧工作区技能目录；技能本身是全局的）。
@@ -189,7 +190,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _fatal = e.toString();
+        _fatal = FriendlyError.format(e.toString()).message;
         _snap = null;
         _loading = false;
       });
@@ -206,11 +207,14 @@ class _SkillsScreenState extends State<SkillsScreen> {
       final r = await svc.setSkillEnabled(skill.name, enabled);
       if (!mounted) return;
       if (!r.ok) {
-        showIosToast(context, '没有生效：${r.error ?? tr('未知原因')}');
+        showIosToast(
+          context,
+          tr('没有生效：{error}', args: {'error': FriendlyError.format(r.error ?? tr('未知原因')).message}),
+        );
       }
     } catch (e) {
       if (!mounted) return;
-      showIosToast(context, '没有生效：$e');
+      showIosToast(context, tr('没有生效：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
     } finally {
       if (mounted) setState(() => _toggling.remove(skill.name));
       await _reload();
@@ -295,7 +299,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                                 color: h.text)),
                         const SizedBox(height: 6),
                         Text(
-                          snap.error ?? tr('未知原因'),
+                          FriendlyError.format(snap.error ?? tr('未知原因')).message,
                           style: TextStyle(
                               fontSize: kBodySize,
                               height: 1.5,
@@ -306,11 +310,11 @@ class _SkillsScreenState extends State<SkillsScreen> {
                   )
                 else if (snap != null) ...[
                   // ---- 内置技能 ----
-                  _groupLabel(h, '内置技能（${snap.builtin.length}）'),
+                  _groupLabel(h, 'Встроенные навыки (${snap.builtin.length})'),
                   for (final s in snap.builtin)
                     _skillRow(h, s, key: Key('skills-row-${s.name}')),
                   // ---- 用户技能 ----
-                  _groupLabel(h, '用户技能（${snap.user.length}）'),
+                  _groupLabel(h, 'Пользовательские навыки (${snap.user.length})'),
                   if (snap.user.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
@@ -329,7 +333,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
-                          e,
+                          trUserMessage(e),
                           key: const Key('skills-errors'),
                           style: TextStyle(
                               fontSize: kBodySize,
@@ -398,7 +402,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        s.source == 'builtin' ? tr('内置') : '用户',
+                        s.source == 'builtin' ? tr('内置') : tr('用户'),
                         style: TextStyle(
                             fontSize: kBodySize, color: h.textFaint),
                       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../i18n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
@@ -81,7 +82,7 @@ class _DeclarativeFeatureViewState extends State<DeclarativeFeatureView> {
         (widget.spec.views.isNotEmpty ? widget.spec.views.first : null);
     if (view == null) {
       return Text(
-        '暂无可渲染视图',
+        'Нет данных для отображения',
         style: TextStyle(fontSize: kBodySize, color: h.textDim),
       );
     }
@@ -109,7 +110,7 @@ class _DeclarativeFeatureViewState extends State<DeclarativeFeatureView> {
       'table' => _buildTable(h, comp),
       'setting' => _buildSetting(h, comp),
       _ => Text(
-          '不支持的组件：$type',
+          'Неподдерживаемый компонент: $type',
           style: TextStyle(fontSize: kBodySize, color: h.textDim),
         ),
     };
@@ -172,7 +173,7 @@ class _DeclarativeFeatureViewState extends State<DeclarativeFeatureView> {
             );
             setState(() {
               if (!res.ok) {
-                _formError = res.message ?? '提交失败';
+                _formError = res.message == null ? 'Не удалось отправить' : trUserMessage(res.message!);
               } else {
                 _formError = null;
                 for (final f in fields) {
@@ -186,7 +187,7 @@ class _DeclarativeFeatureViewState extends State<DeclarativeFeatureView> {
             });
           },
           child: const Text(
-            '添加',
+            'Добавить',
             style: TextStyle(fontSize: kBodySize, fontWeight: FontWeight.w600),
           ),
         ),
@@ -296,7 +297,7 @@ class _DeclarativeFeatureViewState extends State<DeclarativeFeatureView> {
           border: Border.all(color: h.border),
         ),
         child: Text(
-          '暂无记录',
+          'Записей пока нет',
           style: TextStyle(fontSize: kBodySize, color: h.textDim),
         ),
       );
@@ -339,7 +340,7 @@ class _DeclarativeFeatureViewState extends State<DeclarativeFeatureView> {
           row[col].toString().trim(),
       if (sumFields.isNotEmpty &&
           (row['_computedOrderVal']?.toString().isNotEmpty ?? false))
-        '合计 ${row['_computedOrderVal']}',
+        'Итого: ${row['_computedOrderVal']}',
     ];
 
     return Container(
@@ -374,7 +375,7 @@ class _DeclarativeFeatureViewState extends State<DeclarativeFeatureView> {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: const Text(
-                '最低',
+                'Минимум',
                 style: TextStyle(
                   fontSize: kBodySize,
                   color: Colors.white,
@@ -512,17 +513,17 @@ class _CustomFeatureTrialCardState extends State<CustomFeatureTrialCard> {
             ],
           ),
           const SizedBox(height: 10),
-          _infoLine(h, '变更', _draft.diffSummary),
-          _infoLine(h, '数据', _draft.dataDestinationSummary),
-          _infoLine(h, '权限', _draft.permissionSummary),
-          _infoLine(h, '入口', _draft.entryChangesSummary),
+          _infoLine(h, 'Изменения', _draft.diffSummary),
+          _infoLine(h, 'Данные', _draft.dataDestinationSummary),
+          _infoLine(h, 'Разрешения', _draft.permissionSummary),
+          _infoLine(h, 'Точки входа', _draft.entryChangesSummary),
           if (!_draft.isValid) ...[
             const SizedBox(height: 10),
             for (final issue in _draft.issues)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  '校验失败（${issue.field}）：${issue.message}',
+                  'Ошибка проверки (${issue.field}): ${trUserMessage(issue.message)}',
                   style: const TextStyle(
                     fontSize: kBodySize,
                     color: Color(0xFFD93025),
@@ -557,7 +558,7 @@ class _CustomFeatureTrialCardState extends State<CustomFeatureTrialCard> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '已保存并启用',
+                    'Сохранено и включено',
                     style: TextStyle(
                       fontSize: kBodySize,
                       fontWeight: FontWeight.w600,
@@ -576,7 +577,7 @@ class _CustomFeatureTrialCardState extends State<CustomFeatureTrialCard> {
                     );
                   },
                   child: Text(
-                    '打开',
+                    'Открыть',
                     style: TextStyle(fontSize: kBodySize, color: h.text),
                   ),
                 ),
@@ -584,7 +585,7 @@ class _CustomFeatureTrialCardState extends State<CustomFeatureTrialCard> {
             )
           else if (_draft.discarded)
             Text(
-              '已放弃本次草稿',
+              'Черновик отклонён',
               style: TextStyle(fontSize: kBodySize, color: h.textDim),
             )
           else
@@ -604,12 +605,12 @@ class _CustomFeatureTrialCardState extends State<CustomFeatureTrialCard> {
                             _draft.digest,
                           );
                           setState(() {
-                            _statusMsg = res.ok ? null : res.message;
+                            _statusMsg = res.ok || res.message == null ? null : trUserMessage(res.message!);
                           });
                         }
                       : null,
                   child: const Text(
-                    '保存并启用',
+                    'Сохранить и включить',
                     style: TextStyle(fontSize: kBodySize),
                   ),
                 ),
@@ -617,7 +618,7 @@ class _CustomFeatureTrialCardState extends State<CustomFeatureTrialCard> {
                   OutlinedButton(
                     onPressed: widget.onContinueEdit,
                     child: Text(
-                      '继续修改',
+                      'Продолжить редактирование',
                       style: TextStyle(fontSize: kBodySize, color: h.text),
                     ),
                   ),
@@ -627,7 +628,7 @@ class _CustomFeatureTrialCardState extends State<CustomFeatureTrialCard> {
                     setState(() {});
                   },
                   child: Text(
-                    '放弃',
+                    'Отказаться',
                     style: TextStyle(fontSize: kBodySize, color: h.textDim),
                   ),
                 ),
@@ -697,7 +698,7 @@ class _DeclarativeFeatureScreenState extends State<DeclarativeFeatureScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '${latest.spec.title} · 偏好设置',
+                  '${latest.spec.title} · настройки',
                   style: TextStyle(
                     fontSize: kTitleSize,
                     fontWeight: FontWeight.w600,
@@ -734,7 +735,7 @@ class _DeclarativeFeatureScreenState extends State<DeclarativeFeatureScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(
-          feat?.spec.title ?? '自定义功能',
+          feat?.spec.title ?? 'Пользовательская функция',
           style: TextStyle(
             fontSize: kTitleSize,
             fontWeight: FontWeight.w600,
@@ -745,7 +746,7 @@ class _DeclarativeFeatureScreenState extends State<DeclarativeFeatureScreen> {
           if (feat?.preferencesView != null)
             IconButton(
               icon: Icon(CupertinoIcons.slider_horizontal_3, color: h.text),
-              tooltip: '偏好设置',
+              tooltip: tr('偏好设置'),
               onPressed: () => _openPreferences(feat!),
             ),
         ],
@@ -753,14 +754,14 @@ class _DeclarativeFeatureScreenState extends State<DeclarativeFeatureScreen> {
       body: feat == null
           ? Center(
               child: Text(
-                '该功能已卸载',
+                'Функция удалена',
                 style: TextStyle(fontSize: kBodySize, color: h.textDim),
               ),
             )
           : !feat.enabled
               ? Center(
                   child: Text(
-                    '该功能已停用',
+                    'Функция отключена',
                     style: TextStyle(fontSize: kBodySize, color: h.textDim),
                   ),
                 )

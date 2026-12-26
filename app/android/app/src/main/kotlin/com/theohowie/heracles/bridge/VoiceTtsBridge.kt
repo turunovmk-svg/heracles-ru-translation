@@ -96,7 +96,7 @@ class VoiceTtsBridge(context: Context) {
         if (cleaned.isEmpty()) return mapOf("ok" to true, "skipped" to true)
         ensureInit()
         if (initFailed) {
-            return mapOf("ok" to false, "error" to "系统语音合成引擎初始化失败")
+            return mapOf("ok" to false, "error" to "Не удалось инициализировать системный синтез речи")
         }
         if (!ready) {
             synchronized(pendingQueue) {
@@ -110,7 +110,7 @@ class VoiceTtsBridge(context: Context) {
     }
 
     fun playBytes(bytes: ByteArray): Map<String, Any?> {
-        if (bytes.isEmpty()) return mapOf("ok" to false, "error" to "音频数据为空")
+        if (bytes.isEmpty()) return mapOf("ok" to false, "error" to "Аудиоданные пусты")
         return try {
             stopMediaPlayer()
             val file = File(appContext.cacheDir, "tts_${UUID.randomUUID()}.mp3")
@@ -129,7 +129,7 @@ class VoiceTtsBridge(context: Context) {
             mapOf("ok" to true)
         } catch (e: Throwable) {
             stopMediaPlayer()
-            mapOf("ok" to false, "error" to "播放云端语音失败：${e.javaClass.simpleName}")
+            mapOf("ok" to false, "error" to "Не удалось воспроизвести облачную речь: ${e.javaClass.simpleName}")
         }
     }
 

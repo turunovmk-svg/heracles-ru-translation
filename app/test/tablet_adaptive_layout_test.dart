@@ -237,7 +237,7 @@ void main() {
     // 右侧设置二级页必须带返回按钮（左栏页顶栏 1 个 + 右侧二级页 1 个 = 至少 2 个）
     expect(find.byIcon(AppIcons.back), findsNWidgets(2));
     // 点左侧「外观」，右侧切到外观页且仍有返回按钮
-    await tester.tap(find.text('外观').first);
+    await tester.tap(find.text('Внешний вид').first);
     await tester.pumpAndSettle();
     expect(find.byIcon(AppIcons.back), findsNWidgets(2));
     expect(tester.takeException(), isNull);

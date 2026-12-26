@@ -573,7 +573,7 @@ class MainActivity : FlutterActivity() {
                 val text = (call.argument<String>("text") ?: "").trim()
                 val subject = (call.argument<String>("subject") ?: "").trim()
                 if (text.isEmpty()) {
-                    reply(result, mapOf("ok" to false, "error" to "内容为空"))
+                    reply(result, mapOf("ok" to false, "error" to "Пустое содержимое"))
                 } else {
                     try {
                         val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -581,13 +581,13 @@ class MainActivity : FlutterActivity() {
                             putExtra(Intent.EXTRA_TEXT, text)
                             if (subject.isNotEmpty()) putExtra(Intent.EXTRA_SUBJECT, subject)
                         }
-                        val chooser = Intent.createChooser(shareIntent, subject.ifEmpty { "分享" }).apply {
+                        val chooser = Intent.createChooser(shareIntent, subject.ifEmpty { "Поделиться" }).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
                         startActivity(chooser)
                         reply(result, mapOf("ok" to true))
                     } catch (e: Exception) {
-                        reply(result, mapOf("ok" to false, "error" to (e.message ?: "分享失败")))
+                        reply(result, mapOf("ok" to false, "error" to "Не удалось открыть меню отправки"))
                     }
                 }
             }
@@ -693,7 +693,7 @@ class MainActivity : FlutterActivity() {
                 val kind = call.argument<String>("kind") ?: ""
                 val g = AgentChatService.oemGuide(kind)
                 if (g == null) {
-                    result.success(mapOf("ok" to false, "error" to "未知的引导类型：$kind"))
+                    result.success(mapOf("ok" to false, "error" to "Неизвестный тип мастера настройки: $kind"))
                 } else {
                     result.success(mapOf("ok" to true, "brand" to g.first, "path" to g.second))
                 }
@@ -720,7 +720,7 @@ class MainActivity : FlutterActivity() {
                 if ((action == "meta" || action == "resume" || action == "acknowledge") && !AgentChatService.backgroundEngineReady()) {
                     val sid = call.argument<String>("session").orEmpty()
                     if (!AgentChatService.isRunning() && !AgentChatService.start(this, sid)) {
-                        result.success(mapOf("ok" to false, "error" to "无法启动前台服务"))
+                        result.success(mapOf("ok" to false, "error" to "Не удалось запустить службу переднего плана"))
                     } else {
                         processScope.launch {
                             val deadline = SystemClock.elapsedRealtime() + 8_000L
@@ -751,7 +751,7 @@ class MainActivity : FlutterActivity() {
             "agentBg.startTask" -> {
                 val taskJson = call.argument<Map<String, Any?>>("task")
                 if (taskJson == null) {
-                    result.success(mapOf("ok" to false, "error" to "缺少 task"))
+                    result.success(mapOf("ok" to false, "error" to "Отсутствует задача"))
                 } else {
                     val sessionId = taskJson["sessionId"]?.toString().orEmpty().ifEmpty { "agent-bg" }
                     // 后台执行必须有前台服务托底：服务没跑就先起（此时 App 在前台，合法）。
@@ -769,7 +769,7 @@ class MainActivity : FlutterActivity() {
                             delay(50)
                         }
                         if (!AgentChatService.isRunning()) {
-                            result.success(mapOf("ok" to false, "error" to "服务启动超时"))
+                            result.success(mapOf("ok" to false, "error" to "Истекло время ожидания запуска службы"))
                             return@launch
                         }
                         AgentChatService.startBackgroundTask(taskJson) { res ->
@@ -797,7 +797,7 @@ class MainActivity : FlutterActivity() {
                 //   否则会回一个"服务未运行"的假失败（真机第一次点「继续」就是这样）。
                 val id = call.argument<String>("id")?.trim().orEmpty()
                 if (id.isEmpty()) {
-                    result.success(mapOf("ok" to false, "error" to "缺少任务 id"))
+                    result.success(mapOf("ok" to false, "error" to "Отсутствует ID задачи"))
                 } else {
                     if (!AgentChatService.isRunning()) {
                         AgentChatService.start(this, "agent-bg")
@@ -811,7 +811,7 @@ class MainActivity : FlutterActivity() {
                             delay(50)
                         }
                         if (!AgentChatService.isRunning()) {
-                            result.success(mapOf("ok" to false, "error" to "服务启动超时"))
+                            result.success(mapOf("ok" to false, "error" to "Истекло время ожидания запуска службы"))
                             return@launch
                         }
                         result.success(
@@ -827,11 +827,11 @@ class MainActivity : FlutterActivity() {
             "chatRun.start" -> {
                 val sessionId = call.argument<String>("sessionId")?.trim().orEmpty()
                 if (sessionId.isEmpty()) {
-                    result.success(mapOf("ok" to false, "error" to "缺少 sessionId"))
+                    result.success(mapOf("ok" to false, "error" to "Отсутствует sessionId"))
                 } else {
                     val accepted = AgentChatService.startUiRun(this, sessionId)
                     if (!accepted) {
-                        result.success(mapOf("ok" to false, "error" to "Android 拒绝启动聊天前台服务"))
+                        result.success(mapOf("ok" to false, "error" to "Android отклонил запуск фоновой службы чата"))
                     } else {
                         processScope.launch {
                             val deadline = SystemClock.elapsedRealtime() + 2_000L
@@ -844,7 +844,7 @@ class MainActivity : FlutterActivity() {
                             result.success(
                                 mapOf(
                                     "ok" to running,
-                                    "error" to if (running) null else "聊天前台服务未能进入运行状态",
+                                    "error" to if (running) null else "Служба чата не перешла в рабочее состояние",
                                 ),
                             )
                         }
@@ -869,7 +869,7 @@ class MainActivity : FlutterActivity() {
             "acknowledgeForegroundServiceTimeout" -> {
                 val id = call.argument<String>("id")?.trim().orEmpty()
                 if (id.isEmpty()) {
-                    result.success(mapOf("ok" to false, "error" to "缺少 timeout marker id"))
+                    result.success(mapOf("ok" to false, "error" to "Отсутствует ID маркера тайм-аута"))
                 } else {
                     ForegroundServiceTimeoutStore.acknowledge(this, id)
                     result.success(mapOf("ok" to true))
@@ -883,11 +883,11 @@ class MainActivity : FlutterActivity() {
                 val body = call.argument<String>("body") ?: ""
                 val id = call.argument<String>("id")
                 if (title.isBlank() || body.isBlank()) {
-                    result.success(mapOf("ok" to false, "error" to "标题与正文都不能为空"))
+                    result.success(mapOf("ok" to false, "error" to "Заголовок и текст не могут быть пустыми"))
                 } else if (!notificationsAvailable(this)) {
                     result.success(mapOf(
                         "ok" to false,
-                        "error" to "通知权限未开启（请在系统设置里允许 Heracles 发通知）",
+                        "error" to "Уведомления отключены. Разрешите их для Heracles в настройках Android",
                     ))
                 } else {
                     val posted = runCatching {
@@ -895,9 +895,9 @@ class MainActivity : FlutterActivity() {
                         true
                     }.getOrDefault(false)
                     if (posted) {
-                        result.success(mapOf("ok" to true, "message" to "已发送通知"))
+                        result.success(mapOf("ok" to true, "message" to "Уведомление отправлено"))
                     } else {
-                        result.success(mapOf("ok" to false, "error" to "发送通知失败（系统拒绝）"))
+                        result.success(mapOf("ok" to false, "error" to "Не удалось отправить уведомление: система отклонила запрос"))
                     }
                 }
             }
@@ -908,7 +908,7 @@ class MainActivity : FlutterActivity() {
             "automationSave" -> {
                 val tasks = call.argument<String>("tasks") ?: "[]"
                 val ok = AutomationScheduler.saveTasks(this, tasks)
-                result.success(mapOf("ok" to ok, "error" to if (ok) null else "任务清单保存失败"))
+                result.success(mapOf("ok" to ok, "error" to if (ok) null else "Не удалось сохранить список задач"))
             }
             "automationLoad" -> result.success(
                 mapOf("ok" to true, "tasks" to AutomationScheduler.loadTasks(this))
@@ -937,7 +937,7 @@ class MainActivity : FlutterActivity() {
                     android.util.Log.e("HeraclesSkills", "skillsList scan failed", e)
                     mapOf(
                         "ok" to false,
-                        "error" to "扫描技能目录失败（${e.javaClass.simpleName}）",
+                        "error" to "Не удалось просканировать каталог навыков (${e.javaClass.simpleName})",
                         "code" to "E_SKILLS_SCAN_FAILED",
                     )
                 }
@@ -962,7 +962,7 @@ class MainActivity : FlutterActivity() {
                 val r = try {
                     skillsBridge.install(ws, source)
                 } catch (e: Throwable) {
-                    mapOf("ok" to false, "error" to "安装失败（${e.javaClass.simpleName}）")
+                    mapOf("ok" to false, "error" to "Не удалось установить (${e.javaClass.simpleName})")
                 }
                 reply(result, r)
             }
@@ -973,7 +973,7 @@ class MainActivity : FlutterActivity() {
                 val r = try {
                     skillsBridge.remove(ws, name, path)
                 } catch (e: Throwable) {
-                    mapOf("ok" to false, "error" to "卸载失败（${e.javaClass.simpleName}）")
+                    mapOf("ok" to false, "error" to "Не удалось удалить (${e.javaClass.simpleName})")
                 }
                 reply(result, r)
             }
@@ -1007,7 +1007,7 @@ class MainActivity : FlutterActivity() {
                 if (rawPath.isEmpty() || !apkFile.exists() ||
                     (!canonical.startsWith(cacheRoot) && !canonical.startsWith(filesRoot))
                 ) {
-                    reply(result, mapOf("ok" to false, "error" to "安装包文件不存在"))
+                    reply(result, mapOf("ok" to false, "error" to "Файл установочного пакета не найден"))
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                     !packageManager.canRequestPackageInstalls()
                 ) {
@@ -1024,7 +1024,7 @@ class MainActivity : FlutterActivity() {
                         mapOf(
                             "ok" to false,
                             "needsPermission" to true,
-                            "error" to "请先允许「安装未知应用」权限，授权后再次点击即可安装",
+                            "error" to "Сначала разрешите установку неизвестных приложений, затем нажмите ещё раз",
                         ),
                     )
                 } else {
@@ -1042,13 +1042,13 @@ class MainActivity : FlutterActivity() {
                         startActivity(intent)
                         mapOf("ok" to true)
                     }.getOrElse { e ->
-                        mapOf("ok" to false, "error" to "拉起安装器失败：${e.message ?: e.javaClass.simpleName}")
+                        mapOf("ok" to false, "error" to "Не удалось запустить системный установщик")
                     }
                     reply(result, installRes)
                 }
             }
 
-            else -> result.success(mapOf("ok" to false, "error" to "未知方法：${call.method}"))
+            else -> result.success(mapOf("ok" to false, "error" to "Неизвестный метод: ${call.method}"))
         }
     }
 
@@ -1106,9 +1106,9 @@ otify_user 工具的宿主实现，2026-11-02）。
             nm.createNotificationChannel(
                 NotificationChannel(
                     USER_NOTIFY_CHANNEL_ID,
-                    "任务提醒",
+                    "Напоминания о задачах",
                     NotificationManager.IMPORTANCE_DEFAULT,
-                ).apply { description = "任务完成 / 需要你回来确认时的提醒" }
+                ).apply { description = "Напоминание о завершении задачи или необходимости подтверждения" }
             )
         }
         val open = PendingIntent.getActivity(
@@ -1226,7 +1226,7 @@ otify_user 工具的宿主实现，2026-11-02）。
         if (ws["ok"] == false) {
             return buildMap {
                 put("ok", false)
-                put("error", (ws["error"] as? String) ?: "这个位置无法用作工作区")
+                put("error", (ws["error"] as? String) ?: "Это расположение нельзя использовать как рабочую область")
                 (ws["reason"] as? String)?.let { put("reasonCode", it) }
                 (ws["suggest"] as? List<*>)?.let { put("suggest", it) }
             }
@@ -1291,8 +1291,8 @@ otify_user 工具的宿主实现，2026-11-02）。
                     result,
                     mapOf(
                         "ok" to false,
-                        "error" to "无法创建默认工作区：外部私有目录不可用" +
-                            "（存储被摘掉或系统限制）",
+                        "error" to "Не удалось создать рабочую область по умолчанию: внешний приватный каталог недоступен" +
+                            "(хранилище отключено или ограничено системой)",
                     ),
                 )
                 return@launch
@@ -1344,7 +1344,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     },
                 )
             } catch (e: Throwable) {
-                reply(result, mapOf("ok" to false, "error" to (e.message ?: "无法打开选择器")))
+                reply(result, mapOf("ok" to false, "error" to "Не удалось открыть средство выбора файлов"))
             }
         }
     }
@@ -1365,7 +1365,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     },
                 )
             } catch (e: Throwable) {
-                reply(result, mapOf("ok" to false, "error" to (e.message ?: "无法打开相机")))
+                reply(result, mapOf("ok" to false, "error" to "Не удалось открыть камеру"))
             }
         }
     }
@@ -1547,7 +1547,7 @@ otify_user 工具的宿主实现，2026-11-02）。
                     result,
                     mapOf(
                         "ok" to false,
-                        "error" to "厂商专属权限，暂无统一申请方式（接口预留）",
+                        "error" to "Разрешение производителя: универсальный запрос пока недоступен",
                     ),
                 )
                 "accessibility" -> {
@@ -1588,11 +1588,11 @@ otify_user 工具的宿主实现，2026-11-02）。
                     }
                 }
                 else -> return reply(
-                    result, mapOf("ok" to false, "error" to "未知权限项：$kind"))
+                    result, mapOf("ok" to false, "error" to "Неизвестный тип разрешения: $kind"))
             }
             reply(result, mapOf("ok" to true, "action" to action))
         } catch (e: Throwable) {
-            reply(result, mapOf("ok" to false, "error" to "拉起失败：${e.message}"))
+            reply(result, mapOf("ok" to false, "error" to "Не удалось открыть настройки разрешений"))
         }
     }
 
@@ -1757,8 +1757,8 @@ otify_user 工具的宿主实现，2026-11-02）。
                     result,
                     mapOf(
                         "success" to false,
-                        "message" to "未检测到 Stellar 或 Shizuku 服务 —— " +
-                            "请先安装并启动其中一个管理器",
+                        "message" to "Службы Stellar или Shizuku не обнаружены — " +
+                            "Сначала установите и запустите один из менеджеров",
                     ),
                 )
                 return@launch
@@ -1773,12 +1773,12 @@ otify_user 工具的宿主实现，2026-11-02）。
                     mapOf(
                         "success" to granted,
                         "message" to if (granted) {
-                            "权限已授予（无障碍自愈可用）—— " +
-                                "本次通过 ${DeviceShellManager.currentRoute().label}"
+                            "Разрешение предоставлено (автоматическое восстановление специальных возможностей доступно) — " +
+                                "Выполнено через ${DeviceShellManager.currentRoute().label}"
                         } else {
-                            "命令已执行但权限未生效。\n" +
-                                "系统反馈：${output.ifBlank { "（无输出）" }}\n" +
-                                "常见原因：权限未在 Manifest 声明，或系统/厂商限制。"
+                            "Команда выполнена, но разрешение не вступило в силу.\n" +
+                                "Ответ системы: ${output.ifBlank { "(нет вывода)" }}\n" +
+                                "Возможные причины: разрешение не объявлено в Manifest или ограничено системой/производителем."
                         },
                     ),
                 )

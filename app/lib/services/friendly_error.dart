@@ -144,8 +144,21 @@ class FriendlyError {
       );
     }
 
+    // Неизвестная ошибка провайдера не гарантированно есть в словаре.
+    // В RU-only UI нельзя выводить ни сырой китайский, ни сырой английский
+    // текст; сохраняем оригинал на уровне вызывающей диагностики, а здесь
+    // показываем нейтральный русский fallback.
+    final hasCjk = RegExp(r'[\u3400-\u9fff]').hasMatch(firstLine);
+    final hasCyrillic = RegExp(r'[\u0400-\u04ff]').hasMatch(firstLine);
+    final hasLatin = RegExp(r'[A-Za-z]').hasMatch(firstLine);
+    // Preserve fully localized Russian messages (for example a workspace
+    // setup failure), but don't leak mixed Russian/English exception text.
+    // Known HTTP/auth/network errors are handled above with specific messages.
+    final useRussianFallback = firstLine.isEmpty ||
+        (appLocale.value.languageCode == 'ru' &&
+            (hasCjk || !hasCyrillic || hasLatin));
     return FriendlyErrorInfo(
-      message: firstLine.isEmpty ? tr('发生未知错误，请重试') : firstLine,
+      message: useRussianFallback ? tr('发生未知错误，请重试') : firstLine,
       action: ErrorRecoveryAction.retry,
     );
   }

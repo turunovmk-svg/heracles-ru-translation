@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/mcp_service.dart';
+import '../services/friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import '../theme/elastic_switch.dart';
@@ -62,7 +63,7 @@ class _McpScreenState extends State<McpScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = FriendlyError.format(trUserMessage(e.toString())).message;
         _loading = false;
       });
     }
@@ -106,7 +107,7 @@ class _McpScreenState extends State<McpScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
-      setState(() => _error = r.error ?? tr('保存失败'));
+      setState(() => _error = FriendlyError.format(r.error ?? tr('保存失败')).message);
       return;
     }
     await _reload();
@@ -172,7 +173,7 @@ class _McpScreenState extends State<McpScreen> {
     final r = await _service.deleteServer(cfg.name);
     if (!mounted) return;
     if (!r.ok) {
-      setState(() => _error = r.error ?? tr('删除失败'));
+      setState(() => _error = FriendlyError.format(r.error ?? tr('删除失败')).message);
       return;
     }
     await _reload();
@@ -331,7 +332,7 @@ class _McpEditorSheetBodyState extends State<_McpEditorSheetBody> {
     if (!r.ok) {
       setState(() {
         _saving = false;
-        _error = r.error ?? tr('保存失败');
+        _error = FriendlyError.format(r.error ?? tr('保存失败')).message;
       });
       return;
     }
@@ -364,7 +365,7 @@ class _McpEditorSheetBodyState extends State<_McpEditorSheetBody> {
         HTextField(
           key: const Key('mcp-command'),
           controller: _d.command,
-          label: 'command（stdio）',
+          label: 'Команда (stdio)',
           hint: tr('可执行命令'),
           enabled: _d.transport == ContractMcp.transportStdio,
         ),
@@ -372,7 +373,7 @@ class _McpEditorSheetBodyState extends State<_McpEditorSheetBody> {
         HTextField(
           key: const Key('mcp-url'),
           controller: _d.url,
-          label: 'url（http）',
+          label: 'URL (HTTP)',
           hint: 'https://',
           keyboardType: TextInputType.url,
           enabled: _d.transport == ContractMcp.transportHttp,

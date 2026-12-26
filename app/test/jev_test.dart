@@ -22,6 +22,19 @@ import 'support/secure_storage_mock.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('built-in local model labels are Russian and preserve model identifiers', () {
+    final cjk = RegExp(r'[\u3400-\u9fff]');
+    expect(kJevModelSpecs, hasLength(2));
+    for (final spec in kJevModelSpecs) {
+      expect(cjk.hasMatch(spec.quantLabel), isFalse, reason: spec.displayName);
+      expect(cjk.hasMatch(spec.sizeLabel), isFalse, reason: spec.displayName);
+      expect(spec.sizeLabel, contains('ГБ'));
+    }
+    expect(kJevModelSpecs.last.sizeLabel, '2,0 ГБ');
+    expect(kJevModelSpecs.last.displayName, 'StartLux-Decision 2B');
+  });
+
+
   group('本机选型推荐', () {
     test('K60 级（12GB/46GB）→ 本地 2B', () {
       const p = JevDeviceProfile(
@@ -303,7 +316,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('23013RK75C'), 120,
           scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      expect(find.textContaining('最优方案：本地 2B'), findsOneWidget);
+      expect(find.textContaining('Оптимальный вариант: локальная модель 2B'), findsOneWidget);
       expect(find.text('按推荐切换到「本地 2B」'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('StartLux-Decision 0.8B'), 120,
           scrollable: find.byType(Scrollable).first);

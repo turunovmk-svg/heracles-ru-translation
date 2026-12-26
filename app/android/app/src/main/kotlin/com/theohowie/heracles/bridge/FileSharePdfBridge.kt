@@ -105,7 +105,7 @@ class FileSharePdfBridge(
                 "code" to "cancelled",
                 "stage" to "save_picker",
                 "opId" to opId,
-                "error" to "已取消保存",
+                "error" to "Сохранение отменено",
             )
             persistOpState(opId, cancelled, merge = true)
             prefs.edit().putString(KEY_LAST_RESULT_OP, opId).apply()
@@ -117,7 +117,7 @@ class FileSharePdfBridge(
                     "status" to "cancelled",
                     "code" to "cancelled",
                     "stage" to "save_picker",
-                    "error" to "已取消保存",
+                    "error" to "Сохранение отменено",
                 ),
             )
         }
@@ -146,7 +146,7 @@ class FileSharePdfBridge(
                 "code" to "already_in_progress",
                 "stage" to "prepare",
                 "opId" to opId,
-                "error" to "正在准备分享，请稍候",
+                "error" to "Подготовка к отправке, подождите",
             )
         }
         try {
@@ -155,7 +155,7 @@ class FileSharePdfBridge(
                 val source = deviceFs.resolveReadSource(rawRef, displayNameHint)
                 val requiredBytes = (source.sizeBytes ?: 0L) + MIN_FREE_SPACE_BYTES
                 if (!hasEnoughSpace(requiredBytes)) {
-                    throw DeviceFs.SourceAccessException("low_storage", "设备可用存储空间不足，请清理空间后重试")
+                    throw DeviceFs.SourceAccessException("low_storage", "Недостаточно свободного места на устройстве. Освободите место и повторите попытку.")
                 }
                 val opDir = createOpDir(opId)
                 val dst = File(opDir, source.displayName)
@@ -176,7 +176,7 @@ class FileSharePdfBridge(
                     "code" to "uri_config_error",
                     "stage" to "uri_create",
                     "opId" to opId,
-                    "error" to "共享目录配置异常，无法生成分享链接",
+                    "error" to "Ошибка настройки общей папки: не удалось создать ссылку для обмена",
                 )
             }
 
@@ -190,7 +190,7 @@ class FileSharePdfBridge(
                     "code" to (launched.second ?: "chooser_failed"),
                     "stage" to "chooser",
                     "opId" to opId,
-                    "error" to (launched.third ?: "无法打开系统分享面板"),
+                    "error" to (launched.third ?: "Не удалось открыть системное меню отправки"),
                 )
             }
 
@@ -220,7 +220,7 @@ class FileSharePdfBridge(
                 "code" to "io_error",
                 "stage" to "copy",
                 "opId" to opId,
-                "error" to "准备分享副本失败，请重试",
+                "error" to "Не удалось подготовить копию для отправки. Попробуйте ещё раз",
             )
         } finally {
             inFlightShareKeys.remove(dedupeKey)
@@ -265,7 +265,7 @@ class FileSharePdfBridge(
                     opId = opId,
                     stage = "prepare",
                     code = "low_storage",
-                    error = "设备可用存储空间不足，无法生成 PDF",
+                    error = "Недостаточно свободного места на устройстве для создания PDF",
                 )
             }
 
@@ -283,7 +283,7 @@ class FileSharePdfBridge(
                             opId = opId,
                             stage = "source_verify",
                             code = "source_changed",
-                            error = "原文件已发生变化，请刷新预览后重新导出",
+                            error = "Исходный файл изменился. Обновите предпросмотр и экспортируйте заново",
                         )
                     }
                     if (expectedSizeBytes != null &&
@@ -294,7 +294,7 @@ class FileSharePdfBridge(
                             opId = opId,
                             stage = "source_verify",
                             code = "source_changed",
-                            error = "原文件大小已变化，请刷新预览后重新导出",
+                            error = "Размер исходного файла изменился. Обновите предпросмотр и экспортируйте заново",
                         )
                     }
 
@@ -316,7 +316,7 @@ class FileSharePdfBridge(
                                     opId = opId,
                                     stage = "prepare",
                                     code = "empty_source",
-                                    error = "原 PDF 文件为空",
+                                    error = "Исходный PDF пуст",
                                 )
                             }
                             val res = mapOf(
@@ -357,7 +357,7 @@ class FileSharePdfBridge(
                             opId = opId,
                             stage = "prepare",
                             code = "empty_source",
-                            error = "文档内容为空",
+                            error = "Содержимое документа пусто",
                         )
                     }
                     val renderResult = renderStreamToPdf(
@@ -379,7 +379,7 @@ class FileSharePdfBridge(
                 failOp(opId = opId, stage = "source_open", code = e.code, error = e.message)
             } catch (_: Exception) {
                 dst.delete()
-                failOp(opId = opId, stage = "render", code = "pdf_render_failed", error = "生成 PDF 失败，请重试")
+                failOp(opId = opId, stage = "render", code = "pdf_render_failed", error = "Не удалось создать PDF. Попробуйте ещё раз")
             } finally {
                 cancelledOps.remove(opId)
             }
@@ -502,7 +502,7 @@ class FileSharePdfBridge(
                     opId = opId,
                     stage = "render",
                     code = "empty_source",
-                    error = "文档内容为空",
+                    error = "Содержимое документа пусто",
                 )
             }
 
@@ -526,7 +526,7 @@ class FileSharePdfBridge(
                 opId = opId,
                 stage = "render",
                 code = "cancelled",
-                error = "已取消生成 PDF",
+                error = "Создание PDF отменено",
                 status = "cancelled",
             )
         } catch (e: PageLimitExceededException) {
@@ -538,7 +538,7 @@ class FileSharePdfBridge(
                 "opId" to opId,
                 "pageLimit" to e.limit,
                 "lineCount" to lineCount,
-                "error" to "文档超过单次导出上限（${e.limit} 页），请拆分后导出",
+                "error" to "Документ превышает лимит экспорта за один раз (${e.limit} страниц). Разделите его и повторите экспорт",
             )
         } finally {
             try {
@@ -554,7 +554,7 @@ class FileSharePdfBridge(
                 opId = opId,
                 stage = "verify",
                 code = "empty_output",
-                error = "PDF 生成结果为空",
+                error = "Результат создания PDF пуст",
             )
         }
         val sha256 = sha256OfFile(dst)
@@ -596,7 +596,7 @@ class FileSharePdfBridge(
                     opId = opId,
                     stage = "save_prepare",
                     code = "temp_missing",
-                    error = "待保存的临时文件不存在，请重新生成",
+                    error = "Временный файл для сохранения не найден. Создайте его заново",
                 ),
             )
             return
@@ -613,7 +613,7 @@ class FileSharePdfBridge(
                     "code" to "picker_busy",
                     "stage" to "save_picker",
                     "opId" to opId,
-                    "error" to "保存窗口已打开，请先完成当前保存",
+                    "error" to "Окно сохранения уже открыто. Сначала завершите текущее сохранение",
                 ),
             )
             return
@@ -642,7 +642,7 @@ class FileSharePdfBridge(
                     opId = opId,
                     stage = "save_picker",
                     code = "no_document_picker",
-                    error = "设备不支持系统保存选择器",
+                    error = "Устройство не поддерживает системный выбор места сохранения",
                 ),
             )
         } catch (_: Exception) {
@@ -655,7 +655,7 @@ class FileSharePdfBridge(
                     opId = opId,
                     stage = "save_picker",
                     code = "picker_launch_failed",
-                    error = "无法打开系统保存位置选择器",
+                    error = "Не удалось открыть системный выбор места сохранения",
                 ),
             )
         }
@@ -677,7 +677,7 @@ class FileSharePdfBridge(
                     "ok" to false,
                     "status" to "failed",
                     "code" to "missing_operation",
-                    "error" to "未找到对应的保存操作",
+                    "error" to "Не найдена соответствующая операция сохранения",
                 ),
             )
             return
@@ -691,7 +691,7 @@ class FileSharePdfBridge(
                 "code" to "cancelled",
                 "stage" to "save_picker",
                 "opId" to opId,
-                "error" to "已取消保存",
+                "error" to "Сохранение отменено",
             )
             persistOpState(opId, cancelled, merge = true)
             prefs.edit().putString(KEY_LAST_RESULT_OP, opId).apply()
@@ -719,7 +719,7 @@ class FileSharePdfBridge(
                 opId = opId,
                 stage = "save_write",
                 code = "temp_missing",
-                error = "临时 PDF 已失效，请重新生成后再保存",
+                error = "Временный PDF устарел. Создайте его заново перед сохранением",
             )
         }
         val expectedBytes = tempFile.length()
@@ -730,7 +730,7 @@ class FileSharePdfBridge(
                     opId = opId,
                     stage = "save_write",
                     code = "target_unwritable",
-                    error = "无法写入所选保存位置，请检查权限或更换目录",
+                    error = "Не удалось записать в выбранное место. Проверьте разрешения или выберите другую папку",
                 )
             out.use { os ->
                 tempFile.inputStream().use { inp ->
@@ -749,7 +749,7 @@ class FileSharePdfBridge(
                 opId = opId,
                 stage = "save_write",
                 code = "permission_revoked",
-                error = "保存位置授权已失效，原文件未受影响",
+                error = "Разрешение на выбранное место сохранения истекло; исходный файл не затронут",
             )
         } catch (_: Exception) {
             // 写入中途异常（如云盘断流/低存储）：目标可能已创建但内容不完整，绝不报成功
@@ -762,7 +762,7 @@ class FileSharePdfBridge(
                 "savedUri" to targetUri.toString(),
                 "bytesWritten" to copied,
                 "expectedBytes" to expectedBytes,
-                "error" to "保存过程被中断，无法确认目标文件是否完整，原文件已保留",
+                "error" to "Сохранение прервано; целостность целевого файла не подтверждена, исходный файл сохранён",
             )
         }
 
@@ -776,7 +776,7 @@ class FileSharePdfBridge(
                 "savedUri" to targetUri.toString(),
                 "bytesWritten" to copied,
                 "expectedBytes" to expectedBytes,
-                "error" to "写入字节数不一致，无法确认目标文件是否完整，原文件已保留",
+                "error" to "Количество записанных байтов не совпадает; целостность целевого файла не подтверждена, исходный файл сохранён",
             )
         }
 
@@ -810,7 +810,7 @@ class FileSharePdfBridge(
                 opId = opId,
                 stage = "share_prepared",
                 code = "temp_missing",
-                error = "临时文件已失效，请重新生成",
+                error = "Временный файл устарел. Создайте его заново",
             )
         }
         val uri = try {
@@ -820,7 +820,7 @@ class FileSharePdfBridge(
                 opId = opId,
                 stage = "uri_create",
                 code = "uri_config_error",
-                error = "共享目录配置异常，无法生成分享链接",
+                error = "Ошибка настройки общей папки: не удалось создать ссылку для обмена",
             )
         }
         val launched = withContext(Dispatchers.Main) {
@@ -831,7 +831,7 @@ class FileSharePdfBridge(
                 opId = opId,
                 stage = "chooser",
                 code = launched.second ?: "chooser_failed",
-                error = launched.third ?: "无法打开系统分享面板",
+                error = launched.third ?: "Не удалось открыть системное меню отправки",
             )
         }
         return mapOf(
@@ -871,7 +871,7 @@ class FileSharePdfBridge(
             }
             val resolveList = activity.packageManager.queryIntentActivities(shareIntent, 0)
             if (resolveList.isEmpty()) {
-                return Triple(false, "no_receiver", "没有找到可接收该文件的应用")
+                return Triple(false, "no_receiver", "Не найдено приложение, способное принять этот файл.")
             }
             val chooser = Intent.createChooser(shareIntent, displayName).apply {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -879,9 +879,9 @@ class FileSharePdfBridge(
             activity.startActivity(chooser)
             Triple(true, null, null)
         } catch (_: ActivityNotFoundException) {
-            Triple(false, "no_receiver", "没有找到可接收该文件的应用")
+            Triple(false, "no_receiver", "Не найдено приложение, способное принять этот файл.")
         } catch (_: Exception) {
-            Triple(false, "chooser_failed", "无法打开系统分享面板")
+            Triple(false, "chooser_failed", "Не удалось открыть системное меню отправки")
         }
     }
 

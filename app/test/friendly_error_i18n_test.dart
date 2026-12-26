@@ -44,6 +44,51 @@ void main() {
       expect(fallback.message, contains('***'));
     });
 
+    test('unknown CJK provider errors use a Russian fallback in RU mode', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format('未知供应商错误：模型暂时不可用');
+      expect(error.action, ErrorRecoveryAction.retry);
+      expect(error.message, isNot(contains('未知')));
+      expect(error.message, isNot('Перевод отсутствует'));
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(error.message), isFalse);
+    });
+
+    test('unknown English provider errors use a Russian fallback in RU mode', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format('Unexpected upstream response: ECONNRESET');
+      expect(error.action, ErrorRecoveryAction.retry);
+      expect(error.message, 'Неизвестная ошибка; попробуйте снова');
+      expect(error.message, isNot(contains('Unexpected upstream response')));
+      expect(RegExp(r'[\u3400-\u9fff]').hasMatch(error.message), isFalse);
+    });
+
+    test('already localized Russian errors remain specific in RU mode', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format(
+        'Не удалось создать рабочую область по умолчанию',
+      );
+      expect(error.message, 'Не удалось создать рабочую область по умолчанию');
+    });
+
+    test('mixed Russian and raw English exception text uses safe fallback', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format(
+        'Ошибка запроса: SocketException: Connection reset by peer',
+      );
+      expect(error.message, 'Ошибка сети; проверьте подключение или URL конечной точки');
+      expect(error.message, isNot(contains('SocketException')));
+      expect(error.message, isNot(contains('Connection reset')));
+    });
+
+    test('unknown mixed-language provider errors use safe fallback in RU mode', () {
+      setAppLocale('ru');
+      final error = FriendlyError.format(
+        'Ошибка провайдера: Unexpected payload marker',
+      );
+      expect(error.message, 'Неизвестная ошибка; попробуйте снова');
+      expect(error.message, isNot(contains('Unexpected payload marker')));
+    });
+
     test('enWidgets dictionary is populated for custom_mode and sub_agent_bar', () {
       setAppLocale('en');
       expect(tr('无法读取任务详情，请重新打开会话。'),

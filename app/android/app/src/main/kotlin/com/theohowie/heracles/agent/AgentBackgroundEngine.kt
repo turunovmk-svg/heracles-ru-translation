@@ -187,7 +187,7 @@ class AgentBackgroundEngine(private val context: Context) {
         val ch = channel
         if (ch == null || !dartReady) {
             Log.w(TAG, "后台 Engine 未就绪，拒绝 $method")
-            result?.invoke(mapOf("ok" to false, "error" to "后台 Engine 未就绪"))
+            result?.invoke(mapOf("ok" to false, "error" to "Фоновый движок не готов"))
             return
         }
         ch.invokeMethod(method, args, object : MethodChannel.Result {
@@ -201,7 +201,7 @@ class AgentBackgroundEngine(private val context: Context) {
 
             /** 在后台未实现目标方法时向调用方返回未实现错误。 */
             override fun notImplemented() {
-                result?.invoke(mapOf("ok" to false, "error" to "后台未实现 $method"))
+                result?.invoke(mapOf("ok" to false, "error" to "Фоновая служба не реализует метод $method"))
             }
         })
     }

@@ -63,7 +63,7 @@ class HSession {
     final ts = (m['updatedAt'] as num?)?.toInt() ?? 0;
     return HSession(
       id: (m['id'] as String?) ?? '',
-      title: (m['title'] as String?) ?? '新会话',
+      title: (m['title'] as String?) ?? 'Новый чат',
       lastActivity: ts > 0 ? DateTime.fromMillisecondsSinceEpoch(ts) : null,
       starred: (m['starred'] as bool?) ?? false,
       archived: (m['archived'] as bool?) ?? false,
@@ -78,11 +78,11 @@ class HSession {
     final t = lastActivity;
     if (t == null) return '';
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return '刚刚';
-    if (d.inMinutes < 60) return '${d.inMinutes}分钟';
-    if (d.inHours < 24) return '${d.inHours}小时';
-    if (d.inDays < 30) return '${d.inDays}天';
-    return '${(d.inDays / 30).floor()}个月';
+    if (d.inMinutes < 1) return 'только что';
+    if (d.inMinutes < 60) return '${d.inMinutes} мин.';
+    if (d.inHours < 24) return '${d.inHours} ч.';
+    if (d.inDays < 30) return '${d.inDays} дн.';
+    return '${(d.inDays / 30).floor()} мес.';
   }
 }
 
@@ -118,7 +118,9 @@ class HWorkspace {
   /// 宿主登记表的顺序决定，默认工作区可能被新登记的外部目录挤到中间甚至底部。
   /// 识别口径放在这里（单一真相），排序见 [sortWorkspacesForDisplay]。
   bool get isDefault =>
-      path.endsWith('/app-workspace') || name == '默认工作区';
+      path.endsWith('/app-workspace') ||
+      name == 'Рабочая область по умолчанию' ||
+      name == '默认工作区';
   /// **POSIX 级可写**（2026-10-10 新增）。
   ///
   /// 分区存储下，SAF 授权给的是 `content://` 权限 ——

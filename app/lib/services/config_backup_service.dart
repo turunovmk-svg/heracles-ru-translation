@@ -10,6 +10,7 @@ import 'dart:io';
 import '../models/settings.dart';
 import 'agent_bridge.dart';
 import 'settings_controller.dart';
+import 'friendly_error.dart';
 
 class ConfigBackupResult {
   const ConfigBackupResult({
@@ -91,7 +92,7 @@ class ConfigBackupService {
       await file.writeAsString(jsonStr);
       return await AgentBridge.shareFile(file.path);
     } catch (e) {
-      return (ok: false, error: '$e');
+      return (ok: false, error: FriendlyError.format(e.toString()).message);
     }
   }
 
@@ -103,11 +104,11 @@ class ConfigBackupService {
     try {
       final decoded = jsonDecode(rawJson.trim());
       if (decoded is! Map<String, dynamic>) {
-        return const ConfigBackupResult(ok: false, message: '备份格式不正确（需为 JSON 对象）');
+        return const ConfigBackupResult(ok: false, message: 'Неверный формат резервной копии: ожидается JSON-объект');
       }
       final ver = decoded['schemaVersion'];
       if (ver is! int || ver < 1 || ver > currentSchemaVersion) {
-        return const ConfigBackupResult(ok: false, message: '不支持的备份版本号');
+        return const ConfigBackupResult(ok: false, message: 'Версия резервной копии не поддерживается');
       }
 
       final cur = controller.value;
@@ -208,12 +209,12 @@ class ConfigBackupService {
       return ConfigBackupResult(
         ok: true,
         message: restoredCount > 0
-            ? '已恢复 $restoredCount 个模型配置与偏好设置'
-            : '已恢复偏好设置',
+            ? 'Восстановлены конфигурации моделей и настройки: $restoredCount'
+            : 'Настройки восстановлены',
         restoredProviders: restoredCount,
       );
     } catch (e) {
-      return ConfigBackupResult(ok: false, message: '解析备份失败：$e');
+      return ConfigBackupResult(ok: false, message: 'Не удалось разобрать резервную копию');
     }
   }
 }

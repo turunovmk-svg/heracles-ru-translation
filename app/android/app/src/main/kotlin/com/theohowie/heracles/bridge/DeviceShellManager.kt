@@ -54,10 +54,10 @@ object DeviceShellManager {
         SHIZUKU("Shizuku"),
 
         /** 无线 ADB（2026-12-04 新增：配对码直连，Stellar/Shizuku 都不可用时兜底）*/
-        WIRELESS_ADB("无线 ADB"),
+        WIRELESS_ADB("Беспроводной ADB"),
 
         /** 两者都不可用 */
-        NONE("无"),
+        NONE("Нет"),
     }
 
     /** Stellar 的健康状态（含 Root/ADB 模式区分）*/
@@ -131,8 +131,8 @@ object DeviceShellManager {
             "label" to when (effective) {
                 Route.STELLAR -> if (stellar.isRoot) "Stellar · Root" else "Stellar · ADB"
                 Route.SHIZUKU -> "Shizuku"
-                Route.WIRELESS_ADB -> "无线 ADB"
-                Route.NONE -> "无"
+                Route.WIRELESS_ADB -> "Беспроводной ADB"
+                Route.NONE -> "Нет"
             },
             "available" to (effective != Route.NONE),
             "stellarAvailable" to stellar.available,
@@ -187,8 +187,7 @@ object DeviceShellManager {
 
         onResult(
             false,
-            "未检测到 Stellar / Shizuku / 无线 ADB —— " +
-                "请在其中一个管理器中启动服务，或在「设备权限 › 无线 ADB」里配对",
+            "Не обнаружены Stellar, Shizuku или беспроводной ADB. Запустите один из этих сервисов либо выполните сопряжение в разделе «Разрешения устройства → Беспроводной ADB».",
         )
     }
 
@@ -208,7 +207,7 @@ object DeviceShellManager {
             return
         }
         if (runViaWirelessAdb(command, onResult)) return
-        onResult(false, "未检测到 Stellar / Shizuku / 无线 ADB 服务")
+        onResult(false, "Не обнаружены службы Stellar, Shizuku или беспроводного ADB")
     }
 
     /**
@@ -267,7 +266,7 @@ object DeviceShellManager {
         if (allowed) {
             executor.execute { runner(command, onResult) }
         } else {
-            onResult(false, "Stellar 授权被拒绝")
+            onResult(false, "В разрешении Stellar отказано")
         }
     }
 
@@ -302,7 +301,7 @@ object DeviceShellManager {
             Stellar.requestPermission(PERMISSION, REQUEST_CODE)
         } catch (e: Throwable) {
             Stellar.removeRequestPermissionResultListener(listener)
-            onResult(false, "无法请求 Stellar 授权：${e.message}")
+            onResult(false, "Не удалось запросить разрешение Stellar")
         }
     }
 
@@ -338,7 +337,7 @@ object DeviceShellManager {
             val text = (output + err).trim()
             onResult(code == 0, text.ifEmpty { "exit=$code" })
         } catch (e: Throwable) {
-            onResult(false, "Stellar 执行失败：${e.message}")
+            onResult(false, "Ошибка выполнения Stellar")
         }
     }
 
@@ -361,15 +360,13 @@ object DeviceShellManager {
         val shizukuGranted = diag["shizukuGranted"] == true
         return when {
             stellarRunning && !stellarGranted ->
-                "Stellar 正在运行，但 Heracles 还没有获得 stellar 授权 —— " +
-                    "请到 Stellar 管理器里给本应用授权后重试。"
+                "Служба Stellar запущена, но Heracles ещё не получил разрешение Stellar. Предоставьте разрешение этому приложению в менеджере Stellar и повторите попытку."
             shizukuPing && !shizukuGranted ->
-                "Shizuku 正在运行，但 Heracles 还没有获得授权 —— " +
-                    "请在 Shizuku 里允许本应用后重试。"
+                "Служба Shizuku запущена, но Heracles ещё не получил разрешение. Разрешите доступ для приложения в Shizuku и повторите попытку."
             else ->
-                "未检测到 Stellar / Shizuku / 无线 ADB 服务 —— " +
-                    "请先在其中一个管理器里启动服务，或在「设备权限 › 无线 ADB」里配对" +
-                    "（设备权限页可查看状态）。"
+                "Не обнаружены службы Stellar, Shizuku или беспроводного ADB. " +
+                    "Запустите один из менеджеров или выполните сопряжение в разделе «Разрешения устройства → Беспроводной ADB» " +
+                    "(состояние можно посмотреть на странице разрешений устройства)."
         }
     }
     /**

@@ -73,7 +73,7 @@ void main() {
 
     final e = MeetingOrchestrator(config(3), model, sink);
     await e.resume();
-    expect(e.messages.last['text'], contains('【共识】议程 1 · 完成回归'));
+    expect(e.messages.last['text'], contains('【Консенсус】Пункт повестки 1 · 完成回归'));
     expect(e.messages.last['text'], isNot(contains('只属于')));
     expect(e.messages.last['text'], isNot(contains('invalid')));
   });
@@ -153,9 +153,9 @@ void main() {
         )['sources'],
         hasLength(1),
       );
-      expect(e.messages.last['text'], contains('同事1：暂缓至周三'));
+      expect(e.messages.last['text'], contains('Пункт повестки 1 · 同事1: 暂缓至周三'));
       expect(e.messages.last['text'], contains('资源不足'));
-      expect(e.messages.last['text'], contains('未确认共识'));
+      expect(e.messages.last['text'], contains('Консенсус не подтверждён'));
     },
   );
 
@@ -271,8 +271,8 @@ void main() {
     final e = MeetingOrchestrator(config(3), call, sink);
     await e.resume();
     final text = e.messages.last['text'] as String;
-    expect(text, contains('未确认共识'));
-    expect(text, contains('尚无明确建议'));
+    expect(text, contains('Консенсус не подтверждён'));
+    expect(text, contains('Чёткая рекомендация пока отсутствует'));
     expect(text, contains('同事0'));
   });
   test('translated JSON keys and percentage confidence are accepted', () {
@@ -296,9 +296,9 @@ void main() {
     final e = MeetingOrchestrator(config(3), plain, sink);
     await e.resume();
     final minutes = e.messages.last['text'] as String;
-    expect(minutes, contains('主持人归纳（待核实）：需回归'));
-    expect(minutes, contains('【决议建议】延期'));
-    expect(minutes, contains('未确认共识'));
+    expect(minutes, contains('Вывод ведущего (требует проверки): 需回归'));
+    expect(minutes, contains('【Рекомендация по решению】延期'));
+    expect(minutes, contains('Консенсус не подтверждён'));
   });
   for (final n in [3, 5, 10]) {
     test('$n agents isolated, bounded and serial', () async {
@@ -400,7 +400,7 @@ void main() {
     lateChunk.complete();
     await Future.wait([run, next]);
     final i = e.messages.indexWhere((m) => m['interrupted']);
-    expect(e.messages[i]['text'], '半截 [已打断]');
+    expect(e.messages[i]['text'], '半截 [Прервано]');
     expect(e.messages[i + 1]['kind'], 'owner');
     expect(e.messages[i + 2]['agent'], 'a2');
     expect(jsonEncode(e.messages), isNot(contains('过期')));
@@ -517,8 +517,8 @@ void main() {
     gate.complete();
     await Future.wait([first, second]);
     expect(prompt, contains('需要人工复核'));
-    expect(e.messages.last['text'], contains('未确认共识'));
-    expect(e.messages.last['text'], contains('分歧与少数意见'));
+    expect(e.messages.last['text'], contains('Консенсус не подтверждён'));
+    expect(e.messages.last['text'], contains('Разногласия и особые мнения'));
     expect(jsonEncode(e.messages), isNot(contains('废弃')));
   });
 }

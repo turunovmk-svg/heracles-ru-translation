@@ -252,7 +252,7 @@ class DeviceShell {
                         return@withContext result(
                             code = -1,
                             stdout = "",
-                            stderr = "等待授权/执行超时（${waitMs}ms）—— 请在管理器里确认授权",
+                            stderr = "Ожидание разрешения или выполнения превысило лимит (${waitMs} мс). Подтвердите разрешение в менеджере",
                             timedOut = true,
                         )
                     }
@@ -274,7 +274,7 @@ class DeviceShell {
                 return@withContext result(
                     code = -1,
                     stdout = "",
-                    stderr = "命令在启动前已取消",
+                    stderr = "Команда отменена до запуска",
                     timedOut = false,
                     cancelled = true,
                 )
@@ -318,8 +318,7 @@ class DeviceShell {
                 return@withContext result(
                     code = EXIT_NO_SHELL,
                     stdout = "",
-                    stderr = "无法启动远程进程（${route.label}）：" +
-                        "${e.javaClass.simpleName}: ${e.message}",
+                    stderr = "Не удалось запустить удалённый процесс (${route.label}): ${e.javaClass.simpleName}",
                     timedOut = false,
                 )
             }
@@ -418,14 +417,14 @@ class DeviceShell {
             }
 
             if (timedOut) {
-                m["error"] = "命令超时（${budget} ms），已终止该子进程"
+                m["error"] = "Время ожидания команды истекло (${budget} мс); дочерний процесс завершён"
             } else if (m["cancelled"] == true) {
-                m["error"] = "命令已取消，已请求终止该子进程"
+                m["error"] = "Команда отменена; отправлен запрос на завершение дочернего процесса"
             } else if (outTrunc || errTrunc) {
                 m["truncated"] = true
                 m["truncatedNote"] =
-                    "输出超过 ${MAX_CAPTURED_BYTES}B 上限，已截断（stdout=${outTrunc}，" +
-                        "stderr=${errTrunc}）"
+                    "Вывод превысил лимит ${MAX_CAPTURED_BYTES} байт и был обрезан (stdout=${outTrunc}, " +
+                        "stderr=${errTrunc})"
             }
             m
             } finally {
@@ -501,8 +500,8 @@ class DeviceShell {
             DeviceShellManager.Route.SHIZUKU -> ShizukuProc(command)
             // 无线 ADB 不在这里创建远程进程：由 `run()` 的同步分支处理。
             DeviceShellManager.Route.WIRELESS_ADB ->
-                error("无线 ADB 路由由 DeviceShell 的同步分支处理")
-            DeviceShellManager.Route.NONE -> error("无可用路由")
+                error("Маршрут беспроводного ADB обрабатывается синхронной веткой DeviceShell")
+            DeviceShellManager.Route.NONE -> error("Нет доступного маршрута")
         }
 
     /** Stellar：流是普通 `InputStream`。 */
@@ -528,7 +527,7 @@ class DeviceShell {
     private class ShizukuProc(command: String) : RemoteProc {
         private val p = run {
             val binder = rikka.shizuku.Shizuku.getBinder()
-                ?: throw IllegalStateException("Shizuku binder 不可用")
+                ?: throw IllegalStateException("Shizuku binder недоступен")
             val wrapped = rikka.shizuku.ShizukuBinderWrapper(binder)
             val svc = moe.shizuku.server.IShizukuService.Stub.asInterface(wrapped)
             svc.newProcess(arrayOf("sh", "-c", command), null, null)
@@ -588,7 +587,7 @@ class DeviceShell {
     /** 兜底夹一次（Reader 已限长，这里防的是"字符串本身超了"的边界）。 */
     private fun cap(text: String): String =
         if (text.length > MAX_CAPTURED_BYTES) {
-            text.substring(0, MAX_CAPTURED_BYTES) + "\n…（输出过大，已截断）"
+            text.substring(0, MAX_CAPTURED_BYTES) + "\n… (вывод слишком большой, обрезан)"
         } else {
             text
         }

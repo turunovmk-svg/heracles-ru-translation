@@ -67,6 +67,19 @@ Widget _buildMemberAvatar(String seed, String name, {double size = 40}) {
   );
 }
 
+/// 根据俄语语法生成正确的轮次数量标签。
+String _roundCountLabel(int count) {
+  final value = count.abs();
+  final lastTwo = value % 100;
+  final last = value % 10;
+  final word = last == 1 && lastTwo != 11
+      ? 'раунд'
+      : (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14))
+          ? 'раунда'
+          : 'раундов';
+  return '$count $word';
+}
+
 /// 将发言顺序枚举转换为界面展示标签。
 String _speakOrderLabel(GroupSpeakOrder order) => switch (order) {
       GroupSpeakOrder.race => tr('抢着发言'),
@@ -264,7 +277,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
       round: _running ? _streamingRound : _nextStartRound(),
       senderKind: GroupSenderKind.god,
       senderId: 'god',
-      senderName: 'God',
+      senderName: 'Главный агент',
       content: text,
     );
 
@@ -590,7 +603,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                     ),
                   ),
                   child: Text(
-                    '$i ${tr('轮')}',
+                    _roundCountLabel(i),
                     style: TextStyle(
                       fontSize: kBodySize,
                       fontWeight: FontWeight.w600,
@@ -661,7 +674,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
       target: _inputCtrl,
       toast: (m) {
         if (!mounted) return;
-        showHToast(context, m);
+        showHToast(context, trUserMessage(m));
       },
     );
   }
@@ -857,7 +870,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                                         ),
                                         child: Center(
                                           child: Text(
-                                            '— ${tr('第')} ${msg.round} ${tr('轮')} —',
+                                            '— ${_roundCountLabel(msg.round)} —',
                                             style: TextStyle(
                                               fontSize: kBodySize,
                                               color: h.textFaint,
@@ -930,7 +943,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: 4, bottom: 4),
                     child: Text(
-                      'God',
+                      'Главный агент',
                       style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w600,
@@ -1242,7 +1255,11 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                 // 下方托盘条（对齐主页工作区栏，改为「最大轮次设置」+ 发言风格）
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 9),
-                  child: Row(
+                  child: Wrap(
+                    spacing: 14,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       GestureDetector(
                         key: const Key('group-rounds-pill'),
@@ -1258,7 +1275,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              '${tr('最大轮次')} · ${room.defaultRounds} ${tr('轮')}',
+                              '${tr('最大轮次')} · ${_roundCountLabel(room.defaultRounds)}',
                               style: TextStyle(
                                 fontSize: kBodySize,
                                 fontWeight: FontWeight.w500,
@@ -1274,7 +1291,6 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                           ],
                         ),
                       ),
-                      const Spacer(),
                       GestureDetector(
                         key: const Key('group-summarize-btn'),
                         behavior: HitTestBehavior.opaque,
@@ -1288,7 +1304,6 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 14),
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => unawaited(_openGroupInfoPage()),
@@ -1480,7 +1495,7 @@ class _GroupChatInfoPageState extends State<_GroupChatInfoPage> {
                     ),
                   ),
                   child: Text(
-                    '$i ${tr('轮')}',
+                    _roundCountLabel(i),
                     style: TextStyle(
                       fontSize: kBodySize,
                       fontWeight: FontWeight.w600,
@@ -1644,7 +1659,7 @@ class _GroupChatInfoPageState extends State<_GroupChatInfoPage> {
                 key: const Key('group-info-rounds-row'),
                 title: tr('最大轮次'),
                 trailing: Text(
-                  '${_room.defaultRounds} ${tr('轮')}',
+                  _roundCountLabel(_room.defaultRounds),
                   style: TextStyle(fontSize: kBodySize, color: h.textDim),
                 ),
                 onTap: () => unawaited(_pickMaxRounds()),

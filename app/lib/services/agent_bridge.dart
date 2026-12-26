@@ -16,6 +16,7 @@ import '../models/settings.dart';
 import '../models/workspace.dart';
 import '../background/agent_runtime.dart';
 import 'agent_background_client.dart';
+import 'friendly_error.dart';
 import 'local_agent.dart';
 import 'automation_schedule_math.dart';
 import 'device_capabilities.dart';
@@ -23,6 +24,10 @@ import 'global_memory.dart';
 import 'memory_service.dart';
 import 'perf_baseline_telemetry.dart';
 import 'session_store.dart';
+
+/// Начальное состояние острова до получения первого события от модели.
+const String phoneIslandInitialText =
+    'Ожидание… подготовка задачи\nГотово: задача запущена\nДалее: ожидание решения модели';
 
 /// **权限拉起的去向**（B2，2026-10-30）—— 宿主 `requestPermission` 的
 /// `action` 字段（只增字段，旧调用点仍只读 `ok`）。
@@ -73,7 +78,7 @@ class PermissionLaunchResult {
     : ok = false,
       action = PermissionAction.unknown,
       granted = false,
-      error = error ?? '宿主未实现 requestPermission';
+      error = error ?? 'Среда выполнения не поддерживает requestPermission';
 
   final bool ok;
   final PermissionAction action;
@@ -115,16 +120,16 @@ Future<void> mirrorGateToIsland(
           kind: 'approval',
           gateId: callId,
           title: (event.reason ?? '').trim().isEmpty
-              ? '需要你确认'
+              ? 'Требуется ваше подтверждение'
               : (event.reason ?? '').trim(),
           options: const <Map<String, String>>[
             // ★ 2026-11-25：与 dsh-go 同序 —— 先是「本轮允许」（整轮豁免），
             //   再是只放一次，最后才拒绝。持久化的「始终允许」仍按工具名记，
             //   口径与旧版一致（避免一次误触拿到永久授权）。
-            {'value': 'task', 'label': '本轮允许'},
-            {'value': 'once', 'label': '允许一次'},
-            {'value': 'always', 'label': '始终允许'},
-            {'value': 'deny', 'label': '拒绝'},
+            {'value': 'task', 'label': 'Разрешить на этот запуск'},
+            {'value': 'once', 'label': 'Разрешить один раз'},
+            {'value': 'always', 'label': 'Всегда разрешать'},
+            {'value': 'deny', 'label': 'Отклонить'},
           ],
         );
       case AgentEvent.kAskUser:
@@ -221,28 +226,17 @@ bool shouldNotifyApproval({
 
 /// 通知里的标题/正文（**不复述敏感原文**，与小岛同一纪律）。
 String approvalNotificationTitle(AgentEvent event) =>
-    event.type == AgentEvent.kAskUser ? '模型在等你回答' : '模型在等你审批';
+    event.type == AgentEvent.kAskUser ? 'Модель ждёт вашего ответа' : 'Модель ждёт подтверждения';
 
 /// 生成非手机任务等待审批或提问时的本地通知正文。
+///
+/// 通知必须保持俄语，也不能直接回显模型生成的任意文本（可能包含其他语言
+/// 或敏感内容）。详细问题和审批原因留在应用内显示。
 String approvalNotificationBody(AgentEvent event) {
   if (event.type == AgentEvent.kAskUser) {
-    final qs = event.questions ?? const <Map<String, dynamic>>[];
-    if (qs.isNotEmpty) {
-      final q = (qs.first['question'] ?? '').toString().trim();
-      if (q.isNotEmpty) {
-        // 问题本身是模型写给你看的（不是密码/正文），但照样限长。
-        final clipped = q.length <= 60 ? q : '${q.substring(0, 59)}…';
-        return '$clipped\n点这里回到 Heracles 回答。';
-      }
-    }
-    return '模型有个问题需要你回答，点这里回到 Heracles。';
+    return 'Откройте Heracles, чтобы ответить на вопрос модели.';
   }
-  final reason = (event.reason ?? event.message ?? '').trim();
-  if (reason.isNotEmpty) {
-    final clipped = reason.length <= 60 ? reason : '${reason.substring(0, 59)}…';
-    return '$clipped\n点这里回到 Heracles 批准或拒绝。';
-  }
-  return '模型在等你确认一个操作，点这里回到 Heracles。';
+  return 'Откройте Heracles, чтобы проверить запрос и подтвердить или отклонить действие.';
 }
 
 /// **小岛上的进度叙述**（2026-11-25，用户要求「信息要完整」）。
@@ -307,7 +301,7 @@ class IslandNarrator {
           _failed = true;
           if (_lastAction.isEmpty) _lastAction = _doing;
           _doing = '';
-          if (_next.isEmpty) _next = '换一种做法再试';
+          if (_next.isEmpty) _next = 'Попробовать другой способ';
           return render();
         }
         _failed = false;
@@ -316,8 +310,8 @@ class IslandNarrator {
           // ★ 2026-11-26：观察/等待不是"已完成的事"，不该占历史条数
           //   （真机日志里出现过「已完成：查看当前界面 → 点击 btn_equal_s →
           //   查看当前界面」，读起来像没干活）。
-          final meaningful = !finished.startsWith('查看当前界面') &&
-              !finished.startsWith('等界面变化');
+          final meaningful = !finished.startsWith('Просмотр текущего экрана') &&
+              !finished.startsWith('Ожидание изменения экрана');
           if (meaningful) {
             _done.add(finished);
             if (_done.length > maxDoneItems) _done.removeAt(0);
@@ -358,7 +352,7 @@ class IslandNarrator {
       case AgentEvent.kApprovalRequest:
       case AgentEvent.kApprovalRequired:
         _waiting = true;
-        _doing = '等你确认';
+        _doing = 'Ожидание подтверждения';
         return render();
       case AgentEvent.kFinished:
         _terminal = true;
@@ -369,12 +363,12 @@ class IslandNarrator {
       case AgentEvent.kFailed:
         _terminal = true;
         _waiting = false;
-        _doing = '任务失败';
+        _doing = 'Задача не выполнена';
         return render();
       case AgentEvent.kRunStopped:
         _terminal = true;
         _waiting = false;
-        _doing = '任务已暂停';
+        _doing = 'Задача приостановлена';
         return render();
       default:
         return null;
@@ -391,22 +385,22 @@ class IslandNarrator {
   String render() {
     final now = _terminal
         ? (_doing.isEmpty
-            ? '已完成：任务结束'
-            : '已完成：${_lastAction.isEmpty ? '任务结束' : _lastAction}')
+            ? 'Готово: задача завершена'
+            : 'Готово: ${_lastAction.isEmpty ? 'задача завершена' : _lastAction}')
         : _waiting
-        ? '等待中：${_doing.isEmpty ? '需要你确认' : _doing}'
+        ? 'Ожидание: ${_doing.isEmpty ? 'требуется подтверждение' : _doing}'
         : _failed
-        ? '执行失败：${_lastAction.isEmpty ? '这一步没成功' : _lastAction}'
+        ? 'Ошибка: ${_lastAction.isEmpty ? 'не удалось выполнить шаг' : _lastAction}'
         : _updated
-        ? '更新任务：${_doing.isEmpty ? '调整计划' : _doing}'
+        ? 'План обновлён: ${_doing.isEmpty ? 'корректировка плана' : _doing}'
         : (_doing.isEmpty
-            ? '正在执行：等待模型决定下一步'
-            : '正在执行：$_doing');
-    final doneLine = _done.isEmpty ? '已完成：任务刚启动' : '已完成：${_done.join(' → ')}';
+            ? 'Выполняется: ожидание следующего шага от модели'
+            : 'Выполняется: $_doing');
+    final doneLine = _done.isEmpty ? 'Готово: задача только запущена' : 'Готово: ${_done.join(' → ')}';
     // 失败时"下一步"必须是调整方向（更新任务 / 再试一次），不允许留空。
     final nextLine = _failed
-        ? '下一步：${_next.isEmpty ? '调整做法（换个元素或重试）' : '调整 → $_next'}'
-        : (_next.isEmpty ? '下一步：等模型决定' : '下一步：$_next');
+        ? 'Далее: ${_next.isEmpty ? 'изменить подход или повторить' : 'изменить подход → $_next'}'
+        : (_next.isEmpty ? 'Далее: ожидание решения модели' : 'Далее: $_next');
     // ★ 2026-11-26（用户第一条反馈「收缩状态下显示的信息很不行」）：
     //   首行是**收起态胶囊唯一显示的内容**，所以放宽到 34 字（配合胶囊加宽到 268dp），
     //   让「正在执行：点击 profile_avatar」这类具体目标完整可读，不再被截成
@@ -418,46 +412,46 @@ class IslandNarrator {
   String _describe(AgentEvent event) {
     final args = event.args ?? const <String, dynamic>{};
     final action = (args['action'] ?? '').toString().trim().toLowerCase();
-    if (event.tool != 'phone_ui') return '执行 ${event.tool ?? '工具'}';
+    if (event.tool != 'phone_ui') return 'Запуск: ${event.tool ?? 'инструмент'}';
     switch (action) {
       case 'launch_app':
         final target = (args['target'] ?? '').toString().trim();
-        return target.isEmpty ? '打开 App' : '打开「${_clip(target, 14)}」';
+        return target.isEmpty ? 'Открыть приложение' : 'Открыть «${_clip(target, 14)}»';
       case 'observe':
-        return '查看当前界面';
+        return 'Просмотр текущего экрана';
       case 'tap':
         // ★ 2026-11-26：模型实际最常用的是 **`id`（resource-id）** 定位
         //   （真机账本实证：`{"action":"tap","id":"btn_equal_s"}`），
         //   其次是 text / contains / index。旧实现只认 text，于是岛上只能
         //   显示"点击目标"——用户要的"要点击哪里"就落空了。
         final label = (args['text'] ?? '').toString().trim();
-        if (label.isNotEmpty) return '点击「${_clip(label, 14)}」';
+        if (label.isNotEmpty) return 'Нажать «${_clip(label, 14)}»';
         final contains = (args['contains'] ?? '').toString().trim();
-        if (contains.isNotEmpty) return '点击含「${_clip(contains, 12)}」';
+        if (contains.isNotEmpty) return 'Нажать элемент с «${_clip(contains, 12)}»';
         final id = (args['id'] ?? '').toString().trim();
-        if (id.isNotEmpty) return '点击 ${_clip(_shortId(id), 16)}';
+        if (id.isNotEmpty) return 'Нажать ${_clip(_shortId(id), 16)}';
         final index = args['index'];
-        if (index != null) return '点击节点 #$index';
+        if (index != null) return 'Нажать элемент №$index';
         final target = (args['target'] ?? '').toString().trim();
-        if (target.isNotEmpty) return '点击「${_clip(target, 14)}」';
+        if (target.isNotEmpty) return 'Нажать «${_clip(target, 14)}»';
         final x = args['x'];
         final y = args['y'];
-        if (x != null && y != null) return '点击 ($x, $y)';
-        return '点击目标';
+        if (x != null && y != null) return 'Нажать ($x, $y)';
+        return 'Нажать целевой элемент';
       case 'type':
         // ⚠️ 绝不回显正文（隐私）：只说在填内容。
-        return '填写内容';
+        return 'Ввести текст';
       case 'swipe':
-        return '滑动界面';
+        return 'Прокрутить экран';
       case 'key':
         final key = (args['key'] ?? '').toString().trim();
-        return key.isEmpty ? '按系统键' : '按键 $key';
+        return key.isEmpty ? 'Нажать системную клавишу' : 'Нажать клавишу $key';
       case 'back':
-        return '返回上一页';
+        return 'Вернуться назад';
       case 'wait':
-        return '等界面变化';
+        return 'Ожидание изменения экрана';
       default:
-        return '操作手机界面';
+        return 'Управление экраном телефона';
     }
   }
 
@@ -476,9 +470,12 @@ class IslandNarrator {
 
   /// 内部步骤标题（模型的轮次标签），不该当成"下一步"展示给用户。
   static bool _isInternalStepTitle(String title) {
-    const internal = {'本轮输出', '思考', '模型输出', '工具调用', '轮次'};
+    const internal = {
+      '本轮输出', '思考', '模型输出', '工具调用', '轮次',
+      'Вывод текущего раунда', 'Размышление', 'Вывод модели', 'Вызов инструмента', 'Раунд',
+    };
     if (internal.contains(title)) return true;
-    return title.contains('本轮输出');
+    return title.contains('本轮输出') || title.contains('Вывод текущего раунда');
   }
 }
 
@@ -487,7 +484,8 @@ class IslandNarrator {
 /// 这里刻意不复述 `type` 的输入正文、点击目标或工具结果：小岛会显示在锁屏外的
 /// 其它 App 上方，不能成为敏感内容的旁路。`waiting / processing / completed /
 /// failed / stopped` 是状态前缀，后半句只说当前在做什么。
-String? phoneIslandTextForEvent(AgentEvent event) {  String clip(String value) {
+String? phoneIslandTextForEvent(AgentEvent event) {
+  String clip(String value) {
     final text = value.trim();
     if (text.length <= 42) return text;
     return '${text.substring(0, 41)}…';
@@ -496,7 +494,7 @@ String? phoneIslandTextForEvent(AgentEvent event) {  String clip(String value) {
   switch (event.type) {
     case AgentEvent.kStepStarted:
       final title = event.title?.trim() ?? '';
-      return clip(title.isEmpty ? '处理中… 正在推进任务' : '处理中… $title');
+      return clip(title.isEmpty ? 'Выполняется: подготовка задачи' : 'Выполняется: $title');
     case AgentEvent.kPlanUpdated:
       final active = event.planStepsDetailed
           ?.where((step) => step['status'] == 'active')
@@ -504,43 +502,45 @@ String? phoneIslandTextForEvent(AgentEvent event) {  String clip(String value) {
       final title = active == null || active.isEmpty
           ? ''
           : (active.first['title'] ?? '').trim();
-      return clip(title.isEmpty ? '处理中… 正在推进计划' : '处理中… $title');
+      return clip(title.isEmpty ? 'Выполняется: обновление плана' : 'Выполняется: $title');
     case AgentEvent.kToolStarted:
-      final tool = event.tool ?? '任务工具';
+      final tool = event.tool ?? 'инструмент задачи';
       final action = (event.args?['action'] ?? '').trim().toLowerCase();
       if (tool == 'phone_ui') {
         return clip(switch (action) {
-          'launch_app' => '处理中… 正在打开 App',
-          'observe' => '处理中… 正在查看手机界面',
-          'tap' => '处理中… 正在点击目标',
-          'type' => '处理中… 正在填写内容',
-          'swipe' => '处理中… 正在滑动界面',
-          'wait' => '等待中… 界面正在变化',
-          'back' || 'key' => '处理中… 正在切换页面',
-          _ => '处理中… 正在操作手机',
+          'launch_app' => 'Выполняется: открытие приложения',
+          'observe' => 'Выполняется: просмотр экрана телефона',
+          'tap' => 'Выполняется: нажатие элемента',
+          'type' => 'Выполняется: ввод текста',
+          'swipe' => 'Выполняется: прокрутка экрана',
+          'wait' => 'Ожидание: изменение экрана',
+          'back' || 'key' => 'Выполняется: переход между экранами',
+          _ => 'Выполняется: управление телефоном',
         });
       }
-      if (tool == 'ask_user') return '等待中… 需要你确认';
-      if (tool == 'write_todos') return '处理中… 正在整理步骤';
-      if (tool == 'run_shell_command') return '处理中… 正在执行命令';
-      return clip('处理中… $tool');
+      if (tool == 'ask_user') return 'Ожидание: требуется ваше подтверждение';
+      if (tool == 'write_todos') return 'Выполняется: подготовка шагов';
+      if (tool == 'run_shell_command') return 'Выполняется: запуск команды';
+      return clip('Выполняется: $tool');
     case AgentEvent.kToolFinished:
-      if (event.ok == false) return '执行失败… 正在调整';
-      return event.tool == 'phone_ui' ? '已完成… 本步手机操作' : '已完成… 本步处理';
+      if (event.ok == false) return 'Ошибка: выполняется корректировка';
+      return event.tool == 'phone_ui'
+          ? 'Готово: действие на телефоне выполнено'
+          : 'Готово: обработка завершена';
     case AgentEvent.kAskUser:
     case AgentEvent.kApprovalRequest:
     case AgentEvent.kApprovalRequired:
-      return '等待中… 需要你确认';
+      return 'Ожидание: требуется ваше подтверждение';
     case AgentEvent.kBlocked:
-      return '等待中… 正在检查下一步';
+      return 'Ожидание: проверка следующего шага';
     case AgentEvent.kContextCompressed:
-      return '处理中… 正在整理上下文';
+      return 'Выполняется: подготовка контекста';
     case AgentEvent.kFinished:
-      return '已完成… 任务结束';
+      return 'Готово: задача завершена';
     case AgentEvent.kFailed:
-      return '执行失败… 任务结束';
+      return 'Ошибка: выполнение задачи завершилось с ошибкой';
     case AgentEvent.kRunStopped:
-      return '已停止… ${clip(event.runStopErrorSummary ?? '任务已暂停')}';
+      return 'Остановлено: ${clip(event.runStopErrorSummary ?? 'задача приостановлена')}';
     default:
       return null;
   }
@@ -1388,7 +1388,7 @@ class AgentBridge {
       throw ArgumentError.value(
         kind,
         'kind',
-        '未知的引导类型（必须是 ${kinds.toList()..sort()} 之一）',
+        'Неизвестный тип начальной инструкции (допустимые значения: ${kinds.toList()..sort()})',
       );
     }
     try {
@@ -1653,9 +1653,9 @@ class AgentBridge {
       if (recovered != null) return recovered;
       throw const AgentBridgeException(hb.ContractFolderPicker.timeoutMessage);
     } on PlatformException catch (e) {
-      throw AgentBridgeException(e.message ?? e.code);
+      throw AgentBridgeException(FriendlyError.format(e.message ?? e.code).message);
     } on MissingPluginException {
-      throw const AgentBridgeException('桥接未就绪');
+      throw const AgentBridgeException('Связь с платформой ещё не готова');
     } finally {
       deadline.cancel();
     }
@@ -1734,9 +1734,9 @@ class AgentBridge {
       );
       return m?.cast<String, dynamic>();
     } on PlatformException catch (e) {
-      throw AgentBridgeException(e.message ?? e.code);
+      throw AgentBridgeException(FriendlyError.format(e.message ?? e.code).message);
     } on MissingPluginException {
-      throw const AgentBridgeException('桥接未就绪');
+      throw const AgentBridgeException('Связь с платформой ещё не готова');
     }
   }
 
@@ -2112,8 +2112,8 @@ class AgentBridge {
         provider.baseUrl.trim().isEmpty ||
         (needsKey && provider.apiKey.trim().isEmpty)) {
       throw const AgentBridgeException(
-        '还没有可用的模型提供商：请到「设置 → 模型」里选一个云端提供商并填入 API Key，'
-        '然后回到这里重发。',
+        'Нет доступного поставщика моделей: откройте «Настройки → Модели», выберите облачного поставщика и укажите API Key, '
+        'затем вернитесь сюда и повторите отправку.',
       );
     }
 
@@ -2395,7 +2395,7 @@ class AgentBridge {
         final visible = await phoneIsland.showIsland(
           sessionId: activeSessionId ?? handle.sessionId ?? '',
           workspacePath: workspacePath,
-          text: '等待中… 正在准备任务\n已完成：任务刚启动\n下一步：等模型决定',
+          text: phoneIslandInitialText,
         );
         // 画不出来（无障碍/悬浮窗都没授权）⇒ 引导用户开悬浮窗权限（不代替点同意）。
         if (!visible) await phoneIsland.requestIslandPermission();
@@ -2455,7 +2455,7 @@ class AgentBridge {
         final progress = switch (event.type) {
           AgentEvent.kStepStarted => event.title,
           AgentEvent.kToolStarted =>
-            event.tool == null ? '正在执行工具' : '正在执行 ${event.tool}',
+            event.tool == null ? 'Выполняется инструмент' : 'Выполняется: ${event.tool}',
           _ => null,
         };
         if (progress != null) unawaited(chatRunUpdate(progress));
@@ -2486,7 +2486,7 @@ class AgentBridge {
         //   于是抽屉又变 `—`。现在只有拿到正数才更新，并且照样落盘。
         final fromProvider = provider.effectiveContextWindow;
         if (fromProvider > 0) {
-          _rememberContextLimit(fromProvider, '服务端上报');
+          _rememberContextLimit(fromProvider, 'данные сервера');
         }
         return r;
       } finally {
@@ -2518,7 +2518,7 @@ class AgentBridge {
       runFinished = true;
       if (!runCompleted.isCompleted) runCompleted.complete();
       _currentHandle = null;
-      throw AgentBridgeException('运行失败：$e');
+      throw AgentBridgeException('Не удалось выполнить задачу: $e');
     } finally {
       runFinished = true;
       if (!runCompleted.isCompleted) runCompleted.complete();
@@ -2578,9 +2578,9 @@ class AgentBridge {
       );
       return (ok: raw?['ok'] == true, error: raw?['error'] as String?);
     } on MissingPluginException {
-      return (ok: false, error: '当前宿主不支持聊天后台运行');
+      return (ok: false, error: 'Текущая платформа не поддерживает выполнение чата в фоне');
     } on PlatformException catch (e) {
-      return (ok: false, error: e.message ?? e.code);
+      return (ok: false, error: FriendlyError.format(e.message ?? e.code).message);
     }
   }
 
@@ -2718,7 +2718,7 @@ class AgentBridge {
   /// 更早的实现（供对照）：
   /// ```dart
   /// } on PlatformException catch (e) {
-  ///   throw AgentBridgeException(e.message ?? e.code);
+  ///   throw AgentBridgeException(FriendlyError.format(e.message ?? e.code).message);
   /// } on MissingPluginException {
   ///   throw const AgentBridgeException('桥接未就绪 —— 请确认已重新构建 APK（不是热重载）');
   /// }
@@ -2740,7 +2740,7 @@ class AgentBridge {
     String treeUri = '',
   }) => run(
     workspacePath: workspacePath,
-    request: '继续未完成的任务',
+    request: 'Продолжить незавершённую задачу',
     settings: settings,
     sessionId: sessionId,
     treeUri: treeUri,
@@ -2881,9 +2881,9 @@ class AgentBridge {
         message: (m?['message'] as String?) ?? '',
       );
     } on MissingPluginException {
-      return (success: false, message: '平台未实现');
+      return (success: false, message: 'Платформа не реализует этот метод');
     } on PlatformException catch (e) {
-      return (success: false, message: e.message ?? '调用失败');
+      return (success: false, message: FriendlyError.format(e.message ?? 'Вызов не выполнен').message);
     }
   }
 
@@ -2904,9 +2904,9 @@ class AgentBridge {
         message: (m?['message'] as String?) ?? '',
       );
     } on MissingPluginException {
-      return (success: false, message: '平台未实现');
+      return (success: false, message: 'Платформа не реализует этот метод');
     } on PlatformException catch (e) {
-      return (success: false, message: e.message ?? '调用失败');
+      return (success: false, message: FriendlyError.format(e.message ?? 'Вызов не выполнен').message);
     }
   }
 
@@ -2938,7 +2938,7 @@ class AgentBridge {
   /// 签名与调用方兼容。⚠️ **不要**为了"让按钮有反应"去恢复 Kotlin handler：
   /// 那等于把已删掉的能力重新开回来（属于契约变更，得先改 docs/INTERFACE.md）。
   Future<String> encodeSelfCheck() async {
-    return '不可用：编码层自检能力已在当前版本移除（宿主通道方法已下线）。';
+    return 'Недоступно: самопроверка уровня кодирования удалена в этой версии (метод платформенного канала больше не поддерживается).';
   }
 
   /// **ask_user 的回答通道**（2026-10-16 引入；**2026-10-23 改回进程内**）。
@@ -2994,7 +2994,7 @@ class AgentBridge {
   }) async {
     final provider = settings.effectiveProvider;
     if (provider == null || !settings.hasUsableProvider) {
-      throw const AgentBridgeException('没有可用的模型配置，无法做摘要压缩');
+      throw const AgentBridgeException('Нет доступной конфигурации модели для сжатия сводки');
     }
     final store = SessionStore(workspaceRoot: workspacePath);
     final rows = await store.loadMessages(sessionId);
@@ -3003,18 +3003,18 @@ class AgentBridge {
     for (final r in rows) {
       switch ((r['role'] as String?) ?? '') {
         case 'user':
-          buf.writeln('用户：${(r['text'] ?? '').toString().trim()}');
+          buf.writeln('Пользователь: ${(r['text'] ?? '').toString().trim()}');
         case 'assistant':
-          buf.writeln('助手：${(r['text'] ?? '').toString().trim()}');
+          buf.writeln('Ассистент: ${(r['text'] ?? '').toString().trim()}');
         case 'tool':
           final res = (r['result'] ?? '').toString().trim();
           final cut = res.length > 200 ? '${res.substring(0, 200)}…' : res;
-          buf.writeln('工具 ${(r['tool'] ?? '')}：$cut');
+          buf.writeln('Инструмент ${(r['tool'] ?? '')}: $cut');
       }
     }
     var transcript = buf.toString().trim();
     if (transcript.isEmpty) {
-      return '这个会话还没有内容，不需要压缩。';
+      return 'В этом сеансе пока нет содержимого для сжатия.';
     }
     // 尾部 5 万字符：摘要关心"最近在干什么"，最早的开头丢了也可接受
     //（且明确是有损取舍，不是静默 —— 这句话写在这里，改的人看得见）。
@@ -3038,7 +3038,7 @@ class AgentBridge {
       focus: focus,
     );
     if (summary.isEmpty) {
-      throw const AgentBridgeException('模型没有返回摘要内容，未写入压缩标记');
+      throw const AgentBridgeException('Модель не вернула текст сводки; отметка о сжатии не записана');
     }
 
     await store.appendMessage(sessionId, {
@@ -3046,8 +3046,8 @@ class AgentBridge {
       'summary': summary,
       'ts': DateTime.now().millisecondsSinceEpoch,
     });
-    return '✅ 会话已压缩（/compact）。更早的细节从下一次对话起不再进入上下文，'
-        '摘要如下：\n\n$summary';
+    return '✅ Контекст сеанса сжат (/compact). Начиная со следующего сообщения, более ранние подробности не будут включаться в контекст, '
+        'сводка:\n\n$summary';
   }
 
   /// **危险操作审批通道**（2026-10-19 引入；**2026-10-24 改回进程内**）。
@@ -3174,9 +3174,9 @@ class AgentBridge {
         error: null,
       );
     } on MemoryServiceError catch (e) {
-      return (entries: const <MemoryEntry>[], error: e.message);
+      return (entries: const <MemoryEntry>[], error: FriendlyError.format(e.message).message);
     } catch (e) {
-      return (entries: const <MemoryEntry>[], error: '读取记忆失败：$e');
+      return (entries: const <MemoryEntry>[], error: 'Не удалось прочитать память: ${FriendlyError.format(e.toString()).message}');
     }
   }
 
@@ -3366,9 +3366,9 @@ class AgentBridge {
       final out = await op();
       return MemoryWriteResult(ok: true, bytes: out.bytes);
     } on MemoryServiceError catch (e) {
-      return MemoryWriteResult.failure(e.message);
+      return MemoryWriteResult.failure(FriendlyError.format(e.message).message);
     } catch (e) {
-      return MemoryWriteResult.failure('记忆写入失败：$e');
+      return MemoryWriteResult.failure('Не удалось записать память: ${FriendlyError.format(e.toString()).message}');
     }
   }
 
@@ -3455,7 +3455,7 @@ class AgentBridge {
     } on MissingPluginException {
       return const PermissionLaunchResult.notSupported();
     } on PlatformException catch (e) {
-      return PermissionLaunchResult.notSupported(e.message);
+      return PermissionLaunchResult.notSupported(FriendlyError.format(e.message ?? 'Не удалось запросить разрешение').message);
     }
   }
 
@@ -3651,7 +3651,7 @@ class AgentBridge {
       client.close();
 
       if (resp.statusCode == 401) {
-        throw const AgentBridgeException('API Key 不对（401）');
+        throw const AgentBridgeException('Неверный API Key (401)');
       }
       if (resp.statusCode != 200) {
         var snippet = hb.sanitizeMcpError(body, maxChars: 100);
@@ -3696,7 +3696,7 @@ class AgentBridge {
         }
       }
       if (ids.isEmpty) {
-        throw const AgentBridgeException('后端返回了空模型列表');
+        throw const AgentBridgeException('Сервер вернул пустой список моделей');
       }
       ids.sort();
 
@@ -3716,11 +3716,11 @@ class AgentBridge {
       _lastFetchedCaps = caps;
       return ids.toSet().toList();
     } on FormatException {
-      throw const AgentBridgeException('响应不是合法 JSON —— 检查 Base URL 是否正确');
+      throw const AgentBridgeException('Ответ не является корректным JSON — проверьте правильность Base URL');
     } on SocketException catch (e) {
-      throw AgentBridgeException('连不上：${e.message}');
+      throw AgentBridgeException(FriendlyError.format('Не удалось подключиться: ${e.message}').message);
     } on HttpException catch (e) {
-      throw AgentBridgeException('请求失败：${e.message}');
+      throw AgentBridgeException(FriendlyError.format('Ошибка запроса: ${e.message}').message);
     }
   }
 
@@ -3862,9 +3862,9 @@ class AgentBridge {
       });
       return _maps(list);
     } on PlatformException catch (e) {
-      throw AgentBridgeException(e.message ?? e.code);
+      throw AgentBridgeException(FriendlyError.format(e.message ?? e.code).message);
     } on MissingPluginException {
-      throw const AgentBridgeException('桥接未就绪');
+      throw const AgentBridgeException('Связь с платформой ещё не готова');
     }
   }
 
@@ -4737,7 +4737,10 @@ class AgentTurn {
   bool get isFailure =>
       verdict.contains('失败') ||
       verdict.contains('拒绝') ||
-      verdict.contains('循环');
+      verdict.contains('循环') ||
+      verdict.toLowerCase().contains('ошиб') ||
+      verdict.toLowerCase().contains('отказ') ||
+      verdict.toLowerCase().contains('цикл');
 
   /// 将本轮用量与耗时转换为 TurnMetrics 指标对象。
   TurnMetrics get metrics => TurnMetrics(
@@ -4819,7 +4822,7 @@ class KeepaliveStatus {
   @override
   String toString() =>
       'KeepaliveStatus(fg: $foregroundServiceRunning, battery: $batteryIgnored, '
-      'note: ${batteryNote == null ? '-' : '有'}, '
+      'note: ${batteryNote == null ? '-' : 'есть'}, '
       'autostart: ${autostart == null ? '-' : autostart!.brand})';
 }
 
@@ -5007,7 +5010,7 @@ AgentRunResult backgroundOutcomeToRunResult({
       totalOutputTokens: 0,
       sessionId: sessionId,
       taskWallMs: wallMs,
-      failureReason: reason.isEmpty ? '后台执行失败（没有给出原因）' : reason,
+      failureReason: reason.isEmpty ? 'Фоновое выполнение не удалось (причина не указана)' : reason,
     );
   }
   return AgentRunResult(

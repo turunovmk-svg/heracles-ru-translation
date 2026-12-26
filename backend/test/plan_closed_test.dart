@@ -79,13 +79,13 @@ void main() {
     final closed = events.whereType<HeraclesPlanClosed>().toList();
     expect(closed, hasLength(1));
     expect(closed.single.reachedGoal, isFalse);
-    expect(closed.single.reason, '用户停止',
+    expect(closed.single.reason, 'Остановлено пользователем',
         reason: '★ 取消的人话就是"用户停止"（不是异常类名/堆栈）');
     final iClosed = events.indexOf(closed.single);
     final iFailed = events.indexWhere((e) => e is HeraclesFailed);
     expect(iFailed, greaterThanOrEqualTo(0));
     expect(iClosed, lessThan(iFailed), reason: '★ 先封计划，再报失败');
-    expect(events.whereType<HeraclesFailed>().single.reason, contains('取消'));
+    expect(events.whereType<HeraclesFailed>().single.reason, contains('отменена'));
   });
 
   test('★★★ 失败 ⇒ {reachedGoal:false, 人话}（`运行失败：…` 前缀）', () async {
@@ -97,7 +97,7 @@ void main() {
     final reason = closed.single.reason;
     expect(reason, isNotNull);
     expect(reason!.trim(), isNotEmpty);
-    expect(reason, contains('运行失败'),
+    expect(reason, contains('Ошибка выполнения'),
         reason: '★ 失败原因要带统一人话前缀（不是裸异常文本）');
     // 不得出现堆栈/内部对象的默认字符串
     expect(reason, isNot(contains('Instance of')));
@@ -117,7 +117,7 @@ void main() {
     final closed = events.whereType<HeraclesPlanClosed>().toList();
     expect(closed, hasLength(1));
     expect(closed.single.reachedGoal, isFalse);
-    expect(closed.single.reason, contains('中断'),
+    expect(closed.single.reason, contains('прервано'),
         reason: '熔断不是模型失败 —— 人话说"被中断"比"运行失败"更准确');
   });
 }

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:heracles_backend/heracles_backend.dart';
 
 import '../i18n/l10n.dart';
+import '../services/friendly_error.dart';
 import '../services/group_chat_store.dart';
 import '../services/settings_controller.dart';
 import '../theme/app_theme.dart';
@@ -174,6 +175,20 @@ Map<String, String> get _statuses => {
   'APPROVED': tr('已通过'),
   'REJECTED': tr('已驳回'),
 };
+
+String _recommendedTasksFromMinutes(String minutes) {
+  const markers = ['【Рекомендуемые задачи】', '【建议任务】'];
+  var start = -1;
+  var marker = '';
+  for (final candidate in markers) {
+    final index = minutes.lastIndexOf(candidate);
+    if (index > start) {
+      start = index;
+      marker = candidate;
+    }
+  }
+  return start < 0 ? minutes.trim() : minutes.substring(start + marker.length).trim();
+}
 
 class MeetingWorkspace extends StatefulWidget {
   const MeetingWorkspace(this.settings, this.rooms, {super.key});
@@ -1104,7 +1119,7 @@ class _Room extends State<MeetingRoom> {
   Future<void> syncService() async {
     if (defaultTargetPlatform != TargetPlatform.android) return;
     final next = engine.running
-        ? '${tr(phaseLabels[engine.phase])} · ${tr("议程")} ${engine.index + 1}/${engine.state["agenda"].length} · ${tr("轮次")} ${engine.round}'
+        ? '${trIfNeeded(phaseLabels[engine.phase])} · ${tr("议程")} ${engine.index + 1}/${engine.state["agenda"].length} · ${tr("轮次")} ${engine.round}'
         : '';
     if (progress == next) return;
     progress = next;
@@ -1203,7 +1218,7 @@ class _Room extends State<MeetingRoom> {
   Future<void> editDraft(BuildContext ctx, String minutes) async {
     final id = widget.data['id'] as String;
     final initial =
-        await widget.store.draft(id) ?? minutes.split('【建议任务】').last.trim();
+        await widget.store.draft(id) ?? _recommendedTasksFromMinutes(minutes);
     if (!ctx.mounted) return;
     final ctrl = TextEditingController(text: initial);
     final save = await _showMeetingSheet<bool>(
@@ -1289,7 +1304,7 @@ class _Room extends State<MeetingRoom> {
   Widget card(BuildContext ctx, Hue h, MeetingRow m) {
     final raw = m['text'] as String;
     final text = isEnglish && m['interrupted'] == true
-        ? raw.replaceFirst(RegExp(r'\[已打断\]$'), '[Interrupted]')
+        ? raw.replaceFirst(RegExp(r'\[已打断\]$'), '[Прервано]')
         : raw;
     final who = name(m['agent']);
     switch (m['kind']) {
@@ -1304,7 +1319,7 @@ class _Room extends State<MeetingRoom> {
                 borderRadius: BorderRadius.circular(HRadius.pill),
               ),
               child: Text(
-                '— ${tr(phaseLabels[m["phase"]])} —',
+                '— ${trIfNeeded(phaseLabels[m["phase"]])} —',
                 style: TextStyle(fontSize: kBodySize, color: h.textDim),
               ),
             ),
@@ -1394,7 +1409,7 @@ class _Room extends State<MeetingRoom> {
                     child: SelectableText(
                       section.replaceFirstMapped(
                         RegExp(r'^【([^】]+)】'),
-                        (match) => '【${tr(match[1]!)}】',
+                        (match) => '【${trIfNeeded(match[1]!)}】',
                       ),
                       style: TextStyle(
                         fontSize: kBodySize,
@@ -1560,7 +1575,7 @@ class _Room extends State<MeetingRoom> {
                                 ),
                               ),
                               subtitle: Text(
-                                '${e.usage}/${e.budget} tokens · ${e.elapsed ~/ 1000}s',
+                                '${e.usage}/${e.budget} токенов · ${e.elapsed ~/ 1000} с',
                                 style: TextStyle(
                                   fontSize: kBodySize,
                                   color: h.textFaint,
@@ -1590,7 +1605,7 @@ class _Room extends State<MeetingRoom> {
                                           ),
                                         ),
                                         Text(
-                                          '${r["estimated"] == true ? "≈" : ""}${r["total"]} tokens · ↑${r["input"] ?? "—"} ↓${r["output"] ?? "—"} · cache ${r["cached"]}',
+                                          '${r["estimated"] == true ? "≈" : ""}${r["total"]} токенов · ввод ${r["input"] ?? "—"} · вывод ${r["output"] ?? "—"} · кэш ${r["cached"]}',
                                           style: TextStyle(
                                             fontSize: kBodySize,
                                             color: h.textFaint,
@@ -1639,7 +1654,9 @@ class _Room extends State<MeetingRoom> {
                                           ? tr("思考中")
                                           : e.speaker == m.id
                                           ? tr("发言中")
-                                          : s["failed"][m.id] ?? "${tr("剩余发言")} ${e.quotas[m.id]}"} · ${s["costs"][m.id] ?? 0} tokens',
+                                          : s["failed"][m.id] != null
+                                           ? FriendlyError.format(s["failed"][m.id].toString()).message
+                                           : "${tr("剩余发言")} ${e.quotas[m.id]}"} · ${s["costs"][m.id] ?? 0} токенов',
                                       style: TextStyle(
                                         fontSize: kBodySize,
                                         color: h.textFaint,
@@ -1936,7 +1953,7 @@ class _Room extends State<MeetingRoom> {
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
-                                    '${tr(phaseLabels[e.phase])} · ${tr("轮次")} ${e.round} · ${s["estimated"] == true ? "≈" : ""}${e.usage}/${e.budget}',
+                                    '${trIfNeeded(phaseLabels[e.phase])} · ${tr("轮次")} ${e.round} · ${s["estimated"] == true ? "≈" : ""}${e.usage}/${e.budget}',
                                     style: TextStyle(
                                       fontSize: kBodySize,
                                       color: h.textDim,
@@ -1983,7 +2000,7 @@ class _Room extends State<MeetingRoom> {
                         if (s['error'] != null) ...[
                           const SizedBox(height: 8),
                           Text(
-                            tr(s['error']),
+                            trIfNeeded(s['error']),
                             style: TextStyle(
                               fontSize: kBodySize,
                               color: HColors.errorOn(h.dark),

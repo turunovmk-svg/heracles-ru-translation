@@ -101,12 +101,14 @@ void main() {
           name: '小李',
           providerId: 'p1',
           modelId: 'deepseek-chat',
+          enabled: true,
         ),
         GroupMember(
           id: 'm2',
           name: '小王',
           providerId: 'p2',
           modelId: 'gpt-4o',
+          enabled: true,
         ),
       ],
       updatedAtMs: 1000,
@@ -137,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('模型擂台（2）'), findsOneWidget);
-    expect(find.text('最大轮次 · 2 轮'), findsOneWidget);
+    expect(find.text('Макс. кругов · 2 раунда'), findsOneWidget);
     expect(find.byKey(const Key('group-more-btn')), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('group-god-input')), '开始辩论');
@@ -145,12 +147,40 @@ void main() {
     await tester.tap(find.byKey(const Key('group-send-btn')));
     await tester.pumpAndSettle();
 
+    final persistedMessages = await GroupChatStore.loadMessages(room.id);
+    expect(persistedMessages.map((message) => message.content), contains('开始辩论'));
+    expect(
+      persistedMessages.where((message) => message.content.contains('小李使用deepseek-chat发言')),
+      hasLength(2),
+    );
+    expect(
+      persistedMessages.where((message) => message.content.contains('小王使用gpt-4o发言')),
+      hasLength(2),
+    );
+
+    final messageList = find.byType(ListView).first;
+    await tester.scrollUntilVisible(
+      find.text('开始辩论'),
+      240,
+      scrollable: messageList,
+    );
     expect(find.text('开始辩论'), findsOneWidget);
-    expect(find.text('小李 · deepseek-chat'), findsNWidgets(2));
-    expect(find.text('小王 · gpt-4o'), findsNWidgets(2));
-    expect(find.textContaining('小李使用deepseek-chat发言'), findsNWidgets(2));
+    await tester.scrollUntilVisible(
+      find.textContaining('小李使用deepseek-chat发言'),
+      240,
+      scrollable: messageList,
+    );
+    expect(find.text('小李 · deepseek-chat'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('小王使用gpt-4o发言'),
+      240,
+      scrollable: messageList,
+    );
+    expect(find.text('小王 · gpt-4o'), findsOneWidget);
 
     // 长按成员头像直接 @角色
+    await tester.ensureVisible(find.byKey(const ValueKey<String>('group-avatar-m1')).first);
+    await tester.pumpAndSettle();
     await tester.longPress(find.byKey(const ValueKey<String>('group-avatar-m1')).first);
     await tester.pump();
     final inputField = tester.widget<TextField>(find.byKey(const Key('group-god-input')));
@@ -159,8 +189,8 @@ void main() {
     // 点右上角三个点进入群聊信息页，关闭「显示群成员昵称」HSwitch
     await tester.tap(find.byKey(const Key('group-more-btn')));
     await tester.pumpAndSettle();
-    expect(find.text('群聊信息（2）'), findsOneWidget);
-    expect(find.text('显示群成员昵称'), findsOneWidget);
+    expect(find.text('Информация о групповом чате（2）'), findsOneWidget);
+    expect(find.text('Показывать псевдонимы участников'), findsOneWidget);
     await tester.tap(find.byKey(const Key('group-show-names-switch')));
     await tester.pumpAndSettle();
     Navigator.of(tester.element(find.text('群聊信息（2）'))).pop();

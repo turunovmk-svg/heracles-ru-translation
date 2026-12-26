@@ -102,6 +102,30 @@ import 'package:heracles/i18n/l10n.dart';
 /// ```
 ///
 /// 核心逻辑全部在 Kotlin（`15-前端选型与通道协议.md` §2 的硬约束）。
+String? _localizedToolResult(String? result, bool? ok) {
+  if (result == null) return null;
+  final text = result.trim();
+  if (text.isEmpty) return result;
+  dynamic decoded;
+  try {
+    decoded = jsonDecode(text);
+  } catch (_) {
+    decoded = null;
+  }
+  if (decoded is Map) {
+    final structuredFailure = decoded['ok'] == false ||
+        decoded['success'] == false ||
+        decoded['status'] == 'error' ||
+        decoded['status'] == 'failed';
+    if (structuredFailure) {
+      final detail = decoded['error'] ?? decoded['message'] ?? decoded['reason'];
+      return FriendlyError.format(detail?.toString() ?? text).message;
+    }
+  }
+  if (ok != true) return FriendlyError.format(text).message;
+  return result;
+}
+
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
     super.key,
@@ -260,7 +284,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       setState(() {
         _githubAccount =
-            user?.login ?? (cached.isNotEmpty ? cached : '已连接');
+            user?.login ?? (cached.isNotEmpty ? cached : 'Подключено');
       });
       return;
     }
@@ -473,9 +497,9 @@ class _ChatScreenState extends State<ChatScreen> {
       final r2 = await git.checkout(target, branch: name.trim(), create: true);
       if (!mounted) return;
       if (r2 is CapabilityFailure) {
-        showIosToast(context, r2.reason);
+        showIosToast(context, trUserMessage(r2.reason));
       } else {
-        showIosToast(context, '已创建并切到 ${name.trim()}');
+        showIosToast(context, tr('已创建并切到{name}', args: {'name': name.trim()}));
       }
       unawaited(_refreshGitBranch());
       return;
@@ -503,7 +527,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted) return;
     if (r is CapabilitySuccess) {
       // 面板已关闭 ⇒ 用轻提示确认（2026-10-28 起 showIosToast 是毛玻璃胶囊）
-      showIosToast(context, '已切换到 $picked');
+      showIosToast(context, tr('已切换到{name}', args: {'name': picked}));
     }
     if (r is CapabilityFailure) {
       // 不弹气泡：打开版本控制面板，把原因内联显示在那里
@@ -1149,11 +1173,11 @@ class _ChatScreenState extends State<ChatScreen> {
     final source = _jev.config.source;
     final (statusText, ready) = switch (source) {
       JevSource.cloud => !_jev.config.cloudReady
-          ? ('未配置', false)
+          ? ('Не настроено', false)
           : !_jev.cloudKeyPresent
-              ? ('待填密钥', false)
-              : ('就绪', true),
-      JevSource.local08 || JevSource.local2b => ('未接入', false),
+              ? ('Нужен API-ключ', false)
+              : ('Готово', true),
+      JevSource.local08 || JevSource.local2b => ('Не подключено', false),
     };
     return Container(
       width: 108,
@@ -1436,7 +1460,7 @@ class _ChatScreenState extends State<ChatScreen> {
     showIosToast(
       context,
       files.isNotEmpty
-          ? '已接收 ${files.length} 个分享文件'
+          ? 'Получено файлов для общего доступа: ${files.length}'
           : tr('已接收分享内容'),
     );
   }
@@ -1667,7 +1691,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '读取工作区失败：$e';
+        _error = tr('读取工作区失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
       });
     }
   }
@@ -1764,7 +1788,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final ws = await _bridge.pickWorkspace();
       if (!mounted) return;
       if (ws == null) {
-        setState(() => _error = '未选择文件夹（或这个位置无法读写，请换一个）');
+        setState(() => _error = tr('未选择文件夹（或这个位置无法读写，请换一个）'));
         return;
       }
       // ★★ 2026-10-23：设备组新契约 —— 受限目录/网盘不再回 null 装没事，
@@ -1794,17 +1818,17 @@ class _ChatScreenState extends State<ChatScreen> {
       await _showPickWorkspaceFailure({
         'ok': false,
         'reasonCode': 'pick_failed',
-        'error': '$e',
+        'error': FriendlyError.format(e.toString()).message,
         'suggest': [
           {
             'action': 'pick_subfolder',
-            'title': '重试选择文件夹',
-            'detail': '再打开一次系统选择器。若仍被系统回收，改用「默认工作区」最稳。',
+            'title': tr('重试选择文件夹'),
+            'detail': tr('再打开一次系统选择器。若仍被系统回收，改用「默认工作区」最稳。'),
           },
           {
             'action': 'use_app_workspace',
-            'title': '使用「默认工作区」',
-            'detail': 'App 自带目录，不经过系统选择器，不会再被回收。',
+            'title': tr('使用「默认工作区」'),
+            'detail': 'Встроенная папка приложения: системный выбор каталога не используется, поэтому разрешение не будет сброшено.',
           },
         ],
       });
@@ -1841,10 +1865,10 @@ class _ChatScreenState extends State<ChatScreen> {
     final reason = (ws['reasonCode'] as String?)?.trim() ?? '';
     // 标题按原因分：网盘（无本地路径）、系统受限、选择结果没回来，是三回事。
     final title = switch (reason) {
-      'no_local_path' => '这个位置没有本地文件夹',
+      'no_local_path' => 'В этом расположении нет локальной папки',
       // 超时/桥接失败：不是"文件夹不行"，而是"根本没拿到文件夹"
-      'pick_failed' => '没能收到选择结果',
-      _ => '这个文件夹不能用作工作区',
+      'pick_failed' => 'Не удалось получить результат выбора папки',
+      _ => tr('这个文件夹不能用作工作区'),
     };
 
     // Kotlin 给的出路；老版本/`no_local_path` 分支没带 ⇒ 用同样的两条兜底。
@@ -2071,7 +2095,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final path = (ws?['path'] as String?) ?? '';
       if (path.isEmpty) {
         // 建不出来就如实报 —— 不假装成功、不留一个点不动的空工作区
-        setState(() => _error = '无法创建默认工作区');
+        setState(() => _error = tr('无法创建默认工作区'));
         return;
       }
       final treeUri = (ws?['treeUri'] as String?) ?? '';
@@ -2080,7 +2104,7 @@ class _ChatScreenState extends State<ChatScreen> {
       //   否则上一个工作区某会话的结果会串进新工作区的列表（同 [_pickWorkspace]）。
       _switchContext();
 
-      final id = await _bridge.createSession(path, '新会话', treeUri: treeUri);
+      final id = await _bridge.createSession(path, tr('新会话'), treeUri: treeUri);
       if (!mounted) return;
       setState(() {
         _activeSessionId = id;
@@ -2095,7 +2119,7 @@ class _ChatScreenState extends State<ChatScreen> {
       await _reload();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = '$e');
+      setState(() => _error = FriendlyError.format(e.toString()).message);
     }
   }
 
@@ -2113,7 +2137,7 @@ class _ChatScreenState extends State<ChatScreen> {
         return Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
           child: BwSheetShell(
-            title: '克隆 Git 仓库',
+            title: tr('克隆 Git 仓库'),
             onDismissRequest: () => Navigator.of(ctx).pop(),
             child: SafeArea(
               top: false,
@@ -2139,7 +2163,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     BwActionCard(
                       h: h,
                       icon: CupertinoIcons.arrow_down_doc,
-                      label: '克隆到私有工作区',
+                      label: tr('克隆到私有工作区'),
                       onTap: () => Navigator.of(ctx).pop(urlCtrl.text.trim()),
                     ),
                   ],
@@ -2163,7 +2187,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted) return;
     final path = (ws?['path'] as String?) ?? '';
     if (path.isEmpty) {
-      showIosToast(context, '无法创建私有工作区');
+      showIosToast(context, tr('无法创建私有工作区'));
       return;
     }
     _switchContext();
@@ -2180,7 +2204,7 @@ class _ChatScreenState extends State<ChatScreen> {
     await _reload();
     if (!mounted) return;
     _scaffoldKey.currentState?.closeDrawer();
-    _onSend('请把仓库 $url 克隆到当前工作区目录，并检查目录结构。');
+    _onSend(tr('请把仓库 {url} 克隆到当前工作区目录，并检查目录结构。', args: {'url': url}));
   }
 
   /// #14：SAF 外部目录 ↔ App 私有沙箱镜像目录增量同步。
@@ -2191,13 +2215,13 @@ class _ChatScreenState extends State<ChatScreen> {
     );
     if (!mounted) return;
     if (!res.ok) {
-      showIosToast(context, res.error ?? '同步失败');
+      showIosToast(context, FriendlyError.format(res.error ?? tr('同步失败')).message);
       return;
     }
     await _reload();
     if (!mounted) return;
-    final label = direction == 'to_saf' ? '已回写外部目录' : '已同步到私有沙箱';
-    showIosToast(context, '$label（更新 ${res.copied}，跳过 ${res.skipped}）');
+    final label = direction == 'to_saf' ? tr('已回写外部目录') : tr('已同步到私有沙箱');
+    showIosToast(context, '$label · ${tr('更新 {copied}，跳过 {skipped}', args: {'copied': res.copied, 'skipped': res.skipped})}');
   }
 
   /// 从列表移除一个工作区。
@@ -2252,7 +2276,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final err = await const FolderOpener()
         .open(ws.path, treeUri: ws.treeUri, mode: 'fileManager');
     if (err != null && mounted) {
-      showIosToast(context, err);
+      showIosToast(context, trUserMessage(err));
     }
   }
   /// **在资源管理器中打开**（外部）：交给系统文件管理器，像电脑那样浏览。
@@ -2266,7 +2290,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (ws == null) return;
     final err = await const FolderOpener().open(ws.path, treeUri: ws.treeUri);
     if (err != null && mounted) {
-      showIosToast(context, err);
+      showIosToast(context, trUserMessage(err));
     }
   }
 
@@ -2299,13 +2323,13 @@ class _ChatScreenState extends State<ChatScreen> {
       return;
     }
     if (!ws.exists) {
-      showIosToast(context, '「${ws.name}」的文件夹已失效，先修好或换一个工作区');
+      showIosToast(context, tr('「{name}」的文件夹已失效，先修好或换一个工作区', args: {'name': ws.name}));
       return;
     }
     _closeDrawerIfOpen();
     // 新建会话 = 换上下文：让在途运行失效，并停掉实时流
     _switchContext();
-    final id = await _bridge.createSession(workspaceId, '新会话', treeUri: ws.treeUri);
+    final id = await _bridge.createSession(workspaceId, tr('新会话'), treeUri: ws.treeUri);
     if (!mounted) return;
     setState(() {
       _activeSessionId = id;
@@ -2458,7 +2482,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         _loadingHistory = false;
         _anchoringSessionBottom = false;
-        _error = '读取会话记录失败：$e';
+        _error = tr('读取会话记录失败：{error}', args: {'error': FriendlyError.format(e.toString()).message});
       });
     }
   }
@@ -2478,6 +2502,10 @@ class _ChatScreenState extends State<ChatScreen> {
   /// 读回时不能显示成用户气泡，而要**还原成 `/goal <目标>`**
   /// （2026-12-01 用户报「目标完成后用户气泡没了」的根因就在这）。
   static const Set<String> _internalRunTexts = {
+    'Начните выполнение цели.',
+    'Продолжите выполнение цели.',
+    'Продолжите выполнение цели (автоматический следующий раунд).',
+    // Legacy persisted rows from pre-Russian builds must still be hidden as internal driver messages.
     '开始执行目标。',
     '继续执行目标。',
     '继续执行目标（自动续轮）。',
@@ -2580,7 +2608,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ? res
                       // 老记录没存原因 —— 给一句**不与标题重复**的话，
                       // 否则标题与正文都写"已拦截，未执行"，看起来像 bug
-                      : '本轮请求未被执行（原因未记录）'),
+                      : 'Запрос в этом цикле не выполнен (причина не записана)'),
               tool: m['tool'] as String?,
               args: args.isEmpty ? null : args,
             ));
@@ -2643,8 +2671,12 @@ class _ChatScreenState extends State<ChatScreen> {
             _historyHasEarlier = true;
             break;
           }
-          // 读取出错时的提示 —— 必须显示，否则用户以为记录真的没了
-          out.add(HAssistantMessage(id: id, text: text));
+          // 读取出错时的提示 —— 必须显示，否则用户以为记录真的没了。
+          // RU-only UI 不把宿主返回的原始中文错误直接显示给用户。
+          final containsCjk = text.runes.any(
+              (rune) => rune >= 0x3400 && rune <= 0x9fff);
+          final displayText = containsCjk ? FriendlyError.format(text).message : text;
+          out.add(HAssistantMessage(id: id, text: displayText));
           final sysTs = (m['ts'] as num?)?.toInt();
           if (sysTs != null && sysTs > 0) {
             _answerTs[id] = DateTime.fromMillisecondsSinceEpoch(sysTs);
@@ -2746,7 +2778,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final ok = await showBwConfirmSheet(
       context,
       title: tr('删除会话'),
-      message: '这会删除该会话的记录。\n工作区里的文件不会被删除。',
+      message: tr('这会删除该会话的记录。\n工作区里的文件不会被删除。'),
       confirmLabel: tr('删除'),
       destructive: true,
     );
@@ -2840,8 +2872,8 @@ class _ChatScreenState extends State<ChatScreen> {
     if (items.isEmpty) return;
     final ok = await showBwConfirmSheet(
       context,
-      title: '删除 ${items.length} 个会话',
-      message: '这会删除所选会话的记录。\n工作区里的文件不会被删除。',
+      title: tr('删除 {count} 个会话', args: {'count': items.length}),
+      message: tr('这会删除所选会话的记录。\n工作区里的文件不会被删除。'),
       confirmLabel: tr('删除'),
       destructive: true,
     );
@@ -2898,7 +2930,9 @@ class _ChatScreenState extends State<ChatScreen> {
     for (final m in rows) {
       if (m['_synthetic'] == 'paging') continue;
       final text = (m['text'] as String?) ?? '';
-      if (m['role'] == 'system' && text.endsWith('后面的消息没有显示。')) {
+      if (m['role'] == 'system' &&
+          (text.endsWith('后面的消息没有显示。') ||
+              text.endsWith('Последующие сообщения не отображены.'))) {
         continue;
       }
       n++;
@@ -3013,7 +3047,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _viewingSubAgentId = null);
     }
     const prompt =
-        '帮我调用 create_pet_sprite 工具设计一只像素风桌面宠物（如果我附带了参考图请直接传 use_latest_image: true 精准像素化）：';
+        'Создай пиксельного питомца для рабочего стола с помощью инструмента create_pet_sprite (если я приложил образец, передай use_latest_image: true, чтобы точно преобразовать изображение в пиксельный стиль):';
     _inputCtrl.value = const TextEditingValue(
       text: prompt,
       selection: TextSelection.collapsed(offset: prompt.length),
@@ -3169,7 +3203,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final prefix = _inputCtrl.text.trim().isEmpty
           ? ''
           : '${_inputCtrl.text.trimRight()}\n';
-      _inputCtrl.text = '$prefix使用 MCP ${action.mcpName}：';
+      _inputCtrl.text = '$prefixИспользовать MCP ${action.mcpName}: ';
       _inputCtrl.selection = TextSelection.collapsed(
         offset: _inputCtrl.text.length,
       );
@@ -3192,7 +3226,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (perms['camera'] != 'granted') {
           await _bridge.requestPermission('camera');
           if (!mounted) return;
-          setState(() => _error = '请先允许相机权限，再点一次拍照');
+          setState(() => _error = tr('请先允许相机权限，再点一次拍照'));
           return;
         }
         final shot = await _bridge.takePhoto();
@@ -3208,7 +3242,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _addPickedAttachments(picked));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = source == 'camera' ? '拍照失败：$e' : '选择文件失败：$e');
+      setState(() => _error = source == 'camera' ? tr('拍照失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}) : tr('选择文件失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
     }
   }
 
@@ -3411,7 +3445,7 @@ class _ChatScreenState extends State<ChatScreen> {
       // 2026-12-03（用户要求）：**不要把轮次数字画给用户**
       // （「不要这个什么第几轮的」）。缺标题时给中性词，真实标题由
       // `step_started.title` 提供（分析需求 / 本轮输出）。
-      title: title ?? '执行中',
+      title: title ?? tr('执行中'),
     ));
     return id;
   }
@@ -3792,7 +3826,7 @@ class _ChatScreenState extends State<ChatScreen> {
       case AgentEvent.kAgentNotice:
         final notice = (e.message ?? '').trim();
         if (notice.isNotEmpty) {
-          showIosToast(context, notice);
+          showIosToast(context, FriendlyError.format(notice).message);
         }
 
       // ---- 一轮开始 ----
@@ -3843,10 +3877,10 @@ class _ChatScreenState extends State<ChatScreen> {
             SubAgentRunItem(
               id: sid,
               role: e.subagentRole ?? 'researcher',
-              title: e.subagentTitle ?? '子任务',
+              title: e.subagentTitle ?? tr('子任务'),
               model: e.subagentModel ?? '',
               running: true,
-              currentAction: '正在分析任务…',
+              currentAction: 'Анализ задачи…',
             ),
           );
           _syncSubAgentsNotifier();
@@ -3869,7 +3903,7 @@ class _ChatScreenState extends State<ChatScreen> {
             _liveSubAgents[idx] = prev.copyWith(
               thoughtText: nextThought,
               currentAction: prev.steps.isEmpty && prev.streamText.isEmpty
-                  ? '正在思考…'
+                  ? 'Обдумывает…'
                   : prev.currentAction,
             );
           } else if (st == 'text_delta') {
@@ -3890,7 +3924,7 @@ class _ChatScreenState extends State<ChatScreen> {
               tool: e.tool ?? '',
               detail: msg,
               args: e.args ?? const <String, String>{},
-              result: e.result,
+              result: _localizedToolResult(e.result ?? 'Ошибка выполнения инструмента', e.ok),
             );
             final nextSteps = <SubAgentStepLog>[...prev.steps, step];
             if (nextSteps.length > 60) {
@@ -3919,7 +3953,7 @@ class _ChatScreenState extends State<ChatScreen> {
           final updated = SubAgentRunItem(
             id: sid,
             role: e.subagentRole ?? 'researcher',
-            title: e.subagentTitle ?? '子任务',
+            title: e.subagentTitle ?? tr('子任务'),
             model: e.subagentModel ?? '',
             running: false,
             ok: e.ok ?? true,
@@ -3927,8 +3961,8 @@ class _ChatScreenState extends State<ChatScreen> {
             toolCalls: e.subagentToolCalls ?? 0,
             handoffCount: prev?.handoffCount ?? 0,
             currentAction: (e.ok ?? true)
-                ? '已完成 · ${e.subagentToolCalls ?? 0} 次工具'
-                : '执行失败',
+                ? 'Готово · вызовов инструментов: ${e.subagentToolCalls ?? 0}'
+                : 'Ошибка выполнения',
             thoughtText: prev?.thoughtText ?? '',
             streamText: prev?.streamText ?? '',
             steps: prev?.steps ?? const <SubAgentStepLog>[],
@@ -4015,7 +4049,7 @@ class _ChatScreenState extends State<ChatScreen> {
           _appendPendingRaw(e.index ?? -1);
           _messages.add(HBlocked(
             id: _nextId(),
-            reason: e.reason ?? tr('已拦截'),
+            reason: FriendlyError.format(e.reason ?? tr('已拦截')).message,
             // ★ tool 可能为 null（Unparseable 分支）
             tool: e.tool,
             args: e.args,
@@ -4226,7 +4260,7 @@ class _ChatScreenState extends State<ChatScreen> {
       case AgentEvent.kAskUser:
         // ★ 2026-10-21：选项式多题 —— 题目结构由 Kotlin 解析好随事件带来。
         //   第三参数 `message` 只作**降级**用（老版本 Kotlin 没有 questions）。
-        unawaited(_showAskDialog(context, e.questions, e.message ?? ''));
+        unawaited(_showAskDialog(context, e.questions, FriendlyError.format(e.message ?? 'Нужно уточнение от агента').message));
 
       // ★ 2026-10-30 P0（后端已落地 `8e6d496`）：后端判定提问结束
       //   `ask_closed{outcome: timeout|aborted}` —— 清气泡与待答，
@@ -4251,8 +4285,8 @@ class _ChatScreenState extends State<ChatScreen> {
           callId: e.callId ?? '',
           tool: e.tool,
           args: e.args,
-          reason: e.reason ?? e.message ?? '',
-          message: e.message,
+          reason: FriendlyError.format(e.reason ?? e.message ?? 'Требуется подтверждение действия').message,
+          message: e.message == null ? null : FriendlyError.format(e.message!).message,
           workspaceInside: e.workspaceInside ?? true,
         ));
 
@@ -4282,7 +4316,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (e.type == AgentEvent.kFinished) {
           _petCelebrateTick.value++;
         }
-        _lastFailureMessage = e.message;
+        _lastFailureMessage = e.message == null ? null : FriendlyError.format(e.message!).message;
         setState(() {
           _appendAllPendingRaw();
           final pid = _progressId;
@@ -4523,7 +4557,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted || exempt == true) return;
       showIosToast(
         context,
-        '未忽略电池优化：切到后台的长任务可能被系统暂停（设置 › 设备权限 › 后台运行）',
+        'Оптимизация батареи не отключена: длительная задача может приостанавливаться в фоне (Настройки › Разрешения устройства › Работа в фоне)',
         icon: AppIcons.warning,
       );
     } catch (_) {
@@ -4549,8 +4583,8 @@ class _ChatScreenState extends State<ChatScreen> {
         _messages.add(HAssistantMessage(
           id: _nextId(),
           bare: true,
-          text: '上次任务被系统停止了（后台进程被回收）。'
-              '继续的话再发一次；想减少这种情况：设置 › 设备权限 › 后台运行。',
+          text: 'Система остановила предыдущую задачу (фоновый процесс был завершён).'
+              'Чтобы продолжить, отправьте сообщение ещё раз. Чтобы это случалось реже: Настройки › Разрешения устройства › Работа в фоне.',
         ));
       });
       _followBottomIfNeeded();
@@ -5510,7 +5544,7 @@ class _ChatScreenState extends State<ChatScreen> {
       return t.length <= 24 ? t : '${t.substring(0, 24)}…';
     }
     final f = attachments.isNotEmpty ? attachments.first.name : '';
-    return f.isNotEmpty ? '关于 $f' : '新会话';
+    return f.isNotEmpty ? tr('关于 {name}', args: {'name': f}) : tr('新会话');
   }
 
   /// 取一条回答的时间（没有就返回 null —— 操作行会省略时间）。
@@ -5610,7 +5644,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _scrollToBottom(force: true);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = '建立分支失败：$e');
+      setState(() => _error = tr('建立分支失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
     }
   }
 
@@ -5630,14 +5664,14 @@ class _ChatScreenState extends State<ChatScreen> {
     final ws = _activeWorkspace;
     final sid = _activeSessionId;
     if (ws == null) {
-      setState(() => _error = '请先选择一个工作区');
+      setState(() => _error = tr('请先选择一个工作区'));
       return;
     }
     if (sid == null || sid.isEmpty) {
       setState(() {
         _messages.add(HAssistantMessage(
           id: _nextId(),
-          text: '当前还没有会话（先发一条消息创建），无需压缩。',
+          text: 'Пока нет сессии (отправьте сообщение, чтобы создать её); сжимать нечего.',
         ));
       });
       _followBottomIfNeeded();
@@ -5657,7 +5691,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       _followBottomIfNeeded();
     } catch (e) {
-      if (mounted) setState(() => _error = '压缩失败：$e');
+      if (mounted) setState(() => _error = tr('压缩失败：{error}', args: {'error': FriendlyError.format(e.toString()).message}));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -5725,11 +5759,11 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     if (!mounted) return false;
     final ask = rest.trim().isEmpty
-        ? '按这个技能执行（先把它的流程用 write_todos 落成步骤，再逐步做）。'
+        ? 'Выполните этот навык: сначала запишите его процесс в виде шагов через write_todos, затем выполняйте их по порядку.'
         : rest.trim();
     final prompt = StringBuffer()
-      ..writeln('## 本轮使用技能：${skill.name}')
-      ..writeln(skill.description.isNotEmpty ? '（${skill.description}）' : '')
+      ..writeln('## Навык для этого раунда: ${skill.name}')
+      ..writeln(skill.description.isNotEmpty ? '(${skill.description})' : '')
       ..writeln();
     if (body.isNotEmpty) {
       prompt
@@ -5807,7 +5841,7 @@ class _ChatScreenState extends State<ChatScreen> {
         editingFeatureId: _customModeEditingFeatureId,
       );
       await _runAgentInner(
-        '$directive\n\n用户定制需求：${parsed.freeText}',
+        '$directive\n\nПользовательские требования: ${parsed.freeText}',
         displayText: parsed.freeText,
       );
       return;
@@ -5821,8 +5855,8 @@ class _ChatScreenState extends State<ChatScreen> {
   String _planAsk(String body) {
     final rest = body.trim();
     return rest.isEmpty
-        ? '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。'
-        : '请先给出完成这件事的计划（用 write_todos 记录），再开始执行。要求：$rest';
+        ? 'Сначала составьте план выполнения задачи и запишите его через write_todos, затем приступайте к работе.'
+        : 'Сначала составьте план выполнения задачи и запишите его через write_todos, затем приступайте к работе. Требования: $rest';
   }
 
   // ---- 目标模式命令（2026-12-01，用户七问对应的操作面）----
@@ -5856,7 +5890,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         _messages.add(HAssistantMessage(
           id: _nextId(),
-          text: cur == null ? '目标：无。用法 /goal <一句话目标>' : _goalSummary(cur),
+          text: cur == null ? 'Цель: не задана. Использование: /goal <краткая цель>' : _goalSummary(cur),
         ));
       });
       _followBottomIfNeeded();
@@ -5864,32 +5898,32 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     if (lower == 'clear' || lower == 'delete' || lower == 'remove') {
       _setGoal(null);
-      echo('/goal $a', '目标已删除');
+      echo('/goal $a', 'Цель удалена');
       return;
     }
     if (lower == 'pause') {
       if (cur == null) {
-        echo('/goal pause', '还没有目标（先 /goal <目标>）');
+        echo('/goal pause', 'Цель ещё не задана (сначала /goal <цель>)');
         return;
       }
       _setGoal(cur.copyWith(status: GoalStatus.paused));
-      echo('/goal pause', '目标已暂停（不再自动续跑；/goal resume 恢复）');
+      echo('/goal pause', 'Цель приостановлена: автопродолжение отключено. Для возобновления: /goal resume');
       return;
     }
     if (lower == 'resume') {
       if (cur == null) {
-        echo('/goal resume', '还没有目标（先 /goal <目标>）');
+        echo('/goal resume', 'Цель ещё не задана (сначала /goal <цель>)');
         return;
       }
       _setGoal(cur.copyWith(status: GoalStatus.active, blockedReason: ''));
-      echo('/goal resume', '目标已恢复（第 ${cur.roundsUsed + 1} 轮）');
-      unawaited(_runAgentInner('继续执行目标。', showUserBubble: false));
+      echo('/goal resume', 'Цель возобновлена (раунд ${cur.roundsUsed + 1})');
+      unawaited(_runAgentInner('Продолжите выполнение цели.', showUserBubble: false));
       return;
     }
     if (lower.startsWith('edit ')) {
       final next = a.substring('edit '.length).trim();
       if (next.isEmpty) {
-        echo('/goal edit', '用法：/goal edit <新目标>');
+        echo('/goal edit', 'Использование: /goal edit <новая цель>');
         return;
       }
       if (cur == null) {
@@ -5897,26 +5931,32 @@ class _ChatScreenState extends State<ChatScreen> {
       } else {
         _setGoal(cur.withObjective(next));
       }
-      echo('/goal edit $next', '目标已改为：$next（步骤与轮次已重置）');
+      echo('/goal edit $next', 'Цель изменена: $next (этапы и раунды сброшены)');
       return;
     }
     // 其余情况一律按「新目标」处理（用户最常用的写法）
     _setGoal(SessionGoal(objective: a));
     echo('/goal $a',
-        '目标进行中：$a（第 1 轮，最多 ${SessionGoal.defaultMaxRounds} 轮自动续跑）');
+        'Цель выполняется: $a (раунд 1, максимум ${SessionGoal.defaultMaxRounds} раундов автопродолжения)');
     // ★ 2026-12-01（用户实测「就只有一个目标，也不会自己干活」）：
     //   设目标**立即开跑一轮** —— 目标模式的核心是自主激活。
-    unawaited(_runAgentInner('开始执行目标。', showUserBubble: false));
+    unawaited(_runAgentInner('Начните выполнение цели.', showUserBubble: false));
   }
 
   /// 目标状态摘要（`/goal` 无参时的输出）。
   String _goalSummary(SessionGoal g) {
     final b = StringBuffer()
-      ..writeln('目标：${g.objective}')
-      ..writeln('状态：${_goalStatusLabel(g.status)}'
-          '（轮次 ${g.roundsUsed}/${g.maxRounds}）');
+      ..writeln(tr('目标：{objective}', args: {'objective': g.objective}))
+      ..writeln(tr(
+        '状态：{status}（轮次 {used}/{max}）',
+        args: {
+          'status': _goalStatusLabel(g.status),
+          'used': g.roundsUsed,
+          'max': g.maxRounds,
+        },
+      ));
     if (g.criteria.isNotEmpty) {
-      b.writeln('完成判据：');
+      b.writeln(tr('完成判据：'));
       for (final c in g.criteria) {
         b.writeln('- $c');
       }
@@ -5927,24 +5967,28 @@ class _ChatScreenState extends State<ChatScreen> {
       final progress = goalStepProgressLabel(g);
       if (progress.isNotEmpty) b.writeln(progress);
       final active = g.activeStepIndex;
-      b.writeln('步骤：');
+      b.writeln(tr('步骤：'));
       for (var i = 0; i < g.steps.length; i++) {
         final s = g.steps[i];
         final mark = s.done ? '[x]' : (i == active ? '[→]' : '[ ]');
         b.writeln('- $mark ${s.text}');
       }
     }
-    if (g.blockedReason.isNotEmpty) b.writeln('卡点：${g.blockedReason}');
-    if (g.lastEvidence.isNotEmpty) b.writeln('最近证据：${g.lastEvidence}');
+    if (g.blockedReason.isNotEmpty) {
+      b.writeln(tr('卡点：{reason}', args: {'reason': g.blockedReason}));
+    }
+    if (g.lastEvidence.isNotEmpty) {
+      b.writeln(tr('最近证据：{evidence}', args: {'evidence': g.lastEvidence}));
+    }
     return b.toString().trimRight();
   }
 
   /// 将目标状态枚举映射为中文显示文案。
   String _goalStatusLabel(GoalStatus s) => switch (s) {
-        GoalStatus.active => '进行中',
-        GoalStatus.paused => '已暂停',
-        GoalStatus.done => '已完成',
-        GoalStatus.cancelled => '已取消',
+        GoalStatus.active => 'Выполняется',
+        GoalStatus.paused => 'Приостановлена',
+        GoalStatus.done => 'Завершена',
+        GoalStatus.cancelled => 'Отменена',
       };
 
   /// **目标状态推进 + 自动续轮**（2026-12-01）。
@@ -5965,8 +6009,8 @@ class _ChatScreenState extends State<ChatScreen> {
           id: _nextId(),
           bare: true,
           text: next.lastEvidence.isEmpty
-              ? '目标已完成'
-              : '目标已完成：${next.lastEvidence}',
+              ? 'Цель выполнена'
+              : 'Цель выполнена: ${next.lastEvidence}',
         ));
       });
       _followBottomIfNeeded();
@@ -5985,8 +6029,8 @@ class _ChatScreenState extends State<ChatScreen> {
           id: _nextId(),
           bare: true,
           text: next.blockedReason.isEmpty
-              ? '目标已暂停'
-              : '目标已暂停：${next.blockedReason}',
+              ? 'Цель приостановлена'
+              : 'Цель приостановлена: ${next.blockedReason}',
         ));
       });
       _followBottomIfNeeded();
@@ -6003,7 +6047,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _messages.add(HAssistantMessage(
         id: _nextId(),
         bare: true,
-        text: '目标继续（第 $round/${next.maxRounds} 轮）',
+        text: 'Цель продолжается (раунд $round/${next.maxRounds})',
       ));
     });
     _followBottomIfNeeded();
@@ -6011,7 +6055,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       final cur = _goal;
       if (cur == null || !cur.isActive || !cur.canAutoContinue) return;
-      unawaited(_runAgentInner('继续执行目标（自动续轮）。', showUserBubble: false));
+      unawaited(_runAgentInner('Продолжите выполнение цели (автоматический следующий раунд).', showUserBubble: false));
     });
   }
 
@@ -6080,7 +6124,7 @@ class _ChatScreenState extends State<ChatScreen> {
         _setGoal(cur.copyWith(status: GoalStatus.paused));
       case 'resume':
         _setGoal(cur.copyWith(status: GoalStatus.active, blockedReason: ''));
-        unawaited(_runAgentInner('继续执行目标。', showUserBubble: false));
+        unawaited(_runAgentInner('Продолжите выполнение цели.', showUserBubble: false));
       case 'edit':
         await _editGoalInline(cur);
       case 'delete':
@@ -6097,11 +6141,11 @@ class _ChatScreenState extends State<ChatScreen> {
     final step = g.steps[i];
     final active = i == g.activeStepIndex;
     final (icon, color, label) = step.done
-        ? (AppIcons.check, HColors.successOn(h.dark), '已完成')
+        ? (AppIcons.check, HColors.successOn(h.dark), 'Завершено')
         : (active
             ? CupertinoIcons.smallcircle_circle
             : CupertinoIcons.circle, active ? h.accent : h.textFaint,
-            active ? '进行中' : '待处理');
+            active ? 'Выполняется' : 'Ожидает');
     return Padding(
       key: Key('goal-step-$i'),
       padding: const EdgeInsets.only(bottom: 6),
@@ -6263,8 +6307,8 @@ class _ChatScreenState extends State<ChatScreen> {
         setState(() {
           _messages.add(HAssistantMessage(
             id: _nextId(),
-            text: '用法：/autocompact 0.9（0.05~0.95 之间的小数）。'
-                '${cur == null ? '' : '当前生效值：$cur'}',
+            text: 'Использование: /autocompact 0.9 (десятичное число от 0.05 до 0.95).'
+                '${cur == null ? '' : 'Текущее значение: $cur'}',
           ));
         });
         _followBottomIfNeeded();
@@ -6277,8 +6321,8 @@ class _ChatScreenState extends State<ChatScreen> {
         _messages.add(HAssistantMessage(
           id: _nextId(),
           text: ok
-              ? '✅ 自动压缩阈值已设为 $v（占用超过窗口 '
-                  '${(v * 100).round()}% 时触发一次压缩）。'
+              ? '✅ Порог автосжатия установлен на $v (сжатие запускается, когда занято больше '
+                  '${(v * 100).round()}% контекстного окна).'
               : tr('❌ 阈值没写进去（存储失败），仍是原值。'),
         ));
       });
@@ -6384,12 +6428,12 @@ class _ChatScreenState extends State<ChatScreen> {
     final ws = _activeWorkspace;
     if (ws == null) {
       setState(() {
-        _error = '请先选择一个工作区';
+        _error = tr('请先选择一个工作区');
         _messages.add(HAssistantMessage(
           id: _nextId(),
-          text: '还没有工作区。\n\n'
-              '工作区就是你让智能体操作的那个项目文件夹。'
-              '点左上角菜单 → ⊕ 选择工作区。',
+          text: 'Рабочая область ещё не выбрана.\n\n'
+              'Рабочая область — это папка проекта, с которой будет работать агент.'
+              'Откройте меню в левом верхнем углу → ⊕ и выберите рабочую область.',
         ));
       });
       _followBottomIfNeeded();
@@ -6596,7 +6640,7 @@ class _ChatScreenState extends State<ChatScreen> {
               id: _nextId(),
               // ★ 2026-10-29 用户要求：明确写出**是用户选择停止**的 ——
               //   只写「已停止」会让人以为是运行自己挂了（故障感）。
-              text: '用户选择停止。你可以继续发消息。',
+              text: 'Вы остановили выполнение. Можно отправить новое сообщение.',
               bare: true,
             ));
           });
@@ -6790,7 +6834,7 @@ class _ChatScreenState extends State<ChatScreen> {
       _reportRunFailure(e.message, origin);
     } catch (e) {
       if (!mounted) return;
-      _reportRunFailure('$e', origin);
+      _reportRunFailure(FriendlyError.format(e.toString()).message, origin);
     } finally {
       // ★★ 收尾必须**无条件**执行 ★★
       //
@@ -6898,7 +6942,7 @@ class _ChatScreenState extends State<ChatScreen> {
     // 摘要与原文不同才拼接（相同就只显示一次，避免重复整段）
     final full = (detail.isEmpty || detail == human)
         ? human
-        : '$human\n\n原始报错：\n$detail';
+        : '$human\n\nИсходная ошибка:\n$detail';
     // ★ 与结果渲染用**同一套**判据（2026-10-11）
     //
     // 必须是 `_isViewingRun` 而不是"上下文代号变没变" ——
@@ -6910,7 +6954,7 @@ class _ChatScreenState extends State<ChatScreen> {
       // 没切走 —— 会话流里给出**完整**原因（摘要 + 原文，不截断）
       setState(() {
         _error = human;
-        _messages.add(HAssistantMessage(id: _nextId(), text: '运行失败：$full'));
+        _messages.add(HAssistantMessage(id: _nextId(), text: 'Ошибка выполнения: $full'));
       });
       return;
     }
@@ -6918,7 +6962,7 @@ class _ChatScreenState extends State<ChatScreen> {
     // 已切走 —— 只弹气泡（不碰 _messages / _error）
     showHBubbleNotice(
       context,
-      '上一个会话的运行失败：$human',
+      'Ошибка выполнения в предыдущей сессии: $human',
       kind: HBubbleNoticeKind.error,
       // 与麦克风 toast 同一位置（输入条上方）
       placement: HBubblePlacement.bottom,
@@ -7080,7 +7124,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       showHBubbleNotice(
         context,
-        '当前会话估算费用已达 ${formatEstimatedCostCny(cost)}（阈值 ¥${threshold.toStringAsFixed(2)}）',
+        'Расчётная стоимость текущего сеанса достигла ${formatEstimatedCostCny(cost)} (порог ¥${threshold.toStringAsFixed(2)})',
         kind: HBubbleNoticeKind.info,
         placement: HBubblePlacement.bottom,
         duration: const Duration(milliseconds: 4200),
@@ -7102,9 +7146,12 @@ class _ChatScreenState extends State<ChatScreen> {
       final friendly = FriendlyError.format(err);
       final openModel =
           friendly.action == ErrorRecoveryAction.openModelSettings;
+      final message = RegExp(r'[\u3400-\u9fff]').hasMatch(friendly.message)
+          ? trIfNeeded(friendly.message)
+          : friendly.message;
       showHBubbleNotice(
         context,
-        tr(friendly.message),
+        message,
         kind: HBubbleNoticeKind.error,
         // ★ 2026-12-01（用户）：错误 toast 的位置与麦克风 toast 一致 —— 都在
         //   输入条上方（底部），不再跑到屏幕顶部去。
@@ -7187,7 +7234,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     final feat =
                         CustomModeStore.instance.featureById(editingFeatureId);
                     if (feat != null && _inputCtrl.text.trim().isEmpty) {
-                      _inputCtrl.text = '修改「${feat.spec.title}」：';
+                      _inputCtrl.text = tr('修改「{name}」：', args: {'name': feat.spec.title});
                       _inputCtrl.selection = TextSelection.collapsed(
                         offset: _inputCtrl.text.length,
                       );
@@ -7811,7 +7858,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             model: model,
                             running: running,
                             ok: ok,
-                            currentAction: running ? '运行中…' : (ok ? '已完成' : '执行失败'),
+                            currentAction: running ? 'Выполняется…' : (ok ? 'Завершено' : 'Ошибка выполнения'),
                             summary: summary,
                           ),
                         );
@@ -7825,7 +7872,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             running: running,
                             ok: ok,
                             currentAction:
-                                running ? '运行中…' : (ok ? '已完成' : '执行失败'),
+                                running ? 'Выполняется…' : (ok ? 'Завершено' : 'Ошибка выполнения'),
                             summary: summary.isNotEmpty ? summary : prev.summary,
                           );
                           changed = true;
@@ -7877,8 +7924,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       Expanded(
                         child: Text(
                           _customModeEditingFeatureId == null
-                              ? '自定义模式'
-                              : '自定义模式 · ${CustomModeStore.instance.featureById(_customModeEditingFeatureId!)?.spec.title ?? _customModeEditingFeatureId}',
+                              ? 'Пользовательский режим'
+                              : tr('自定义模式 · {name}', args: {'name': CustomModeStore.instance.featureById(_customModeEditingFeatureId!)?.spec.title ?? _customModeEditingFeatureId ?? ''}),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -7907,7 +7954,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           );
                         },
                         child: Text(
-                          '管理',
+                          'Управление',
                           style: TextStyle(fontSize: kBodySize, color: h.text),
                         ),
                       ),
@@ -7919,7 +7966,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           });
                         },
                         child: Text(
-                          '退出',
+                          'Выйти',
                           style: TextStyle(
                             fontSize: kBodySize,
                             color: h.textDim,
@@ -8646,7 +8693,7 @@ class _ChatScreenState extends State<ChatScreen> {
           toolCalls: steps.length,
           summary: finalSummary.isNotEmpty ? finalSummary : prev.summary,
           currentAction: finalSummary.isNotEmpty
-              ? '已完成 · ${steps.length} 次工具'
+              ? 'Завершено · инструментов: ${steps.length}'
               : prev.currentAction,
         );
         _syncSubAgentsNotifier();
@@ -8848,7 +8895,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     _customModeActive = true;
                     _customModeEditingFeatureId = spec.id;
                   });
-                  _inputCtrl.text = '修改「${spec.title}」：';
+                  _inputCtrl.text = tr('修改「{name}」：', args: {'name': spec.title});
                   _inputCtrl.selection = TextSelection.collapsed(
                     offset: _inputCtrl.text.length,
                   );
@@ -8879,7 +8926,7 @@ class _ChatScreenState extends State<ChatScreen> {
       PetSprite? sprite;
       if (action == 'pet_sprite_from_image') {
         final id = (decoded['id'] ?? '').toString().trim();
-        final name = (decoded['name'] ?? '自定义宠物').toString().trim();
+        final name = (decoded['name'] ?? 'Пользовательский питомец').toString().trim();
         final rawGrid = decoded['grid_size'];
         final gridSize = (rawGrid is num ? rawGrid.toInt() : 32).clamp(24, 40);
         String? imagePath;
@@ -8905,7 +8952,7 @@ class _ChatScreenState extends State<ChatScreen> {
           id: id.isNotEmpty
               ? id
               : 'custom-${DateTime.now().millisecondsSinceEpoch}',
-          name: name.isEmpty ? '自定义宠物' : name,
+          name: name.isEmpty ? 'Пользовательский питомец' : name,
           gridSize: gridSize,
         );
         if (sprite == null) {
@@ -8980,7 +9027,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (missing > 0 && mounted) {
       showIosToast(
         context,
-        '已恢复 ${restored.length} 个附件（$missing 个原文件已不存在）',
+        'Восстановлено вложений: ${restored.length} (исходные файлы отсутствуют: $missing)',
       );
     }
   }
@@ -9016,9 +9063,9 @@ class _ChatScreenState extends State<ChatScreen> {
     final summaryText = preview == null
         ? tr('此历史消息暂无工作区文件快照，将回退对话到此消息前并把内容与附件放回输入框。')
         : (preview.hasChanges
-            ? '将恢复 ${preview.willRestore} 个文件'
-                '${preview.willDelete > 0 ? '、删除 ${preview.willDelete} 个新建文件' : ''}'
-                '，并回退对话到此消息前。'
+            ? 'Будут восстановлены файлы: ${preview.willRestore}'
+                '${preview.willDelete > 0 ? ', будут удалены новые файлы: ${preview.willDelete}' : ''}'
+                ' и история диалога будет возвращена к состоянию до этого сообщения.'
             : tr('工作区文件未发生变化，将回退对话到此消息前并把内容与附件放回输入框。'));
 
     final confirmed = await showHSheet<bool>(
@@ -9165,8 +9212,8 @@ class _ChatScreenState extends State<ChatScreen> {
     _scrollToBottom(force: true, settle: true);
 
     final toastMsg = (restored != null && restored.hasChanges)
-        ? '已撤销：恢复 ${restored.willRestore} 个文件'
-            '${restored.willDelete > 0 ? '，清理 ${restored.willDelete} 个新建文件' : ''}'
+        ? 'Отменено: восстановлено файлов — ${restored.willRestore}'
+            '${restored.willDelete > 0 ? ', удалено новых файлов: ${restored.willDelete}' : ''}'
         : tr('已撤销到此消息');
     showIosToast(context, toastMsg);
   }
@@ -9403,7 +9450,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final am = note.afterMessages;
     final bt = note.beforeTokens;
     final at = note.afterTokens;
-    final countText = (bm != null && am != null) ? '$bm → $am 条' : '';
+    final countText = (bm != null && am != null) ? '$bm → $am записей' : '';
     final tokenText = (bt != null && at != null && bt > 0 && at > 0)
         ? '~${formatTokensCompact(bt)} → ~${formatTokensCompact(at)}'
         : '';
@@ -9445,7 +9492,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   Text(
                     [
                       if (tokenText.isNotEmpty) tokenText,
-                      '老内容已收进摘要，任务继续',
+                      'Предыдущий контекст сохранён в сводке, задача продолжается',
                     ].join(' · '),
                     style: TextStyle(fontSize: kBodySize, color: h.textDim),
                   ),
@@ -9622,7 +9669,7 @@ class _ChatScreenState extends State<ChatScreen> {
       showIosToast(context, tr('请先选择一个工作区再继续'));
       return;
     }
-    await _runAgent('继续未完成的任务');
+    await _runAgent('Продолжи незавершённую задачу');
   }
 
   /// 续跑模式：**固定自动 3 轮**（2026-11-02 用户裁定，不开放设置）。
@@ -9672,7 +9719,7 @@ class _ChatScreenState extends State<ChatScreen> {
   /// 预填一条用户消息，用户补完发出去，模型用 write_todos 更新计划，
   /// 前端随即收到新的 plan_updated 完整帧。零新接口、天然一致。
   void _prefillPlanAdjust() {
-    _inputCtrl.text = '请调整当前计划：';
+    _inputCtrl.text = 'Измени текущий план: ';
     _inputCtrl.selection = TextSelection.collapsed(
       offset: _inputCtrl.text.length,
     );
@@ -9961,7 +10008,7 @@ class _NewContentButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: hasNewContent ? tr('有新内容，点击回到底部') : '回到底部',
+      message: hasNewContent ? tr('有新内容，点击回到底部') : 'Вниз',
       child: Material(
         color: h.accent,
         shape: const CircleBorder(),
@@ -10464,25 +10511,25 @@ class _Hint extends StatelessWidget {  const _Hint({
 /// **V0.4 定位文案**（2026-11-02，对应 #6）：主叙事是"任意代码项目"，
 /// Android/APK 只是能力之一。抽成公开常量便于测试钉住（不再写死在私有类里）。
 const String kWelcomeGreeting =
-    '今天想做些什么？\n任意代码项目都能交给我';
+    'Чем займёмся сегодня?\nМне можно поручить любой проект с кодом';
 
 /// 首屏建议：覆盖 看项目 / 写脚本 / 搭工具 / 修 bug / 写文档，并保留一条 Android 示例。
 const List<(IconData, String)> kWelcomeSuggestions = <(IconData, String)>[
-  (CupertinoIcons.folder, '快速看懂这个项目'),
-  (CupertinoIcons.chevron_left_slash_chevron_right, '帮我写个脚本'),
-  (CupertinoIcons.hammer, '帮我搭个小工具'),
-  (CupertinoIcons.wrench, '帮我修一个 bug'),
-  (CupertinoIcons.doc_text, '帮我写一份文档'),
-  (CupertinoIcons.device_phone_portrait, '做个 Android 小工具'),
+  (CupertinoIcons.folder, 'Быстро разобраться в проекте'),
+  (CupertinoIcons.chevron_left_slash_chevron_right, 'Написать скрипт'),
+  (CupertinoIcons.hammer, 'Создать небольшую утилиту'),
+  (CupertinoIcons.wrench, 'Исправить ошибку'),
+  (CupertinoIcons.doc_text, 'Подготовить документ'),
+  (CupertinoIcons.device_phone_portrait, 'Создать утилиту для Android'),
 ];
 /// P8：普通模式下的职场高频场景模板（默认展示）。
 const List<(IconData, String)> kOfficeWelcomeSuggestions = <(IconData, String)>[
-  (CupertinoIcons.doc_text, '帮我整理会议纪要'),
-  (CupertinoIcons.doc_plaintext, '帮我总结这份 PDF / 文档'),
-  (CupertinoIcons.rectangle_on_rectangle, '帮我生成一份 PPT 大纲'),
-  (CupertinoIcons.pencil, '帮我写一份周报 / 方案'),
-  (CupertinoIcons.table, '帮我分析 Excel 表格数据'),
-  (CupertinoIcons.clock, '帮我设一个定时提醒任务'),
+  (CupertinoIcons.doc_text, 'Оформить протокол встречи'),
+  (CupertinoIcons.doc_plaintext, 'Суммировать PDF или документ'),
+  (CupertinoIcons.rectangle_on_rectangle, 'Составить план презентации'),
+  (CupertinoIcons.pencil, 'Подготовить отчёт или предложение'),
+  (CupertinoIcons.table, 'Проанализировать данные Excel'),
+  (CupertinoIcons.clock, 'Создать напоминание по расписанию'),
 ];
 
 /// 左上顶格两行大字问候，下面一列描边建议胶囊（填充式图标），
@@ -10686,7 +10733,7 @@ class _GoalStrip extends StatelessWidget {
                   //   进行中不写状态（旗子图标 + 深色胶囊本身已经表示"在生效"）。
                   if (done || paused)
                     Text(
-                      done ? '已完成' : '已暂停',
+                      done ? 'Завершено' : 'Приостановлено',
                       key: const Key('goal-strip-state'),
                       style: TextStyle(fontSize: kBodySize, color: h.bg),
                     ),

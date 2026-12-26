@@ -13,6 +13,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heracles/i18n/l10n.dart';
 import 'package:heracles/models/settings.dart';
 import 'package:heracles/screens/onboarding_wizard.dart';
 import 'package:heracles/services/settings_controller.dart';
@@ -57,6 +58,7 @@ void main() {
     WidgetTester tester, {
     bool seedKey = false,
   }) async {
+    setAppLocale('ru');
     SharedPreferences.setMockInitialValues(<String, Object>{});
     installSecureStorageMock();
     mockChannels();
@@ -89,10 +91,12 @@ void main() {
 
     // 第 1 → 2 步
     await tapNext(tester);
-    expect(find.text('第 2 步 · 选择外观'), findsOneWidget);
+    expect(tr('第 2 步 · 选择外观'), 'Шаг 2 · Выбор оформления');
+    expect(find.text(tr('第 2 步 · 选择外观')), findsOneWidget);
     await tapNext(tester);
 
-    expect(find.text('第 3 步 · 连接模型'), findsOneWidget,
+    expect(tr('第 3 步 · 连接模型'), 'Шаг 3 · Подключение модели');
+    expect(find.text(tr('第 3 步 · 连接模型')), findsOneWidget,
         reason: '用户要求引导页能设置 Key');
     // 添加第三方入口在
     expect(find.byKey(const Key('onboarding-add-provider')), findsOneWidget);
@@ -103,7 +107,7 @@ void main() {
     // 也不给"跳过"（没 Key 进主界面只会 401）
     expect(find.byKey(const Key('onboarding-skip')), findsNothing);
     // 点编辑弹出配置抽屉，三个输入框都在抽屉里
-    await tester.tap(find.text('编辑').first);
+    await tester.tap(find.text('Правка').first);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('onboarding-base-url')), findsOneWidget);
     expect(find.byKey(const Key('onboarding-model')), findsOneWidget);
@@ -115,7 +119,7 @@ void main() {
     await tapNext(tester);
     await tapNext(tester);
 
-    await tester.tap(find.text('编辑').first);
+    await tester.tap(find.text('Правка').first);
     await tester.pumpAndSettle();
 
     await tester.enterText(
@@ -142,7 +146,8 @@ void main() {
     await tapNext(tester); // 3 连接模型（已预置 Key）
     await tapNext(tester); // 4 确认方式
 
-    expect(find.text('第 4 步 · 操控手机确认方式'), findsOneWidget);
+    expect(tr('第 4 步 · 操控手机确认方式'), 'Шаг 4 · Способ подтверждения управления телефоном');
+    expect(find.text(tr('第 4 步 · 操控手机确认方式')), findsOneWidget);
     for (final mode in ConfirmMode.values) {
       expect(find.byKey(Key('confirm-mode-${mode.name}')), findsOneWidget,
           reason: '「${mode.label}」必须在');

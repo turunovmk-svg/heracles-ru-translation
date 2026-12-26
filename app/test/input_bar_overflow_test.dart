@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heracles/i18n/l10n.dart';
 
 import 'package:heracles/models/settings.dart';
 import 'package:heracles/theme/app_theme.dart';
@@ -30,6 +31,19 @@ void main() {
         ),
         home: Scaffold(body: Align(alignment: Alignment.bottomCenter, child: child)),
       );
+
+  testWidgets('Russian run-tier notice is preserved instead of falling back',
+      (tester) async {
+    setAppLocale('ru');
+    addTearDown(() => setAppLocale('ru'));
+    await tester.pumpWidget(wrap(InputBar(
+      onSend: (_) {},
+      runTierNotice: kRunTierNoticeText,
+    )));
+    await tester.pump();
+    expect(find.text(kRunTierNoticeText), findsOneWidget);
+    expect(find.text('Недоступный текст'), findsNothing);
+  });
 
   for (final width in [393.0, 360.0, 320.0]) {
     testWidgets('★ ${width.toInt()}dp 宽 + 超长模型名 + Max 档位 → 输入行不溢出',

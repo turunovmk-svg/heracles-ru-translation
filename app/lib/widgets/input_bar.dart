@@ -1479,7 +1479,7 @@ class _FileTile extends StatelessWidget {
   /// 提取并格式化文件扩展名徽标文本。
   String get _ext {
     final dot = a.name.lastIndexOf('.');
-    if (dot <= 0 || dot == a.name.length - 1) return 'FILE';
+    if (dot <= 0 || dot == a.name.length - 1) return 'ФАЙЛ';
     final e = a.name.substring(dot + 1).toUpperCase();
     return e.length > 4 ? e.substring(0, 4) : e;
   }
@@ -2181,7 +2181,7 @@ class _FlowBorderPainter extends CustomPainter {
 ///
 /// ⚠️ 措辞要求（用户原话）：**不许说"已生效"** —— 档位在 run 开始时就快照了，
 /// 这一轮用的还是旧档位，只有下一轮才是新档位。
-const String kRunTierNoticeText = '本轮已开始，新档位从下次运行生效';
+const String kRunTierNoticeText = 'Текущий запуск уже начался; новый режим вступит в силу со следующего запуска';
 
 /// 运行中切档**要不要提示**（纯函数，便于单测）。
 ///
@@ -2233,9 +2233,9 @@ class _RunTierNotice extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                // ★ v0.5.1：切档提示的文案由上层传（常量 kRunTierNoticeText
-                //   仍保持中文原文，作词条 key），这里按词条翻译。
-                tr(text),
+                // The caller may pass a source key or already-localized Russian copy.
+                // trIfNeeded translates known source keys and preserves Russian text.
+                trIfNeeded(text),
                 style: TextStyle(
                   fontSize: kBodySize,
                   height: 1.35,

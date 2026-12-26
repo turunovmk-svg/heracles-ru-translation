@@ -352,7 +352,7 @@ $body
       isNotEmpty,
       reason: '必须有一条说明性 errors 告诉用户为什么看不到自己的技能',
     );
-    expect(snapshot.errors.first, contains('技能通道'));
+    expect(snapshot.errors.first, contains('канал навыков'));
 
     final install = await SkillsService(
       workspace: '/ws',
@@ -454,7 +454,7 @@ $body
 
     expect(r.ok, isFalse);
     expect(r.removed, isFalse);
-    expect(r.error, contains('内置'));
+    expect(r.error, contains('Встроенный'));
     expect(calls, isEmpty, reason: '内置技能不在工作区里，删不着；必须说清楚而不是让宿主报"未找到"');
   });
 

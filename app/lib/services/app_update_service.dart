@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n/l10n.dart';
+import 'friendly_error.dart';
 import '../theme/app_theme.dart';
 import '../theme/cupertino_kit.dart';
 import '../widgets/h_ui/h_button.dart';
@@ -104,6 +105,16 @@ class AppUpdateService {
     return false;
   }
 
+  /// Release notes are written by upstream maintainers and may not be Russian.
+  /// Do not leak CJK source text into the Russian-only interface; keep non-CJK
+  /// notes unchanged so English/Russian release notes remain useful.
+  static String _localizeReleaseNotes(String body) {
+    if (RegExp(r'[\u3400-\u9fff]').hasMatch(body)) {
+      return tr('更新说明暂不可用俄语翻译');
+    }
+    return body;
+  }
+
   /// 解析 Gitee / GitHub Releases API 返回的 JSON。
   static AppUpdateInfo? parseReleaseJson(
     Map<String, dynamic> json, {
@@ -145,7 +156,7 @@ class AppUpdateService {
       version: cleanVersion,
       tagName: tag,
       title: name.isEmpty ? tag : name,
-      notes: body,
+      notes: _localizeReleaseNotes(body),
       downloadUrl: downloadUrl,
       source: source,
     );
@@ -297,7 +308,7 @@ class AppUpdateService {
         final partFile = File(tmpPath);
         if (!partFile.existsSync() || !_isValidApkFile(partFile)) {
           if (partFile.existsSync()) partFile.deleteSync();
-          throw const FileSystemException('安装包校验失败（可能返回了网页而非 APK）');
+          throw const FileSystemException('Проверка установочного файла не пройдена: вместо APK могла быть загружена веб-страница');
         }
         final targetFile = File(targetPath);
         if (targetFile.existsSync()) targetFile.deleteSync();
@@ -310,7 +321,7 @@ class AppUpdateService {
         lastError = e;
       }
     }
-    throw lastError ?? const FileSystemException('安装包下载失败');
+    throw lastError ?? const FileSystemException('Не удалось загрузить установочный файл');
   }
 
   /// 生成「主线路 + 自动备用线路」候选列表（Gitee ↔ GitHub 互为兜底）。
@@ -412,7 +423,15 @@ class AppUpdateService {
       }
     }
     if (error is FileSystemException) {
-      return error.message;
+      // Known download failures originate from Chinese literals above; map them
+      // to dictionary keys instead of leaking the source language into RU UI.
+      if (error.message == 'Проверка установочного файла не пройдена: вместо APK могла быть загружена веб-страница') {
+        return error.message;
+      }
+      if (error.message == 'Не удалось загрузить установочный файл') {
+        return error.message;
+      }
+      return trUserMessage(error.message);
     }
     return tr('下载失败，请改用浏览器下载');
   }
@@ -427,15 +446,18 @@ class AppUpdateService {
         <String, Object?>{'path': apkPath},
       );
       if (raw is Map) {
+        final nativeError = raw['error']?.toString();
         return (
           ok: raw['ok'] == true,
           needsPermission: raw['needsPermission'] == true,
-          error: raw['error']?.toString(),
+          error: nativeError == null
+              ? null
+              : FriendlyError.format(nativeError).message,
         );
       }
-      return (ok: false, needsPermission: false, error: '安装通道无响应');
+      return (ok: false, needsPermission: false, error: 'Системный установщик не ответил');
     } catch (e) {
-      return (ok: false, needsPermission: false, error: '$e');
+      return (ok: false, needsPermission: false, error: FriendlyError.format(e.toString()).message);
     }
   }
 }

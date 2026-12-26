@@ -113,7 +113,7 @@ class AgentDocsService {
   /// 写一份全局档案；成功返回 `null`，失败返回错误信息。
   Future<String?> writeText(String path, String content) async {
     final p = path.trim();
-    if (p.isEmpty) return '路径为空';
+    if (p.isEmpty) return 'Путь не указан';
     try {
       final raw = await client.call('fs.writeText', <String, Object?>{
         'path': p,
@@ -121,7 +121,7 @@ class AgentDocsService {
       });
       return errorOf(raw);
     } catch (e) {
-      return '写入失败：$e';
+      return 'Не удалось записать файл: $e';
     }
   }
 }
@@ -151,12 +151,12 @@ class DeviceAgentDocsCapability implements AgentDocsCapability {
       _ => null,
     };
     if (normalized == null) {
-      return const CapabilityFailure('只支持全局 AGENTS.md、SOUL.md 或 MEMORY.md');
+      return const CapabilityFailure('Поддерживаются только глобальные файлы AGENTS.md, SOUL.md и MEMORY.md.');
     }
     final paths = await service.ensure();
     if (paths == null) {
       return CapabilityFailure(
-        '宿主没有返回全局档案目录，无法写入全局 $normalized（请确认 App 版本支持全局档案）。',
+        'Приложение не вернуло путь к глобальным файлам; запись в $normalized невозможна. Убедитесь, что версия приложения поддерживает глобальные файлы.',
       );
     }
     final targetPath = switch (normalized) {
@@ -173,7 +173,7 @@ class DeviceAgentDocsCapability implements AgentDocsCapability {
           existing = AgentDocsPaths.kDefaultMemoryTemplate;
         } else {
           return CapabilityFailure(
-            '读取现有全局 $normalized 失败，已中止追加以免丢失原内容。',
+            'Не удалось прочитать глобальный $normalized. Добавление отменено, чтобы не потерять существующее содержимое.',
           );
         }
       }
@@ -188,10 +188,10 @@ class DeviceAgentDocsCapability implements AgentDocsCapability {
 
     final err = await service.writeText(targetPath, nextContent);
     if (err != null) {
-      return CapabilityFailure('写入全局 $normalized 失败：$err');
+      return CapabilityFailure('Не удалось записать глобальный $normalized: $err');
     }
     return CapabilitySuccess(
-      '已更新全局 $normalized（$targetPath）。所有工作区立即共用。',
+      'Глобальный файл $normalized обновлён ($targetPath). Изменения доступны во всех рабочих пространствах.',
       metadata: <String, Object?>{'path': targetPath, 'file': normalized},
     );
   }
@@ -207,14 +207,13 @@ String buildGlobalAgentsNote(String rawText) {
   final cap = ContractWorkspace.constitutionMaxChars;
   final body = text.length <= cap
       ? text
-      : '${text.substring(0, cap)}\n\n……（原文共 ${text.length} 字符，'
-          '已截断到前 $cap 字符）';
-  return '## 全局约定（来自 `AGENTS.md`，所有工作区共用）\n\n'
+      : '${text.substring(0, cap)}\n\n… (исходный текст: ${text.length} символов; показаны первые $cap)';
+  return '## Глобальные правила (из `AGENTS.md`, общие для всех рабочих пространств)\n\n'
       '$body\n\n'
-      '（以上是用户给**所有工作区**写的全局 `AGENTS.md`。需要写入或修改全局 '
-      '`AGENTS.md` 时请调用 `write_global_doc`（`file="AGENTS.md"`），'
-      '不要在工作区新建或修改局部 `AGENTS.md`，除非用户明确要求只针对当前工作区；'
-      '若工作区里另有 `AGENTS.md`，冲突时以工作区/用户当前指令为准。）';
+      '(Это глобальный `AGENTS.md`, заданный пользователем для всех рабочих пространств. '
+      'Чтобы изменить глобальный файл, вызовите `write_global_doc` (`file="AGENTS.md"`). '
+      'Не создавайте и не изменяйте локальный `AGENTS.md`, если пользователь явно не попросил об этом. '
+      'Если в рабочем пространстве есть собственный `AGENTS.md`, при конфликте приоритет имеют более конкретные инструкции рабочего пространства и текущие указания пользователя.)';
 }
 
 /// 把**全局** `SOUL.md` 渲染成 system prompt 段（纯函数）。
@@ -227,11 +226,10 @@ String buildGlobalSoulNote(String rawText) {
   final cap = ContractWorkspace.constitutionMaxChars;
   final body = text.length <= cap
       ? text
-      : '${text.substring(0, cap)}\n\n……（原文共 ${text.length} 字符，'
-          '已截断到前 $cap 字符）';
-  return '## 全局自我档案（`SOUL.md`，所有工作区共用）\n\n'
+      : '${text.substring(0, cap)}\n\n… (исходный текст: ${text.length} символов; показаны первые $cap)';
+  return '## Глобальный профиль (общий `SOUL.md` для всех рабочих пространств)\n\n'
       '$body\n\n'
-      '（以上是**你**在所有工作区共用的全局 `SOUL.md`。需要写入或修改全局 '
-      '`SOUL.md` 时请调用 `write_global_doc`（`file="SOUL.md"`），'
-      '不要在工作区新建或修改局部 `SOUL.md`，除非用户明确要求只针对当前工作区。）';
+      '(Это глобальный `SOUL.md`, общий для всех рабочих пространств. Чтобы изменить его, '
+      'вызовите `write_global_doc` (`file="SOUL.md"`), а не создавайте локальный `SOUL.md` '
+      'в рабочем пространстве, если пользователь явно не попросил об этом.)';
 }

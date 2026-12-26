@@ -57,4 +57,17 @@ void main() {
     sortWorkspacesForDisplay(input);
     expect(input.map((w) => w.name), snapshot);
   });
+
+  test('session defaults and relative-time labels are Russian', () {
+    final missingTitle = HSession.fromMap(<String, dynamic>{'id': 'session'});
+    expect(missingTitle.title, 'Новый чат');
+
+    final recent = HSession(
+      id: 'recent',
+      title: 'Example session',
+      lastActivity: DateTime.now().subtract(const Duration(minutes: 3, seconds: 5)),
+    );
+    expect(recent.relativeTime, '3 мин.');
+    expect(RegExp(r'[\u3400-\u9fff]').hasMatch(recent.relativeTime), isFalse);
+  });
 }

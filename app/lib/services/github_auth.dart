@@ -406,7 +406,7 @@ class GitHubUser {
 ///
 /// ⚠️ 即使打码，也**不要**把它放进面向用户的界面或模型上下文。
 String maskToken(String token) {
-  if (token.isEmpty) return '（空）';
+  if (token.isEmpty) return '(пусто)';
   final head = token.length <= 4 ? token : token.substring(0, 4);
-  return '$head…(${token.length}字符)';
+  return '$head…(${token.length} симв.)';
 }
