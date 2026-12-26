@@ -102,7 +102,8 @@ void main() {
       expect(RegExp(r'[\u3400-\u9fff]').hasMatch(english), isFalse);
 
       final mixed = trUserMessage('安装失败：Ошибка: connection refused');
-      expect(mixed, 'Не удалось установить: Неизвестная причина');
+      expect(mixed,
+          'Не удалось установить: Сообщение недоступно на русском языке');
       expect(mixed, isNot(contains('connection refused')));
       expect(RegExp(r'[\u3400-\u9fff]').hasMatch(mixed), isFalse);
       final writeFailure = trUserMessage('写入技能目录失败（Permission denied）');

@@ -1,10 +1,7 @@
 name: Build Debug APK
 
 on:
-  push:
-    branches: [main, fix/russian-locale-actually-applied]
-  pull_request:
-    branches: [main]
+  # APK is built only when explicitly dispatched after localization audit and checks.
   workflow_dispatch:
 
 jobs:
