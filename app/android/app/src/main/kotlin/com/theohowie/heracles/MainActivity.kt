@@ -693,7 +693,7 @@ class MainActivity : FlutterActivity() {
                 val kind = call.argument<String>("kind") ?: ""
                 val g = AgentChatService.oemGuide(kind)
                 if (g == null) {
-                    result.success(mapOf("ok" to false, "error" to "Неизвестный тип onboarding: $kind"))
+                    result.success(mapOf("ok" to false, "error" to "Неизвестный тип мастера настройки: $kind"))
                 } else {
                     result.success(mapOf("ok" to true, "brand" to g.first, "path" to g.second))
                 }
