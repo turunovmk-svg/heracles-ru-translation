@@ -1119,7 +1119,7 @@ class _Room extends State<MeetingRoom> {
   Future<void> syncService() async {
     if (defaultTargetPlatform != TargetPlatform.android) return;
     final next = engine.running
-        ? '${tr(phaseLabels[engine.phase])} · ${tr("议程")} ${engine.index + 1}/${engine.state["agenda"].length} · ${tr("轮次")} ${engine.round}'
+        ? '${trIfNeeded(phaseLabels[engine.phase])} · ${tr("议程")} ${engine.index + 1}/${engine.state["agenda"].length} · ${tr("轮次")} ${engine.round}'
         : '';
     if (progress == next) return;
     progress = next;
@@ -1319,7 +1319,7 @@ class _Room extends State<MeetingRoom> {
                 borderRadius: BorderRadius.circular(HRadius.pill),
               ),
               child: Text(
-                '— ${tr(phaseLabels[m["phase"]])} —',
+                '— ${trIfNeeded(phaseLabels[m["phase"]])} —',
                 style: TextStyle(fontSize: kBodySize, color: h.textDim),
               ),
             ),
@@ -1409,7 +1409,7 @@ class _Room extends State<MeetingRoom> {
                     child: SelectableText(
                       section.replaceFirstMapped(
                         RegExp(r'^【([^】]+)】'),
-                        (match) => '【${tr(match[1]!)}】',
+                        (match) => '【${trIfNeeded(match[1]!)}】',
                       ),
                       style: TextStyle(
                         fontSize: kBodySize,
@@ -1953,7 +1953,7 @@ class _Room extends State<MeetingRoom> {
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
-                                    '${tr(phaseLabels[e.phase])} · ${tr("轮次")} ${e.round} · ${s["estimated"] == true ? "≈" : ""}${e.usage}/${e.budget}',
+                                    '${trIfNeeded(phaseLabels[e.phase])} · ${tr("轮次")} ${e.round} · ${s["estimated"] == true ? "≈" : ""}${e.usage}/${e.budget}',
                                     style: TextStyle(
                                       fontSize: kBodySize,
                                       color: h.textDim,
@@ -2000,7 +2000,7 @@ class _Room extends State<MeetingRoom> {
                         if (s['error'] != null) ...[
                           const SizedBox(height: 8),
                           Text(
-                            tr(s['error']),
+                            trIfNeeded(s['error']),
                             style: TextStyle(
                               fontSize: kBodySize,
                               color: HColors.errorOn(h.dark),
