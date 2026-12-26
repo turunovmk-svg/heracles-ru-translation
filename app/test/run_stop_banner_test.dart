@@ -62,8 +62,8 @@ void main() {
       onDismiss: () {},
     )));
 
-    expect(find.textContaining('已用 127969'), findsOneWidget);
-    expect(find.textContaining('上限 0'), findsNothing,
+    expect(find.textContaining('Использовано токенов: 127969'), findsOneWidget);
+    expect(find.textContaining('лимит 0'), findsNothing,
         reason: '上限没读到就是没读到，不许写成 0');
   });
 
@@ -73,7 +73,7 @@ void main() {
       onContinue: () {},
       onDismiss: () {},
     )));
-    expect(find.textContaining('已用 127969 / 上限 500000'), findsOneWidget);
+    expect(find.textContaining('Использовано 127969 / лимит 500000'), findsOneWidget);
   });
 
   testWidgets('不支持续跑 + 提供重试 ⇒ 出现「重试」按钮，点了回调', (tester) async {
