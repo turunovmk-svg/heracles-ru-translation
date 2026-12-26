@@ -201,7 +201,7 @@ List<String> jevDiagnosticLines(JevTestReport r) {
   if (d == null) {
     return [
       'URL запроса: ${r.endpoint.trim().isEmpty ? '—' : r.endpoint}',
-      'HTTP 码：—（请求没有发出：${trUserMessage(r.failureMessage ?? tr('本地前置检查未通过'))}）',
+      'Код HTTP: — (запрос не отправлен: ${trUserMessage(r.failureMessage ?? tr('本地前置检查未通过'))})',
       'traceId: (нет)',
     ];
   }
@@ -213,9 +213,9 @@ List<String> jevDiagnosticLines(JevTestReport r) {
     'URL запроса: ${d.resolvedEndpoint.trim().isEmpty ? '—' : d.resolvedEndpoint}',
     'Код HTTP: $statusText',
     'Время: ${(d.elapsedMs / 1000).toStringAsFixed(1)} с',
-    'code：${d.serverCode ?? '—'}',
-    'message：${trUserMessage(d.serverMessage ?? '—')}',
-    'traceId：${d.traceId ?? tr('（无）')}',
+    'Код сервера: ${d.serverCode ?? '—'}',
+    'Сообщение сервера: ${trUserMessage(d.serverMessage ?? '—')}',
+    'traceId: ${d.traceId ?? tr('（无）')}',
   ];
 }
 
@@ -782,7 +782,7 @@ class _JevSettingsScreenState extends State<JevSettingsScreen> {
           if (d != null) ...[
             const SizedBox(height: 4),
             Text(
-              'traceId：${d.traceId ?? tr('（无）')}',
+              'traceId: ${d.traceId ?? tr('（无）')}',
               key: const ValueKey('jev-outcome-trace'),
               style: TextStyle(fontSize: kBodySize, height: 1.4, color: h.textFaint),
             ),
