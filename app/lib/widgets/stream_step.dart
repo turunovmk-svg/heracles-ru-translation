@@ -776,7 +776,7 @@ class _ToolSubEntryState extends State<_ToolSubEntry> {
     if (!widget.finished) {
       // 流式中：内容还在涨，只报字符数
       return (
-        label: tr('Изменяем код файла…'),
+        label: 'Изменяем код файла…',
         detail: t.isEmpty ? '…' : 'Создано символов: ${t.length} (запись продолжается)',
       );
     }
