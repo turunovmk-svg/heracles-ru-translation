@@ -245,7 +245,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
               ),
             for (final group in data.entries)
               ExpansionTile(
-                title: Text(group.key),
+                title: Text(tr(group.key)),
                 children: [
                   for (final row in group.value as List)
                     ListTile(
