@@ -426,10 +426,10 @@ class AppUpdateService {
       // Known download failures originate from Chinese literals above; map them
       // to dictionary keys instead of leaking the source language into RU UI.
       if (error.message == 'Проверка установочного файла не пройдена: вместо APK могла быть загружена веб-страница') {
-        return tr('Проверка установочного файла не пройдена: вместо APK могла быть загружена веб-страница');
+        return error.message;
       }
       if (error.message == 'Не удалось загрузить установочный файл') {
-        return tr('Не удалось загрузить установочный файл');
+        return error.message;
       }
       return trUserMessage(error.message);
     }
