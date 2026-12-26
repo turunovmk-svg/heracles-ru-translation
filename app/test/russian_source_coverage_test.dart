@@ -833,6 +833,8 @@ void main() {
     final codeEditor = File('lib/widgets/code_editor_view.dart').readAsStringSync();
     expect(codeEditor, contains('FriendlyError.format(raw['));
     expect(codeEditor, contains('Канал записи недоступен'));
+    expect(codeEditor, contains("return 'ТЕКСТ';"));
+    expect(codeEditor, isNot(contains("return 'TEXT'")));
     expect(codeEditor, isNot(contains("?? '保存失败'")));
 
     final preview = File('lib/widgets/file_preview_body.dart').readAsStringSync();
