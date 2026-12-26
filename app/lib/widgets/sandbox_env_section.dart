@@ -170,7 +170,7 @@ class _SandboxEnvSectionState extends State<SandboxEnvSection> {
         .replaceAll('允许自由出网', 'Разрешён свободный доступ в сеть')
         .replaceAll(
           'Agent 可能被提示注入外带数据',
-          'агент может подвергнуться prompt injection, что может привести к утечке данных',
+          'агент может стать целью атаки с внедрением промпта, что может привести к утечке данных',
         )
         .replaceAll(
           '强制力为策略级（代理环境变量 + 包管理器配置 + DNS 约束），非硬隔离',
