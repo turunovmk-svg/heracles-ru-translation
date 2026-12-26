@@ -3,18 +3,35 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('Android string resources contain no untranslated Chinese', () {
-    final file = File('android/app/src/main/res/values/strings.xml');
-    expect(file.existsSync(), isTrue);
+  test('Android XML resources contain no untranslated Chinese UI copy', () {
+    final root = Directory('android/app/src/main/res');
+    expect(root.existsSync(), isTrue);
     final cjk = RegExp(r'[\u3400-\u9fff]');
-    final xml = file.readAsStringSync();
-    final untranslated = RegExp(r'<string\b[^>]*>([\s\S]*?)</string>')
-        .allMatches(xml)
-        .map((match) => match.group(1)!)
-        .where(cjk.hasMatch)
-        .toList();
-    expect(untranslated, isEmpty,
-        reason: 'Untranslated Android resources: ${untranslated.join(', ')}');
+    final findings = <String>[];
+    final files = root
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.xml'));
+    final textAttributes = RegExp(
+      r'(?:android:)?(?:label|contentDescription|hint|text|title|summary|description)\s*=\s*"([^"]*)"',
+    );
+    final textNodes = RegExp(
+      r'<(?:string|item)\b[^>]*>([\s\S]*?)</(?:string|item)>',
+    );
+    for (final file in files) {
+      final xml = file.readAsStringSync()
+          .replaceAll(RegExp(r'<!--[\s\S]*?-->'), '');
+      for (final pattern in <RegExp>[textAttributes, textNodes]) {
+        for (final match in pattern.allMatches(xml)) {
+          final value = match.group(1)!;
+          if (cjk.hasMatch(value)) {
+            findings.add('\${file.path}: \${value.trim()}');
+          }
+        }
+      }
+    }
+    expect(findings, isEmpty,
+        reason: 'Untranslated Android XML UI copy:\n\${findings.join('\n')}');
   });
 
   test('native Kotlin UI sinks do not contain raw Chinese literals', () {
@@ -23,8 +40,11 @@ void main() {
     final cjk = RegExp(r'[\u3400-\u9fff]');
     final sinks = <RegExp>[
       RegExp(r'\bToast\.makeText\s*\([^,]+,\s*"([^"]*)"'),
-      RegExp(r'\b(?:setContentTitle|setContentText|setText|setTitle|setMessage|setSummary|setSubtitle|setLabel|setDescription)\s*\(\s*"([^"]*)"'),
-      RegExp(r'\b(?:text|title|message|contentTitle|contentText|description|label|hint)\s*=\s*"([^"]*)"'),
+      RegExp(
+        r'\b(?:setContentTitle|setContentText|setTicker|setText|setTitle|setMessage|setSummary|setSubtitle|setLabel|setDescription|setPositiveButton|setNegativeButton|setNeutralButton|setItems|setSingleChoiceItems|setMultiChoiceItems|setHint|setPrompt)\s*\([^,]*,?\s*"([^"]*)" ',
+      ),
+      RegExp(r'\bIntent\.createChooser\s*\([^,]+,\s*"([^"]*)"'),
+      RegExp(r'\b(?:text|title|message|contentTitle|contentText|description|label|hint|summary)\s*=\s*"([^"]*)"'),
     ];
     final findings = <String>[];
     final files = root.listSync(recursive: true)
