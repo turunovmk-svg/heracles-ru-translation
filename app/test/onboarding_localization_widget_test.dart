@@ -135,6 +135,28 @@ void main() {
       expect(untranslated, isEmpty,
           reason: 'Untranslated visible text on step ${step + 1}: ${untranslated.join(' | ')}');
 
+      // The model step contains a nested provider editor; checking only the
+      // six top-level pages misses untranslated labels inside this real modal.
+      if (step == 2) {
+        await tester.tap(find.byKey(const Key('onboarding-add-provider-btn')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('onboarding-provider-name')), findsOneWidget);
+        final sheetTexts = tester.widgetList<Text>(find.byType(Text));
+        final sheetUntranslated = sheetTexts
+            .map((widget) => widget.data ?? widget.textSpan?.toPlainText() ?? '')
+            .where((text) => cjk.hasMatch(text) ||
+                text.contains('Недоступный текст') ||
+                text.contains('Перевод отсутствует'))
+            .toList();
+        expect(
+          sheetUntranslated,
+          isEmpty,
+          reason: 'Untranslated visible text in provider editor: ${sheetUntranslated.join(' | ')}',
+        );
+        Navigator.of(tester.element(find.byKey(const Key('onboarding-provider-name')))).pop();
+        await tester.pumpAndSettle();
+      }
+
       if (step < expectedByStep.length - 1) {
         final next = find.byKey(const Key('onboarding-next'));
         await tester.ensureVisible(next);
