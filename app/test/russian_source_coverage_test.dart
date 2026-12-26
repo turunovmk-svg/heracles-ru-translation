@@ -316,7 +316,7 @@ void main() {
     // narrow to avoid treating arbitrary Chinese data/comments as visible UI.
     final roots = <Directory>[Directory('lib')];
     final cjk = RegExp(r'[\u3400-\u9fff]');
-    final literal = r"'((?:\\.|[^'\\])*)'";
+    final literal = r"""(?:'((?:\\.|[^'\\])*)'|"((?:\\.|[^"\\])*)")""";
     // CJK inside a Dart interpolation expression is not literal UI copy.
     // Expressions such as tr("临时团队") already resolve through the Russian
     // dictionary. Remove interpolations with a linear brace scan so nested
@@ -384,7 +384,7 @@ void main() {
             .join('\n');
         for (final sink in sinks) {
           for (final match in sink.allMatches(source)) {
-            final value = match.group(1)!;
+            final value = match.group(1) ?? match.group(2)!;
             final literalText = _withoutDartInterpolations(value);
             if (cjk.hasMatch(literalText)) {
               final line = source.substring(0, match.start).split('\n').length;
