@@ -24,17 +24,17 @@ class _FakeSandbox extends SandboxService {
   _FakeSandbox({
     required this.profile,
     this.throwOnProfile = false,
-    this.installResults = const <String, SandboxEnvInstallResult>{},
+    this.installResults = const <string,>{},
     this.uninstallOk = true,
   });
 
   SandboxEnvProfile profile;
   final bool throwOnProfile;
-  final Map<String, SandboxEnvInstallResult> installResults;
+  final Map<string,> installResults;
   final bool uninstallOk;
 
   @override
-  Future<SandboxEnvProfile> envProfile() async {
+  Future<sandboxenvprofile> envProfile() async {
     if (throwOnProfile) {
       throw Exception('未知方法 envProfile');
     }
@@ -42,7 +42,7 @@ class _FakeSandbox extends SandboxService {
   }
 
   @override
-  Future<SandboxEnvInstallResult> installEnv(String name) async {
+  Future<sandboxenvinstallresult> installEnv(String name) async {
     final r = installResults[name];
     if (r != null && r.ok) {
       profile = SandboxEnvProfile(
@@ -55,14 +55,14 @@ class _FakeSandbox extends SandboxService {
         riskNote: profile.riskNote,
         hosts: profile.hosts,
         proxy: profile.proxy,
-        envs: <String>[...profile.envs, name],
+        envs: <string>[...profile.envs, name],
       );
     }
     return r ?? const SandboxEnvInstallResult(ok: false, error: '未配置结果');
   }
 
   @override
-  Future<SandboxEnvInstallResult> uninstallEnv(String name) async {
+  Future<sandboxenvinstallresult> uninstallEnv(String name) async {
     if (uninstallOk) {
       profile = SandboxEnvProfile(
         isolationTier: profile.isolationTier,
@@ -82,8 +82,8 @@ class _FakeSandbox extends SandboxService {
   }
 
   @override
-  Future<List<String>> detectProjectEnv(List<String> fileNames) async =>
-      const <String>[];
+  Future<list<string>> detectProjectEnv(List<string> fileNames) async =>
+      const <string>[];
 }
 
 SandboxEnvProfile _profile({
@@ -93,7 +93,7 @@ SandboxEnvProfile _profile({
   bool allowAll = false,
   String risk = 'low',
   String riskNote = '强制力为策略级（代理环境变量 + 包管理器配置 + DNS 约束），非硬隔离',
-  List<String> envs = const <String>[],
+  List<string> envs = const <string>[],
 }) =>
     SandboxEnvProfile(
       isolationTier: tier,
@@ -103,7 +103,7 @@ SandboxEnvProfile _profile({
       allowAllOutbound: allowAll,
       riskLevel: risk,
       riskNote: riskNote,
-      hosts: const <String>['registry.npmjs.org', 'pypi.org'],
+      hosts: const <string>['registry.npmjs.org', 'pypi.org'],
       proxy: 'http://127.0.0.1:8899',
       envs: envs,
     );
@@ -129,7 +129,7 @@ void main() {
   testWidgets('★ 已安装列表**只显示装了的**：未安装的环境不许出现在上面',
       (tester) async {
     final fake = _FakeSandbox(
-      profile: _profile(envs: const <String>['node']),
+      profile: _profile(envs: const <string>['node']),
     );
     await tester.pumpWidget(_wrap(SandboxEnvSection(service: fake)));
     await tester.pumpAndSettle();
@@ -162,8 +162,8 @@ void main() {
   testWidgets('★★ 安装成功：走真实结果 + 版本校验 + 重查清单（新装的出现）',
       (tester) async {
     final fake = _FakeSandbox(
-      profile: _profile(envs: const <String>['node']),
-      installResults: const <String, SandboxEnvInstallResult>{
+      profile: _profile(envs: const <string>['node']),
+      installResults: const <string,>{
         'python3': SandboxEnvInstallResult(
           ok: true,
           name: 'python3',
@@ -178,13 +178,13 @@ void main() {
     expect(find.text('Реализовано (уровень L1, изоляция процесса)'), findsOneWidget);
     await _installViaSheet(tester, 'python3');
 
-    final note = tester.widget<Text>(
+    final note = tester.widget<text>(
         find.byKey(const Key('sandbox-env-python3-note')));
     expect(note.data, contains('Установлено'));
     expect(note.data, contains('Версия 3.12.1'));
-    expect(note.data, contains('60 MB'));
+    expect(note.data, contains('60 МБ'));
     // 重查后状态变已安装：出现在「已安装环境」列表
-    final status = tester.widget<Text>(
+    final status = tester.widget<text>(
         find.byKey(const Key('sandbox-env-python3-status')));
     expect(status.data, 'Установлено');
     expect(find.byKey(const Key('sandbox-env-python3-remove')), findsOneWidget);
@@ -193,8 +193,8 @@ void main() {
   testWidgets('★★ 安装失败：显示 error 人话，绝不显示成功、不进已安装列表',
       (tester) async {
     final fake = _FakeSandbox(
-      profile: _profile(envs: const <String>['node']),
-      installResults: const <String, SandboxEnvInstallResult>{
+      profile: _profile(envs: const <string>['node']),
+      installResults: const <string,>{
         'go': SandboxEnvInstallResult(
           ok: false,
           name: 'go',
@@ -208,7 +208,7 @@ void main() {
     await _installViaSheet(tester, 'go');
 
     final note =
-        tester.widget<Text>(find.byKey(const Key('sandbox-env-go-note')));
+        tester.widget<text>(find.byKey(const Key('sandbox-env-go-note')));
     expect(note.data, contains('Не удалось установить'));
     expect(note.data, isNot(matches(RegExp(r'[\u3400-\u9fff]'))));
     expect(note.data, isNot(contains('Установлено')), reason: 'Ошибка не должна выглядеть как успешная установка');
@@ -220,7 +220,7 @@ void main() {
   testWidgets('★★ verifiedVersion==null ⇒ 显示「未校验」，不编版本号', (tester) async {
     final fake = _FakeSandbox(
       profile: _profile(),
-      installResults: const <String, SandboxEnvInstallResult>{
+      installResults: const <string,>{
         'bun': SandboxEnvInstallResult(ok: true, name: 'bun'),
       },
     );
@@ -230,14 +230,14 @@ void main() {
     await _installViaSheet(tester, 'bun');
 
     final note =
-        tester.widget<Text>(find.byKey(const Key('sandbox-env-bun-note')));
+        tester.widget<text>(find.byKey(const Key('sandbox-env-bun-note')));
     expect(note.data, contains('Версия не проверена'));
     expect(note.data, isNot(contains('Версия 1')));
   });
 
   testWidgets('★★ 右侧「移除」真调卸载；移完从列表消失（回到空态）', (tester) async {
     final fake = _FakeSandbox(
-      profile: _profile(envs: const <String>['node']),
+      profile: _profile(envs: const <string>['node']),
     );
     await tester.pumpWidget(_wrap(SandboxEnvSection(service: fake)));
     await tester.pumpAndSettle();
@@ -246,7 +246,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final note =
-        tester.widget<Text>(find.byKey(const Key('sandbox-env-node-note')));
+        tester.widget<text>(find.byKey(const Key('sandbox-env-node-note')));
     expect(note.data, contains('Удалено'));
     expect(find.byKey(const Key('sandbox-env-node')), findsNothing,
         reason: '卸载成功后必须从已安装列表消失');
@@ -257,7 +257,7 @@ void main() {
   testWidgets('★★ 移除失败：如实显示原因，环境仍留在列表里（不假装删掉）',
       (tester) async {
     final fake = _FakeSandbox(
-      profile: _profile(envs: const <String>['node']),
+      profile: _profile(envs: const <string>['node']),
       uninstallOk: false,
     );
     await tester.pumpWidget(_wrap(SandboxEnvSection(service: fake)));
@@ -267,7 +267,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final note =
-        tester.widget<Text>(find.byKey(const Key('sandbox-env-node-note')));
+        tester.widget<text>(find.byKey(const Key('sandbox-env-node-note')));
     expect(note.data, contains('Не удалось удалить'));
     expect(find.byKey(const Key('sandbox-env-node')), findsOneWidget,
         reason: '卸载失败时环境仍在，列表不能把它抹掉');
@@ -280,22 +280,22 @@ void main() {
         tier: 'container',
         implemented: false,
         tierNote: 'L2 容器隔离尚未实现，当前仅提供 L1 进程级',
-        envs: const <String>['node'],
+        envs: const <string>['node'],
       ),
     );
     await tester.pumpWidget(_wrap(SandboxEnvSection(service: fake)));
     await tester.pumpAndSettle();
 
     final tier =
-        tester.widget<Text>(find.byKey(const Key('sandbox-env-tier')));
+        tester.widget<text>(find.byKey(const Key('sandbox-env-tier')));
     expect(tier.data, contains('Не реализовано'));
     expect(find.byKey(const Key('sandbox-env-tier-note')), findsOneWidget);
     // 安装入口禁用（点击不弹层）
     final add = tester
-        .widget<IconButton>(find.byKey(const Key('sandbox-env-install')));
+        .widget<iconbutton>(find.byKey(const Key('sandbox-env-install')));
     expect(add.onPressed, isNull, reason: '未实现的隔离档不许给安装入口');
     // 已安装行的「移除」也禁用
-    final remove = tester.widget<TextButton>(
+    final remove = tester.widget<textbutton>(
         find.byKey(const Key('sandbox-env-node-remove')));
     expect(remove.onPressed, isNull, reason: '未实现的隔离档不许给卸载按钮');
   });
@@ -314,13 +314,13 @@ void main() {
 
     expect(find.byKey(const Key('sandbox-env-risk-badge')), findsOneWidget);
     final note = tester
-        .widget<Text>(find.byKey(const Key('sandbox-env-risk-note')));
+        .widget<text>(find.byKey(const Key('sandbox-env-risk-note')));
     expect(note.data, contains('политик'));
     expect(note.data, contains('жёсткой изоляции'));
     expect(note.data, isNot(matches(RegExp(r'[\u3400-\u9fff]'))));
     expect(note.data, contains('атаки с внедрением промпта'));
     final net =
-        tester.widget<Text>(find.byKey(const Key('sandbox-env-network')));
+        tester.widget<text>(find.byKey(const Key('sandbox-env-network')));
     expect(net.data, contains('Свободный доступ в сеть'));
   });
 
@@ -341,7 +341,7 @@ void main() {
   testWidgets('★ 未知中文动态错误不会原样泄漏到俄语 UI', (tester) async {
     final fake = _FakeSandbox(
       profile: _profile(),
-      installResults: const <String, SandboxEnvInstallResult>{
+      installResults: const <string,>{
         'go': SandboxEnvInstallResult(
           ok: false,
           name: 'go',
@@ -354,7 +354,7 @@ void main() {
     await tester.pumpAndSettle();
     await _installViaSheet(tester, 'go');
 
-    final note = tester.widget<Text>(
+    final note = tester.widget<text>(
       find.byKey(const Key('sandbox-env-go-note')),
     );
     expect(note.data, isNot(matches(RegExp(r'[\u3400-\u9fff]'))));
@@ -367,7 +367,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final project =
-        tester.widget<Text>(find.byKey(const Key('sandbox-env-project')));
+        tester.widget<text>(find.byKey(const Key('sandbox-env-project')));
     expect(project.data, contains('Не удалось определить тип проекта'));
   });
 }
+</text></text></string,></text></text></textbutton></iconbutton></text></string></text></string></text></string></text></string,></text></string,></string></text></text></string,></string></string></void></string></string></string></string></string></list<string></sandboxenvinstallresult></string></sandboxenvinstallresult></sandboxenvprofile></string,></string,>
