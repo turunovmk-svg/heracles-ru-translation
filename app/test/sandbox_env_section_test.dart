@@ -211,7 +211,7 @@ void main() {
         tester.widget<Text>(find.byKey(const Key('sandbox-env-go-note')));
     expect(note.data, contains('Не удалось установить'));
     expect(note.data, isNot(matches(RegExp(r'[\u3400-\u9fff]'))));
-    expect(note.data, isNot(contains('已安装')), reason: '失败绝不许写成已安装');
+    expect(note.data, isNot(contains('Установлено')), reason: 'Ошибка не должна выглядеть как успешная установка');
     // 失败后仍不在「已安装环境」列表里
     expect(find.byKey(const Key('sandbox-env-go-status')), findsNothing);
     expect(find.byKey(const Key('sandbox-env-go-remove')), findsNothing);
@@ -232,7 +232,7 @@ void main() {
     final note =
         tester.widget<Text>(find.byKey(const Key('sandbox-env-bun-note')));
     expect(note.data, contains('Версия не проверена'));
-    expect(note.data, isNot(contains('版本 1')));
+    expect(note.data, isNot(contains('Версия 1')));
   });
 
   testWidgets('★★ 右侧「移除」真调卸载；移完从列表消失（回到空态）', (tester) async {
