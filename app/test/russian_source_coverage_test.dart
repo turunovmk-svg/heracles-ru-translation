@@ -342,6 +342,13 @@ void main() {
       RegExp(r"\b(?:HButton|Button|TextButton|ElevatedButton|OutlinedButton|BottomNavigationBarItem|NavigationDestination|Tab)\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:AppBar|HAppBar|AlertDialog|CupertinoAlertDialog|SimpleDialog)\s*\([^)]*?\btitle\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:showIosToast|showHToast)\s*\([^,]+,\s*" + literal),
+      // Common Material/Cupertino widgets can expose string parameters without
+      // routing through Text or InputDecoration. Keep these in the same guard.
+      RegExp(r"\b(?:ListTile|ExpansionTile|AboutListTile|RadioListTile|CheckboxListTile|SwitchListTile)\s*\([^)]*?\b(?:title|subtitle|secondary|controlAffinity)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:SnackBar|MaterialBanner)\s*\([^)]*?\b(?:content|actionLabel)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:Tab|NavigationRailDestination|NavigationDestination|BottomNavigationBarItem)\s*\([^)]*?\b(?:text|label|tooltip)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:CupertinoButton|CupertinoNavigationBar|CupertinoSliverNavigationBar|CupertinoTabBar|CupertinoTabView)\s*\([^)]*?\b(?:title|previousPageTitle|label)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\b(?:showDialog|showCupertinoDialog|showModalBottomSheet|showCupertinoModalPopup)\s*\([^)]*?\b(?:barrierLabel|routeSettings)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
     ];
     final bypassed = <String>[];
 
