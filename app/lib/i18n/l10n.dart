@@ -156,10 +156,10 @@ String trUserMessage(String source) {
     // Mixed Russian/English exception text is still untranslated UI output.
     // Prefer a safe fallback over leaking fragments such as "Ошибка: SocketException".
     if (hasCyrillic && hasLatin) {
-      return 'Сообщение недоступно на русском языке';
+      return tr('发生未知错误，请重试');
     }
     if (hasCyrillic) return source;
-    if (hasLatin) return 'Сообщение недоступно на русском языке';
+    if (hasLatin) return tr('发生未知错误，请重试');
     return source;
   }
   final exact = _dictRu[source];
