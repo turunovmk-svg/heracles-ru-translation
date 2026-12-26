@@ -36,7 +36,7 @@ import '../theme/app_theme.dart';
 /// 绝不吞掉原因、也绝不编造。
 String humanizeRunFailure(String raw) {
   final s = raw.trim();
-  if (s.isEmpty) return 'Запуск завершился ошибкой (backend не сообщил причину)';
+  if (s.isEmpty) return 'Запуск завершился ошибкой: причина не указана';
   final lower = s.toLowerCase();
 
   if (s.contains('连接被对端提前中断') ||
