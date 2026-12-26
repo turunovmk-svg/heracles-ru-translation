@@ -330,6 +330,15 @@ void main() {
       RegExp(r"\bHTextField\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bHDropdown\s*\([^)]*?\b(?:label|hint)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:_SectionLabel|SectionLabel|_groupLabel|groupLabel)\s*\(\s*(?:const\s*)?" + literal),
+      // Shared settings widgets accept plain String values and render their own Text
+      // internally, so the Text() sink above cannot see untranslated call-site literals.
+      RegExp(r"\bSettingsSectionLabel\s*\(\s*(?:const\s*)?" + literal),
+      RegExp(r"\bSettingsPill\s*\(\s*(?:const\s*)?" + literal),
+      RegExp(r"\b(?:SettingsCard|SettingsRow)\s*\([^)]*?\b(?:title|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bSettingsThemeCard\s*\([^)]*?\b(?:label|description)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      // Shared option/approval cards also own their text rendering.
+      RegExp(r"\b(?:HOptionCard|BwOptionCard)\s*\([^)]*?\b(?:title|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
+      RegExp(r"\bBwActionCard\s*\([^)]*?\b(?:label|subtitle)\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\bSemantics\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:HButton|Button|TextButton|ElevatedButton|OutlinedButton|BottomNavigationBarItem|NavigationDestination|Tab)\s*\([^)]*?\blabel\s*:\s*(?:const\s*)?" + literal, dotAll: true),
       RegExp(r"\b(?:AppBar|HAppBar|AlertDialog|CupertinoAlertDialog|SimpleDialog)\s*\([^)]*?\btitle\s*:\s*(?:const\s*)?" + literal, dotAll: true),
