@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Heracles</string>
+    <string name="accessibility_service_description">Разрешить Heracles читать текущий интерфейс и выполнять ваши четко запрошенные действия: клик, ввод, пролистывание и возврат. Служба не сохраняет пароли или коды подтверждения.</string>
+</resources>
