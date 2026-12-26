@@ -225,7 +225,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
               '${a['profile_id']} · ${a['model_id']}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            Text("${tr(a['status']?.toString() ?? '状态未知')} · ${tr('第 {depth} 层', args: {'depth': a['depth'] ?? 0})} · v${a['version'] ?? 1}"),
+              Text('${_statusLabel(a['status'])} · Уровень ${a['depth'] ?? 0} · v${a['version'] ?? 1}'),
             SelectableText('${a['objective']}\n${a['result_summary'] ?? ''}'),
             if (!status.terminal)
               Wrap(
@@ -496,7 +496,7 @@ class _SubAgentBarState extends State<SubAgentBar> {
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: Text(
-        '${a['status']} · ${a['model_id']}\nStep ${a['steps']} · ${a['action'] ?? a['status']} · ${a['token_used']} tokens · ${start == null ? 0 : end.difference(start).inSeconds}s',
+        '${_statusLabel(a['status'])} · ${a['model_id']}\\nШагов: ${a['steps']} · ${_actionLabel(a['action'])} · ${a['token_used']} токенов · ${start == null ? 0 : end.difference(start).inSeconds} с',
         style: TextStyle(
           color: state == hsr.AgentStatus.failed
               ? color.error
