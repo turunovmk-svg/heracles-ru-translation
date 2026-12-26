@@ -7641,12 +7641,12 @@ class _SubAgentRoleModelsList extends StatelessWidget {
   final SettingsController controller;
 
   // Keep source keys here and translate only at the UI boundary. Storing the
-  // translated label and then calling trIfNeeded(role.label) again produces the
+  // translated label and then calling trIfNeeded(role.labelKey) again produces the
   // "Недоступный текст" fallback because Russian output is not a dictionary key.
-  static const List<({String id, String label})> _roles = [
-    (id: 'researcher', label: '调研员'),
-    (id: 'coder', label: '实现员'),
-    (id: 'reviewer', label: '审查员'),
+  static const List<({String id, String labelKey})> _roles = [
+    (id: 'researcher', labelKey: '调研员'),
+    (id: 'coder', labelKey: '实现员'),
+    (id: 'reviewer', labelKey: '审查员'),
   ];
 
   /// 获取指定角色当前配置的模型名称，未覆盖时返回跟随主模型。
@@ -7703,13 +7703,13 @@ class _SubAgentRoleModelsList extends StatelessWidget {
           GestureDetector(
             key: ValueKey<String>('subagent-model-${role.id}'),
             behavior: HitTestBehavior.opaque,
-            onTap: () => unawaited(_pickModel(context, role.id, role.label)),
+            onTap: () => unawaited(_pickModel(context, role.id, role.labelKey)),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 children: [
                   Text(
-                    trIfNeeded(role.label),
+                    trIfNeeded(role.labelKey),
                     style: TextStyle(fontSize: kBodySize, color: h.text),
                   ),
                   const SizedBox(width: 12),
