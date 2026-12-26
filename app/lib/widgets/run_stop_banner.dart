@@ -242,7 +242,7 @@ class RunStopInfo {
       case 'user_cancel':
         return 'Вы отменили задачу';
       default:
-        return 'Причина неизвестна (backend не передал сведения)';
+        return 'Причина неизвестна: система не передала сведения';
     }
   }
 
@@ -251,7 +251,7 @@ class RunStopInfo {
 
   /// 无法续跑时的不可用原因说明；可续跑时返回 `null`。
   String? get continueDisabledReason {
-    if (canContinue == null) return 'Backend не сообщил, можно ли продолжить';
+    if (canContinue == null) return 'Система не сообщила, можно ли продолжить';
     if (canContinue != true) return 'После этого прерывания продолжение невозможно';
     return null;
   }
