@@ -410,10 +410,10 @@ void main() {
       'lib/i18n/ru_widgets.dart',
       'lib/i18n/ru_meeting.dart',
     ];
-    final cjk = RegExp(r'[\\u3400-\\u9fff]');
+    final cjk = RegExp(r'[\u3400-\u9fff]');
     for (final path in dictionaries) {
       final source = File(path).readAsStringSync();
-      final entries = RegExp(r"'((?:\\\\.|[^'\\\\])*)'\\s*:\\s*'((?:\\\\.|[^'\\\\])*)'", dotAll: true);
+      final entries = RegExp(r"'((?:\\.|[^'\\])*)'\s*:\s*'((?:\\.|[^'\\])*)'", dotAll: true);
       for (final match in entries.allMatches(source)) {
         expect(cjk.hasMatch(match.group(2)!), isFalse,
             reason: '$path contains a non-Russian dictionary value for ${match.group(1)}');
