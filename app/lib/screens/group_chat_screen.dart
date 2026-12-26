@@ -930,7 +930,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: 4, bottom: 4),
                     child: Text(
-                      'God',
+                      'Главный агент',
                       style: TextStyle(
                         fontSize: kBodySize,
                         fontWeight: FontWeight.w600,
