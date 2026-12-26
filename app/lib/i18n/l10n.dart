@@ -9,83 +9,81 @@
 /// 第一版取「**按中文原文查表**」的做法：
 ///
 /// ```dart
-/// Text(tr('新建会话'))              // → en: "New chat"
+/// Text(tr('新建会话'))              // → ru: "Перевод отсутствует"
 /// Text(tr('共 {n} 条', args: {'n': n}))
 /// ```
 ///
 /// **缺词条时原样返回中文** —— 所以「只翻了一半」不会渲染出乱码或空串，
-/// 而是在 некитайском режиме отображается китайский. Это безопасный откат: лучше часть на китайском, чем пусто.
+/// 而是 в русском режиме отображается русский. Это безопасный откат: лучше часть на русском, чем пусто.
 ///
 /// ## 词条归属（各区域各自维护，互不冲突）
 ///
 /// | 文件 | 归属 | 内容 |
 /// |---|---|---|
-/// | `en_common.dart` | 通用 | 按钮、状态、单位、跨模块文案 |
-/// | `en_screens.dart` | 前端界面线 | `app/lib/screens/**` 的文案 |
-/// | `en_widgets.dart` | 前端组件线 | `app/lib/widgets/**` 的文案 |
-/// | `en_meeting.dart` | 会议线 | `app/lib/meeting/**` 的文案 |
-/// | `ru_common.dart` | 通用 (RU) | перевод на русский |
-/// | `ru_screens.dart` | 前端界面线 (RU) | перевод на русский |
-/// | `ru_widgets.dart` | 前端组件线 (RU) | перевод на русский |
-/// | `ru_meeting.dart` | 会议线 (RU) | перевод на русский |
+/// | `ru_common.dart` |通用 |按钮、状态、单位、跨模块文案 |
+/// | `ru_screens.dart` | 前端界面线 | `app/lib/screens/**` 的文案 |
+/// | `ru_widgets.dart` | 前端组件线 | `app/lib/widgets/**` 的文案 |
+/// | `ru_meeting.dart` | 会议线 | `app/lib/meeting/**` 的文案 |
 ///
 /// key **必须与代码里的中文字面量逐字一致**（含全角标点）。
 library;
 
 import 'package:flutter/widgets.dart';
 
-import 'en_common.dart';
-import 'en_screens.dart';
-import 'en_widgets.dart';
-import 'en_meeting.dart';
-
 import 'ru_common.dart';
 import 'ru_screens.dart';
 import 'ru_widgets.dart';
 import 'ru_meeting.dart';
 
-/// 当前语言（默认中文）。改动后 App 根会整体重建。
+/// 当前语言（默认 Russian）。改动后 App 根会整体重建.
 final ValueNotifier<Locale> appLocale = ValueNotifier(const Locale('ru'));
 
-/// 支持的语言；顺序即设置页展示顺序。
+/// поддерживаемые языки; порядок определяет порядок отображения в настройках.
 const List<Locale> kSupportedLocales = <Locale>[Locale('ru')];
 
-/// 中文（默认语言）的显示名 —— 用各自语言的写法，切换列表里更好认。
+/// Названия языков на своих языках.
 const Map<String, String> kLanguageNames = <String, String>{
   'ru': 'Русский',
 };
 
-/// Current language is English?
-bool get isEnglish => appLocale.value.languageCode == 'en';
+/// Helper for language code conversion
+/// Maps display names to language codes
+Map<String, String> _languageCodeMap = {
+  'русский': 'ru',
+  'Русский': 'ru',
+  'русский': 'ru',
+  'Русский': 'ru',
+  'english': 'en',
+  'english': 'en',
+  'chinese': 'zh',
+  'chinese': 'zh',
+  '中文': 'zh',
+  '中文': 'zh',
+};
 
 /// Current language is Russian?
 bool get isRussian => appLocale.value.languageCode == 'ru';
 
-/// 切换 язык. Поддерживает 'zh', 'en', 'ru'.空值/未知值 игнорируются, не бросает исключений.
+/// Current language is English?
+bool get isEnglish => appLocale.value.languageCode == 'en';
+
+/// Current language is Chinese?
+bool get isChinese => appLocale.value.languageCode == 'zh';
+
+/// Switch language. Supports 'ru', 'en', 'zh' by code or display name.
+/// Empty/unknown values are ignored, doesn't throw.
 void setAppLocale(String? languageCode) {
   final code = (languageCode ?? '').trim().toLowerCase();
   if (code.isEmpty) return;
-  if (code != 'zh' && code != 'en' && code != 'ru') return;
-  if (appLocale.value.languageCode == code) return;
-  appLocale.value = Locale(code);
+  // Map display names to language codes
+  final codeFromMap = _languageCodeMap[code];
+  final effectiveCode = codeFromMap ?? code;
+  if (code != 'ru' && code != 'en' && code != 'zh') return;
+  if (appLocale.value.languageCode == effectiveCode) return;
+  appLocale.value = Locale(effectiveCode);
 }
 
-Map<String, String>? _mergedEn;
 Map<String, String>? _mergedRu;
-
-/// Комбинированный английский словарь (ленивая загрузка, однажды).
-Map<String, String> get _dictEn {
-  final cached = _mergedEn;
-  if (cached != null) return cached;
-  final merged = <String, String>{};
-  for (final part in <Map<String, String>>[enCommon, enScreens, enWidgets, enMeeting]) {
-    for (final entry in part.entries) {
-      merged.putIfAbsent(entry.key, () => entry.value);
-    }
-  }
-  _mergedEn = merged;
-  return merged;
-}
 
 /// Комбинированный русский словарь (ленивая загрузка, однажды).
 Map<String, String> get _dictRu {
@@ -105,24 +103,22 @@ Map<String, String> get _dictRu {
 Map<String, String> get _dict {
   final code = appLocale.value.languageCode;
   if (code == 'ru') return _dictRu;
-  return _dictEn; // по умолчанию для 'zh' (original Chinese) и 'en'
+  if (code == 'en') return _dictEn; // fallback to English if somehow selected
+  return _dictRu; // default to Russian
 }
-
-/// Количество зарегистрированных английских записей (для диагностики/тестов).
-int get englishEntryCount => _dictEn.length;
 
 /// Количество зарегистрированных русских записей (для диагностики/тестов).
 int get russianEntryCount => _dictRu.length;
 
 /// Переводит китайский исходный текст на текущий язык.
-///
-/// - Китайский режим: возвращает как есть (без конкатенации строк, нулевые накладные расходы).
-/// - Английский/русский режим: ищет в словаре; если не найдено, возвращает китайский исходник.
+
+/// - Русский режим: ищет в словаре; если не найдено, возвращает русский原版。
+/// - Другие режимы: ищет в словаре; если не найдено, возвращает китайский原版。
 /// - `args` использует заполнители {name}, обе языки заменяют их.
 String tr(String zh, {Map<String, Object>? args}) {
   var s = zh;
   final code = appLocale.value.languageCode;
-  if (code != 'zh') {
+  if (code == 'ru') {
     s = _dict[zh] ?? zh;
   }
   if (args != null && args.isNotEmpty) {
@@ -136,6 +132,5 @@ String tr(String zh, {Map<String, Object>? args}) {
 /// Только для тестов: очищает кэш комбинированных словарей.
 @visibleForTesting
 void resetTranslationCache() {
-  _mergedEn = null;
   _mergedRu = null;
 }
