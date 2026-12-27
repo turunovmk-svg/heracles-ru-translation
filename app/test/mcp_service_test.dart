@@ -59,6 +59,7 @@ void main() {
     String name = 'fs',
     String url = 'https://mcp.example.com/sse',
     Map<String, String> env = const <String, String>{},
+    Map<String, String> headers = const <String, String>{},
     bool enabled = true,
   }) =>
       McpServerConfig(
@@ -66,6 +67,7 @@ void main() {
         transport: ContractMcp.transportHttp,
         url: url,
         env: env,
+        headers: headers,
         enabled: enabled,
       );
 
@@ -170,7 +172,7 @@ void main() {
   // ① CRUD：走通道，形状正确
   // ==========================================================================
 
-  test('① listServers 调 mcpList，并把 7 个字段原样解析', () async {
+  test('① listServers 调 mcpList，并把 8 个字段原样解析', () async {
     mockHost((call) => <String, Object?>{
           'ok': true,
           'servers': <Object?>[
@@ -181,6 +183,7 @@ void main() {
               'url': 'https://mcp.example.com/sse?x=1',
               'args': <String>['--flag'],
               'env': <String, String>{'PLAIN': 'v'},
+              'headers': <String, String>{'Authorization': 'Bearer x'},
               'enabled': false,
             },
           ],
@@ -198,6 +201,7 @@ void main() {
         reason: '读回来的配置要原样保留（不改写宿主数据）');
     expect(s.args, <String>['--flag']);
     expect(s.env, <String, String>{'PLAIN': 'v'});
+    expect(s.headers, <String, String>{'Authorization': 'Bearer x'});
     expect(s.enabled, isFalse);
   });
 
@@ -231,7 +235,7 @@ void main() {
     );
   });
 
-  test('① saveServer 调 mcpSave，server 形状含 7 个键', () async {
+  test('① saveServer 调 mcpSave，server 形状含 8 个键', () async {
     mockHost((call) => <String, Object?>{'ok': true});
 
     final r = await McpService().saveServer(httpCfg(name: 'fs', enabled: true));
@@ -241,7 +245,7 @@ void main() {
     final args = (calls.single.arguments as Map).cast<String, Object?>();
     final server = (args['server'] as Map).cast<String, Object?>();
     expect(server.keys.toSet(), <String>{
-      'name', 'transport', 'command', 'url', 'args', 'env', 'enabled',
+      'name', 'transport', 'command', 'url', 'args', 'env', 'headers', 'enabled',
     });
     expect(server['name'], 'fs');
     expect(server['transport'], ContractMcp.transportHttp);

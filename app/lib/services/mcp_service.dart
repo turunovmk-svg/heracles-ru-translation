@@ -702,6 +702,7 @@ class McpService {
     final transport = '${j['transport'] ?? ''}'.trim();
     final argsRaw = j['args'];
     final envRaw = j['env'];
+    final headersRaw = j['headers'];
     return McpServerConfig(
       name: name,
       transport: transport.isEmpty ? ContractMcp.transportHttp : transport,
@@ -713,6 +714,10 @@ class McpService {
       env: <String, String>{
         if (envRaw is Map)
           for (final e in envRaw.entries) '${e.key}': '${e.value}',
+      },
+      headers: <String, String>{
+        if (headersRaw is Map)
+          for (final e in headersRaw.entries) '${e.key}': '${e.value}',
       },
       enabled: j['enabled'] != false, // 缺省 true（与 backend 模型默认一致）
     );

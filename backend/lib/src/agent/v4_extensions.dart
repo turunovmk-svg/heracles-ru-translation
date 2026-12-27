@@ -200,6 +200,7 @@ class McpServerConfig {
     this.url = '',
     this.args = const <String>[],
     this.env = const <String, String>{},
+    this.headers = const <String, String>{},
     this.enabled = true,
   });
 
@@ -216,6 +217,7 @@ class McpServerConfig {
 
   final List<String> args;
   final Map<String, String> env;
+  final Map<String, String> headers;
   final bool enabled;
 
   /// 序列化 MCP 服务器配置为 JSON 映射。
@@ -226,6 +228,7 @@ class McpServerConfig {
         'url': url,
         'args': args,
         'env': env,
+        'headers': headers,
         'enabled': enabled,
       };
 
@@ -237,6 +240,7 @@ class McpServerConfig {
         url: url,
         args: args,
         env: env,
+        headers: headers,
         enabled: enabled ?? this.enabled,
       );
 }
@@ -261,8 +265,9 @@ String? validateMcpServer(McpServerConfig c) {
   for (final k in c.env.keys) {
     if (k.toUpperCase().contains('KEY') ||
         k.toUpperCase().contains('TOKEN') ||
-        k.toUpperCase().contains('SECRET')) {
-      return '不要把密钥写进 MCP 环境变量（$k）——应使用宿主的安全存储';
+        k.toUpperCase().contains('SECRET') ||
+        k.toUpperCase().contains('PASSWORD')) {
+      return '不要把密钥写进 MCP 环境变量（$k）——используйте защищённое хранилище приложения';
     }
   }
   return null;

@@ -18,6 +18,7 @@ app/README.md
 # 本地环境
 local.properties
 *.log
+.env
 
 # 端到端演示的工作区（运行产物）
 sandbox-demo/

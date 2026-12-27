@@ -90,7 +90,18 @@ description: 一句话说明
           env: {'API_KEY': 'sk-xxx'},
         )),
         contains('不要把密钥写进'),
-        reason: '★ 密钥不得进 MCP 环境变量',
+        reason: '★ 密钥 не得进 MCP 环境变量',
+      );
+      // ★ PASSWORD тоже секрет — должен быть отвергнут
+      expect(
+        validateMcpServer(const McpServerConfig(
+          name: 'x',
+          transport: 'stdio',
+          command: 'node',
+          env: {'DB_PASSWORD': 's3cret'},
+        )),
+        contains('不要把密钥写进'),
+        reason: '★ PASSWORD — это тоже секрет',
       );
       expect(
         validateMcpServer(const McpServerConfig(name: '', transport: 'stdio', command: 'node')),
@@ -111,12 +122,25 @@ description: 一句话说明
     test('⑤ CRUD：upsert 失败不写入；未知删除/启停 ⇒ false', () {
       final store = McpConfigStore();
       expect(store.upsert(const McpServerConfig(name: 'bad', transport: 'ws')), isNotNull);
-      expect(store.all, isEmpty, reason: '★ 非法配置不许写入');
+      expect(store.all, isEmpty, reason: '★ 非法配置 не許写入');
       expect(
-        store.upsert(const McpServerConfig(name: 'ok', transport: 'http', url: 'https://a')),
+        store.upsert(const McpServerConfig(
+          name: 'ok',
+          transport: 'http',
+          url: 'https://a',
+          headers: {'Authorization': 'Bearer token'},
+        )),
         isNull,
       );
       expect(store.all, hasLength(1));
+      final saved = store.byName('ok');
+      expect(saved, isNotNull);
+      expect(saved!.headers, {'Authorization': 'Bearer token'});
+      expect(
+        store.upsert(saved.copyWith(enabled: false)),
+        isNull,
+      );
+      expect(store.byName('ok')!.enabled, isFalse);
       expect(store.setEnabled('ok', false), isTrue);
       expect(store.remove('nope'), isFalse);
     });

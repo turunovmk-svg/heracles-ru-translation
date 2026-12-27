@@ -392,6 +392,15 @@ class _McpEditorSheetBodyState extends State<_McpEditorSheetBody> {
           hint: 'KEY=VALUE',
           maxLines: 3,
         ),
+        const SizedBox(height: HSpace.sm),
+        HTextField(
+          key: const Key('mcp-headers'),
+          controller: _d.headers,
+          label: tr('HTTP-заголовки'),
+          hint: 'Authorization: Bearer ...',
+          maxLines: 3,
+          enabled: _d.transport == ContractMcp.transportHttp,
+        ),
         const SizedBox(height: HSpace.md),
         StretchSegmented(
           key: const Key('mcp-transport'),
@@ -452,6 +461,7 @@ class _McpDraft {
     required this.url,
     required this.args,
     required this.env,
+    required this.headers,
     required this.transport,
     required this.enabled,
   });
@@ -467,6 +477,12 @@ class _McpDraft {
               .map((e) => '${e.key}=${e.value}')
               .join('\n'),
         ),
+        headers: TextEditingController(
+          text: (cfg?.headers ?? const <String, String>{})
+              .entries
+              .map((e) => '${e.key}: ${e.value}')
+              .join('\n'),
+        ),
         transport: cfg?.transport ?? ContractMcp.transportHttp,
         enabled: cfg?.enabled ?? true,
       );
@@ -476,6 +492,7 @@ class _McpDraft {
   final TextEditingController url;
   final TextEditingController args;
   final TextEditingController env;
+  final TextEditingController headers;
   String transport;
   bool enabled;
 
@@ -486,6 +503,7 @@ class _McpDraft {
     url.dispose();
     args.dispose();
     env.dispose();
+    headers.dispose();
   }
 
   /// 将当前表单输入解析并转换为 [McpServerConfig] 实例。
@@ -498,6 +516,14 @@ class _McpDraft {
       if (i <= 0) continue;
       envMap[t.substring(0, i).trim()] = t.substring(i + 1).trim();
     }
+    final headersMap = <String, String>{};
+    for (final line in headers.text.split('\n')) {
+      final t = line.trim();
+      if (t.isEmpty) continue;
+      final i = t.indexOf(':');
+      if (i <= 0) continue;
+      headersMap[t.substring(0, i).trim()] = t.substring(i + 1).trim();
+    }
     return McpServerConfig(
       name: name.text.trim(),
       transport: transport,
@@ -509,6 +535,7 @@ class _McpDraft {
           .where((s) => s.isNotEmpty)
           .toList(growable: false),
       env: envMap,
+      headers: headersMap,
       enabled: enabled,
     );
   }

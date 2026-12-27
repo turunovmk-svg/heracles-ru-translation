@@ -63,6 +63,7 @@ import '../models/settings.dart';
 import 'agent_docs_service.dart';
 import 'agent_bridge.dart'
     show AgentBridge, AgentEvent, AgentRunResult, AgentTurn, ToolState;
+import 'mcp_service.dart' show McpService;
 import 'device_capabilities.dart';
 import 'diff_stats.dart';
 import 'global_memory.dart' show runMemoryMigrationOnce;
@@ -1713,6 +1714,29 @@ class LocalAgentExecutor {
     // 扫描失败/没有技能 ⇒ 空列表（只有内置三技能，行为与旧版一致）。
     // 放在 buildAgent 之前：技能是构造期参数（与 systemPrompts 同理）。
     final userSkills = await _scanUserSkills(caps);
+
+    // ★ MCP: читаем сохранённые серверы из SharedPreferences (через McpService)
+    //   и передаём в RunOptions.mcpServers, чтобы агент мог их подключить.
+    //   Ошибка чтения не блокирует run — MCP это улучшение, не главная ссылка.
+    List<Map<String, dynamic>> mcpServers = const [];
+    try {
+      final saved = await McpService().listServers();
+      mcpServers = [
+        for (final s in saved)
+          <String, dynamic>{
+            'name': s.name,
+            'transport': s.transport,
+            'command': s.command,
+            'args': s.args,
+            'env': s.env,
+            'url': s.url,
+            'enabled': s.enabled,
+          },
+      ];
+    } catch (_) {
+      // Серверы не прочитались — продолжаем без MCP (как раньше).
+      mcpServers = const [];
+    }
     final roleModels = resolveRoleModels(settings);
     final delegation = useSubAgentRuntime && settings.multiAgentEnabled
         ? await SubAgentHost.bind(sid, request, config, caps, sessionStore, provider.id, roleModels)
@@ -1788,6 +1812,8 @@ class LocalAgentExecutor {
             // ★ V0.4 T1-5（2026-11-02）：用户技能（扫描工作区 SKILL.md 得到；
             //   空 = 只有内置三技能，行为与旧版一致）。
             userSkills: userSkills,
+            // ★ MCP: серверы из сохранённой конфигурации (env без секретов — проверка на сохранении).
+            mcpServers: mcpServers,
             approvalMode: switch (settings.permission) {
               PermissionMode.manual => ApprovalMode.manual,
               PermissionMode.workspaceAuto => ApprovalMode.workspaceAuto,

@@ -64,6 +64,14 @@ class McpConfigBridge(private val context: Context) {
                     env[k] = e.optString(k, "")
                 }
             }
+            val headers = mutableMapOf<String, String>()
+            o.optJSONObject("headers")?.let { h ->
+                val keys = h.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    headers[k] = h.optString(k, "")
+                }
+            }
             servers.add(
                 mapOf(
                     "name" to o.optString("name", ""),
@@ -72,6 +80,7 @@ class McpConfigBridge(private val context: Context) {
                     "url" to o.optString("url", ""),
                     "args" to args,
                     "env" to env,
+                    "headers" to headers,
                     "enabled" to o.optBoolean("enabled", true),
                 ),
             )
@@ -133,6 +142,19 @@ class McpConfigBridge(private val context: Context) {
             }
         }
 
+        val headers = server["headers"]
+        val headersObj = when (headers) {
+            is Map<*, *> -> JSONObject()
+            is JSONObject -> JSONObject(headers.toString())
+            else -> JSONObject()
+        }
+        if (headers is Map<*, *>) {
+            for ((k, v) in headers) {
+                val key = k?.toString().orEmpty()
+                headersObj.put(key, v?.toString().orEmpty())
+            }
+        }
+
         val args = JSONArray()
         (server["args"] as? List<*>)?.forEach { args.put(it?.toString().orEmpty()) }
 
@@ -143,6 +165,7 @@ class McpConfigBridge(private val context: Context) {
             .put("url", url)
             .put("args", args)
             .put("env", envObj)
+            .put("headers", headersObj)
             .put("enabled", server["enabled"] as? Boolean ?: true)
 
         val arr = readArray()
